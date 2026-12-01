@@ -1,7 +1,7 @@
 class_name GuraGura
 extends Node
 ## Gura do Unreal integrada ao controlador real do Modo História.
-const POSE_CARGA := {"Z": "gura_x_charge", "X": "gura_x_charge", "C": "gura_x_charge", "V": "gura_v_lift"}
+const POSE_CARGA := {"Z": "gura_z_prep", "X": "gura_x_prep", "C": "gura_c_prep", "V": "gura_v_lift"}
 const POSE_GOLPE := {"Z": "gura_z_soco", "X": "gura_x_arremesso", "C": "gura_c_kabutsuchi", "V": "gura_v_tpose"}
 var controlador: Node
 var segurando := ""

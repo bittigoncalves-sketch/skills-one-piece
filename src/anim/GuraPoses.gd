@@ -56,12 +56,16 @@ const GOLPES := [
 	"gura_c_kabutsuchi",  # C  — o golpe de cima para baixo (erupção)
 	"gura_v_lift",        # V  — armar a ultimate
 	"gura_v_tpose",       # V  — A POSE DE T SOCANDO O AR (obrigatória)
+	"gura_z_prep",        # Z  — CARGA do Hakua (Unreal GuraZPrep): punho no quadril, corpo torcido
+	"gura_x_prep",        # X  — CARGA do Kaishin (Unreal GuraXPrep): braços recolhidos, varrida armada
+	"gura_c_prep",        # C  — CARGA do Shingen (Unreal GuraCPrep): agachado, punho no quadril
 ]
 
 # Golpes que tomam o CORPO INTEIRO (o animador zera a locomoção sob eles).
 # O Z e o X não estão aqui de propósito: o soco do Z acontece no fim de uma
 # corrida e as pernas têm que continuar correndo por baixo.
-const CORPO_INTEIRO := ["gura_c_kabutsuchi", "gura_v_lift", "gura_v_tpose"]
+const CORPO_INTEIRO := ["gura_c_kabutsuchi", "gura_v_lift", "gura_v_tpose", "gura_z_prep", "gura_x_prep", "gura_c_prep"]
+# As três CARGAS do remake (01/12/2026) são SEGURADAS com o corpo parado (o jogador não anda enquanto carrega), então tomam o corpo todo.
 
 # QUANDO O PUNHO CHEGA — segundos desde o início de cada golpe até o quadro de
 # impacto. Quem dispara o efeito (`GuraFX`) começa a pose ANTES do estrago, por
@@ -97,6 +101,9 @@ static func golpe(add: Callable, off: Dictionary, w: float, t: float, fase: floa
 		"gura_c_kabutsuchi": _c_kabutsuchi(add, off, w, t, fase)
 		"gura_v_lift":       _v_armar(add, off, w, t, fase)
 		"gura_v_tpose":      _v_tpose(add, off, w, t, fase)
+		"gura_z_prep":       _carga(add, off, w, t, fase, _Z_PREP, 0.06, 60.0)
+		"gura_x_prep":       _carga(add, off, w, t, fase, _X_PREP, 0.0, 0.0)
+		"gura_c_prep":       _carga(add, off, w, t, fase, _C_PREP, 0.07, 52.0)
 
 # ============================================================================
 #  V — A POSE DE T SOCANDO O AR   ⚠️ ANIMAÇÃO OBRIGATÓRIA DO PEDIDO
@@ -417,6 +424,60 @@ static func _c_kabutsuchi(add: Callable, off: Dictionary, w: float, t: float, fa
 	add.call(off, "Torso", Vector3(a, 0.0, 0.0) * w)
 	add.call(off, "UpperArm_L", Vector3(0.0, 0.0, -a) * w)
 	add.call(off, "UpperArm_R", Vector3(0.0, 0.0, a) * w)
+
+# ============================================================================
+#  CARGAS SEGURADAS DO REMAKE (Z, X e C) — portadas das poses do Unreal
+# ============================================================================
+#
+#  `GuraZPrep`, `GuraXPrep` e `GuraCPrep` (MaguMaguCharacters.cpp), traduzidas para
+#  as convenções deste rig (ângulos do Unreal em graus → radianos; X do braço
+#  positivo = à frente, Torso.y positivo = ombro direito atrás). A pose entra em
+#  0,25 s e FICA, com um tremor que cresce com a carga.
+const _Z_PREP := {
+	"Torso": Vector3(0.0, 0.70, 0.0),          # corpo torcido para trás (Unreal: Z -40°)
+	"Head": Vector3(0.0, -0.25, 0.0),          # o olhar segue o alvo apesar da torção
+	"UpperArm_R": Vector3(-1.08, 0.0, 0.0),    # punho direito recuado no quadril
+	"ForeArm_R": Vector3(2.18, 0.0, 0.0),
+	"UpperArm_L": Vector3(1.19, 0.0, 0.0),     # a esquerda à frente, em guarda
+	"ForeArm_L": Vector3(1.22, 0.0, 0.0),
+	"Thigh_L": Vector3(0.0, 0.0, -0.30),
+	"Thigh_R": Vector3(0.0, 0.0, 0.30),
+	"Shin_L": Vector3(-0.25, 0.0, 0.0),
+	"Shin_R": Vector3(-0.50, 0.0, 0.0),
+}
+const _X_PREP := {
+	"Torso": Vector3(0.0, 0.80, 0.0),          # o corpo todo torcido: varrida armada (Unreal: Z 46°)
+	"Head": Vector3(0.0, -0.30, 0.0),
+	"UpperArm_R": Vector3(0.90, 0.0, 1.00),    # braços recolhidos para o lado
+	"ForeArm_R": Vector3(0.30, 0.0, 0.0),
+	"UpperArm_L": Vector3(0.70, 0.0, -0.85),
+	"ForeArm_L": Vector3(0.70, 0.0, 0.0),
+	"Thigh_L": Vector3(0.0, 0.0, -0.40),
+	"Thigh_R": Vector3(0.0, 0.0, 0.40),
+	"Shin_L": Vector3(-0.62, 0.0, 0.0),
+	"Shin_R": Vector3(-0.62, 0.0, 0.0),
+}
+const _C_PREP := {
+	"Torso": Vector3(-0.25, -0.30, 0.0),       # agachado e inclinado à frente
+	"Head": Vector3(0.25, 0.0, 0.0),           # a cabeça sobe para olhar o alvo
+	"UpperArm_R": Vector3(0.35, 0.0, 0.0),     # punho direito junto ao quadril
+	"ForeArm_R": Vector3(2.05, 0.0, 0.0),
+	"UpperArm_L": Vector3(1.36, 0.0, 0.0),     # mão esquerda aberta à frente
+	"ForeArm_L": Vector3(0.38, 0.0, 0.0),
+	"Thigh_L": Vector3(0.0, 0.0, -0.28),
+	"Thigh_R": Vector3(0.0, 0.0, 0.28),
+	"Shin_L": Vector3(-1.05, 0.0, 0.0),
+	"Shin_R": Vector3(-1.05, 0.0, 0.0),
+}
+
+# Entra na pose em 0,25 s (suave) e segura; `freq`/`amp` fazem o punho direito tremer (0 = sem tremor).
+static func _carga(add: Callable, off: Dictionary, w: float, t: float, fase: float, tabela: Dictionary, amp: float, freq: float) -> void:
+	var k := _suave(_entre(fase, 0.0, 0.25))
+	for papel in tabela:
+		add.call(off, papel, (tabela[papel] as Vector3) * (w * k))
+	if amp > 0.0:
+		var a := sin(t * freq) * amp * k
+		add.call(off, "UpperArm_R", Vector3(a, 0.0, 0.0) * w)
 
 # ============================================================================
 #  OFICINA

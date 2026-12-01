@@ -138,5 +138,11 @@ func rodar() -> void:
 	conferir(not cor_areia.is_equal_approx(cor_pedra), "detrito herda a cor do tipo de bloco")
 	for nome in ["gura_vidro", "gura_hakua", "gura_kaishin", "gura_shingen", "gura_shima", "gura_carga"]:
 		conferir(ResourceLoader.exists(GuraVisual.SONS + nome + ".wav"), "som existe: " + nome)
+	var script_gura = load("res://src/combat/gura/gura_gura.gd")   # por load: referência estática compilaria o Player antes dos autoloads
+	var cargas: Dictionary = script_gura.POSE_CARGA
+	var golpes: Dictionary = script_gura.POSE_GOLPE
+	for t: String in ["Z", "X", "C", "V"]:
+		conferir(GuraPoses.e_golpe(cargas[t]) and GuraPoses.e_golpe(golpes[t]), t + ": poses de carga e de golpe são desenhadas pelo animador")
+	conferir(cargas["Z"] != cargas["X"] and cargas["X"] != cargas["C"], "Z, X e C têm poses de carga próprias")
 	print("test_gura_unreal_jogo: %d verificações, %d falhas" % [total, falhas])
 	quit(1 if falhas else 0)
