@@ -41,12 +41,12 @@ func _posicionar() -> void:
 		return
 	global_position = dono.global_position + Vector3.UP * 1.1 + dir * 1.3
 	if dir.length_squared() > 0.01:
-		look_at(global_position + dir, Vector3.UP)
+		look_at(global_position + dir, Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT)
 	var k := lerpf(0.45, 1.0, clampf(idade / float(GuraRegras.PREPARO[tecla]), 0.0, 1.0))
 	scale = Vector3.ONE * k
 
 func soltar(direcao: Vector3) -> void:
-	dir = Vector3(direcao.x, 0.0, direcao.z).normalized()
+	dir = direcao.normalized()                     # 3D: o golpe vai para onde a mira aponta, também para cima e para baixo
 	if dir.length_squared() < 0.01:
 		dir = Vector3.FORWARD
 	_posicionar()
@@ -89,10 +89,10 @@ func _impacto() -> void:
 				GuraVisual.onda(get_tree(), global_position + dir * (0.6 + 2.3 * i), dir, 2.0, 0.35 + 0.08 * i)
 			GuraVisual.cacos(get_tree(), global_position, 34)
 			GuraTremor.perto(get_tree(), peito, 30.0, 0.07, 0.3)
-			GuraVisual.pedras_do_chao(get_tree(), dono.global_position + dir * 3.0, 6)
+			GuraVisual.pedras_do_chao(get_tree(), dono.global_position + Vector3(dir.x, 0.0, dir.z).normalized() * 3.0, 6)
 			if com_dano:
 				for alvo in MaguAcerto.alvos(get_tree(), dono):
-					if GuraRegras.no_leque(alvo.global_position - dono.global_position, dir):
+					if GuraRegras.no_leque(alvo.global_position + Vector3.UP * 0.9 - peito, dir):
 						_ferir(alvo, GuraRegras.Z_DANO, dir * 8.0 + Vector3.UP * 4.5)
 		"X":
 			global_position = peito + dir * 2.3
@@ -109,13 +109,16 @@ func _impacto() -> void:
 				for alvo in MaguAcerto.perto(get_tree(), dono, global_position, GuraRegras.C_RAIO):
 					_ferir(alvo, GuraRegras.C_DANO, dir * 3.0 + Vector3.UP * 10.0)
 		"V":
-			global_position = dono.global_position + Vector3.UP * 0.05
+			# O V SEMPRE toca o solo: ancora no chão sob o conjurador (raio vertical) e todo efeito dele segue o relevo.
+			var solo := GuraVisual.chao(get_tree(), dono.global_position, [dono.get_rid()])
+			global_position = (solo if solo != Vector3.INF else dono.global_position) + Vector3.UP * 0.05
 			vidro.visible = false
-			anel.rotation.x = -PI / 2.0
-			anel.scale = Vector3.ONE * 0.5
-			GuraVisual.estalo(get_tree(), global_position + Vector3.UP, dir, 3.0, 0.5)
-			GuraVisual.onda(get_tree(), global_position + Vector3.UP * 0.08, dir, GuraRegras.V_RAIO, 0.8, true)
+			anel.visible = false
+			var plano_dir := Vector3(dir.x, 0.0, dir.z)
+			GuraVisual.estalo(get_tree(), global_position + Vector3.UP, plano_dir if plano_dir.length_squared() > 0.01 else Vector3.FORWARD, 3.0, 0.5)
+			GuraOndaSolo.lancar(get_tree(), global_position, GuraRegras.V_RAIO, 0.8, [dono.get_rid()])
 			GuraVisual.fissura(get_tree(), global_position, 12.0, 2.2)
+			_brotar(14)
 			GuraVisual.cacos(get_tree(), global_position, 40)
 			GuraTremor.perto(get_tree(), global_position, GuraRegras.V_RAIO + 12.0, 0.2, 0.7)
 			GuraVisual.pedras_do_chao(get_tree(), global_position, 14)
@@ -144,6 +147,13 @@ func _voar(dt: float) -> void:
 	percorreu += passo
 	global_position = fim
 	if com_dano:
+		# A esfera mirada para baixo ou de lado explode no chão/parede em vez de atravessar o mundo.
+		var q := PhysicsRayQueryParameters3D.create(inicio, fim, GradeVoxel.CAMADA_MUNDO)
+		q.exclude = [dono.get_rid()]
+		var bateu: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+		if not bateu.is_empty():
+			_explodir(bateu.position - dir * 0.15)
+			return
 		for alvo in MaguAcerto.alvos(get_tree(), dono):
 			var centro := alvo.global_position + Vector3.UP * 0.9
 			var ponto := Geometry3D.get_closest_point_to_segment(centro, inicio, fim)
@@ -172,17 +182,18 @@ func _explodir(ponto: Vector3) -> void:
 
 func _terremoto(dt: float) -> void:
 	var decorrido := tempo - float(GuraRegras.IMPACTO["V"])
-	anel.scale = Vector3.ONE * maxf(0.5, GuraRegras.V_RAIO * clampf(decorrido / 0.6, 0.0, 1.0) / 1.5)
-	(anel.material_override as StandardMaterial3D).albedo_color.a = 0.3 * clampf((GuraRegras.V_DURACAO - decorrido) / 1.5, 0.0, 1.0)
 	relogio -= dt
 	if relogio <= 0.0:
 		relogio += GuraRegras.V_TIQUE
-		GuraVisual.onda(get_tree(), global_position + Vector3.UP * 0.08, dir, GuraRegras.V_RAIO, 0.7, true)
+		GuraOndaSolo.lancar(get_tree(), global_position, GuraRegras.V_RAIO, 0.7, [dono.get_rid()])
 		GuraTremor.perto(get_tree(), global_position, GuraRegras.V_RAIO + 12.0, 0.09, 0.6)
 		for i in 2:
 			var ang := randf() * TAU
 			var dist := randf_range(1.0, GuraRegras.V_RAIO * 0.8)
-			GuraVisual.fissura(get_tree(), global_position + Vector3(cos(ang), 0.0, sin(ang)) * dist, 4.0)
+			var solo := GuraVisual.chao(get_tree(), global_position + Vector3(cos(ang), 0.0, sin(ang)) * dist, [dono.get_rid()], 4.0, 10.0)
+			if solo != Vector3.INF:
+				GuraVisual.fissura(get_tree(), solo, 4.0)
+		_brotar(10)
 		if com_dano:
 			for alvo in MaguAcerto.alvos(get_tree(), dono):
 				var delta := alvo.global_position - global_position
@@ -195,6 +206,16 @@ func _terremoto(dt: float) -> void:
 			_quebrar_blocos()
 	if decorrido >= GuraRegras.V_DURACAO:
 		queue_free()
+
+## Quadrados que saem do chão em pontos aleatórios da área do V, cada um na altura E na cor do terreno daquele ponto.
+func _brotar(quantos: int) -> void:
+	for i in quantos:
+		var ang := randf() * TAU
+		var dist := sqrt(randf()) * GuraRegras.V_RAIO
+		var p := global_position + Vector3(cos(ang), 0.0, sin(ang)) * dist
+		var solo := GuraVisual.chao(get_tree(), p, [dono.get_rid()], 4.0, 10.0)
+		if solo != Vector3.INF:
+			GuraVisual.brotar(get_tree(), solo, GuraVisual.cor_do_solo(get_tree(), solo - Vector3.UP * 0.3), 5)
 
 func _quebrar_blocos() -> void:
 	var grade := SunaAcerto.grade(get_tree(), global_position)

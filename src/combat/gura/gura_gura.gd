@@ -18,8 +18,8 @@ func ator() -> Player:
 	return controlador.ator
 
 func direcao() -> Vector3:
+	# 3D (01/12/2026): Z, X e C seguem a mira para cima e para baixo; só o V é horizontal por natureza (cola no solo).
 	var d: Vector3 = mira_cliente if controlador.servidor() and not ator()._is_authority and mira_cliente.length_squared() > 0.001 else controlador.olhar()
-	d.y = 0.0
 	return d.normalized() if d.length_squared() > 0.001 else Vector3.FORWARD
 
 func iniciar(t: String) -> bool:
@@ -33,7 +33,8 @@ func iniciar(t: String) -> bool:
 	segurando = t
 	tempo = 0.0
 	liberou = false
-	a.velocity = Vector3.ZERO
+	if t != "V":
+		a.velocity = Vector3.ZERO
 	a.set_meta("custom_pose", POSE_CARGA[t])
 	efeito = GuraEfeito.criar(a, self, t, true)
 	sequencia += 1
@@ -94,7 +95,8 @@ func _physics_process(dt: float) -> void:
 		cancelar()
 		return
 	tempo += dt
-	a.velocity = Vector3.ZERO
+	# V cola no solo: ao segurar, só a horizontal para (o corpo cai até o chão, sem flutuar); Z/X/C seguram no lugar.
+	a.velocity = Vector3(0.0, minf(a.velocity.y, 0.0), 0.0) if segurando == "V" else Vector3.ZERO
 	if is_instance_valid(efeito):
 		efeito.dir = direcao()
 	mira_t -= dt

@@ -28,7 +28,7 @@ const V_BLOCOS := 24
 const V_BLOCOS_POR_TIQUE := 4
 const PASSIVA := 0.4
 
+## Leque do Z em 3D (01/12/2026): o golpe pode ser mirado para cima e para baixo, então o cone usa a direção inteira, não só a horizontal.
 static func no_leque(delta: Vector3, direcao: Vector3) -> bool:
-	var plano := Vector3(delta.x, 0.0, delta.z)
-	var frente := Vector3(direcao.x, 0.0, direcao.z).normalized()
-	return plano.length() <= Z_ALCANCE and (plano.length_squared() < 0.0001 or plano.normalized().dot(frente) >= Z_CONE)
+	var frente := direcao.normalized()
+	return delta.length() <= Z_ALCANCE and (delta.length_squared() < 0.0001 or delta.normalized().dot(frente) >= Z_CONE)

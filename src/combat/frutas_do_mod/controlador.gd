@@ -157,9 +157,8 @@ func pedir_mira_gura(direcao: Vector3) -> void:
 func _mira_gura_pedida(direcao: Vector3) -> void:
 	if not servidor() or not is_instance_valid(gura) or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority():
 		return
-	var plana := Vector3(direcao.x, 0.0, direcao.z)
-	if plana.is_finite() and plana.length_squared() > 0.0001:
-		gura.mira_cliente = plana.normalized()
+	if direcao.is_finite() and direcao.length_squared() > 0.0001:
+		gura.mira_cliente = direcao.normalized()          # 3D: Z/X/C podem ser mirados para cima e para baixo
 
 
 func mapa_de_teclas() -> Dictionary:
@@ -619,7 +618,7 @@ func controla_movimento() -> bool:
 
 
 func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
-	if is_instance_valid(gura) and gura.paralisa(): return Vector3.ZERO
+	if is_instance_valid(gura) and gura.paralisa(): return Vector3(0.0, minf(atual.y, 0.0), 0.0) if gura.segurando == "V" else Vector3.ZERO      # V cola no solo: só a horizontal para
 	if is_instance_valid(kira_investida) and kira_investida.ativo: return kira_investida.velocidade(atual)
 	if _kira_movimento_remoto > 0.0: return Vector3(_kira_direcao_remota.x * KiraInvestida.VELOCIDADE, atual.y, _kira_direcao_remota.z * KiraInvestida.VELOCIDADE)
 	if is_instance_valid(flor_de_buda) and flor_de_buda.ativo: return Vector3(0, minf(atual.y, 0), 0)

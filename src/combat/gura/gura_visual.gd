@@ -65,7 +65,7 @@ static func onda(arvore: SceneTree, ponto: Vector3, direcao: Vector3, raio: floa
 	if no_chao:
 		no.rotation.x = -PI / 2.0
 	elif direcao.length_squared() > 0.01:
-		no.look_at(ponto + direcao.normalized(), Vector3.UP)
+		no.look_at(ponto + direcao.normalized(), Vector3.UP if absf(direcao.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT)
 	var aro := plano(no, "gura_anel_branco_256", 2.0)
 	(aro.material_override as StandardMaterial3D).albedo_color.a = 0.32
 	aro.scale = Vector3.ONE * 0.3
@@ -170,15 +170,61 @@ static func pedras(arvore: SceneTree, ponto: Vector3, cor: Color, quantidade := 
 	cacos(arvore, ponto + Vector3.UP * 0.5, 6)
 	som(arvore, "gura_vidro", ponto, randf_range(1.5, 2.1), -14.0)
 
-## Detritos do chão sob `ponto` sem remover o bloco (impactos do X e do C): pedras da cor do terreno.
-static func pedras_do_chao(arvore: SceneTree, ponto: Vector3, quantidade := 10) -> void:
+## Cor do terreno sob `ponto` (do bloco mais alto da coluna); branco-azulado se não há grade.
+static func cor_do_solo(arvore: SceneTree, ponto: Vector3) -> Color:
 	var grade := SunaAcerto.grade(arvore, ponto)
-	var cor := Color(0.85, 0.9, 0.95)
 	if grade != null:
 		var cel := SunaAcerto.topo(grade, ponto)
 		if cel.y != SunaAcerto.SEM_BLOCO:
-			cor = cor_do_bloco(grade.obter(cel))
-	pedras(arvore, ponto, cor, quantidade)
+			return cor_do_bloco(grade.obter(cel))
+	return Color(0.85, 0.9, 0.95)
+
+## Detritos do chão sob `ponto` sem remover o bloco (impactos do X e do C): pedras da cor do terreno.
+static func pedras_do_chao(arvore: SceneTree, ponto: Vector3, quantidade := 10) -> void:
+	pedras(arvore, ponto, cor_do_solo(arvore, ponto), quantidade)
+
+## Ponto do SOLO sob `ponto` (raio vertical na camada do mundo): o V e seus efeitos colam no relevo, não numa altura fixa.
+## `Vector3.INF` se não há chão entre `acima` m acima e `abaixo` m abaixo.
+static func chao(arvore: SceneTree, ponto: Vector3, excluir: Array = [], acima := 3.0, abaixo := 14.0) -> Vector3:
+	if arvore == null or arvore.current_scene == null:
+		return Vector3.INF
+	var espaco: PhysicsDirectSpaceState3D = arvore.root.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(ponto + Vector3.UP * acima, ponto + Vector3.DOWN * abaixo, GradeVoxel.CAMADA_MUNDO)
+	q.exclude = excluir
+	var r: Dictionary = espaco.intersect_ray(q)
+	return r.position if not r.is_empty() else Vector3.INF
+
+## Quadrados que BROTAM do solo em `ponto_solo` (V): sobem, giram e caem, na cor do terreno. Só visual.
+static func brotar(arvore: SceneTree, ponto_solo: Vector3, cor: Color, quantidade := 6) -> void:
+	if DisplayServer.get_name() == "headless" or arvore == null or arvore.current_scene == null:
+		return
+	var p := CPUParticles3D.new()
+	var cubo := BoxMesh.new()
+	cubo.size = Vector3.ONE * 0.24
+	p.mesh = cubo
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor
+	mat.roughness = 0.9
+	p.material_override = mat
+	p.amount = quantidade
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.lifetime = 0.95
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.5
+	p.direction = Vector3.UP
+	p.spread = 24.0
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 8.0
+	p.gravity = Vector3(0, -16, 0)
+	p.angular_velocity_min = -300.0
+	p.angular_velocity_max = 300.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.4
+	arvore.current_scene.add_child(p)
+	p.global_position = ponto_solo + Vector3.UP * 0.1
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 static func centro_da_celula(cel: Vector3i) -> Vector3:
 	return (Vector3(cel) + Vector3.ONE * 0.5) * GradeVoxel.BLOCO

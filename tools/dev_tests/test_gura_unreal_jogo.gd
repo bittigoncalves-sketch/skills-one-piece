@@ -138,6 +138,55 @@ func rodar() -> void:
 	conferir(not cor_areia.is_equal_approx(cor_pedra), "detrito herda a cor do tipo de bloco")
 	for nome in ["gura_vidro", "gura_hakua", "gura_kaishin", "gura_shingen", "gura_shima", "gura_carga"]:
 		conferir(ResourceLoader.exists(GuraVisual.SONS + nome + ".wav"), "som existe: " + nome)
+	# ---- 3D e solo (01/12/2026): Z/X/C mirados para cima e para baixo; V colado ao solo ----
+	jogador.global_position = inicio
+	jogador.velocity = Vector3.ZERO
+	await quadros(10)
+	var classe_efeito = load("res://src/combat/gura/gura_efeito.gd")   # por load: referência estática compilaria o Player antes dos autoloads
+	var solo0: Vector3 = GuraVisual.chao(self, inicio, [jogador.get_rid()])
+	conferir(solo0 != Vector3.INF and absf(solo0.y - inicio.y) < 2.0, "raio vertical acha o solo sob o jogador (%s)" % str(solo0))
+	var horiz := Vector3(dir.x, 0.0, dir.z).normalized()          # `dir` agora é 3D (inclui a inclinação da câmera): os cenários usam a horizontal
+	var peito: Vector3 = jogador.global_position + Vector3.UP * 1.1
+	var cima := (horiz * 0.5 + Vector3.UP * 0.866).normalized()          # 60° para cima: fora do cone do Z se o alvo estiver na horizontal
+	for t: String in ["Z", "X"]:
+		var no_raio := criar_alvo(peito + cima * 8.0 - Vector3.UP * 0.9)
+		var na_horizontal := criar_alvo(peito + horiz * 8.0 - Vector3.UP * 0.9)
+		var e = classe_efeito.criar(jogador, g, t, true)
+		e.id_lancamento = 900
+		e.soltar(cima)
+		await quadros(60)
+		conferir(no_raio.hits > 0, t + " mirado 60° para cima acerta o alvo no ar (%d)" % no_raio.hits)
+		conferir(na_horizontal.hits == 0, t + " mirado para cima NÃO acerta quem está na horizontal (%d)" % na_horizontal.hits)
+		if is_instance_valid(e): e.queue_free()
+		no_raio.queue_free()
+		na_horizontal.queue_free()
+		await quadros(3)
+	# X mirado para baixo explode no chão em vez de atravessar o mundo; na horizontal (sem alvo) segue voando.
+	var baixo := (horiz * 0.7 + Vector3.DOWN * 0.7).normalized()
+	var ex = classe_efeito.criar(jogador, g, "X", true)
+	ex.id_lancamento = 901
+	ex.soltar(baixo)
+	var ey = classe_efeito.criar(jogador, g, "X", true)
+	ey.id_lancamento = 902
+	ey.soltar(horiz)
+	await quadros(30)
+	conferir(not is_instance_valid(ex) or ex.is_queued_for_deletion(), "X mirado para baixo explode ao bater no chão")
+	conferir(is_instance_valid(ey) and not ey.is_queued_for_deletion(), "X na horizontal sem alvo ainda voa (controle)")
+	if is_instance_valid(ey): ey.queue_free()
+	await quadros(3)
+	# V cola no solo: mesmo com o jogador no ar, o efeito ancora no chão sob ele.
+	jogador.global_position = inicio + Vector3.UP * 4.0
+	jogador.velocity = Vector3.ZERO
+	var ev = classe_efeito.criar(jogador, g, "V", true)
+	ev.id_lancamento = 903
+	ev.soltar(horiz)
+	await quadros(24)
+	var chao_v: Vector3 = GuraVisual.chao(self, jogador.global_position, [jogador.get_rid()], 3.0, 20.0)
+	conferir(chao_v != Vector3.INF and absf(ev.global_position.y - (chao_v.y + 0.05)) < 0.35, "V ancora no chão e não na altura do jogador (efeito y=%.2f, chão y=%.2f, jogador y=%.2f)" % [ev.global_position.y, chao_v.y, jogador.global_position.y])
+	if is_instance_valid(ev): ev.queue_free()
+	await quadros(3)
+	jogador.global_position = inicio
+	jogador.velocity = Vector3.ZERO
 	var script_gura = load("res://src/combat/gura/gura_gura.gd")   # por load: referência estática compilaria o Player antes dos autoloads
 	var cargas: Dictionary = script_gura.POSE_CARGA
 	var golpes: Dictionary = script_gura.POSE_GOLPE
