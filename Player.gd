@@ -5524,7 +5524,10 @@ func equip_fruit(fruit_id: String) -> void:
 	_fruit_cooldowns.clear()
 	current_fruit_id = fruit_id
 	
-	if fruit_id == "gura_gura":
+	# A Gura antiga da arena tinha corpo 2×; o remake da história segue o corpo
+	# normal da versão Unreal, como as demais frutas autorais.
+	var controlador_gura := ControladorFrutaMinePiece.de(self)
+	if fruit_id == "gura_gura" and not (controlador_gura is ControladorFrutaDoMod and is_instance_valid(controlador_gura.gura)):
 		scale = Vector3(2.0, 2.0, 2.0)
 	else:
 		scale = Vector3.ONE

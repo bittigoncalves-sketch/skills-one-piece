@@ -24,6 +24,7 @@ const KiraVfx = preload("res://src/combat/kira/kira_vfx.gd")
 var flor_de_buda: Node
 var zushi_fujitora: Node         # Jigoku Tabi (K) e Abare Himatsuri (L) da Zushi Zushi
 var ushi: Node                   # Ushi Ushi: 3 formas + Z/X/C autorais (src/combat/ushi)
+var gura: GuraGura               # Gura do Unreal no Modo História
 var kira_investida: Node
 var kira_pedras: Node
 var _kira_trilha: Node3D
@@ -69,6 +70,11 @@ func _ready() -> void:
 		zushi_fujitora.name = "ZushiFujitora"
 		zushi_fujitora.controlador = self
 		add_child(zushi_fujitora)
+	elif fruta_id == "gura_gura":
+		gura = GuraGura.new()
+		gura.name = "GuraGura"
+		gura.controlador = self
+		add_child(gura)
 	elif fruta_id == "ushi_ushi_giraffe":
 		ushi = UshiUshi.new()
 		ushi.name = "UshiUshi"
@@ -137,7 +143,28 @@ func tem_teclas_diretas() -> bool:
 	return true
 
 
+func usar_tecla(tecla: String, apertou: bool) -> void:
+	# A câmera do convidado é local: envia sua mira antes da tecla pelo mesmo canal confiável.
+	if fruta_id == "gura_gura" and not servidor() and tecla in ["Z", "X", "C", "V"]:
+		pedir_mira_gura(olhar())
+	_pedir("tecla_" + tecla.to_lower(), apertou)
+
+func pedir_mira_gura(direcao: Vector3) -> void:
+	if not servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_mira_gura_pedida.rpc_id(1, direcao)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _mira_gura_pedida(direcao: Vector3) -> void:
+	if not servidor() or not is_instance_valid(gura) or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority():
+		return
+	var plana := Vector3(direcao.x, 0.0, direcao.z)
+	if plana.is_finite() and plana.length_squared() > 0.0001:
+		gura.mira_cliente = plana.normalized()
+
+
 func mapa_de_teclas() -> Dictionary:
+	if is_instance_valid(gura):
+		return GuraRegras.NUMERO.duplicate()
 	if is_instance_valid(ushi):
 		var m := {}
 		for t: String in ["Z", "X", "C"]:
@@ -298,7 +325,31 @@ func _criar_pedra_kira(origem: Vector3, alvo: Vector3, tamanho: float, textura: 
 	get_tree().current_scene.add_child(pedra)
 
 
+## Eventos visuais da Gura: o servidor é a única fonte de dano e de quebra de blocos.
+func mostrar_gura(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_gura_remota.rpc(evento, dados)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _gura_remota(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(gura):
+		gura.aplicar_remoto(evento, dados)
+
+func mostrar_gura_mira(dir: Vector3) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_gura_mira_remota.rpc(dir)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _gura_mira_remota(dir: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(gura):
+		gura.aplicar_remoto("mira", {"dir": dir})
+
+
 func _executar(tipo: String, valor: bool) -> void:
+	if is_instance_valid(gura) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: gura.iniciar(tipo.substr(6).to_upper())
+		else: gura.soltar(tipo.substr(6).to_upper())
+		return
 	if is_instance_valid(kira_pedras) and (tipo == "tecla_x" or tipo == "tecla_c"):
 		if valor: kira_pedras.iniciar(tipo.substr(6).to_upper())
 		return
@@ -516,6 +567,7 @@ func cancelar() -> void:
 	if is_instance_valid(flor_de_buda): flor_de_buda.cancelar()
 	if is_instance_valid(zushi_fujitora): zushi_fujitora.cancelar()
 	if is_instance_valid(ushi): ushi.cancelar()
+	if is_instance_valid(gura): gura.cancelar()
 	if is_instance_valid(kira_investida): kira_investida.cancelar()
 	if is_instance_valid(kira_pedras): kira_pedras.cancelar()
 	terminar()
@@ -557,6 +609,7 @@ func _lentidao_do_mod() -> int:
 ## Lentidão X da técnica prende o corpo (−15 % de velocidade por nível; a partir do amplificador 6 não anda) — a conta
 ## do Minecraft, a mesma do controlador antigo. Só enquanto a técnica está em curso.
 func controla_movimento() -> bool:
+	if is_instance_valid(gura) and gura.paralisa(): return true
 	if is_instance_valid(kira_investida) and kira_investida.ativo: return true
 	if _kira_movimento_remoto > 0.0: return true
 	if is_instance_valid(flor_de_buda) and flor_de_buda.ativo: return true
@@ -566,6 +619,7 @@ func controla_movimento() -> bool:
 
 
 func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
+	if is_instance_valid(gura) and gura.paralisa(): return Vector3.ZERO
 	if is_instance_valid(kira_investida) and kira_investida.ativo: return kira_investida.velocidade(atual)
 	if _kira_movimento_remoto > 0.0: return Vector3(_kira_direcao_remota.x * KiraInvestida.VELOCIDADE, atual.y, _kira_direcao_remota.z * KiraInvestida.VELOCIDADE)
 	if is_instance_valid(flor_de_buda) and flor_de_buda.ativo: return Vector3(0, minf(atual.y, 0), 0)
@@ -576,6 +630,8 @@ func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
 
 
 func estado_das_tecnicas() -> Array:
+	if is_instance_valid(gura):
+		return gura.estados()
 	var saida := []
 	var teclas := {}
 	var mapa := mapa_de_teclas()
