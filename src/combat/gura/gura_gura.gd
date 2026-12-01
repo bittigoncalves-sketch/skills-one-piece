@@ -78,8 +78,8 @@ func _disparar() -> void:
 func _som_do_golpe(t: String, a: Node3D) -> void:
 	if not is_instance_valid(a):
 		return
-	GuraVisual.som(get_tree(), {"Z": "gura_hakua", "X": "gura_kaishin", "C": "gura_shingen", "V": "gura_shima"}[t], a.global_position)
-	GuraVisual.som(get_tree(), "gura_vidro", a.global_position, 1.0, -3.0)
+	GuraVisual.som(get_tree(), {"Z": "gura_hakua", "X": "gura_kaishin", "C": "gura_shingen", "V": "gura_shima"}[t], a.global_position, 1.0, -5.0)
+	GuraVisual.som(get_tree(), "gura_vidro", a.global_position, 1.0, -8.0)   # o estalo soma com o som do golpe: -5/-8 dB mantêm a mixagem abaixo de 1,0 (medido)
 
 func _physics_process(dt: float) -> void:
 	if not controlador.servidor() and is_instance_valid(ator()) and ator()._is_authority and is_instance_valid(remoto) and not remoto.ativo:

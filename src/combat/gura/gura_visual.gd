@@ -168,7 +168,7 @@ static func pedras(arvore: SceneTree, ponto: Vector3, cor: Color, quantidade := 
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	cacos(arvore, ponto + Vector3.UP * 0.5, 6)
-	som(arvore, "gura_vidro", ponto, randf_range(1.5, 2.1), -9.0)
+	som(arvore, "gura_vidro", ponto, randf_range(1.5, 2.1), -14.0)
 
 ## Detritos do chão sob `ponto` sem remover o bloco (impactos do X e do C): pedras da cor do terreno.
 static func pedras_do_chao(arvore: SceneTree, ponto: Vector3, quantidade := 10) -> void:
