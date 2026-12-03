@@ -370,8 +370,9 @@ teclas, segura PREPARO + 0,1 s). Janela 180, display :98.
 | V | 15 | 24,0 ms | 3,7 ms |
 
 No lavapipe o pico do 1º Z foi 646 ms (e 210–260 nos outros): compilação de shader na CPU, não custo do golpe.
-Na GPU real, ~24 ms em todos (≈ um quadro perdido no instante do golpe). Gatilho para revisitar: se o playtest sentir
-engasgo ao soltar, pré-aquecer os shaders da MokuForma/MokuVeu ao equipar a fruta.
+Na GPU real, ~24 ms em todos — **mas o quadro PARADO já tem pico de 24,3 ms nesse ambiente** (`OCIOSO|moku`, agora com pico):
+o Z fica em 26,5 ms, ou seja ~2 ms do golpe. Repetir o golpe no mesmo processo dá o mesmo pico (não é 1º uso, então
+pré-aquecer shader não ajudaria). Sem tela o pico de script dos quatro é 1,7–2,0 ms. Conclusão: a Moku não engasga.
 `gasto=0` na tabela da ferramenta: a Moku cobra ao SOLTAR, depois do quadro 2 que a ferramenta lê (os custos estão em `MokuRegras.CUSTO`).
 
 ## Próximos ciclos (gatilho: cada um só fecha com medição antes/depois e teste)

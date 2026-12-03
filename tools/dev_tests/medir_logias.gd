@@ -80,11 +80,13 @@ func a_postos(c, goro) -> void:
 func medir_ocioso(nome: String) -> void:
 	var sp := 0.0
 	var sf := 0.0
+	var pico := 0.0
 	for i in 90:
 		await physics_frame
+		pico = maxf(pico, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		sp += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		sf += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
-	print("OCIOSO|%s|script_ms=%.3f|fisica_ms=%.3f|nos=%d" % [nome, sp / 90.0 - base_proc, sf / 90.0 - base_fis, get_node_count()])
+	print("OCIOSO|%s|script_ms=%.3f|fisica_ms=%.3f|nos=%d|pico_script_ms=%.3f" % [nome, sp / 90.0 - base_proc, sf / 90.0 - base_fis, get_node_count(), pico])
 
 func _novo_estatico(nome: String) -> Node3D:
 	var d := AlvoEstatico.new()
@@ -299,13 +301,16 @@ func rodar() -> void:
 				await medir("goro", int(t[0]), str(t[1]), func() -> void: goro.usar(true), func() -> void: goro.usar(false), float(t[2]))
 	# ---- Moku nova (MokuMoku no controlador das frutas): segura além do PREPARO e solta, como o jogador
 	if quer.call("moku"):
-		for t: String in ["Z", "X", "C", "V"]:
+		var ordem: Array = ["Z", "X", "C", "V"] if OS.get_environment("SOP_REPETIR") == "" else OS.get_environment("SOP_REPETIR").split(",")   # SOP_REPETIR=Z,Z: 1º uso x repetição
+		for t: String in ordem:
 			if OS.get_environment("SOP_TECNICAS") != "" and not (","+OS.get_environment("SOP_TECNICAS")+",").contains(","+t+","):
 				continue
 			equipar("")
 			await quadros(10)
 			equipar("moku_moku")
 			await quadros(150)
+			if t == ordem[0]:
+				await medir_ocioso("moku")         # referência: o pico do quadro SEM golpe, no mesmo modo (com/sem tela)
 			var ctl = p.get_node_or_null("FrutaMinePiece")
 			if ctl == null or ctl.get("moku") == null:
 				print("MED|moku|%s|sem MokuMoku" % t)
