@@ -104,7 +104,8 @@ func _play_state(new_state: AnimState, anim_name: String) -> void:
 	elif animation_player:
 		# Mantém o modelo em uma pose válida caso algum personagem ainda não
 		# tenha uma animação específica para este estado.
-		animation_player.play("idle")
+		if animation_player.has_animation("idle"):
+			animation_player.play("idle")
 
 func _on_animation_finished(anim_name: String) -> void:
 	if anim_name not in ["idle", "run", "jump", "climb"]:

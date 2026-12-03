@@ -1,3 +1,5 @@
+> **APOSENTADO em 28/11/2026 (pedido do dono).** O rig `base_v2` (GLBs do Blender) foi apagado; o corpo "base" agora é o corpo estilo Minecraft de `src/player/corpo_historia.gd` (mesmo contrato de nomes de papel). Este documento é histórico. Recuperável pelo git (`assets/models/base_v2/`).
+
 # Personagem base V2
 
 Redesenho baseado em `art_src/references/personagem_base_2026-09-08.png`, fornecida pelo dono em 08/09/2026. Mantém o corpo cinza, cabeça cúbica em camadas, rosto liso, tronco segmentado e juntas aparentes. Mãos e pontas dos pés ganharam segmentos individuais para animação.
