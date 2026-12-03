@@ -114,4 +114,15 @@ func rodar() -> void:
 		if Input.is_key_pressed(KEY_F9) and not get_meta("f9", false):
 			repor_bonecos()
 		set_meta("f9", Input.is_key_pressed(KEY_F9)))
+	if OS.get_environment("SOP_CICLAR") != "":           # verificação automática do F10 (sem teclado): cicla e confere o controlador
+		for k in FRUTAS.size():
+			fruta_i = k
+			equipar()
+			await quadros(30)
+			var ctl = jogador.get_node_or_null("FrutaMinePiece")
+			if ctl == null:
+				ctl = jogador.get_node_or_null("FrutaDoMod")
+			print("[jogar] CICLO %s fruta_id=%s ctl=%s can_use_fruit=%s" % [FRUTAS[k], str(jogador.current_fruit_id), str(ctl != null or load("res://src/combat/goro_mine_piece/goro_goro_mine_piece.gd").de(jogador) != null), str(jogador.capacidades.can_use_fruit)])
+		quit(0)
+		return
 	print("[jogar] pronto: Z/X/C/V segurar e soltar · F10 troca Moku → Goro → Pika · F = Corpo de Fumaça · F9 repõe bonecos")
