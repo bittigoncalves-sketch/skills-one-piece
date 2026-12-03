@@ -1,6 +1,6 @@
 extends SceneTree
 ## Sessão JOGÁVEL para o dono ver a Moku nova e a Goro V (02/12/2026). Save temporário, energia infinita, bonecos.
-## F10 troca Moku <-> Goro; F9 repõe os bonecos (o F é o Corpo de Fumaça da Moku).
+## F10 cicla Moku → Goro → Pika; F9 repõe os bonecos (o F é o Corpo de Fumaça da Moku).
 ## godot --path . -s tools/dev_tests/jogar_moku_goro.gd  (abre janela: só quando o dono pede)
 var jogador
 var falhas := 0
@@ -62,7 +62,8 @@ func criar_alvo(p: Vector3) -> Alvo:
 
 var modo
 var prog
-var na_goro := false
+const FRUTAS := ["moku_moku", "goro_goro_mine_piece", "pika_pika_mine_piece"]   # F10 cicla as três logias refeitas
+var fruta_i := 0
 var bonecos: Array = []
 
 func repor_bonecos() -> void:
@@ -77,11 +78,11 @@ func repor_bonecos() -> void:
 		bonecos.append(criar_alvo(jogador.global_position + frente * (6.0 + 3.0 * k) + lado * (2.0 * (k - 2))))
 
 func equipar() -> void:
-	var id := "goro_goro_mine_piece" if na_goro else "moku_moku"
+	var id: String = FRUTAS[fruta_i]
 	prog.fruta = id
 	prog.fruta_ativa = true
 	prog.skills["fruta"] = maxi(1, int(prog.skills.get("fruta", 0)))
-	prog.item_ativo = prog.NENHUM_ITEM
+	prog.item_ativo = "fruta"          # NENHUM_ITEM desligava can_use_fruit no 1º recálculo da progressão (achado no ciclo 25)
 	modo.equipar_fruta(jogador, id)
 	print("[jogar] equipada: ", id)
 
@@ -107,10 +108,10 @@ func rodar() -> void:
 		jogador.capacidades.can_use_fruit = true
 		jogador.energy = jogador.max_energy
 		if Input.is_key_pressed(KEY_F10) and not get_meta("f10", false):
-			na_goro = not na_goro
+			fruta_i = (fruta_i + 1) % FRUTAS.size()
 			equipar()
 		set_meta("f10", Input.is_key_pressed(KEY_F10))
 		if Input.is_key_pressed(KEY_F9) and not get_meta("f9", false):
 			repor_bonecos()
 		set_meta("f9", Input.is_key_pressed(KEY_F9)))
-	print("[jogar] pronto: Z/X/C/V segurar e soltar · F10 troca Moku/Goro · F = Corpo de Fumaça · F9 repõe bonecos")
+	print("[jogar] pronto: Z/X/C/V segurar e soltar · F10 troca Moku → Goro → Pika · F = Corpo de Fumaça · F9 repõe bonecos")
