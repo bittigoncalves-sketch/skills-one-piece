@@ -282,7 +282,10 @@ func _explodir_laser(do_pe: bool, parede: bool, dano: float, k6: float) -> void:
 	# (sem cegueira mecânica: isso não é do mod). Mais forte quanto mais perto; nada a mais de 25 m.
 	var cena_fx: Node = c.get_tree().root.get_node_or_null("ScreenFX")
 	if cena_fx != null and cena_fx.has_method("flash"):
-		var d: float = (c.ator.global_position as Vector3).distance_to(_ponto)
+		# Distância da CÂMERA deste peer (02/12): antes era a de quem lançou, então o convidado longe da explosão também ofuscava.
+		var cam: Camera3D = c.get_tree().root.get_camera_3d()
+		var de: Vector3 = cam.global_position if cam != null else (c.ator.global_position as Vector3)
+		var d: float = de.distance_to(_ponto)
 		cena_fx.flash(Color(1.0, 0.97, 0.8), clampf(1.0 - d / 25.0, 0.0, 0.85))
 
 

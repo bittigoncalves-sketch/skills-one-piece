@@ -312,6 +312,7 @@ Teste oficial (`test_pika_mine_piece`, 1 alvo), dano / custo:
 
 Ajuste: `Balance.MINE_PIECE_PIKA.chute` 17 → **6** (10 deu 177 = 0,89). Pelos dois pontos, ~115 do dano do Yata não depende
 do valor do chute (regras que valem para todo acerto, como o eco da marca Ofuscar); o teste agora lê o valor da tabela.
+Clarão do Amano-Iwato: a distância agora é a da câmera de cada peer (antes, a de quem lançou: o convidado longe também ofuscava).
 Nota: o mod chama a técnica 24 (Yata) de "Yasakani Sacred Jewel" igual à 29 (`textos_do_mod.json`); mantido por fidelidade.
 
 ## Ciclo 22 — Goro: a tempestade do V carrega a Sobrecarga (condução) (02/12/2026)
