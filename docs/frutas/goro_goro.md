@@ -332,3 +332,6 @@ Coberto por `tools/dev_tests/test_charge_up.gd` (9 checagens).
 
 Histórico completo da repaginação: [`../PEDIDO_2026-08-12.md`](../PEDIDO_2026-08-12.md),
 tarefa 5.
+
+## Raigo (02/12/2026, decisão do dono)
+O V (tempestade em área) abre o Raigo na tecla B por 20 s (`JANELA_RAIGO`), com aura elétrica no corpo. Combo: V prende a área, Raigo fecha.

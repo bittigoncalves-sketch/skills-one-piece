@@ -46,6 +46,24 @@ func rodar() -> void:
 	for i in 20:
 		await physics_frame
 	goro.fx_clarao(base + Vector3(0, 1, 3), 1.5)
-	await create_timer(5.0).timeout
+	if OS.get_environment("SOP_RAIGO") != "":
+		# 02/12/2026: o V do CONVIDADO (executado no servidor) abre a janela do Raigo; o B dele lança o meteoro.
+		pc.max_energy = 4000.0
+		pc.energy = 4000.0
+		goro.recargas.clear()
+		goro.usar_tecla("V", true)
+		await physics_frame
+		goro.usar_tecla("V", false)
+		for i in 30:
+			await physics_frame
+		ok(goro.mamaragan > 15.0 and 29 in goro.numeros_validos(), "HOST: o V do convidado abriu a janela do Raigo (%.1f s)" % goro.mamaragan)
+		pc.energy = 4000.0
+		goro.recargas.clear()
+		goro.usar_tecla("B", true)
+		await physics_frame
+		goro.usar_tecla("B", false)
+		await physics_frame
+		ok(goro.sessao_de(29) != null or float(goro.recargas.get(29, 0.0)) > 0.0, "HOST: o B do convidado lançou o Raigo no servidor")
+	await create_timer(35.0 if OS.get_environment("SOP_RAIGO") != "" else 5.0).timeout   # o convidado observa ~30 s
 	print("net_goro_fx_host_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)

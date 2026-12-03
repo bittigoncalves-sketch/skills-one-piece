@@ -22,12 +22,29 @@ func rodar() -> void:
 	for no in current_scene.get_children():
 		conhecidos[no.get_instance_id()] = true
 	var novos := {}
+	var janela_max := 0.0
+	var aviso := ""
+	var G = load("res://src/combat/goro_mine_piece/goro_goro_mine_piece.gd")
+	var eu = current_scene.get_node_or_null("Players/%d" % root.multiplayer.get_unique_id())
 	for i in 1800:
+		if current_scene == null or not current_scene.is_in_group("modo_historia_convidado"):
+			break
 		await physics_frame
+		if not is_instance_valid(eu) and current_scene != null:
+			eu = current_scene.get_node_or_null("Players/%d" % root.multiplayer.get_unique_id())
+		var g = G.de(eu) if is_instance_valid(eu) else null
+		if g != null and g.mamaragan > janela_max:
+			janela_max = g.mamaragan
+			aviso = g.avisos()
+		if current_scene == null:
+			break
 		for no in current_scene.get_children():
 			if not conhecidos.has(no.get_instance_id()):
 				novos[no.get_instance_id()] = String(no.get_class())
 	print("CONVIDADO: nós de efeito novos = %d  %s" % [novos.size(), str(novos.values().slice(0, 12))])
+	if OS.get_environment("SOP_RAIGO") != "":
+		print("CONVIDADO: janela do Raigo vista = %.1f s, HUD '%s'" % [janela_max, aviso])
+		ok(janela_max > 15.0 and aviso.contains("Raigo"), "CONVIDADO: a MINHA HUD mostra o Raigo liberado depois do meu V")
 	ok(novos.size() >= 3, "CONVIDADO: os efeitos base da Goro chegaram pela rede (>= 3 nós novos)")
 	print("net_goro_fx_client_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)

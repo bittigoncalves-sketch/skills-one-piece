@@ -345,6 +345,18 @@ desce 0,00 m e desliza 6,7 m); rede C com 2 processos OK (dano real 288 no servi
 Goro draw extra (lavapipe, janela 120): Vari 92 / El Thor 94 (ciclo 14: 105 / 87). Sango, Mamaragan e Raigo a ferramenta não
 dispara isolados (gasto 0) — limite de `medir_logias.gd`, não da técnica (o `test_goro_mine_piece` os cobre, 64/0).
 
+## Ciclo 25 — Raigo de volta: o V abre a janela (02/12/2026, decisão do dono)
+Achado: desde o V em área (ciclo 18) o buff `mamaragan` nunca era ligado, e o Raigo (29) só aparece com ele — inalcançável
+no jogo (o teste o forçava). Decisão do dono: o V abre o Raigo na tecla B por `JANELA_RAIGO` = 20 s, com aura elétrica; os
+raios aleatórios da tempestade canalizada antiga (`tecnicas.tempestade()` no tick) saíram. O convidado recebe a janela junto
+com `_tempestade_remota` (HUD "Raigo liberado N s"); o servidor valida. Raigo: 925 de dano por 1500 = 0,62/energia.
+Rede (2 processos, `SOP_RAIGO=1` nas sondas `net_goro_fx_*`): o V do convidado abre a janela no servidor (19,5 s), o B lança o Raigo,
+e a HUD do convidado mostra "Raigo liberado 20 s". Sem a variável, as sondas seguem como antes (efeitos base).
+Ferramenta: `medir_logias.gd` marcava `item_ativo = NENHUM_ITEM` → `can_use_fruit` falso no primeiro recálculo — era por isso
+que Sango/Mamaragan/Raigo mediam "gasto 0"; agora `item_ativo = "fruta"`.
+Desenho (lavapipe, janela 180): Sango 118 draw / 3422 tri (dano 304); Mamaragan (V em área) 9 draw / 40604 tri —
+barato em chamadas, os triângulos são a cúpula/raios da tempestade (dano 0 na medição: a tempestade cai no ponto mirado, longe do alvo). Testes: Goro 65/0, V 12/12, controlador 31/31.
+
 ## Próximos ciclos (gatilho: cada um só fecha com medição antes/depois e teste)
 1. Ajuste por técnica de Launcher, White Out, Amano-Iwato, Aceleração (hoje 0,23–0,28) — ou dar-lhes efeito de controle que justifique o custo.
 2. ~~Pika Yasakani (29): reduzir nós e dar dano real~~ (ciclo 16). Goro Raigo: janela de 20 s na medição e custo/benefício (1500 de energia).

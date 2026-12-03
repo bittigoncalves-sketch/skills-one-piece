@@ -110,7 +110,7 @@ func equipar(id: String) -> void:
 		prog.fruta = id
 		prog.fruta_ativa = true
 		prog.skills["fruta"] = 1
-		prog.item_ativo = prog.NENHUM_ITEM
+		prog.item_ativo = "fruta"          # NENHUM_ITEM deixava item_em_uso() = "" → can_use_fruit falso no 1º recálculo (Mamaragan media 0)
 	var t0 := Time.get_ticks_usec()
 	modo.equipar_fruta(p, id)
 	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
@@ -295,6 +295,7 @@ func rodar() -> void:
 					await quadros(60)
 					await a_postos(null, goro)
 				goro.selecao = int(t[0])
+				print("DEBUG goro %d: ativa=%s livre=%s sessao=%s recarga=%s validos=%s energia=%.0f/%.0f custo=%.0f tempestade=%s" % [int(t[0]), str(goro.fruta_ativa()), str(p.corpo_livre_para_golpe()), str(goro.sessao_de(int(t[0]))), str(goro.recargas.get(int(t[0]), 0.0)), str(goro.numeros_validos()), float(p.energy), float(p.max_energy), goro.energia_de(int(t[0])), str(goro.get("tempestade"))])
 				await medir("goro", int(t[0]), str(t[1]), func() -> void: goro.usar(true), func() -> void: goro.usar(false), float(t[2]))
 	print("MEDICAO_FIM %d técnicas" % linhas.size())
 	modo.set("mapa_forcado", "")

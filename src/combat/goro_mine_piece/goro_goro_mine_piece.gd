@@ -52,6 +52,9 @@ const CICLO := [
 const ENERGIA_POR_CUSTO := 1.0
 ## MamaraganProcedure: MobEffectInstance(MAMARAGAN, 1200 ticks).
 const DURACAO_MAMARAGAN := 1200 * B.TICK
+## 02/12/2026 (decisão do dono): o V em área abre o Raigo (B) por esta janela — a lógica do mod (o Raigo vem da tempestade)
+## sem a tempestade canalizada de 60 s. `mamaragan` agora é só o relógio dessa janela (servidor no tick, convidado no quadro).
+const JANELA_RAIGO := 20.0
 ## PlayerTickEvent2: o toque duplo é lido a cada 2 ticks com janela 3.
 const JANELA_TOQUE_DUPLO := 3.0
 
@@ -285,6 +288,7 @@ func _lancar_tempestade() -> void:
 	var solo := GuraVisual.chao(get_tree(), p, [ator.get_rid()], 6.0, 20.0)
 	var centro := solo if solo != Vector3.INF else p
 	tempestade = GoroTempestade.criar(ator, self, centro, true)
+	mamaragan = JANELA_RAIGO                # o V abre o Raigo (B) por 20 s
 	pose("right_arm_up")                # braço ao alto: chama a tempestade (pose do mod)
 	fx_som(pe(), "sons/goro_carga", -6.0)
 	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
@@ -296,6 +300,7 @@ func _tempestade_remota(centro: Vector3) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or servidor() or not is_instance_valid(ator):
 		return
 	tempestade = GoroTempestade.criar(ator, self, centro, false)
+	mamaragan = JANELA_RAIGO                # o convidado também vê o B e o aviso na HUD (o servidor é quem valida)
 
 
 ## Servidor: cada raio que cai é desenhado também nos convidados (no MESMO ponto em que feriu).
@@ -354,6 +359,8 @@ func _physics_process(delta: float) -> void:
 			_acumulado -= B.TICK
 			_tick()
 	_aplicar_pose(delta)
+	if not servidor() and mamaragan > 0.0:
+		mamaragan = maxf(mamaragan - delta, 0.0)
 	if _invisivel_ate > 0.0 and Time.get_ticks_msec() / 1000.0 >= _invisivel_ate:
 		_invisivel_ate = 0.0
 		ator.set_meta(META_INVISIVEL, false)
@@ -385,8 +392,7 @@ func _tick() -> void:
 	if mamaragan > 0.0:
 		mamaragan = maxf(mamaragan - B.TICK, 0.0) if vivo else 0.0
 		if mamaragan > 0.0:
-			tecnicas.tempestade()
-			_aura_eletrica(2)
+			_aura_eletrica(2)              # a janela do Raigo: o corpo fica carregado (os raios aleatórios da canalizada antiga saíram)
 		elif selecao == 29:
 			selecao = 25
 	_observar_elemental(vivo)
@@ -732,7 +738,7 @@ func estado_das_tecnicas() -> Array[Dictionary]:
 func avisos() -> String:
 	var partes: Array[String] = []
 	if mamaragan > 0.0:
-		partes.append("Mamaragan %d s" % ceili(mamaragan))
+		partes.append("Raigo liberado %d s" % ceili(mamaragan))
 	if elemental.ativa:
 		partes.append("corpo de raio · técnica desfaz")
 	return "  ·  ".join(partes)
