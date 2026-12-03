@@ -215,7 +215,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_process_corpo(delta: float) -> void:
-	if (get_parent().get_meta("giro_espada_ativo", false) or get_parent().get_meta("magu_cao_ativo", false) \
+	if (get_parent().get_meta("giro_espada_ativo", false) \
 			or get_parent().get_meta("machado_arremesso_ativo", false) or get_parent().has_meta("combate_mine_piece")):
 		return # a técnica assume a pose e o contato enquanto gira
 	# Corpo lento (skill do Builder, 06/10/2026): o golpe inteiro anda no tempo dele.
@@ -718,7 +718,7 @@ func _varrer() -> void:
 
 
 func _contato(alvo: Node3D, posicao: Vector3, viagem: Vector3) -> void:
-	if (alvo.get_meta("giro_espada_ativo", false) or alvo.get_meta("magu_cao_ativo", false)):
+	if (alvo.get_meta("giro_espada_ativo", false)):
 		return # imunidade também recusa reação/hitstop antes do funil de dano
 	var golpe := golpe_atual
 	var id := id_acao

@@ -1,3 +1,5 @@
+> **HISTÓRICO (27/11/2026):** a Hie do Builder (`Z_ice`) e as demais Hie antigas foram removidas; a Hie atual está em [`HIE_HIE_NOVA_PLANO.md`](HIE_HIE_NOVA_PLANO.md) e [`frutas/hie_hie.md`](frutas/hie_hie.md).
+
 # Hie Hie no Mi refeita no Skills Builder — plano (07/10/2026)
 
 Pedido do dono: "preparar redesenvolvimento da fruta do gelo que existe atualmente, hie

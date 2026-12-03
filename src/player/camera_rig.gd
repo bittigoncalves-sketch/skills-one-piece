@@ -86,6 +86,17 @@ var _primeira_pessoa := false
 var _de_frente := false
 
 var _shake: float = 0.0       # tremor de tela que decai
+## Tremor de IMPACTO (02/12/2026, pedido do dono: "tremida em alta qualidade quando os ataques atingem o solo ou um alvo").
+## Diferente do `_shake` (sorteio por quadro = vibração): trauma ao quadrado (golpe fraco quase não mexe, forte sacode),
+## ruído CONTÍNUO de senos (a câmera ondula em vez de tremelicar) e um COICE elástico na direção oposta ao impacto.
+var _trauma := 0.0
+var _trauma_t := 0.0
+var _coice := Vector2.ZERO
+var _coice_vel := Vector2.ZERO
+const IMPACTO_MAX := 0.32          # m de deslocamento com trauma 1 (h/v_offset não mexem na mira)
+const IMPACTO_DECAI := 1.6         # trauma por segundo
+const COICE_MOLA := 260.0
+const COICE_AMORTECE := 22.0
 var _fov_punch: float = 0.0   # zoom-in momentâneo ao atacar (decai)
 var _bob_t: float = 0.0       # fase do balanço ao andar/correr
 var _no_chao_antes := true    # p/ detectar o instante do pouso
@@ -141,6 +152,17 @@ func esta_montado() -> bool:
 # nenhum deles precisa saber como o tremor decai.
 func pedir_shake(quantidade: float) -> void:
 	_shake = clampf(maxf(_shake, quantidade), 0.0, 1.0)
+
+## Impacto de golpe: `forca` 0..1 (já com a distância), `direcao` = para onde a tela é empurrada (espaço da tela).
+## Golpes seguidos somam (com teto): uma rajada de acertos fica mais intensa que um acerto só, sem passar do máximo.
+func pedir_impacto(forca: float, direcao := Vector2.ZERO) -> void:
+	forca = clampf(forca, 0.0, 1.0)
+	_trauma = clampf(maxf(_trauma, forca) + forca * 0.25, 0.0, 1.0)
+	if direcao.length_squared() > 0.0001:
+		_coice_vel += direcao.normalized() * forca * 2.2
+
+func trauma() -> float:
+	return _trauma
 
 # Soco de FOV (zoom rápido no impacto). Era escrito direto por três domínios —
 # ver o cabeçalho.
@@ -303,6 +325,17 @@ func atualizar(delta: float, velocidade: Vector3, vel_ref: float, no_chao: bool,
 		_shake = maxf(_shake - delta * 3.5, 0.0)
 	var sx := randf_range(-sh, sh)
 	var sy := randf_range(-sh, sh)
+	if _trauma > 0.0 or _coice_vel.length_squared() > 0.0001 or _coice.length_squared() > 0.0001:
+		_trauma = maxf(_trauma - delta * IMPACTO_DECAI, 0.0)
+		_trauma_t += delta * 22.0
+		var k := _trauma * _trauma * IMPACTO_MAX
+		var t := _trauma_t
+		sx += k * (sin(t * 1.0) * 0.55 + sin(t * 2.37 + 1.3) * 0.3 + sin(t * 4.11 + 0.4) * 0.15)
+		sy += k * (sin(t * 1.21 + 2.1) * 0.55 + sin(t * 2.71 + 0.7) * 0.3 + sin(t * 3.93 + 2.9) * 0.15)
+		_coice_vel += (-_coice * COICE_MOLA - _coice_vel * COICE_AMORTECE) * delta
+		_coice += _coice_vel * delta
+		sx += _coice.x
+		sy += _coice.y
 	var andando := spd > 0.05 and no_chao
 	_bob_t += delta * (4.0 + spd * 9.0)
 	var amp := (spd * 0.024) if andando else 0.0

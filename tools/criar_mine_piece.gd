@@ -21,7 +21,6 @@ extends SceneTree
 const Dados := preload("res://src/skills_builder/dados_skill.gd")
 const FRUTAS := {
 	"pika": {"nome": "Pika Pika no Mi (Mine Piece)", "cor": "#ffd23f"},
-	"hie": {"nome": "Hie Hie no Mi (Mine Piece)", "cor": "#9fe8ff"},
 	"moku": {"nome": "Moku Moku no Mi (Mine Piece)", "cor": "#dcdde1"},
 	"nikyu": {"nome": "Nikyu Nikyu no Mi (Mine Piece)", "cor": "#ff8fb8"},
 }
@@ -52,7 +51,6 @@ func _ir() -> void:
 		ids[chave] = fid
 	var skills := [
 		_pika_laser_pesado(ids.pika), _pika_velocidade_e_poder(ids.pika), _pika_chute_de_luz(ids.pika),
-		_hie_bola_de_gelo(ids.hie), _hie_bico_de_faisao(ids.hie), _hie_campo_de_estacas(ids.hie),
 		_moku_cipo_branco(ids.moku),
 		_nikyu_tapa_de_pata(ids.nikyu), _nikyu_soco_do_urso(ids.nikyu), _nikyu_choque_do_urso(ids.nikyu),
 	]
@@ -201,80 +199,6 @@ func _pika_chute_de_luz(fid: String) -> Dictionary:
 		_ev("vfx", "explosao", 0.32, 0.4, {"estilo": "Explosão", "escala": 1.4}),
 		_som("som_chute", 0.32, "Luz: impacto", 1.1, -4.0),
 		_tremor("tremor", 0.32, 0.2, 0.14),
-	]
-	return s
-
-
-# ================================================================ HIE HIE (Mine Piece)
-
-## Z — Ice Ball do mod: rajadas de bolas de gelo que congelam.
-func _hie_bola_de_gelo(fid: String) -> Dictionary:
-	var s := _base(fid, "mp_hie_bola_de_gelo", "Chuva de Bolas de Gelo",
-		"Junta as mãos e solta três rajadas de bolas de gelo em leque; cada uma estoura e congela quem acerta por 0,7 s.",
-		"Z", "#9fe8ff", "#e8fbff")
-	s.configuracoes.merge({"duracao": 1.05, "recarga": 7.0, "custo": 14.0, "alcance": 30.0}, true)
-	s.dano.merge({"valor": 22.0, "tipo": "Gelo", "empurrao": 1.0, "atordoamento": 0.1, "congelar": 0.7}, true)
-	s.projeteis.merge({"visual": "Bolha", "raio": 0.35, "velocidade": 30.0, "vida": 1.0, "quantidade": 5,
-		"abertura": 28.0, "gravidade": 0.0, "rastro": "Gelo", "sai_de": "Entre as mãos", "explosao": 1.2,
-		"som_explosao": "Gelo: rajada", "imunidade_gelo": false}, true)
-	s.poses = [_pose("pose_1", "Recolher", OSSOS_RECOLHER), _pose("pose_2", "Empurrar", OSSOS_EMPURRAR)]
-	s.eventos = [
-		_pose_ev("recolher", 0.0, 0.25, "pose_1", 0.1),
-		_ev("vfx", "frio", 0.0, 0.3, {"estilo": "Vento", "escala": 0.8}),
-		_pose_ev("empurrar", 0.25, 0.75, "pose_2", 0.06),
-	]
-	for i in 3:
-		var t := 0.3 + 0.2 * i
-		s.eventos.append(_ev("projetil", "rajada_%d" % i, t, 0.05, {}))
-		s.eventos.append(_som("som_%d" % i, t, "Gelo: disparo", 1.0 + 0.1 * i, -7.0))
-		s.eventos.append(_tremor("tremor_%d" % i, t, 0.1, 0.06))
-	return s
-
-
-## X — Pheasant Beak do mod: um bico de gelo enorme empurrado à frente.
-func _hie_bico_de_faisao(fid: String) -> Dictionary:
-	var s := _base(fid, "mp_hie_bico_de_faisao", "Bico de Faisão",
-		"Segure para o gelo crescer entre as mãos (até 1,2 s); solte e um bico de gelo enorme avança, atravessando e congelando quem tocar.",
-		"X", "#9fe8ff", "#e8fbff")
-	_carregar(s, 1.2, 0.4)
-	s.configuracoes.merge({"duracao": 1.2, "recarga": 9.0, "custo": 16.0, "alcance": 26.0}, true)
-	s.dano.merge({"valor": 120.0, "tipo": "Gelo", "empurrao": 8.0, "atordoamento": 0.3, "congelar": 0.7}, true)
-	s.projeteis.merge({"visual": "Estaca de gelo", "raio": 1.5, "raio_de_acerto": 1.0, "velocidade": 20.0, "vida": 1.3,
-		"quantidade": 1, "abertura": 0.0, "gravidade": 0.0, "rastro": "Gelo", "sai_de": "Entre as mãos",
-		"perfurar": true, "imunidade_gelo": true}, true)
-	s.poses = [_pose("pose_1", "Recolher", OSSOS_RECOLHER), _pose("pose_2", "Empurrar", OSSOS_EMPURRAR)]
-	s.eventos = [
-		_pose_ev("recolher", 0.0, 0.4, "pose_1", 0.15),
-		_ev("vfx", "gelo_cresce", 0.0, 0.45, {"estilo": "Carga", "ancora": "Osso do jogador", "osso": "Mão direita", "escala": 1.4}),
-		_som("som_carga", 0.0, "Gelo: rajada", 0.6, -10.0),
-		_pose_ev("empurrar", 0.4, 0.6, "pose_2", 0.05),
-		_ev("projetil", "bico", 0.45, 0.05, {}),
-		_som("som_bico", 0.45, "Gelo: disparo", 0.6, -3.0),
-		_tremor("tremor", 0.45, 0.25, 0.18),
-	]
-	return s
-
-
-## C — Ice Spikes do mod: o chão racha em volta do ponto mirado e chovem estacas.
-func _hie_campo_de_estacas(fid: String) -> Dictionary:
-	var s := _base(fid, "mp_hie_campo_de_estacas", "Campo de Estacas",
-		"Bate as mãos no chão: o solo racha no ponto mirado e uma chuva de estacas de gelo cai num círculo de 6 m em volta dele, congelando.",
-		"C", "#9fe8ff", "#e8fbff")
-	s.configuracoes.merge({"duracao": 1.5, "recarga": 12.0, "custo": 22.0, "alcance": 28.0}, true)
-	s.dano.merge({"valor": 30.0, "tipo": "Gelo", "empurrao": 1.5, "atordoamento": 0.15, "congelar": 0.7}, true)
-	s.projeteis.merge({"visual": "Estaca de gelo", "raio": 0.4, "velocidade": 26.0, "vida": 2.0, "quantidade": 8,
-		"abertura": 0.0, "gravidade": 20.0, "rastro": "Gelo", "direcao_disparo": "Chuva", "area_chuva": 6.0,
-		"explosao": 1.0, "som_explosao": "Gelo: rajada", "imunidade_gelo": false}, true)
-	s.poses = [_pose("pose_1", "Erguer", OSSOS_ERGUER), _pose("pose_2", "Bater no chão", OSSOS_BATER_NO_CHAO)]
-	s.eventos = [
-		_pose_ev("erguer", 0.0, 0.3, "pose_1", 0.12),
-		_pose_ev("bater", 0.3, 0.9, "pose_2", 0.06),
-		_ev("vfx", "rachadura", 0.32, 1.0, {"estilo": "Rachadura", "ancora": "Ponto mirado", "escala": 4.0}),
-		_som("som_bater", 0.3, "Impacto", 0.6, -5.0),
-		_tremor("tremor", 0.3, 0.3, 0.2),
-		_ev("projetil", "estacas_1", 0.4, 0.05, {}),
-		_ev("projetil", "estacas_2", 0.65, 0.05, {}),
-		_som("som_estacas", 0.4, "Gelo: disparo", 0.7, -6.0),
 	]
 	return s
 

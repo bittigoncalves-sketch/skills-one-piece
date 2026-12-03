@@ -121,6 +121,7 @@ func _tick() -> void:
 		_visual.visible = false   # modo 2, textura "clear"
 		c.fx_marca(global_position, B.m(10.0 * r) * 0.5)
 		c.fx_som(global_position, "sons/goro_raigo_impacto", 6.0)
+		c.fx_tremor(global_position, 1.0)                              # o Raigo: o maior impacto do kit
 	if cnt4 <= maxf(r, 1.0):
 		c.fx_clarao(global_position, B.m(2.0 * r) * 4.0, 0.3)
 	if fmod(cnt4, 5.0) == 1.0:

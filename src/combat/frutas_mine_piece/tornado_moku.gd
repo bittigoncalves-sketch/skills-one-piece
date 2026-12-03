@@ -128,7 +128,7 @@ func _passo() -> void:
 	var a := B.Ataque.new(float(Balance.MINE_PIECE_MOKU.tornado) * k6, 1.0 + lado_b(), 0.5, false)
 	a.empurrao_extra = Vector3(0.0, k6, 0.0)
 	B.ataque_em_area(c.ator, global_position, centro_do_corpo(), a, c.tick, c.imunidade,
-		PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+		PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 	# Nuvem girando em volta (4 × altura partículas por tick no mod).
 	VfxFrutaMinePiece.particulas(self, PASTA + "particle_big_smoke.png", 12, centro_do_corpo(),
 		int(4.0 * lado_b()), Vector3(B.m(lado_b() * 0.5), B.m(lado_b() * 0.5), B.m(lado_b() * 0.5)), 1.0, 0.6, 0.9, 24)

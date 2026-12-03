@@ -136,6 +136,28 @@ func _golpe_visual(centro: Vector3, frente: Vector3, forca: float, origem: Vecto
 	if lado != 0.0:
 		Visual.fantasma(self, origem, frente, lado, 3.1)
 
+## Visual das mecânicas únicas das logias (descarga do Goro, fumaça do Moku, eco da Pika) nos OUTROS peers: só apresentação.
+func mostrar_logia(tipo: int, pos: Vector3, n: int, extras: PackedVector3Array) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_logia_visual.rpc(tipo, pos, n, extras)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _logia_visual(tipo: int, pos: Vector3, n: int, extras: PackedVector3Array) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor():
+		return
+	MecanicaDaLogia.apresentar(self, tipo, pos, n, extras)
+
+## Som de técnica nos OUTROS peers (só apresentação). O caminho vem do servidor, então só toca o que está sob res://assets/.
+func mostrar_som(caminho: String, onde: Vector3, volume: float, tom: float) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_som_fruta.rpc(caminho, onde, volume, tom)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _som_fruta(caminho: String, onde: Vector3, volume: float, tom: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor() or not caminho.begins_with("res://assets/"):
+		return
+	VfxFrutaMinePiece.tocar(ator, caminho, onde, volume, tom)
+
 func _pedir(tipo: String, valor: bool) -> void:
 	if servidor():
 		_executar(tipo, valor)

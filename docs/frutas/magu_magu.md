@@ -1,36 +1,34 @@
-# Magu Magu no Mi — Akainu
+# Magu Magu no Mi — Akainu (versão nova, 29/11/2026)
 
-Implementada para o **Modo História** em 13/10/2026. Disponível no vendedor de frutas pelo catálogo nativo, com os mesmos caminhos de compra, consumo, progressão e HUD das demais frutas.
+A Magu recriada na Unreal (`~/dev/unreal-magu-magu`) é a **única** Magu do jogo: vive só no **Modo História** (fluxo do mod, `ControladorFrutaDoMod` → `MaguMagu`). A antiga (Punho/Onda/Cão/Erupção, `src/effects/magu/`) saiu da arena e do mod. O id `magu_magu` não mudou: saves antigos continuam válidos (comprar, comer, equipar). Plano e checkpoint: `docs/MAGU_MAGU_NOVA_PLANO.md`.
 
-| Tecla | Técnica | Comportamento | Dano na história | Energia | Recarga |
+**TODAS as teclas SEGURAM:** apertar carrega (o corpo fica **preso**, também no ar; só a mira gira; o efeito aparece **parado**); soltar dispara. Energia e recarga contam a partir do disparo. Soltar antes do preparo mínimo dispara quando ele acaba; segurar 10 s dispara sozinho (rede de segurança se o soltar da tecla se perder).
+
+| Tecla | Técnica | O que acontece | Dano (escala da história) | Energia | Recarga |
 |---|---|---|---:|---:|---:|
-| Z | Punho de Lava | Punho projetado a 12 m/s, até 30 m; impacto explode em 2,5 m | 48,83 | 2 | 5 s |
-| X | Onda de Lava | Frente de 8 m, deslocamento a 6 m/s, alcance de 24 m; um acerto por alvo | 68,36 | 3 | 7 s |
-| C | Cão de Lava | Jogador vira cão de 3,2 m; movimento controlável a 12,6 m/s, imune; contato detona em 5 m | 87,89 | 3 | 10 s |
-| V | Erupção | Vulcão à frente, lava avança em anéis até cerca de 9 m; campo dura 8 s | 14,65 por pulso; teto 117,19 por alvo | 5 | 25 s |
+| Z | Inugami Guren | cabeça de cão (do tamanho do jogador) à frente, cresce; ao soltar o jogador avança 6 m em 0,25 s com ela, que perfura (1 acerto por alvo) e detona (3 m) | 30 + 18,83 = 48,83 | 60 | 5 s |
+| X | Dai Funka | o braço direito some e um braço de lava GIGANTE (6,3 m, punho de 2,6 m) cresce do ombro apontando para o retículo; ao soltar, **o mesmo braço** voa a 18 m/s e explode (6 m) | 68,36 | 120 | 12 s |
+| C | Ryusei Kazan | o braço direito some e um braço de lava (1,2 m) ergue-se do ombro; ao soltar, 12 meteoros saem da **ponta do braço** em arco parabólico e caem em volta da mira (6 m) durante 2,5 s; o jogador fica preso 2,9 s | 8 por meteoro, teto 87,89 por alvo | 105 | 14 s |
+| V | Corpo de Magma | segurar: o corpo vira o monstro de lava (parado); soltar: forma de 6 s, +35 % de velocidade, aura de 2,2 m que queima (14,65 a cada 0,4 s, teto 117,19), chão em brasa por onde passa. **Clique esquerdo:** os dois braços recuam e arremessam 3 gotas cada (6 por rajada, recarga 0,8 s; segurar repete) | gota 7, teto 58,6 por alvo | 135 | 20 s |
 
-Preparação Z/X/C/V: **0,65 / 0,95 / 0,30 / 1,35 s**. Valores iniciais de balanceamento, sujeitos ao playtest do dono. O cão dura no máximo **6 segundos**, valor assumido após pergunta de alinhamento sem resposta. Colisão com inimigo termina antes; água, morte, troca de fruta e cancelamento também restauram o jogador. O C dobra a corrida de 6,3 m/s, independentemente de Shift. A altura da forma é calculada como duas vezes a altura do colisor atual do jogador, incluindo sua escala. A referência humana de 1,6 m produz cão de 3,2 m.
-
-Água consulta `AguaDoMundo.superficie_em` (rios e oceano): a lava perde o dano imediatamente, fica cinza e desaparece em 0,65 s. Na área do V, cada trecho solidifica individualmente para preservar lava em solo seco. O vulcão também esfria e some se a água o atingir. A pedra não vira terreno permanente.
-
-C bloqueia dano, knockback, contato do combate direcional, arremesso, captura da Harpia e congelamento recebido pela rede. A imunidade usa `magu_cao_ativo`, sem sobrescrever estados de outras frutas. O servidor envia o fim da transformação por RPC para evitar imunidade residual no cliente.
+A campanha aplica ×0,5 ao dano causado por **todas** as frutas (`DanoDaHistoria`); os números acima são os brutos (os da Magu antiga: Z 48,83 · X 68,36 · C 87,89 · V 14,65/pulso, 117,19), mantidos por decisão do dono.
 
 ## Fontes e contratos
+- `src/combat/magu/magu_regras.gd` — todos os números, em metros, e as fórmulas puras (arco balístico, teto por alvo, espiral dos meteoros).
+- `src/combat/magu/magu_magu.gd` — controlador (segurar/soltar, Z/X/C/V, rede). Plugado em `src/combat/frutas_do_mod/controlador.gd` (`magu`, `_executar`, `cancelar`, `controla_movimento`/`velocidade`, `estado_das_tecnicas`, `mostrar_magu`).
+- `magu_cabeca.gd` (Z), `magu_braco.gd` (braço de lava no ombro e o braço-projétil do X: **o mesmo nó**), `magu_meteoro.gd` (C), `magu_monstro.gd` (V: esqueleto de 10 ossos, animação por código), `magu_gota.gd`, `magu_explosao.gd`, `magu_chao.gd` (chão em brasa por `Decal`), `magu_acerto.gd` (dano), `magu_visual.gd` + shaders `magu_rocha`, `magu_monstro`, `magu_flip`.
+- `src/anim/MaguPoses.gd` — Z (soco armado/soco), C (braço erguido), X (braço estendido); `ProceduralAnimator.no_do_papel` dá o ombro onde o braço de lava se prende.
+- `Player.gd`: o clique esquerdo com `magu_monstro` vai para as gotas (antes do combate direcional e do soco); o corpo de blocos some com a mesma meta.
+- Ativos: `assets/magu/` (GLB do Blender via `tools/magu/exportar_glb_magu.py`, texturas e sons do projeto da Unreal).
 
-- `SkillSystem.gd`: identidade; `PerfilDeFrutas.da_arena`: ficha, loja, custos e recargas da história.
-- `src/combat/Balance.gd`: números de dano. `MAGU_HISTORIA` contém o dano elevado pedido para a história, aplicado antes da escala do perfil. A tabela `FRUTAS` mantém as faixas da arena.
-- `src/effects/magu/tecnica_magu.gd`: preparação, projéteis, varredura do percurso, dano no servidor, transformação, água e término.
-- `src/effects/magu/visual_magu.gd` e `lava.gdshader`: fontes editáveis da geometria e material; cão de `mapas/modelos/dog.glb`, já existente, com clipes idle/run.
-- `Player.gd`, `cast_controller.gd` e combate direcional: integração com entrada, movimento, visibilidade e imunidade.
+## Rede (replicada, como a Kira)
+O cliente pede a tecla ao servidor (`_pedido`); o servidor roda a lógica e dá **todo** o dano; os outros peers recebem eventos (`mostrar_magu` → RPC aceito só do id 1 → `aplicar_remoto`) e desenham cópias **sem dano**: cabeça, braço (e o MESMO braço voando), meteoros e gotas por (origem, velocidade), monstro e arremesso. A mira ao vivo de Z/X vai por RPC `unreliable`.
 
-Dano passa por `CombatResolver`, respeita defesa direcional, orçamento da conjuração, exclusão do próprio usuário e obstáculos. V aplica no máximo um acerto por alvo por pulso, mesmo sobre placas sobrepostas.
+## Evidência (29/11/2026)
+- `tools/dev_tests/test_magu_nova.gd`: 29 verificações das regras puras.
+- `tools/dev_tests/test_magu_magu_jogo.gd`: 69 verificações no jogo headless (segurar/soltar de cada técnica, braço do jogador some/volta, braço que voa é o mesmo nó e a mesma escala, meteoros nascem na ponta e há meteoro subindo, V monstro/aura/animação/gotas/recarga, cópias remotas sem dano).
+- Regressão depois de remover a antiga: `test_logias_do_mod_paralelas`, `test_dano_soco_e_tecnicas`, `test_frutas_na_historia`, `test_frutas_no_inventario` passam; `test_compila` segue com os mesmos 11 scripts que já não compilavam (aposentados, anim_editor/studio, RenderSkyProcedure).
+- Captura real (weston headless + Vulkan, sem janela): `tools/dev_tests/captura_magu_nova.gd` → `/tmp/magu_*.png`.
 
-## Evidência
-
-`tools/dev_tests/test_magu_historia.gd`: entrada real, consumo/recarga, preparação, dano Z/X, transformação, 12,6 m/s medidos, imunidade, colisão, troca, timeout, morte, água nos quatro golpes, orçamento e remoção dos efeitos.
-
-`tools/dev_tests/net_magu_probe.gd`: dois processos, servidor publica explosão e cliente encerra C antes do timeout.
-
-Capturas no jogo em `art_src/validation/magu/historia_{antes,Z,X,C,V,pedra}.png`, geradas por `tools/dev_tests/capturar_magu_historia.gd` com Forward+. A captura usa câmera de inspeção; não substitui playtest manual do combate.
-
-Logs específicos e regressão geral em `art_src/validation/magu/`. A bateria geral contém falhas fora da Magu; consultar o checkpoint para o resultado da execução, sem interpretar compilação isolada como aprovação de todo o projeto.
+## Limites
+Sem playtest humano; **sem sonda de dois processos** (a replicação foi coberta por teste local das cópias remotas e pelo padrão da Kira, não por host+cliente reais); sons sintéticos nunca ouvidos; no mapa de teste (piso liso) as luzes das explosões acendem em blocos (artefato do mapa); brilho do monstro mais fraco que o da Unreal; o corpo do jogador não gira para a mira enquanto segura (só a mira muda).

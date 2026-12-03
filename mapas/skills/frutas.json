@@ -34,15 +34,6 @@
 			}
 		},
 		{
-			"cor": "#9fe8ff",
-			"id": "hie_hie",
-			"nome": "Hie Hie no Mi",
-			"reconstroi": true,
-			"teclas": {
-				"Z": "Z_ice"
-			}
-		},
-		{
 			"cor": "#ff8fb8",
 			"id": "nikyu_nikyu",
 			"nome": "Nikyu Nikyu no Mi",
@@ -61,16 +52,6 @@
 				"C": "mp_pika_chute_de_luz",
 				"X": "mp_pika_velocidade_e_poder",
 				"Z": "mp_pika_laser_pesado"
-			}
-		},
-		{
-			"cor": "#9fe8ff",
-			"id": "hie_hie_no_mi_mine_piece",
-			"nome": "Hie Hie no Mi (Mine Piece)",
-			"teclas": {
-				"C": "mp_hie_campo_de_estacas",
-				"X": "mp_hie_bico_de_faisao",
-				"Z": "mp_hie_bola_de_gelo"
 			}
 		},
 		{

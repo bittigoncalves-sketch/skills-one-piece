@@ -5,6 +5,7 @@ extends Node
 const NadoPoses = preload("res://src/anim/nado_poses.gd")
 const MontariaPoses = preload("res://src/anim/montaria_poses.gd")
 const NavioPoses = preload("res://src/anim/navio_poses.gd")
+const AssentoPoses = preload("res://src/anim/assento_poses.gd")
 const PescaPoses = preload("res://src/anim/pesca_poses.gd")
 const PikaPoses = preload("res://src/anim/PikaPoses.gd")
 const RocketPoses = preload("res://src/anim/rocket_poses.gd")
@@ -130,6 +131,18 @@ const CADENCIA_MAX_SPRINT := 7.5
 const OLHAR_MAX := deg_to_rad(6.0)
 
 var _n: Dictionary = {}     # papel -> Node3D
+var _magu_c_w := 0.0       # Magu C: braço de lava erguido
+var _suna_z_w := 0.0       # Suna Z/X/C/V (29/11/2026): spada, sables, girasole, ajoelhado
+var _suna_x_w := 0.0
+var _suna_c_w := 0.0
+var _suna_v_w := 0.0
+var _magu_xa_w := 0.0      # Magu X: braço gigante estendido para a frente
+
+
+## O nó de um papel do corpo (UpperArm_R, ForeArm_R…): onde o braço de lava da Magu se prende. null se o corpo não tem.
+func no_do_papel(papel: String) -> Node3D:
+	return _n.get(papel) as Node3D
+
 var _rest: Dictionary = {}  # papel -> Vector3 (rotação de descanso)
 var _m: Dictionary = {}     # métricas do corpo
 # 1.0 quando o corpo tem as juntas finas do `base_v2` (coluna, cintura escapular,
@@ -157,11 +170,12 @@ var _ljump_w := 0.0         # parkour: salto longo / vault no ar (#1, #2)
 var _gun_w := 0.0           # rajada Z (mera/hie): pose de dedo-revólver mirando
 var _magu_z_w := 0.0
 var _magu_z_soco := 0.0  # cursor armado(0) -> socando(1) da pose do Z da Magu
-var _magu_x_w := 0.0
 var _hibashira_w := 0.0     # pose de entrada e sustentação do Hibashira (soca o chão, pernas abertas)
 var _mera_z_charge_w := 0.0 # peso da pose de preparo e saque das pistolas de fogo
 var _mera_z_charge_progress := 0.0 # 0..1, relógio real da animação de saque
 var _mera_x_charge_w := 0.0 # peso da concentração do Hiken (Jajanken: Pedra)
+var _hie_soco_w := 0.0      # Hie Hie V: agachado, soco no chão enquanto a Ice Age cresce
+var _hie_bola_w := 0.0      # Hie Hie C: braço esticado para o alto enquanto a Ice Ball carrega
 var _mera_x_charge_progress := 0.0
 var _bomu_z_charge_w := 0.0
 var _bomu_x_charge_w := 0.0
@@ -173,6 +187,9 @@ var _black_hole_w := 0.0    # pose do Barba Negra no Black Hole (pernas abertas,
 var _gura_golpe_w := 0.0    # peso do golpe autoral da Gura (src/anim/GuraPoses.gd)
 var _gura_golpe_state := "" # QUAL golpe está tocando — nomes em GuraPoses.GOLPES
 var _gura_golpe_t := 0.0    # segundos desde a troca de estado = a FASE da animação
+var _mera_golpe_w := 0.0    # X/C/V autorais da Mera (src/anim/MeraPoses.gd)
+var _mera_golpe_state := ""
+var _mera_golpe_t := 0.0
 var _pika_golpe_w := 0.0    # C/V autorais da luz (src/anim/PikaPoses.gd)
 var _pika_golpe_state := ""
 var _pika_golpe_t := 0.0
@@ -546,11 +563,11 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 		_baked = null
 		_baked_fim = -1.0
 		_melee_guarda = ""
-	if custom_pose == "mera_x_charge" or custom_pose == "mera_z_charge" or custom_pose.begins_with("bomu_") or custom_pose.begins_with("magu_") or OpePoses.e_golpe(custom_pose) or GomuPoses.e_golpe(custom_pose) or BaraPoses.e_golpe(custom_pose) or custom_pose.begins_with("rocket_"):
+	if custom_pose == "hie_bola" or custom_pose == "hie_soco" or custom_pose == "mera_x_charge" or custom_pose == "mera_z_charge" or custom_pose.begins_with("bomu_") or custom_pose.begins_with("magu_") or OpePoses.e_golpe(custom_pose) or GomuPoses.e_golpe(custom_pose) or BaraPoses.e_golpe(custom_pose) or custom_pose.begins_with("rocket_"):
 		_baked = null
 		_baked_fim = -1.0
 		_melee_guarda = ""
-	if get_parent() != null and (get_parent().get_meta("montado", false) or get_parent().get_meta("pilotando", false)):
+	if get_parent() != null and (get_parent().get_meta("montado", false) or get_parent().get_meta("pilotando", false) or get_parent().has_meta("assento_pose")):
 		_baked = null
 		_baked_fim = -1.0
 	# CLIPE DE AÇÃO (roll do Q, deslize do Ctrl — 03/10/2026): o corpo inteiro
@@ -598,11 +615,18 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	_hibashira_w  = lerpf(_hibashira_w,  1.0 if custom_pose == "hibashira" else 0.0,  1.0 - exp(-20.0 * delta))
 	_magu_z_w = lerpf(_magu_z_w, 1.0 if custom_pose == "magu_z_prep" or custom_pose == "magu_z_soco" else 0.0, 1.0 - exp(-24.0 * delta))
 	_magu_z_soco = lerpf(_magu_z_soco, 1.0 if custom_pose == "magu_z_soco" else 0.0, 1.0 - exp(-32.0 * delta))
-	_magu_x_w = lerpf(_magu_x_w, 1.0 if custom_pose == "magu_x_surf" else 0.0, 1.0 - exp(-14.0 * delta))
 	_mera_z_charge_w = lerpf(_mera_z_charge_w, 1.0 if custom_pose == "mera_z_charge" else 0.0, 1.0 - exp(-15.0 * delta))
 	_mera_z_charge_progress = lerpf(_mera_z_charge_progress,
 		clampf(mera_z_charge_progress, 0.0, 1.0) if custom_pose == "mera_z_charge" else 0.0,
 		1.0 - exp(-30.0 * delta))
+	_suna_z_w = lerpf(_suna_z_w, 1.0 if custom_pose == "suna_z" else 0.0, 1.0 - exp(-16.0 * delta))
+	_suna_x_w = lerpf(_suna_x_w, 1.0 if custom_pose == "suna_x" else 0.0, 1.0 - exp(-16.0 * delta))
+	_suna_c_w = lerpf(_suna_c_w, 1.0 if custom_pose == "suna_c" else 0.0, 1.0 - exp(-16.0 * delta))
+	_suna_v_w = lerpf(_suna_v_w, 1.0 if custom_pose == "suna_v" else 0.0, 1.0 - exp(-16.0 * delta))
+	_magu_c_w = lerpf(_magu_c_w, 1.0 if custom_pose == "magu_braco_c" else 0.0, 1.0 - exp(-16.0 * delta))
+	_magu_xa_w = lerpf(_magu_xa_w, 1.0 if custom_pose == "magu_braco_x" else 0.0, 1.0 - exp(-16.0 * delta))
+	_hie_bola_w = lerpf(_hie_bola_w, 1.0 if custom_pose == "hie_bola" else 0.0, 1.0 - exp(-16.0 * delta))
+	_hie_soco_w = lerpf(_hie_soco_w, 1.0 if custom_pose == "hie_soco" else 0.0, 1.0 - exp(-22.0 * delta))
 	_mera_x_charge_w = lerpf(_mera_x_charge_w, 1.0 if custom_pose == "mera_x_charge" else 0.0, 1.0 - exp(-18.0 * delta))
 	_mera_x_charge_progress = lerpf(_mera_x_charge_progress,
 		clampf(mera_x_charge_progress, 0.0, 1.0) if custom_pose == "mera_x_charge" else 0.0,
@@ -641,6 +665,14 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 		_gura_golpe_w = lerpf(_gura_golpe_w, 1.0, 1.0 - exp(-15.0 * delta))
 	else:
 		_gura_golpe_w = lerpf(_gura_golpe_w, 0.0, 1.0 - exp(-15.0 * delta))
+	if MeraPoses.e_golpe(custom_pose):
+		if custom_pose != _mera_golpe_state:
+			_mera_golpe_state = custom_pose
+			_mera_golpe_t = 0.0
+		_mera_golpe_t += delta
+		_mera_golpe_w = lerpf(_mera_golpe_w, 1.0, 1.0 - exp(-18.0 * delta))
+	else:
+		_mera_golpe_w = lerpf(_mera_golpe_w, 0.0, 1.0 - exp(-18.0 * delta))
 	if PikaPoses.e_golpe(custom_pose):
 		if custom_pose != _pika_golpe_state:
 			_pika_golpe_state = custom_pose
@@ -698,10 +730,11 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	# Só o El Thor trava o jogador e domina as pernas. O V da Goro é canalizado
 	# ANDANDO desde 2026-09-12, então fica fora daqui de propósito: incluí-lo
 	# apagaria a corrida por baixo da pose.
+	var mera_corpo: float = _mera_golpe_w if MeraPoses.toma_o_corpo(_mera_golpe_state) else 0.0
 	var goro_corpo: float = _goro_golpe_w if GoroPoses.toma_o_corpo(_goro_golpe_state) else 0.0
 	# A mira de pistola domina também no ar. Sem retirar `_gun_w` daqui, a pose
 	# aérea ainda somava os braços abertos por baixo da mira.
-	var upper_free: float = (1.0 - parkour_w) * (1.0 - _gun_w) * (1.0 - _hibashira_w) * (1.0 - _kurouzu_w) * (1.0 - _black_hole_w) * (1.0 - _mera_z_charge_w) * (1.0 - _mera_x_charge_w) * (1.0 - _bomu_z_charge_w) * (1.0 - _bomu_x_charge_w) * (1.0 - _bomu_strike_w) * (1.0 - gura_corpo) * (1.0 - _pika_golpe_w) * (1.0 - _ope_golpe_w) * (1.0 - goro_corpo) * (1.0 - _gomu_golpe_w) * (1.0 - _bara_golpe_w) * (1.0 - _pose_skill_w) * (1.0 - _magu_z_w) * (1.0 - _magu_x_w) * (1.0 - _ext_w)
+	var upper_free: float = (1.0 - parkour_w) * (1.0 - _gun_w) * (1.0 - _hibashira_w) * (1.0 - _kurouzu_w) * (1.0 - _black_hole_w) * (1.0 - _mera_z_charge_w) * (1.0 - _mera_x_charge_w) * (1.0 - _hie_bola_w) * (1.0 - _hie_soco_w) * (1.0 - _bomu_z_charge_w) * (1.0 - _bomu_x_charge_w) * (1.0 - _bomu_strike_w) * (1.0 - gura_corpo) * (1.0 - mera_corpo) * (1.0 - _pika_golpe_w) * (1.0 - _ope_golpe_w) * (1.0 - goro_corpo) * (1.0 - _gomu_golpe_w) * (1.0 - _bara_golpe_w) * (1.0 - _pose_skill_w) * (1.0 - _suna_z_w) * (1.0 - _suna_x_w) * (1.0 - _suna_c_w) * (1.0 - _suna_v_w) * (1.0 - _magu_z_w) * (1.0 - _magu_c_w) * (1.0 - _magu_xa_w) * (1.0 - _ext_w)
 
 	var ground_w := (1.0 - _air_w) * (1.0 - _climb_w) * (1.0 - _swim_w)
 	var loco_w: float = ground_w * smoothstep(0.05, 0.35, speed01) * upper_free
@@ -710,7 +743,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 
 	# ---- CORRIDA DO MIXAMO: peso e fase ----
 	# Só no chão, fora de parkour/escalada/nado e de montaria; o Mink galopa.
-	var montado: bool = get_parent() != null and (get_parent().get_meta("montado", false) or get_parent().get_meta("pilotando", false))
+	var montado: bool = get_parent() != null and (get_parent().get_meta("montado", false) or get_parent().get_meta("pilotando", false) or get_parent().has_meta("assento_pose"))
 	var corrida_alvo := 0.0
 	if on_floor and not climbing and parkour == "" and _swim_w < 0.5 and not mink_galope \
 			and not montado and usar_clipe_de_corrida and _clipe(CLIPE_CORRIDA).has("anim"):
@@ -801,9 +834,16 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 			
 	FruitPoses.hibashira_pose(_add, off, _hibashira_w, _t)
 	MaguPoses.soco(_add, off, _magu_z_w, _magu_z_soco, _t)
-	MaguPoses.surf(_add, off, _magu_x_w, _t)
 	FruitPoses.mera_z_charge_pose(_add, off, _mera_z_charge_w, _mera_z_charge_progress)
 	FruitPoses.mera_x_charge_pose(_add, off, _mera_x_charge_w, _mera_x_charge_progress)
+	SunaPoses.spada(_add, off, _suna_z_w, _t)
+	SunaPoses.sables(_add, off, _suna_x_w, _t)
+	SunaPoses.girasole(_add, off, _suna_c_w, _t)
+	SunaPoses.ajoelhado(_add, off, _suna_v_w, _t)
+	MaguPoses.braco_alto(_add, off, _magu_c_w, _t)
+	MaguPoses.braco_a_frente(_add, off, _magu_xa_w, _t)
+	HiePoses.bola_no_alto(_add, off, _hie_bola_w, _t)
+	HiePoses.soco_no_chao(_add, off, _hie_soco_w, _t)
 	FruitPoses.bomu_charge_pose(_add, off, _bomu_z_charge_w, _t, "Z")
 	FruitPoses.bomu_charge_pose(_add, off, _bomu_x_charge_w, _t, "X")
 	FruitPoses.bomu_strike_pose(_add, off, _bomu_strike_w, _t, custom_pose == "bomu_x_burst")
@@ -813,6 +853,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	FruitPoses.gura_x_charge_pose(_add, off, _gura_x_charge_w, _t)
 	_mink_combat_pose(off, custom_pose)
 	GuraPoses.golpe(_add, off, _gura_golpe_w, _t, _gura_golpe_t, _gura_golpe_state)
+	MeraPoses.golpe(_add, off, _mera_golpe_w, _t, _mera_golpe_t, _mera_golpe_state)
 	PikaPoses.golpe(_add, off, _pika_golpe_w, _t, _pika_golpe_t, _pika_golpe_state)
 	OpePoses.golpe(_add, off, _ope_golpe_w, _t, _ope_golpe_t, _ope_golpe_state)
 	BaraPoses.golpe(_add, off, _bara_golpe_w, _t, _bara_golpe_t, _bara_golpe_state)
@@ -859,6 +900,8 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 			MontariaPoses.aplicar(off, _n, _t, planar, get_parent().get_meta("montaria_larga", false))
 	if get_parent() != null and get_parent().get_meta("pilotando", false):
 		NavioPoses.aplicar(off, _n, _t, float(get_parent().get_meta("leme_direcao", 0.0)))
+	if get_parent() != null and get_parent().has_meta("assento_pose"):       # sentado/deitado nas casas (27/11/2026)
+		AssentoPoses.aplicar(off, _n, _t, str(get_parent().get_meta("assento_pose")))
 	# PESCA (03/10/2026): braços na vara POR CIMA da marcha — as pernas seguem andando.
 	# A última pose fica guardada para o braço voltar suave quando a vara sai.
 	var pose_pesca: String = str(get_parent().get_meta("pesca_pose", "")) if get_parent() != null else ""

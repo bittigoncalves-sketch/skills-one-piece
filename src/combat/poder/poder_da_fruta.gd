@@ -181,6 +181,8 @@ static func sinal_de_nascimento(ator: Node3D, id_entidade: String, onde: Vector3
 ## forte LÊ forte; 2–8 m) e um segundo anel atrasado nas caras (custo ≥ 400). Legível de qualquer ângulo — a medição de 105 técnicas do mod
 ## mostrou que 45 mudavam <8% da imagem porque o efeito próprio era pequeno ou ficava longe do alvo. Só visual.
 static func ativacao(ator: Node3D, fruta: String, custo := 200.0) -> void:
+	if fruta != "hie_hie" and ator != null and is_instance_valid(ator) and ator.is_inside_tree():
+		HieRestricao.liberar(ator.get_tree(), ator)       # restrição da Hie Hie: usar OUTRA skill solta o gelo e acaba a Ice Age (as da própria Hie fazem isso em `HieHie.soltar`)
 	if ator == null or not is_instance_valid(ator) or not COR.has(fruta):
 		return
 	var pe := _pe(ator)

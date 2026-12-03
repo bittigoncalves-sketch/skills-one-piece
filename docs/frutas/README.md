@@ -67,11 +67,12 @@ Medido em código (2026-08-14). A coluna "hitbox" é o critério 5 do
 | **Gura Gura** | sim | 4/4 | **🔧 sim, hoje** | [`gura_gura.md`](gura_gura.md) |
 | Gomu Gomu | sim | 4/4 | — | [`gomu_gomu.md`](gomu_gomu.md) |
 | Mera Mera | sim | 4/4 | — | [`mera_mera.md`](mera_mera.md) |
-| Magu Magu (história, 13/10/2026) | sim | Z/X/C/V, água e transformação | — | [`magu_magu.md`](magu_magu.md) |
+| Magu Magu (nova, 29/11/2026) | sim | Z/X/C/V segurar e soltar, braços de lava, monstro | — | [`magu_magu.md`](magu_magu.md) |
 | Nikyu Nikyu (Builder, 14/10/2026) | sim | Z/X/C/V pelo Skills Builder | — | [`nikyu_nikyu.md`](nikyu_nikyu.md) |
 | Bomu Bomu | sim | 2/2 (C/V desativados) | — | [`bomu_bomu.md`](bomu_bomu.md) |
-| Hie Hie | sim | 4/4 | — | [`hie_hie.md`](hie_hie.md) |
+| Hie Hie (refeita 27/11/2026) | **só no modo história** (saiu da arena) | Z/X/C/V novas (tridentes, águia, Ice Ball, Ice Age) | — | [`hie_hie.md`](hie_hie.md) |
 | Goro Goro | sim | 4/4 | — | [`goro_goro.md`](goro_goro.md) |
+| Moku Moku (nova, 02/12/2026) + Goro Mine Piece V em área | **só no modo história** | Z/X/C/V novas (White Blow/Snake/Launcher/Out) | — | [`moku_moku.md`](moku_moku.md) |
 | Yami Yami | sim | 4/4 | — | [`yami_yami.md`](yami_yami.md) |
 | Suna Suna | sim | 4/4 | — | [`suna_suna.md`](suna_suna.md) |
 | Bara Bara | sim | 4/4 (legado) | [redesenho em planejamento](../PLANO_BARA_BARA.md) | [`bara_bara.md`](bara_bara.md) |
@@ -156,7 +157,7 @@ Duas consequências que explicam quase todo bug de fruta em rede:
 >
 > | página | tabela de dano |
 > |---|---|
-> | `bara_bara` · `suna_suna` · `gura_gura` · `goro_goro` · `hie_hie` · `buki_buki` | ✅ batem com o `Balance` |
+> | `bara_bara` · `suna_suna` · `gura_gura` · `goro_goro` · `buki_buki` | ✅ batem com o `Balance` (a `hie_hie` saiu da tabela em 27/11/2026: números novos em `HieRegras`) |
 > | `yami_yami` | 🟡 bate, mas cita `hits` **8** no V; a tabela diz **6** (item 50 da lista — o `Balance.gd` também se contradiz aí) |
 > | `gomu_gomu` | 🔴 o **C** diz `15 × 80 + 160`; o `Balance` diz `3 × 80` + parte `final` de **144** (= 384) |
 > | `mera_mera` | 🔴 o **X** está errado em três pontos — ver abaixo |

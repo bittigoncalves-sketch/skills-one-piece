@@ -131,6 +131,11 @@ static func aplicar(alvo: Node, dano: float, cast_id: int, teto: float,
 			if marcar and is_instance_valid(alvo):
 				alvo.remove_meta(META_CORPO_A_CORPO)
 			return 0.0
+	if final > 0.0 and not alvo.has_meta("hie_golpeando"):
+		if alvo.has_meta("hie_gelo_de"):
+			IceFX.quebrar(alvo)                                    # Hie Hie: o gelo que prende pode ser destruído por ataques
+		if alvo is Node3D:
+			HieAguaGelo.golpe_perto((alvo as Node3D).global_position)   # e as placas de gelo da água sob o golpe
 	alvo.take_damage(final, origem, knockback, hitstun)
 	socorro.limpar(alvo)
 	if marcar and is_instance_valid(alvo):

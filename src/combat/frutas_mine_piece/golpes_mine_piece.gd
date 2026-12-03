@@ -15,10 +15,12 @@ static func soco_forte(c, cnt6: float) -> void:
 	var alcance := tam * tam
 	var olhar: Vector3 = c.olhar()
 	var centro: Vector3 = c.pe() + Vector3.UP * B.m(B.ALTURA_JOGADOR * 0.75) + olhar * B.m(2.5 * alcance)
-	var a := B.Ataque.new(11.0 * k6, 6.0 * alcance, 1.5 * k6, false)
+	# White Launcher (Moku): 11 no mod; ×2,5 (02/12/2026, 0,23 dano/energia medido). Outras frutas seguem com o número do mod.
+	var base := 11.0 * (2.5 if c.fruta_id == "moku_moku_mine_piece" else 1.0)
+	var a := B.Ataque.new(base * k6, 6.0 * alcance, 1.5 * k6, false)
 	a.ao_ferir = func(_alvo: Node) -> void:
 		VfxFrutaMinePiece.som(c.ator, SOM, centro, 0.6)
-	B.ataque_em_area(c.ator, c.pe(), centro, a, c.tick, c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+	B.ataque_em_area(c.ator, c.pe(), centro, a, c.tick, c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 	c.pose("punch_right")
 	_marca(c.ator, centro, olhar, 2.0 * alcance)
 

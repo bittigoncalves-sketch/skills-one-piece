@@ -255,6 +255,7 @@ func _el_thor_queda(cnt6: float) -> void:
 	var cnt3 := _somar("cnt3")
 	if cnt1 <= 15.0:
 		c.fx_som(c.D.pos, "sons/goro_el_thor_queda", 0.0)
+		c.fx_tremor(c.D.pos - Vector3.UP * B.m(24.0), 0.65)          # o pilar do El Thor bate no chão
 	c.D["power"] = Vector3.DOWN
 	if cnt1 < 35.0:
 		_feixe(cnt1, cnt3, cnt6, 0.0, 15.0, 20.0, 25.0, 10.0, 0.0, 10.0)
@@ -288,11 +289,13 @@ func sango() -> void:
 		if cnt3 < 30.0:
 			for i in randi_range(2, 4):
 				var centro: Vector3 = c.D.get("centro", c.pe())
-				var onde := raio_do_ceu(centro, 32.0, 10.0)
+				# Visual só no 1º raio de cada tick (02/12/2026, medição: 460 nós / 211 emissores). O dano é de TODOS os raios.
+				var vis := i == 0
+				var onde := raio_do_ceu(centro, 32.0, 10.0, vis)
 				c.atacar(onde, Ataque.new(DANO.sango * cnt6, 10.0, 0.1))
 				if randf() < 0.25:
 					c.criar_onda(onde, -5.0 + 0.5 * _n("cnt6"))
-				else:
+				elif vis:
 					c.fx_marca(onde, B.m(5.0) * 0.5)
 	if cnt1 > 35.0:
 		c.encerrar()
@@ -333,7 +336,7 @@ func relampago(de: Vector3, ate: Vector3, cnt6: float) -> void:
 ## blocos do `centro`, 64 blocos acima, e desce 2 blocos por passo (até 256) até um
 ## alvo entrar no cubo de `lado` blocos — e aí cai NELE — ou a caixa 5 × 5 tocar o
 ## mundo. Devolve o ponto de impacto.
-func raio_do_ceu(centro: Vector3, espalha: float, lado: float) -> Vector3:
+func raio_do_ceu(centro: Vector3, espalha: float, lado: float, visual := true) -> Vector3:
 	var x := centro.x + B.m(randf_range(-espalha, espalha))
 	var z := centro.z + B.m(randf_range(-espalha, espalha))
 	var topo := centro.y + B.m(64.0)
@@ -351,8 +354,9 @@ func raio_do_ceu(centro: Vector3, espalha: float, lado: float) -> Vector3:
 		if y > fundo and y > melhor and B.no_cubo(alvo, Vector3(x, y, z), lado):
 			melhor = y
 			onde = meio
-	c.fx_faiscas(onde, 20, B.m(8.0), 1.0)
-	c.fx_raio_do_ceu(onde)
+	if visual:
+		c.fx_faiscas(onde, 20, B.m(8.0), 1.0)
+		c.fx_raio_do_ceu(onde)
 	return onde
 
 

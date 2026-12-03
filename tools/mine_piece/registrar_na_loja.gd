@@ -39,7 +39,7 @@ func _ir() -> void:
 	var falhas := 0
 	var feitos := 0
 	for arq in arquivos:
-		if not arq.begins_with("mp_") or not arq.ends_with(".glb"):
+		if not (arq.begins_with("mp_") or arq.begins_with("pi_")) or not arq.ends_with(".glb"):
 			continue
 		var id := arq.get_basename()
 		var ficha := DadosEastBlue.ficha_do_modelo(id)

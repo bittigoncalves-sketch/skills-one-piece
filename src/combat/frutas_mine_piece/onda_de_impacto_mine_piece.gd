@@ -126,7 +126,7 @@ func _tick() -> void:
 	var dano := (24.0 if forte else 16.0) * k6 + cnt1 * 0.001
 	var empurrao := minf(k6, 2.0) if forte else 0.1
 	B.ataque_em_area(c.ator, meio, meio, B.Ataque.new(dano, 1.5 * alcance, empurrao, false), c.tick,
-		c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+		c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 	B.empurrar_area(c.ator, meio, meio, 1.5 * alcance, empurrao)
 	VfxGoroMinePiece.fumaca(self, meio, int(2.0 * alcance), B.m(alcance * 0.1), 4.0)
 	if cnt1 > vida:

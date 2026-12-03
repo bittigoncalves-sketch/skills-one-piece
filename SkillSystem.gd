@@ -42,12 +42,6 @@ static func get_fruit_skills() -> Dictionary:
 			"V": {"nome": "Renascimento", "cor": Color("59e9ff")},
 			"F": {"nome": "Voo da Fênix", "cor": Color("ffc452")},
 		},
-		"magu_magu": {
-			"Z": {"nome": "Punho de Lava", "cor": Color("ff581c")},
-			"X": {"nome": "Onda de Lava", "cor": Color("ed3812")},
-			"C": {"nome": "Cão de Lava", "cor": Color("ff8a25")},
-			"V": {"nome": "Erupção", "cor": Color("ffb33a")},
-		},
 		"rocket": {
 			"Z": {"nome": "Rocket Punch", "cor": Color(1.0, 0.38, 0.06)},
 			"X": {"nome": "Rocket Crash", "cor": Color(1.0, 0.5, 0.1)},
@@ -133,12 +127,6 @@ static func get_fruit_skills() -> Dictionary:
 			"X": {"nome": "Canhão — corpo inteiro (3 tiros)", "cor": Color(0.88, 0.92, 1.0)},
 			"C": {"nome": "Sniper (5 tiros, luneta no Bt Dir)", "cor": Color(0.70, 0.74, 0.80)},
 			"V": {"nome": "Minigun (100 balas)", "cor": Color(0.95, 0.97, 1.0)}
-		},
-		"hie_hie": {
-			"Z": {"nome": "Disparo de Gelo", "cor": Color(0.5, 0.8, 1.0)},
-			"X": {"nome": "Iceberg", "cor": Color(0.45, 0.75, 1.0)},
-			"C": {"nome": "Investida de Gelo", "cor": Color(0.6, 0.85, 1.0)},
-			"V": {"nome": "Ice Age (Era do Gelo)", "cor": Color(0.7, 0.9, 1.0)}
 		},
 		# PIKA PIKA — Z e X preservam as técnicas já implementadas; C é a barragem
 		# massiva que nasce no personagem e V é a chuva de luz que nasce no céu.

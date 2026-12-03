@@ -150,7 +150,7 @@ func _passo() -> void:
 			var a := _ataque(k6, t)
 			a.empurrao_extra = extra
 			B.ataque_em_area(c.ator, global_position, _ponto(), a, c.tick, c.imunidade,
-				PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+				PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 			if is_queued_for_deletion():
 				return
 			if B.primeiro_no_cubo(c.ator, _ponto(), a.lado) != null:

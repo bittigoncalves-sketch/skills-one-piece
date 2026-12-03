@@ -334,7 +334,7 @@ func _white_out() -> void:
 			var meio := _meio()
 			_fumaca(meio, 24, 1.0, 4.0)
 			var a := B.Ataque.new(float(Balance.MINE_PIECE_MOKU.white_out) * k6, 32.0 * k6, 2.0, false)
-			B.ataque_em_area(c.ator, meio, meio, a, c.tick, c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+			B.ataque_em_area(c.ator, meio, meio, a, c.tick, c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 			B.empurrar_area(c.ator, meio, meio, 32.0 * k6, 2.0)
 			if cnt1 <= 36:
 				VfxGoroMinePiece.clarao(c.ator, meio, B.m(8.0), 0.25)

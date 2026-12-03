@@ -1,3 +1,5 @@
+> **SUPERADO em 29/11/2026:** a Magu abaixo (Punho/Onda/Cão/Erupção) foi substituída pela nova, ver `docs/frutas/magu_magu.md` e `docs/MAGU_MAGU_NOVA_PLANO.md`. Texto mantido como histórico.
+
 # Magu Magu no Mi — 13/10/2026
 
 Pedido: história, Z punho, X onda, C transformação em cão 2× jogador e 2× corrida, imune, explode em inimigo; V vulcão/lava. Água solidifica lava e a remove.

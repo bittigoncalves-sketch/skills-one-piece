@@ -21,6 +21,9 @@ var recarga_total := 0.0
 var acabou := false
 var acao_inicial := 0
 
+var fruta_id: String:
+	get:
+		return ctl.fruta_id
 var ator: Player:
 	get:
 		return ctl.ator

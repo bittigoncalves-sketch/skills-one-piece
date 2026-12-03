@@ -31,15 +31,13 @@ func _ready() -> void:
 	initial_mode = actor.get("combat_mode")
 	var model := actor.find_child("GLBModel_base",true,false) as Node3D
 	if model == null:
-		push_warning("StudioPlayback: este clipe requer o corpo base_v2.")
+		push_warning("StudioPlayback: este clipe requer o corpo base (GLBModel_base).")
 		finish()
 		return
-	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/base_v2/rig_manifest.json"))
-	if not manifest is Dictionary:
-		finish(); return
-	for key in manifest.bones:
-		var node := model.find_child(str(key),true,false) as Node3D
-		if node: nodes[key] = node
+	# Os nós do corpo base (estilo Minecraft, 28/11/2026) são achados pelo NOME do papel; antes a lista vinha do manifesto do rig base_v2 (apagado).
+	for node in model.find_children("*", "Node3D", true, false):
+		if not nodes.has(str(node.name)):
+			nodes[str(node.name)] = node as Node3D
 	var setup: Dictionary = animation.get_meta("studio_setup",{})
 	for key in setup:
 		if str(key).begins_with("@"):

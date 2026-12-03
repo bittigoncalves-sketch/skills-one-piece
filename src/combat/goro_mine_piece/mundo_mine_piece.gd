@@ -175,9 +175,11 @@ static func ataque_em_area(ator: Node3D, origem: Vector3, centro: Vector3, a: At
 		if dano <= 0.0:
 			continue
 		var choque := a.choque and not str(alvo.get("current_fruit_id")) in IMUNES_AO_CHOQUE
-		CombatResolver.aplicar(alvo, dano * DANO_DA_ARENA_POR_DANO_DO_MOD * escala, 0, 0.0,
+		var dano_final := dano * DANO_DA_ARENA_POR_DANO_DO_MOD * escala
+		CombatResolver.aplicar(alvo, dano_final, 0, 0.0,
 			centro, empurrao(origem, alvo, a.empurrao) + a.empurrao_extra * VELOCIDADE, CHOQUE if choque else 0.1,
 			0.0, false, null, ator)
+		MecanicaDaLogia.ao_ferir(ator, alvo, dano_final, centro)      # mecânica única da logia (Goro/Pika/Moku), 02/12/2026
 		if a.ao_ferir.is_valid():
 			a.ao_ferir.call(alvo)
 		feridos += 1

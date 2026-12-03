@@ -54,7 +54,7 @@ func tremer_camera(forca: float) -> void:
 
 
 func pode_iniciar() -> bool:
-	if impedido() or (_jogador.get_meta("giro_espada_ativo", false) or _jogador.get_meta("magu_cao_ativo", false) \
+	if impedido() or (_jogador.get_meta("giro_espada_ativo", false) \
 			or _jogador.get_meta("machado_arremesso_ativo", false)):
 		return false
 	if not _jogador.capacidades.can_attack:

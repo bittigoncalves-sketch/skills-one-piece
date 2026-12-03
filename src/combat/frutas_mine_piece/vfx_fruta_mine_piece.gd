@@ -3,6 +3,10 @@ extends RefCounted
 ## Partículas (tiras de flipbook importadas do mod) e sons por pasta de fruta, para as
 ## frutas do controlador genérico. Sem o asset importado, a chamada não faz nada.
 static var _materiais: Dictionary = {}
+## Orçamento de emissores vivos (medição renderizada com câmera fixa, 02/12/2026: Aceleração +279, White Out +224, White Vine +184 draw calls).
+## Cada emissor é 1 draw call; acima do teto a rajada nova some — efeito, nunca dano. GATILHO: subir se o playtest achar o golpe "vazio".
+const TETO_DE_EMISSORES := 56
+static var _vivos := 0
 
 
 static func _material(caminho: String, quadros: int, aditivo: bool) -> StandardMaterial3D:
@@ -29,7 +33,7 @@ static func _material(caminho: String, quadros: int, aditivo: bool) -> StandardM
 static func particulas(de: Node, caminho: String, quadros: int, onde: Vector3, quantidade: int,
 		espalhar: Vector3, velocidade: float, vida := 0.6, tamanho := 0.5, maximo := 32, aditivo := false) -> void:
 	var raiz := VfxGoroMinePiece._raiz(de)
-	if raiz == null or quantidade <= 0 or not ResourceLoader.exists(caminho):
+	if raiz == null or quantidade <= 0 or _vivos >= TETO_DE_EMISSORES or not ResourceLoader.exists(caminho):
 		return
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -58,10 +62,11 @@ static func particulas(de: Node, caminho: String, quadros: int, onde: Vector3, q
 	malha.size = Vector2.ONE * tamanho * 1.3        # a curva de tamanho murcha a partícula: 30% a mais compensa e dá corpo à fumaça/luz
 	malha.material = _material(caminho, quadros, aditivo)
 	p.mesh = malha
-	raiz.add_child(p)
-	p.global_position = onde
-	p.emitting = true
-	VfxGoroMinePiece._durar(p, vida + 0.2)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # partícula aditiva/billboard não projeta sombra: poupa os draws do mapa de sombra (02/12/2026)
+	var g := VfxGoroMinePiece.lancar_particulas(raiz, p, onde, espalhar.length() + velocidade * vida + 2.0)
+	_vivos += 1
+	g.tree_exited.connect(func() -> void: _vivos = maxi(_vivos - 1, 0))
+	VfxGoroMinePiece._durar(g, vida + 0.2)
 
 
 ## BRAÇO ESTICADO (Mochi Mochi, 15/11/2026): um cilindro cheio (não aditivo) que sai de `de`, estica até `ate` em `ida` s, segura um instante e RECOLHE, com um punho
@@ -225,6 +230,15 @@ static func _curva_de_tamanho() -> Curve:
 
 
 static func som(de: Node, caminho: String, onde: Vector3, volume := 1.0, tom := 1.0) -> void:
+	tocar(de, caminho, onde, volume, tom)
+	# O som nasce no servidor (o executor roda lá); o convidado o recebe pelo controlador do mesmo jogador (02/12/2026).
+	var ctl := de.get_node_or_null("FrutaMinePiece") if de != null and is_instance_valid(de) else null
+	if ctl != null and ctl.has_method("mostrar_som"):
+		ctl.mostrar_som(caminho, onde, volume, tom)
+
+
+## Só toca (sem replicar): é o que o convidado executa ao receber o RPC.
+static func tocar(de: Node, caminho: String, onde: Vector3, volume := 1.0, tom := 1.0) -> void:
 	var raiz := VfxGoroMinePiece._raiz(de)
 	if raiz == null or not ResourceLoader.exists(caminho):
 		return

@@ -72,7 +72,7 @@ static func get_all_passives() -> Dictionary:
 		},
 		"magu_magu": {
 			"nome": "Núcleo Vulcânico (Volcanic Core)",
-			"descricao": "Lava de alto dano e ataques lentos. Cão de Lava dobra a corrida e concede imunidade temporária. Água solidifica a lava.",
+			"descricao": "Lava de alto dano. Segurar uma técnica carrega: o efeito aparece parado e só sai ao soltar. Corpo de Magma vira o monstro de lava.",
 			"tipo": "Logia",
 			"speed_mod": 1.0,
 			"jump_mod": 1.0

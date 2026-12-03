@@ -152,13 +152,22 @@ func regenerar(delta: float) -> void:
 	# O giro consome energia continuamente; regenerar durante ele permitiria
 	# imunidade ilimitada quando a capacidade ultrapassasse o dreno de 2/s.
 	if energia < energia_max and not (is_instance_valid(_dono) and bool(_dono.get_meta("giro_espada_ativo", false))):
-		var por_segundo := regen_energia_do_modo if regen_energia_do_modo > 0.0 \
-			else regen_energia_por_s(energia_max, com_bonus_de_kill())
-		por_segundo = maxf(por_segundo, regen_energia_por_s(energia_max) * fator_da_comida()) if regen_energia_do_modo <= 0.0 else por_segundo
-		var f_energia := fator
-		if regen_energia_mod_dobra_com_vida_cheia and regen_energia_do_modo > 0.0:
-			f_energia = 2.0 if vida >= vida_max else 1.0
-		energia = minf(energia + por_segundo * f_energia * fator_de_regeneracao * fator_da_agua() * delta, energia_max)
+		energia = minf(energia + regen_energia_agora() * delta, energia_max)
+
+
+## Energia por segundo que a regeneração soma AGORA (com combate, vida cheia, comida, água e fator). Fonte única:
+## `regenerar` usa esta conta, e quem drena energia continuamente (voo de fumaça da Moku) soma ela para vencer a regen.
+func regen_energia_agora() -> float:
+	if is_instance_valid(_dono) and float(_dono.get_meta("fome", 1.0)) <= 0.0:
+		return 0.0
+	var fator := PENALIDADE_DANO if em_combate() else 1.0
+	var por_segundo := regen_energia_do_modo if regen_energia_do_modo > 0.0 \
+		else regen_energia_por_s(energia_max, com_bonus_de_kill())
+	por_segundo = maxf(por_segundo, regen_energia_por_s(energia_max) * fator_da_comida()) if regen_energia_do_modo <= 0.0 else por_segundo
+	var f_energia := fator
+	if regen_energia_mod_dobra_com_vida_cheia and regen_energia_do_modo > 0.0:
+		f_energia = 2.0 if vida >= vida_max else 1.0
+	return por_segundo * f_energia * fator_de_regeneracao * fator_da_agua()
 
 # A regen de energia EM VALOR ABSOLUTO (por segundo), a partir do percentual.
 #

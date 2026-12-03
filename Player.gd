@@ -202,6 +202,8 @@ var agua_vertical: float = 0.0
 var controle_da_agua: Node = null
 ## Controlador da montaria do modo história; null fora da sela.
 var montaria: Node = null
+## Controlador de cadeira e cama das casas (`src/historia/casas/assentos_das_casas.gd`); null em pé.
+var assento: Node = null
 ## Posto de comando de barco da campanha; null enquanto anda/nada normalmente.
 var navegacao: Node = null
 var jump_multiplier: float = 1.0
@@ -880,6 +882,9 @@ var _hitstop_timer: float = 0.0
 # Só apresentação — a física é de quem tem autoridade.
 @export var net_parkour: String = ""          # token de pose ("wall_run", "borda", "roll"…)
 @export var net_agachado: bool = false
+## Sentado (1) ou deitado (2) numa casa (`AssentosDasCasas`, 27/11/2026) e o giro do corpo; 0 = em pé. Só apresentação.
+@export var net_assento: int = 0
+@export var net_assento_yaw: float = 0.0
 @export var net_escalando: bool = false       # na escada (pose de escalada)
 @export var net_parede_lado: int = 0          # wall run: +1 parede à direita, −1 à esquerda
 @export var net_subida: float = 0.0           # 0..1 subindo a borda
@@ -1109,6 +1114,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			return
+
+	# Magu Magu (29/11/2026): na forma de MONSTRO o clique esquerdo não é soco nem bloco: os dois braços arremessam gotas de lava.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and get_meta("magu_monstro", false):
+		var fruta_magu := ControladorFrutaMinePiece.de(self)
+		if fruta_magu != null and fruta_magu.has_method("clique_magu"):
+			fruta_magu.clique_magu(event.pressed)
+		return
 
 	# Modo História: clique e direção do combate direcional. Ponte EXPLÍCITA (e não
 	# ordem de propagação de input) para que entregar o evento ao Player — como os
@@ -1497,7 +1509,17 @@ func estilo_atual() -> String:
 # `energy` é campo de TRÊS domínios (ciclo, skills, respawn) e está reservada
 # para a Fase 8 — por isso é pedido, não escrita direta.
 func gastar_energia(custo: float) -> void:
-	_vida.gastar(custo)
+	_vida.gastar(custo * _fator_de_energia_no_ar_gelado())
+
+
+## Ice Age da Hie Hie (27/11/2026): no AR, dentro da zona, o gasto de energia dobra e o deslocamento cai à metade.
+## A zona marca o jogador (`hie_era_ate`, relógio de `HieGelo.agora()`) a cada 0,1 s; passou o prazo, volta ao normal.
+func _no_ar_gelado() -> bool:
+	return has_meta("hie_era_ate") and float(get_meta("hie_era_ate")) > HieGelo.agora() and not is_on_floor()
+
+
+func _fator_de_energia_no_ar_gelado() -> float:
+	return HieRegras.ERA_ENERGIA_NO_AR if _no_ar_gelado() else 1.0
 
 # Bala SEM arma (rajada Z e pistola da Yami). O canal é o mesmo da Buki, e é por
 # isso que ele mora aqui: RPC se resolve por CAMINHO DE NÓ.
@@ -1725,6 +1747,10 @@ func _physics_process(delta: float) -> void:
 		_etapa_publicar_rede()
 		_etapa_vida(delta)
 		return
+	if is_instance_valid(assento) and assento.atualizar(delta):
+		_etapa_publicar_rede()
+		_etapa_vida(delta)
+		return
 	# ⚠️ ANTES DO PORTÃO DE TRAVAMENTO, e isto NÃO é detalhe de ordem.
 	# O tranco de dano estava depois, e a paralisia (que ESTE contador desliga)
 	# faz `_etapa_travamento` devolver true — ou seja, o mecanismo que congela
@@ -1830,25 +1856,6 @@ func _etapa_arremesso(delta: float) -> void:
 	_etapa_publicar_rede()
 
 func _etapa_travamento(delta: float) -> bool:
-	# MAGU X (14/10/2026): o jogador SURFA a onda de lava. A técnica grava em `magu_surf`
-	# a velocidade horizontal da onda; aqui o corpo a acompanha, de lado (pés ao longo
-	# da prancha), sem ler teclas. Termina quando a técnica remove o meta.
-	if has_meta("magu_surf"):
-		var surf: Dictionary = get_meta("magu_surf")
-		var rumo_surf: Vector3 = surf["rumo"]
-		var pes: Vector3 = surf["pes"]
-		velocity = Vector3.ZERO
-		# Horizontal preso à crista; vertical sobe suave até ela (subida na prancha).
-		global_position.x = pes.x
-		global_position.z = pes.z
-		global_position.y = lerpf(global_position.y, pes.y + float(surf["base"]), 1.0 - exp(-10.0 * delta))
-		if _char_model:
-			# O corpo olha para a DIREITA do rumo da onda (pé esquerdo à frente).
-			_char_model.rotation.y = lerp_angle(_char_model.rotation.y, atan2(-rumo_surf.x, -rumo_surf.z) - PI * 0.5, 12.0 * delta)
-		if _proc_anim:
-			_proc_anim.update(velocity, true, false, delta, _pitch, false,
-				false, "", "", false, 0.0, 0.0, -1, 0.0, str(get_meta("custom_pose", "")))
-		return true
 	var ope_action = (get_meta("ope_action") if has_meta("ope_action") else null)
 	if is_instance_valid(ope_action) and get_meta("is_casting", false):
 		velocity.x = 0.0
@@ -2103,11 +2110,6 @@ func _etapa_locomocao(delta: float) -> void:
 	# vem da ficha do golpe (1,0 fora de ação).
 	if combate_direcional != null:
 		effective_speed *= combate_direcional.fator_de_movimento()
-	if get_meta("magu_cao_ativo", false):
-		# C: exatamente duas vezes a corrida, com ou sem Shift. Desde a locomoção do Minecraft (31/10/2026) a corrida é ×1,3 sobre andar, aplicada pelo `McMovimento`
-		# (o `mult_mc` abaixo desconta o `fator_nado` 1,5 do Shift): com Shift a conta é 3,0/1,5 × 1,3 = 2,6; sem Shift não há ×1,3 e o fator é 2,6 direto.
-		# Com o 1,5 antigo o cão saía 2,3× a corrida (medido em 15/11/2026: 11,40 contra 4,94 m/s).
-		effective_speed = SPEED * speed_multiplier * (3.0 if q.sprint else 2.6)
 	if _dash_ar.acabou():
 		# Fim do dash do ar (pedido do dono, 08/10/2026): o impulso não continua — a
 		# velocidade horizontal volta à de andar, senão o corpo seguia a 18 m/s no ar.
@@ -2397,6 +2399,22 @@ func _etapa_ticks_de_combate(delta: float) -> void:
 	_melee.tick(delta, _yaw)  # corpo a corpo: janela do combo + recuperação
 
 # A autoridade publica seu estado para os outros clientes replicarem.
+## Cópia remota: mostra o outro jogador sentado ou deitado (pose dos membros pela meta que o `ProceduralAnimator` já lê; corpo girado como no controlador local).
+func _apresentar_assento_remoto() -> void:
+	if _char_model == null:
+		return
+	if net_assento == 0:
+		if has_meta("assento_pose"):
+			remove_meta("assento_pose")
+			_char_model.rotation = Vector3(0.0, _char_model.rotation.y, 0.0)
+		return
+	set_meta("assento_pose", "deitado" if net_assento == 2 else "sentado")
+	if net_assento == 2:
+		_char_model.basis = (Basis(Vector3.UP, net_assento_yaw) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(_char_model.scale)
+	else:
+		_char_model.rotation = Vector3(0.0, net_assento_yaw, 0.0)
+
+
 func _etapa_publicar_rede() -> void:
 
 	# Rede (Fase 4): a autoridade publica seu estado p/ os outros clientes replicarem.
@@ -2435,6 +2453,9 @@ func _etapa_vida(delta: float) -> bool:
 # o sobrescreve (foi exatamente esse o bug do empurrão que não funcionava).
 func _etapa_mover(delta: float) -> void:
 	velocity = _agachar.limitar_borda(velocity, delta)
+	var fator_do_ar_gelado := HieRegras.ERA_VELOCIDADE_NO_AR if _no_ar_gelado() else 1.0
+	if fator_do_ar_gelado != 1.0:
+		velocity *= fator_do_ar_gelado          # só o deslocamento deste quadro: desfeito logo após o move_and_slide
 
 	# Empurrão externo: somado DEPOIS da locomoção ter escrito velocity, e antes
 	# de mover. Decai sozinho, então o controle volta ao jogador em ~1 s.
@@ -2469,6 +2490,8 @@ func _etapa_mover(delta: float) -> void:
 		velocity += horizontal
 	else:
 		move_and_slide()
+	if fator_do_ar_gelado != 1.0:
+		velocity /= fator_do_ar_gelado
 	_mc_mov.registrar(velocity)
 	if colisor_capsula:
 		HurtboxDeCombate.sincronizar(self)   # hurtbox no lugar NESTE quadro (ver a classe)
@@ -2501,6 +2524,11 @@ func _update_breath() -> void:
 		_breath.rotation = Vector3(0, yaw, 0)   # local +Z = costas -> baforada vai p/ trás
 	var planar := Vector2(velocity.x, velocity.z).length()
 	var running := planar > 1.0 and is_on_floor() and not _is_climbing
+	# Em primeira pessoa a câmera fica na cabeça: o vapor da boca apareceria colado na tela (pedido do dono, 27/11/2026). Os outros jogadores seguem vendo.
+	var primeira_pessoa := _is_authority and _camera != null and _camera.em_primeira_pessoa()
+	_breath.visible = not primeira_pessoa
+	if primeira_pessoa:
+		running = false
 	_breath.set_running(running)
 	_breath.set_intensity(planar / SPEED)   # 1.0 = corrida normal, ~1.5 = sprint
 
@@ -2567,7 +2595,8 @@ func _remote_process(delta: float) -> void:
 	velocity = net_velocity
 	_agachar.aplicar(net_agachado)
 	_buki_apontar_canhao()   # canhão-corpo da Buki acompanha o facing replicado
-	if _char_model:
+	_apresentar_assento_remoto()
+	if _char_model and net_assento == 0:
 		_char_model.rotation.y = lerp_angle(_char_model.rotation.y, net_facing, 18.0 * delta)
 	_arremesso.tick_remoto(delta, net_on_floor)
 	_inclinar_no_wall_run(delta, net_parede_lado)
@@ -2735,7 +2764,7 @@ func aplicar_cor_do_jogador(idx: int) -> void:
 var escala_forma := 1.0
 ## Altura medida (19/11/2026) dos piratas e marinheiros básicos do Modo História (`mp_pirate_pirate1`, `mp_bandit`: 2,05 m; o `mp_marine` tem 2,14 m com o capacete).
 ## O jogador é normalizado para `PlayerRig.CHAR_TARGET_H` (1,5 m) — 27 % menor que eles. GATILHO: se um inimigo básico novo vier com outra altura, medir de novo.
-const ALTURA_DOS_INIMIGOS_BASICOS := 2.05
+const ALTURA_DOS_INIMIGOS_BASICOS := EscalaDoJogador.ALTURA_NO_MODO_HISTORIA
 ## Fator do MODO (1 = arena, que segue com os 1,5 m de todos os personagens). O Modo História o liga em `colocar_civil` para o jogador ter a altura dos inimigos.
 var escala_de_modo := 1.0
 
@@ -2896,7 +2925,7 @@ func _atualizar_visibilidade_corpo() -> void:
 		return
 	var pode_ver_corpo := (_camera == null or not _camera.em_primeira_pessoa()) \
 			and _buki_visual != "X" and not _voo.forma_de_foguete()
-	_char_model.visible = pode_ver_corpo and not get_meta("phoenix_transformado", false) and not get_meta("magu_cao_ativo", false) and not get_meta("goro_mp_invisivel", false) and not get_meta("mine_piece_invisivel", false) and not get_meta(FormaZoan.META_ATIVA, false) and (not _invisivel or _is_authority)
+	_char_model.visible = pode_ver_corpo and not get_meta("phoenix_transformado", false) and not get_meta("magu_monstro", false) and not get_meta("goro_mp_invisivel", false) and not get_meta("moku_corpo_de_fumaca", false) and not get_meta("moku_c_fumaca", false) and not get_meta("mine_piece_invisivel", false) and not get_meta(FormaZoan.META_ATIVA, false) and (not _invisivel or _is_authority)
 	_aplicar_transparencia_invisivel()
 
 func iniciar_invisibilidade() -> void:
@@ -3062,7 +3091,7 @@ func corpo_livre_para_golpe(contar_atordoamento := true) -> bool:
 		return false
 	if is_instance_valid(navegacao):
 		return false
-	if is_instance_valid(montaria):
+	if is_instance_valid(montaria) or is_instance_valid(assento):
 		return false
 	if _arremesso.ativo():
 		return false
@@ -3094,7 +3123,7 @@ func take_damage(amount: float, attacker_pos: Vector3 = Vector3.ZERO, base_knock
 	# golpe sumia inteiro. O dono pediu que a janela passasse a "cortar os danos
 	# pela metade", e meia imunidade não cabe numa guarda que só sabe dizer
 	# "sim ou não": o corte agora acontece logo abaixo, sobre o `amount`.
-	if get_meta("magu_cao_ativo", false) or get_meta("giro_espada_ativo", false) or get_meta("damage_immune", false) or get_meta("kira_investida_imune", false) or get_meta("custom_pose", "") == "hibashira" or get_meta("in_black_hole", false):
+	if get_meta("giro_espada_ativo", false) or get_meta("damage_immune", false) or get_meta("kira_investida_imune", false) or get_meta("custom_pose", "") == "hibashira" or get_meta("in_black_hole", false):
 		print("🛡️ DANO E KNOCKBACK BLOQUEADOS! O usuário está IMUNE a danos durante a habilidade!")
 		return
 	var empurra := true
@@ -3339,8 +3368,6 @@ func receber_arremesso(impulso: Vector3) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func net_arremesso(impulso: Vector3) -> void:
-	if get_meta("magu_cao_ativo", false):
-		return
 	if multiplayer.has_multiplayer_peer():
 		var sender := multiplayer.get_remote_sender_id()
 		if sender != 0 and sender != 1:
@@ -3361,8 +3388,6 @@ func net_apply_knockback(base_knockback: Vector3) -> void:
 # Player — chão e mira — e se soma o componente VERTICAL, que a locomoção não
 # reatribui.
 func _aplicar_knockback(base_knockback: Vector3, atacante := Vector3.ZERO) -> void:
-	if get_meta("magu_cao_ativo", false):
-		return
 	if knockback_minecraft != null:
 		var pulinho := knockback_minecraft.empurrar(global_position, atacante, base_knockback, GRAVITY, is_on_floor())
 		if pulinho > 0.0:
@@ -3395,6 +3420,8 @@ func die_and_respawn() -> void:
 		navegacao.sair(true)
 	if is_instance_valid(montaria):
 		montaria.desmontar(true)
+	if is_instance_valid(assento):
+		assento.levantar(true)
 	if ao_morrer.is_valid():
 		if not morrendo:
 			morrendo = true
@@ -3541,6 +3568,8 @@ func net_force_respawn() -> void:
 		navegacao.sair(true)
 	if is_instance_valid(montaria):
 		montaria.desmontar(true)
+	if is_instance_valid(assento):
+		assento.levantar(true)
 	# Sair da enchente é o único caminho de volta: quem foi eliminado só volta a
 	# responder no respawn do pódio.
 	_cancel_yoru_action("respawn")
@@ -4924,25 +4953,12 @@ func _net_ope_event(token: int, event: String, index: int,
 
 # O servidor publica o fim do cão: clientes não ficam imunes até o timeout
 # quando o contato autoritativo já explodiu a transformação.
-@rpc("any_peer", "call_remote", "reliable")
-func _net_magu_fim(token: int, posicao: Vector3, pedra: bool) -> void:
-	if multiplayer.get_remote_sender_id() != NetworkConfig.SERVER_ID:
-		return
-	if not is_instance_valid(_spawned_skills_container):
-		return
-	for efeito in _spawned_skills_container.get_children():
-		if efeito.has_method("receber_fim") and int(efeito.get("token")) == token:
-			efeito.receber_fim(posicao, pedra)
-
-
 func _do_server_cast(slot: String, aim: Vector3, origin: Vector3, charge: float = 0.0,
 		cast_token: int = 0, source_kind: String = "", source_id: String = "") -> void:
 	if source_kind == "":
 		source_kind = combat_mode
 		source_id = estilo_atual() if source_kind == "style" else current_fruit_id
 	if not _fonte_de_cast_valida(source_kind, source_id):
-		return
-	if (has_meta("magu_acao") and is_instance_valid(get_meta("magu_acao"))):
 		return
 	if source_kind == "fruit" and _fruit_damage_lock_timer > 0.0:
 		return # validação autoritativa: cliente não pula a recuperação por RPC
@@ -5021,9 +5037,7 @@ func _net_bullet_play(aim: Vector3, origin: Vector3, arma: String) -> void:
 	# ignoravam a tabela de skills — ela dizia 20 para a Mera Z e 28 para a Hie Z,
 	# e nenhum dos dois era usado. Com 8 balas por rajada, o erro se multiplicava.
 	var spec_r := _spec_do_disparo(current_fruit_id, "Z")
-	if current_fruit_id == "hie_hie":
-		IceFX.bullet(get_tree().current_scene, origin, aim, spec_r.dano, self, spec_r)
-	elif current_fruit_id == "yami_yami":
+	if current_fruit_id == "yami_yami":
 		YamiFX.bullet(get_tree().current_scene, origin, aim, spec_r.dano, self, spec_r)
 	else:
 		FireFX.bullet(get_tree().current_scene, origin, aim, spec_r.dano, self, spec_r)
@@ -5223,16 +5237,12 @@ func _net_soltar_kit(slot: String, cancelar: bool, aim := Vector3.ZERO, origem :
 ## é do servidor; o corpo é do cliente dono. O servidor espalha para todos: o dono trava
 ## (`is_frozen`, que a locomoção respeita) e todos veem o bloco de gelo.
 func congelar_em_rede(segundos: float) -> void:
-	if get_meta("magu_cao_ativo", false):
-		return
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		_net_congelar.rpc(segundos)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _net_congelar(segundos: float) -> void:
-	if get_meta("magu_cao_ativo", false):
-		return
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	IceFX.congelar(self, clampf(segundos, 0.0, 10.0), false)
@@ -5247,8 +5257,6 @@ func aplicar_lentidao_em_rede(fator: float, segundos: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _net_lentidao(fator: float, segundos: float) -> void:
-	if get_meta("magu_cao_ativo", false):
-		return
 	if multiplayer.has_multiplayer_peer():
 		var de := multiplayer.get_remote_sender_id()
 		if de != 0 and de != 1:
@@ -5398,9 +5406,6 @@ func _fire_skill(slot: String, aim: Vector3, origin: Vector3, charge: float = 0.
 			"tori_tori_phoenix":
 				_phoenix.executar(slot, aim, spec)
 				cast_com_duracao_propria = true
-			"magu_magu":
-				preload("res://src/effects/magu/tecnica_magu.gd").lancar(world, self, slot, aim, spec, cast_token)
-				cast_com_duracao_propria = true
 			"rocket":
 				_rocket.iniciar(slot, aim, cast_token)
 				cast_com_duracao_propria = true
@@ -5420,7 +5425,6 @@ func _fire_skill(slot: String, aim: Vector3, origin: Vector3, charge: float = 0.
 					GomuFX.cast(world, origin, aim, variant, dano, self, spec)
 			"suna_suna": SandFX.cast(world, origin, aim, variant, dano, self, spec)
 			"mera_mera": FireFX.cast(world, origin, aim, variant, dano, self, charge, spec)
-			"hie_hie":   IceFX.cast(world, origin, aim, variant, dano, self, spec)
 			"goro_goro": GoroFX.cast(world, origin, aim, variant, dano, self, spec, charge)
 			"yami_yami": YamiFX.cast(world, origin, aim, variant, dano, self, spec)
 			"bara_bara":
@@ -5488,8 +5492,6 @@ func _cycle_fruit() -> void:
 
 func equip_fruit(fruit_id: String) -> void:
 	if _phoenix != null: _phoenix.cancelar()
-	if (has_meta("magu_acao") and is_instance_valid(get_meta("magu_acao"))):
-		get_meta("magu_acao").encerrar()
 	# ⚠️ SAÍDA POR TROCA DE FRUTA. O Gear 2 é da Gomu Gomu; sair dela tem de
 	# largar a transformação junto, senão a pele e o chapéu ficam num personagem
 	# que já é de outra fruta.

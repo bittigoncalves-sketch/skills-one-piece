@@ -24,7 +24,12 @@ const KiraVfx = preload("res://src/combat/kira/kira_vfx.gd")
 var flor_de_buda: Node
 var zushi_fujitora: Node         # Jigoku Tabi (K) e Abare Himatsuri (L) da Zushi Zushi
 var ushi: Node                   # Ushi Ushi: 3 formas + Z/X/C autorais (src/combat/ushi)
+var hie: HieHie                  # Hie Hie: Z/X/C/V autorais (src/combat/hie) — a ÚNICA Hie do jogo (27/11/2026)
+var magu: MaguMagu               # Magu Magu: Z/X/C/V autorais (src/combat/magu) — a ÚNICA Magu do jogo (29/11/2026)
+var suna_nova: SunaSuna          # Suna Suna: Z/X/C/V autorais (src/combat/suna) — a Suna do jogo na história (29/11/2026)
 var gura: GuraGura               # Gura do Unreal no Modo História
+var moku: MokuMoku               # Moku Moku: kit canônico do Unreal (src/combat/moku) — a ÚNICA Moku do jogo (02/12/2026)
+var mera: MeraMera               # Mera Mera: X/C/V autorais (src/combat/mera); o Z segue o Kagerō do mod (02/12/2026)
 var kira_investida: Node
 var kira_pedras: Node
 var _kira_trilha: Node3D
@@ -70,11 +75,36 @@ func _ready() -> void:
 		zushi_fujitora.name = "ZushiFujitora"
 		zushi_fujitora.controlador = self
 		add_child(zushi_fujitora)
+	elif fruta_id == "hie_hie":
+		hie = HieHie.new()
+		hie.name = "HieHie"
+		hie.controlador = self
+		add_child(hie)
+	elif fruta_id == "magu_magu":
+		magu = MaguMagu.new()
+		magu.name = "MaguMagu"
+		magu.controlador = self
+		add_child(magu)
+	elif fruta_id == "suna_suna":
+		suna_nova = SunaSuna.new()
+		suna_nova.name = "SunaSuna"
+		suna_nova.controlador = self
+		add_child(suna_nova)
+	elif fruta_id == "mera_mera":
+		mera = MeraMera.new()
+		mera.name = "MeraMera"
+		mera.controlador = self
+		add_child(mera)
 	elif fruta_id == "gura_gura":
 		gura = GuraGura.new()
 		gura.name = "GuraGura"
 		gura.controlador = self
 		add_child(gura)
+	elif fruta_id == "moku_moku":
+		moku = MokuMoku.new()
+		moku.name = "MokuMoku"
+		moku.controlador = self
+		add_child(moku)
 	elif fruta_id == "ushi_ushi_giraffe":
 		ushi = UshiUshi.new()
 		ushi.name = "UshiUshi"
@@ -142,11 +172,11 @@ func _indice_da_selecao() -> int:
 func tem_teclas_diretas() -> bool:
 	return true
 
-
 func usar_tecla(tecla: String, apertou: bool) -> void:
 	# A câmera do convidado é local: envia sua mira antes da tecla pelo mesmo canal confiável.
-	if fruta_id == "gura_gura" and not servidor() and tecla in ["Z", "X", "C", "V"]:
-		pedir_mira_gura(olhar())
+	if (fruta_id in ["gura_gura", "moku_moku"] and tecla in ["Z", "X", "C", "V"]) or (fruta_id == "mera_mera" and tecla in ["X", "C", "V"]):
+		if not servidor():
+			pedir_mira_gura(olhar())
 	_pedir("tecla_" + tecla.to_lower(), apertou)
 
 func pedir_mira_gura(direcao: Vector3) -> void:
@@ -155,15 +185,26 @@ func pedir_mira_gura(direcao: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _mira_gura_pedida(direcao: Vector3) -> void:
-	if not servidor() or not is_instance_valid(gura) or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority():
+	var dona: Node = gura if is_instance_valid(gura) else (moku if is_instance_valid(moku) else mera)       # a mira do convidado serve a Gura, a Moku e a Mera
+	if not servidor() or not is_instance_valid(dona) or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority():
 		return
 	if direcao.is_finite() and direcao.length_squared() > 0.0001:
-		gura.mira_cliente = direcao.normalized()          # 3D: Z/X/C podem ser mirados para cima e para baixo
+		dona.mira_cliente = direcao.normalized()          # 3D: os golpes podem ser mirados para cima e para baixo
 
 
 func mapa_de_teclas() -> Dictionary:
+	if is_instance_valid(hie):
+		return HieRegras.NUMERO.duplicate()
+	if is_instance_valid(magu):
+		return MaguRegras.NUMERO.duplicate()
+	if is_instance_valid(suna_nova):
+		return SunaRegras.NUMERO.duplicate()
 	if is_instance_valid(gura):
 		return GuraRegras.NUMERO.duplicate()
+	if is_instance_valid(moku):
+		return MokuRegras.NUMERO.duplicate()
+	if is_instance_valid(mera):
+		return MeraRegras.NUMERO.duplicate()
 	if is_instance_valid(ushi):
 		var m := {}
 		for t: String in ["Z", "X", "C"]:
@@ -325,6 +366,17 @@ func _criar_pedra_kira(origem: Vector3, alvo: Vector3, tamanho: float, textura: 
 
 
 ## Eventos visuais da Gura: o servidor é a única fonte de dano e de quebra de blocos.
+## Moku nos OUTROS peers (mesmo padrão da Gura): o servidor manda; o RPC só é aceito do id 1; `aplicar_remoto` desenha sem dano.
+func mostrar_moku(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_moku_remota.rpc(evento, dados)
+
+@rpc("any_peer", "call_remote", "reliable")     # o jogador do convidado tem o convidado como autoridade: o filtro é o remetente 1 (como na Gura)
+func _moku_remota(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(moku):
+		moku.aplicar_remoto(evento, dados)
+
+
 func mostrar_gura(evento: String, dados: Dictionary) -> void:
 	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
 		_gura_remota.rpc(evento, dados)
@@ -333,6 +385,25 @@ func mostrar_gura(evento: String, dados: Dictionary) -> void:
 func _gura_remota(evento: String, dados: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(gura):
 		gura.aplicar_remoto(evento, dados)
+
+## Eventos visuais da Mera (mesmo padrão da Gura): o servidor é a única fonte de dano; os clientes desenham cópias.
+func mostrar_mera(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_mera_remota.rpc(evento, dados)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _mera_remota(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(mera):
+		mera.aplicar_remoto(evento, dados)
+
+func mostrar_mera_mira(dir: Vector3) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_mera_mira_remota.rpc(dir)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _mera_mira_remota(dir: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(mera):
+		mera.aplicar_remoto("mira", {"dir": dir})
 
 func mostrar_gura_mira(dir: Vector3) -> void:
 	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
@@ -343,11 +414,92 @@ func _gura_mira_remota(dir: Vector3) -> void:
 	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(gura):
 		gura.aplicar_remoto("mira", {"dir": dir})
 
+## Efeitos da Suna nos OUTROS peers (mesmo padrão da Magu): o servidor chama `mostrar_suna`; o RPC só é aceito do id 1; `aplicar_remoto` desenha cópias sem dano.
+func mostrar_suna(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_suna_remota.rpc(evento, dados)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _suna_remota(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(suna_nova):
+		suna_nova.aplicar_remoto(evento, dados)
+
+
+## A mira ao vivo de quem segura (as cópias apontam para onde ele aponta). Perder um pacote não importa.
+func mostrar_suna_mira(dir: Vector3, ponto: Vector3) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_suna_mira_remota.rpc(dir, ponto)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _suna_mira_remota(dir: Vector3, ponto: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(suna_nova):
+		suna_nova.aplicar_remoto("mira", {"dir": dir, "ponto": ponto})
+
+
+## Efeitos da Magu nos OUTROS peers (só visual; o servidor roda a lógica e dá TODO o dano). Mesmo padrão da Kira: o servidor chama `mostrar_magu`,
+## o RPC só é aceito do servidor (id 1) e `MaguMagu.aplicar_remoto` desenha cópias sem dano.
+func mostrar_magu(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_magu_remoto.rpc(evento, dados)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _magu_remoto(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(magu):
+		magu.aplicar_remoto(evento, dados)
+
+
+## A mira ao vivo de quem segura Z/X (a cópia do braço/cabeça nos outros peers aponta para onde ele aponta). Perder um pacote não importa.
+func mostrar_magu_mira(dir: Vector3) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_magu_mira_remota.rpc(dir)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _magu_mira_remota(dir: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(magu):
+		magu.aplicar_remoto("braco_mira", {"dir": dir})
+
+
+## Clique esquerdo do mouse na forma de monstro da Magu: vai ao servidor (o cliente pede, o servidor arremessa as gotas e dá o dano).
+func clique_magu(apertou: bool) -> void:
+	if is_instance_valid(magu):
+		_pedir("clique", apertou)
+
 
 func _executar(tipo: String, valor: bool) -> void:
+	if tipo == "clique":
+		if is_instance_valid(magu):
+			magu.clique(valor)
+		return
+	if is_instance_valid(hie) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: hie.iniciar(tipo.substr(6).to_upper())          # apertar: começa a SEGURAR (corpo paralisado)
+		else: hie.soltar(tipo.substr(6).to_upper())               # soltar: dispara
+		return
+	if is_instance_valid(magu) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: magu.iniciar(tipo.substr(6).to_upper())         # apertar: começa a SEGURAR (corpo paralisado, o efeito aparece parado)
+		else: magu.soltar(tipo.substr(6).to_upper())              # soltar: dispara
+		return
+	if is_instance_valid(suna_nova) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: suna_nova.iniciar(tipo.substr(6).to_upper())     # apertar: começa a SEGURAR (corpo paralisado, o efeito aparece parado)
+		else: suna_nova.soltar(tipo.substr(6).to_upper())          # soltar: dispara
+		return
 	if is_instance_valid(gura) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
 		if valor: gura.iniciar(tipo.substr(6).to_upper())
 		else: gura.soltar(tipo.substr(6).to_upper())
+		return
+	if is_instance_valid(moku) and tipo == "tecla_f":
+		if valor: moku.corpo.alternar()                             # F: Corpo de Fumaça (liga/desliga)
+		return
+	if is_instance_valid(moku) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: moku.iniciar(tipo.substr(6).to_upper())          # apertar: segura (corpo preso, fumaça na mão)
+		else: moku.soltar(tipo.substr(6).to_upper())               # soltar: dispara
+		return
+	if is_instance_valid(mera) and (tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
+		if valor: mera.iniciar(tipo.substr(6).to_upper())          # apertar: começa a SEGURAR (corpo preso, a carga aparece)
+		else: mera.soltar(tipo.substr(6).to_upper())               # soltar: dispara (Z segue para o fluxo do mod)
 		return
 	if is_instance_valid(kira_pedras) and (tipo == "tecla_x" or tipo == "tecla_c"):
 		if valor: kira_pedras.iniciar(tipo.substr(6).to_upper())
@@ -566,7 +718,12 @@ func cancelar() -> void:
 	if is_instance_valid(flor_de_buda): flor_de_buda.cancelar()
 	if is_instance_valid(zushi_fujitora): zushi_fujitora.cancelar()
 	if is_instance_valid(ushi): ushi.cancelar()
+	if is_instance_valid(hie): hie.cancelar()
+	if is_instance_valid(magu): magu.cancelar()
+	if is_instance_valid(suna_nova): suna_nova.cancelar()
 	if is_instance_valid(gura): gura.cancelar()
+	if is_instance_valid(moku): moku.cancelar()
+	if is_instance_valid(mera): mera.cancelar()
 	if is_instance_valid(kira_investida): kira_investida.cancelar()
 	if is_instance_valid(kira_pedras): kira_pedras.cancelar()
 	terminar()
@@ -608,7 +765,12 @@ func _lentidao_do_mod() -> int:
 ## Lentidão X da técnica prende o corpo (−15 % de velocidade por nível; a partir do amplificador 6 não anda) — a conta
 ## do Minecraft, a mesma do controlador antigo. Só enquanto a técnica está em curso.
 func controla_movimento() -> bool:
+	if is_instance_valid(hie) and hie.paralisa(): return true
+	if is_instance_valid(magu) and magu.controla_movimento(): return true
+	if is_instance_valid(suna_nova) and suna_nova.controla_movimento(): return true
 	if is_instance_valid(gura) and gura.paralisa(): return true
+	if is_instance_valid(moku) and moku.controla_movimento(): return true
+	if is_instance_valid(mera) and mera.paralisa(): return true
 	if is_instance_valid(kira_investida) and kira_investida.ativo: return true
 	if _kira_movimento_remoto > 0.0: return true
 	if is_instance_valid(flor_de_buda) and flor_de_buda.ativo: return true
@@ -618,7 +780,12 @@ func controla_movimento() -> bool:
 
 
 func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
+	if is_instance_valid(hie) and hie.paralisa(): return Vector3.ZERO      # Hie segurando uma técnica: corpo preso, também no AR (só a direção muda)
+	if is_instance_valid(suna_nova) and suna_nova.controla_movimento(): return Vector3.ZERO      # Suna segurando uma técnica: corpo preso, também no ar (só a mira muda)
 	if is_instance_valid(gura) and gura.paralisa(): return Vector3(0.0, minf(atual.y, 0.0), 0.0) if gura.segurando == "V" else Vector3.ZERO      # V cola no solo: só a horizontal para
+	if is_instance_valid(moku) and moku.controla_movimento(): return moku.velocidade(atual, _delta, q)      # Moku: segurando = preso; White Launcher = o jato leva o corpo
+	if is_instance_valid(mera) and mera.paralisa(): return Vector3(0.0, minf(atual.y, 0.0), 0.0)      # Mera segurando X/C/V: corpo preso (só a vertical cai)
+	if is_instance_valid(magu) and magu.controla_movimento(): return magu.velocidade(atual)      # Magu: segurando = preso (também no ar); Z: corre com a cabeça
 	if is_instance_valid(kira_investida) and kira_investida.ativo: return kira_investida.velocidade(atual)
 	if _kira_movimento_remoto > 0.0: return Vector3(_kira_direcao_remota.x * KiraInvestida.VELOCIDADE, atual.y, _kira_direcao_remota.z * KiraInvestida.VELOCIDADE)
 	if is_instance_valid(flor_de_buda) and flor_de_buda.ativo: return Vector3(0, minf(atual.y, 0), 0)
@@ -629,8 +796,16 @@ func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
 
 
 func estado_das_tecnicas() -> Array:
+	if is_instance_valid(hie):
+		return hie.estados()
+	if is_instance_valid(magu):
+		return magu.estados()
+	if is_instance_valid(suna_nova):
+		return suna_nova.estados()
 	if is_instance_valid(gura):
 		return gura.estados()
+	if is_instance_valid(moku):
+		return moku.estados()
 	var saida := []
 	var teclas := {}
 	var mapa := mapa_de_teclas()
@@ -639,6 +814,8 @@ func estado_das_tecnicas() -> Array:
 	for g: Dictionary in _lista:
 		if is_instance_valid(kira_investida) and not teclas.has(int(g.numero)):
 			continue
+		if is_instance_valid(mera) and int(g.numero) != MeraRegras.NUMERO["Z"]:
+			continue                                     # só o Kagerō (Z) vem do mod; X/C/V são os autorais (`mera.estados()`)
 		if is_instance_valid(ushi) and (int(g.numero) != UshiUshi.SKY_SLICER or ushi.forma == 2):
 			continue                                     # Z/X/C do mod saem: valem os autorais (`ushi.estados()`); o V só nas formas 0 e 1
 		var custo: float = g.custo
@@ -649,4 +826,5 @@ func estado_das_tecnicas() -> Array:
 	if is_instance_valid(kira_investida): saida.push_front(kira_investida.estado())
 	if is_instance_valid(zushi_fujitora): saida.append_array(zushi_fujitora.estados())
 	if is_instance_valid(ushi): saida = ushi.estados() + saida
+	if is_instance_valid(mera): saida.append_array(mera.estados())
 	return saida

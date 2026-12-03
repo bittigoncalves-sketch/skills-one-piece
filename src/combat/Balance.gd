@@ -10,10 +10,9 @@ const HISTORIA_SOCO := 0.5
 ## O estilo de combate BASE (o kit do Builder, `KitDoBuilder.ID`) passa pela mesma escala e subiu junto no 1º teste (3,0): ele FICA em 1,5.
 const HISTORIA_TECNICAS := 2.0
 const HISTORIA_TECNICAS_ESTILO_BASE := 1.5
-## Frutas FORA do +50 % (decisão do dono, 23/10/2026): a Magu da história já tem dano
-## elevado próprio (`MAGU_HISTORIA`, pago pela antecipação lenta); com o bônus um golpe
-## passaria da metade da vida do inimigo comum (132 de 250).
-const HISTORIA_SEM_BONUS_DE_TECNICA: Array[String] = ["magu_magu"]
+## Frutas FORA do +50 % (decisão do dono, 23/10/2026): era a Magu antiga da história. Ela saiu da arena em 29/11/2026 (a nova mora em
+## `src/combat/magu/` com números próprios em `MaguRegras`); a lista fica, vazia, para uma fruta futura nessa situação.
+const HISTORIA_SEM_BONUS_DE_TECNICA: Array[String] = []
 ## AIRubbleProcedure (Mine Piece v14), unidades do mod; MundoMinePiece converte.
 const MINE_PIECE_OPE := {"entulho": 15.0, "tamanho_minimo_dano": 0.8, "empurrao": 0.5}
 ## Mine Piece: danos adaptados à arena; história aplica PerfilDeFrutas.ESCALA_DO_MOD (dano do mod × 10 × 1/10 = o do mod).
@@ -56,15 +55,15 @@ const MINE_PIECE_MOKU := {
 	"vida_punho": 50.0,           # WhiteBlow: HP 50 (+ Força × 8)
 	"tornado": 11.0,              # AITornado: 11 × CNT6 por tick no corpo
 	"vida_tornado": 50.0,         # WhiteVine: HP 50 (+ Força × 10)
-	"white_out": 18.0,            # WhiteOut: 18 × CNT6, cubo de 32 × CNT6
+	"white_out": 45.0,            # WhiteOut: 18 × CNT6 no mod; ×2,5 (02/12/2026: 0,24 dano/energia medido → ~0,6), cubo de 32 × CNT6
 }
 ## Pika Pika (Mine Piece v14), unidades do mod; MundoMinePiece converte.
 const MINE_PIECE_PIKA := {
 	"laser": 17.0,                # KizaruLaser1: 17 × CNT6 no feixe e na explosão (cubo 12 × CNT6)
-	"laser_pe": 24.0,             # KizaruLaser2: 24 × CNT6 (explosão 24 × CNT6)
-	"chute": 17.0,                # KizaruKick (no Yata no Kagami): 17 × CNT6, cubo de 6
-	"mergulho": 20.0,             # SpeedIsPower: 20 a cada bloco do mergulho
-	"impacto_mergulho": 21.0,     # SpeedIsPower: 21 no chão, cubo de 12
+	"laser_pe": 60.0,             # KizaruLaser2 (Amano-Iwato): 24 × CNT6 no mod; ×2,5 (02/12/2026: 0,27 dano/energia medido)
+	"chute": 6.0,                 # KizaruKick (no Yata no Kagami): 17 × CNT6 no mod; 17 → 6 (ciclo 21, 02/12/2026: 220 de dano por 200 de energia = 1,10, contra 0,45–0,77 das outras; ~115 do dano não depende do chute)
+	"mergulho": 45.0,             # SpeedIsPower (Aceleração): 20 no mod; ×2,2 (02/12/2026: 0,28 dano/energia medido)
+	"impacto_mergulho": 48.0,     # SpeedIsPower: 21 no mod; ×2,3 (02/12/2026), cubo de 12
 	"flecha": 0.6,                # YasakaniNoMagatama: dano base da flecha (× DamageFix × 8 de velocidade)
 	"espada": 8.0,                # AmanoMurakumoItem: 3 + 4 do tier + 1 do jogador
 }
@@ -178,13 +177,6 @@ const FRUTAS := {
 		"C": {"tipo": T.UNICO, "dano": 240.0},
 		"V": {"tipo": T.UNICO, "dano": 512.0},
 		"F": {"tipo": T.UTILITARIO, "dano": 0.0, "teto": 0.0},
-	},
-	# Magu: dano alto compensado por preparação e deslocamento lentos.
-	"magu_magu": {
-		"Z": {"tipo": T.UNICO, "dano": 96.0},
-		"X": {"tipo": T.UNICO, "dano": 192.0},
-		"C": {"tipo": T.UNICO, "dano": 256.0},
-		"V": {"tipo": T.MULTI, "dano": 96.0, "hits": 8, "teto": 768.0},
 	},
 	"rocket": {
 		"Z": {"tipo": T.UNICO, "dano": 88.0},
@@ -317,16 +309,6 @@ const FRUTAS := {
 		"C": {"tipo": T.UNICO, "dano": 240.0},
 		"V": {"tipo": T.UNICO, "dano": 640.0},
 	},
-	"hie_hie": {
-		"Z": {"tipo": T.MULTI, "dano": 12.0, "hits": 16},
-		"X": {"tipo": T.UNICO, "dano": 168.0},
-		"C": {"tipo": T.UNICO, "dano": 192.0},
-		# O impacto da placa rompendo o chão + o campo que fica. O campo tica a
-		# cada 0,2 s por 50 s (250 tiques): quem for pego DENTRO dele e não sair
-		# chega ao teto em ~16 tiques, e a partir daí o gelo é só controle —
-		# congela e recongela, como sempre foi, mas não executa mais.
-		"V": {"tipo": T.MULTI, "dano": 32.0, "hits": 16, "partes": {"impacto": 256.0}},
-	},
 	# ⚠️ BUKI BUKI: `dano` aqui é POR BALA. É a única fruta em que a tecla
 	# EMPUNHA uma arma em vez de lançar um golpe, e a munição é a penalidade.
 	# Os valores saem de `teto / nº de balas` (o pente está em `BukiFX.ARSENAL`),
@@ -420,20 +402,11 @@ static func spec(fruta: String, slot: String) -> DamageSpec:
 ## modo de jogo (1 na arena; no Modo História, a do perfil da fruta — quem chama
 ## pergunta ao corpo: `Player.escala_de_dano_da_fruta`). Explícita de propósito: o
 ## fator escondido de 0,12 na `DamageZone` foi o erro que esta tabela veio corrigir.
-# Magu da HISTÓRIA: pedido de dano elevado, pago pela antecipação lenta.
-# Valores ainda na unidade da tabela; a escala do perfil é aplicada uma vez.
-# A arena conserva as faixas de SLOT, sem mudar as outras frutas/modos.
-const MAGU_HISTORIA := {"Z": [400.0,400.0], "X": [560.0,560.0], "C": [720.0,720.0], "V": [120.0,960.0]}
-
 static func novo(fruta: String, slot: String, escala: float = 1.0) -> DamageSpec:
 	var molde := spec(fruta, slot)
 	if molde == null:
 		return null
 	var s := molde.para_cast()
-	if fruta == "magu_magu" and escala < 1.0 and MAGU_HISTORIA.has(slot):
-		s.dano = MAGU_HISTORIA[slot][0]
-		s.dano_max = s.dano
-		s.teto = MAGU_HISTORIA[slot][1]
 	return s.escalar(escala) if not is_equal_approx(escala, 1.0) else s
 
 static func teto_do_slot(slot: String) -> float:

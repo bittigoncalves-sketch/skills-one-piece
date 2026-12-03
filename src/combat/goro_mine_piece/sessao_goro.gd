@@ -101,6 +101,9 @@ func fx_faiscas(onde: Vector3, n: int, espalhar: float, vel := 2.0) -> void:
 func fx_fumaca(onde: Vector3, n: int, espalhar: float, vel := 1.0) -> void:
 	ctl.fx_fumaca(onde, n, espalhar, vel)
 
+func fx_tremor(onde: Vector3, forca: float) -> void:
+	ctl.fx_tremor(onde, forca)
+
 func fx_clarao(onde: Vector3, raio: float, duracao := 0.15) -> void:
 	ctl.fx_clarao(onde, raio, duracao)
 

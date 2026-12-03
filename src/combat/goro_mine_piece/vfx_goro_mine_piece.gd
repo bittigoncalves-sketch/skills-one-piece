@@ -19,6 +19,10 @@ const PASTA := "res://assets/mine_piece/goro/"
 const COR_RAIO := Color(0.55, 0.85, 1.0)
 const COR_NUCLEO := Color(0.92, 0.97, 1.0)
 static var _materiais: Dictionary = {}
+## Orçamento de emissores vivos (medição renderizada com câmera fixa, 02/12/2026: Sango = +360 draw calls). Cada emissor é 1 draw call;
+## acima do teto o efeito novo some (o dano nunca depende dele). GATILHO: subir o teto se o playtest achar o raio "vazio".
+const TETO_DE_EMISSORES := 48
+static var _vivos := 0
 
 
 static func _raiz(de: Node) -> Node:
@@ -26,6 +30,31 @@ static func _raiz(de: Node) -> Node:
 	if arvore == null:
 		return null
 	return arvore.current_scene if arvore.current_scene != null else arvore.root
+
+
+## Godot 4.6.3: CPUParticles3D com cor de vértice desenha PRETO e as rajadas saíam perto da ORIGEM do mundo,
+## não no ponto pedido (medido 02/12/2026 numa cena mínima, RTX 3050 e llvmpipe). As funções continuam montando
+## uma CPUParticles3D (API fácil) e este passo a converte em GPUParticles3D, que desenha certo.
+static func lancar_particulas(raiz: Node, p: CPUParticles3D, onde: Vector3, alcance := 8.0) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	g.convert_from_particles(p)
+	g.cast_shadow = p.cast_shadow
+	var pm := g.process_material as ParticleProcessMaterial
+	if pm != null and p.emission_shape == CPUParticles3D.EMISSION_SHAPE_POINTS and p.emission_points.size() > 0:
+		# a conversão não leva a lista de pontos (o feixe saía só no início): monta a textura de pontos à mão
+		var img := Image.create_empty(p.emission_points.size(), 1, false, Image.FORMAT_RGBF)
+		for i in p.emission_points.size():
+			var v := p.emission_points[i]
+			img.set_pixel(i, 0, Color(v.x, v.y, v.z))
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
+		pm.emission_point_texture = ImageTexture.create_from_image(img)
+		pm.emission_point_count = p.emission_points.size()
+	g.visibility_aabb = AABB(-Vector3.ONE * alcance, Vector3.ONE * alcance * 2.0)
+	p.free()
+	raiz.add_child(g)
+	g.global_position = onde
+	g.emitting = true
+	return g
 
 
 static func _durar(no: Node, segundos: float) -> void:
@@ -58,7 +87,7 @@ static func _material_de_particula(nome: String, quadros: int) -> StandardMateri
 static func _particulas(de: Node, onde: Vector3, quantidade: int, espalhar: float,
 		velocidade: float, nome: String, quadros: int, vida: float, tamanho: float, maximo: int) -> void:
 	var raiz := _raiz(de)
-	if raiz == null or quantidade <= 0:
+	if raiz == null or quantidade <= 0 or _vivos >= TETO_DE_EMISSORES:
 		return
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -86,10 +115,11 @@ static func _particulas(de: Node, onde: Vector3, quantidade: int, espalhar: floa
 	malha.size = Vector2.ONE * tamanho
 	malha.material = _material_de_particula(nome, quadros)
 	p.mesh = malha
-	raiz.add_child(p)
-	p.global_position = onde
-	p.emitting = true
-	_durar(p, vida + 0.2)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # partícula aditiva/billboard não projeta sombra: poupa os draws do mapa de sombra (02/12/2026)
+	var g := lancar_particulas(raiz, p, onde, espalhar + velocidade * vida + 2.0)
+	_vivos += 1
+	g.tree_exited.connect(func() -> void: _vivos = maxi(_vivos - 1, 0))
+	_durar(g, vida + 0.2)
 
 
 static func faiscas(de: Node, onde: Vector3, quantidade: int, espalhar: float, velocidade := 2.0) -> void:
@@ -103,7 +133,7 @@ static func fumaca(de: Node, onde: Vector3, quantidade: int, espalhar: float, ve
 ## O feixe de partículas do ParticleGeneratorProcedure: faíscas ao longo de uma reta.
 static func faiscas_na_linha(de: Node, de_p: Vector3, ate: Vector3, quantidade: int, raio: float) -> void:
 	var raiz := _raiz(de)
-	if raiz == null or quantidade <= 0:
+	if raiz == null or quantidade <= 0 or _vivos >= TETO_DE_EMISSORES:
 		return
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -127,10 +157,11 @@ static func faiscas_na_linha(de: Node, de_p: Vector3, ate: Vector3, quantidade: 
 	malha.size = Vector2.ONE * maxf(raio, 0.5)
 	malha.material = _material_de_particula("particle_thunder_light_blue", 22)
 	p.mesh = malha
-	raiz.add_child(p)
-	p.global_position = de_p
-	p.emitting = true
-	_durar(p, 0.5)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # partícula aditiva/billboard não projeta sombra: poupa os draws do mapa de sombra (02/12/2026)
+	var g := lancar_particulas(raiz, p, de_p, de_p.distance_to(ate) + raio + 2.0)
+	_vivos += 1
+	g.tree_exited.connect(func() -> void: _vivos = maxi(_vivos - 1, 0))
+	_durar(g, 0.5)
 
 
 static func clarao(de: Node, onde: Vector3, raio: float, duracao := 0.15, cor := Color(0.6, 0.85, 1.0)) -> void:

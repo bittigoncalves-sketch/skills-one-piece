@@ -98,7 +98,7 @@ static func perfil() -> PerfilDeFrutas:
 	var p := PerfilDeFrutas.new()
 	p.fruta = ID
 	p.regen_de_energia = PerfilDeFrutas.REGEN_DA_ARENA
-	p.escala_de_dano = PerfilDeFrutas.ESCALA_DO_MOD
+	p.escala_de_dano = PerfilDeFrutas.escala_do_mod(p.fruta)
 	p.fiel_ao_mod = true
 	return p
 
@@ -265,8 +265,50 @@ func comecar(numero: int) -> bool:
 	recarga = maxf(recarga, recarga_total)
 	if elemental.ativa:
 		_desfazer_elemental()
+	if numero == 25:                    # V (02/12/2026): Mamaragan em ÁREA MIRADA (GoroTempestade), no lugar dos 60 s canalizados do mod
+		_lancar_tempestade()
+		return true
 	_iniciar(numero)
 	return true
+
+
+# ------------------------------------------------ V: Mamaragan em área mirada
+var tempestade: GoroTempestade              # a última (servidor: com dano; convidado: só o desenho)
+
+
+func _lancar_tempestade() -> void:
+	var olho := olhos()
+	var cam: Camera3D = ator._cam
+	if cam != null and cam.is_inside_tree() and ator._is_authority:
+		olho = cam.global_position
+	var p := GoroTempestade.ponto_mirado(olho, olhar(), pe())
+	var solo := GuraVisual.chao(get_tree(), p, [ator.get_rid()], 6.0, 20.0)
+	var centro := solo if solo != Vector3.INF else p
+	tempestade = GoroTempestade.criar(ator, self, centro, true)
+	pose("right_arm_up")                # braço ao alto: chama a tempestade (pose do mod)
+	fx_som(pe(), "sons/goro_carga", -6.0)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_tempestade_remota.rpc(centro)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _tempestade_remota(centro: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor() or not is_instance_valid(ator):
+		return
+	tempestade = GoroTempestade.criar(ator, self, centro, false)
+
+
+## Servidor: cada raio que cai é desenhado também nos convidados (no MESMO ponto em que feriu).
+func mostrar_raio_mamaragan(em: Vector3) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_raio_remoto.rpc(em)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _raio_remoto(em: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor() or not is_instance_valid(tempestade):
+		return
+	tempestade.desenhar_raio(em)
 
 
 ## ResetCounterProcedure + "skill" = número: abre a sessão (o `D` próprio da técnica).
@@ -587,12 +629,20 @@ func teleportar(novo_pe: Vector3) -> void:
 	ator.velocity = Vector3.ZERO
 
 
+var _proximo_tremor := 0
 func atacar(centro: Vector3, a: MundoMinePiece.Ataque, origem: Variant = null) -> int:
 	var perfil_atual: PerfilDeFrutas = ator.perfil_de_frutas
 	var escala := perfil_atual.escala_das_tecnicas() if perfil_atual != null else 1.0
 	var bloqueio := perfil_atual.dano_bloqueado if perfil_atual != null else 1.0
 	var de_onde: Vector3 = origem if origem is Vector3 else pe()
-	return B.ataque_em_area(ator, de_onde, centro, a, tick, imunidade, escala, bloqueio)
+	var feridos := B.ataque_em_area(ator, de_onde, centro, a, tick, imunidade, escala, bloqueio)
+	# Acertou alguém: treme (golpe maior = mais forte). Golpes que acertam a cada tick (Sango, feixes) não viram vibração
+	# contínua: no máximo uma tremida a cada 0,18 s.
+	var agora := Time.get_ticks_msec()
+	if feridos > 0 and agora >= _proximo_tremor:
+		_proximo_tremor = agora + 180
+		fx_tremor(centro, clampf(0.25 + a.lado / 40.0, 0.25, 0.7))
+	return feridos
 
 
 ## Lentidão X: o corpo não anda neste tick (a gravidade continua).
@@ -689,30 +739,78 @@ func avisos() -> String:
 
 
 # ------------------------------------------------------------------ efeitos
+## Os efeitos nascem no SERVIDOR (o executor roda lá); `_espelhar` manda a mesma apresentação aos outros peers (02/12/2026: antes só o host
+## via os raios, faíscas e clarões da Goro). `unreliable`: perder um clarão não importa. Só desenha; nenhum dano passa por aqui.
+enum Fx { FAISCAS, FUMACA, CLARAO, MARCA, RAIO, RELAMPAGO, FEIXE, DESCARGA, RAIO_DO_CEU, TREMOR }   # TREMOR no fim: não renumera os outros
+
+func _espelhar(tipo: int, a := Vector3.ZERO, b := Vector3.ZERO, n := 0.0, extra := 0.0, pontos := PackedVector3Array()) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_fx_goro.rpc(tipo, a, b, n, extra, pontos)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _fx_goro(tipo: int, a: Vector3, b: Vector3, n: float, extra: float, pontos: PackedVector3Array) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor() or not is_instance_valid(ator):
+		return
+	match tipo:
+		Fx.FAISCAS: VfxGoroMinePiece.faiscas(ator, a, int(n), extra, b.x)
+		Fx.FUMACA: VfxGoroMinePiece.fumaca(ator, a, int(n), extra, b.x)
+		Fx.CLARAO: VfxGoroMinePiece.clarao(ator, a, n, extra)
+		Fx.MARCA: VfxGoroMinePiece.marca(ator, a, n)
+		Fx.RAIO: VfxGoroMinePiece.relampago(ator, pontos, n, 0.15)
+		Fx.RELAMPAGO: VfxGoroMinePiece.relampago(ator, VfxGoroMinePiece.zigue_zague(a, b, 0.35, 6), 0.18, 0.1)
+		Fx.FEIXE: _feixe_local(a, b, n)
+		Fx.DESCARGA: VfxGoroMinePiece.descarga(ator, a, n, 4)
+		Fx.RAIO_DO_CEU: VfxGoroMinePiece.raio_do_ceu(ator, a)
+		Fx.TREMOR: TremorDeImpacto.em(get_tree(), a, n)
+
 func fx_faiscas(onde: Vector3, n: int, espalhar: float, vel := 2.0) -> void:
 	VfxGoroMinePiece.faiscas(ator, onde, n, espalhar, vel)
+	_espelhar(Fx.FAISCAS, onde, Vector3(vel, 0.0, 0.0), n, espalhar)
 
 func fx_fumaca(onde: Vector3, n: int, espalhar: float, vel := 1.0) -> void:
 	VfxGoroMinePiece.fumaca(ator, onde, n, espalhar, vel)
+	_espelhar(Fx.FUMACA, onde, Vector3(vel, 0.0, 0.0), n, espalhar)
+
+## Tremor de tela no impacto (02/12/2026, pedido do dono): servidor treme a própria câmera e espelha aos convidados.
+func fx_tremor(onde: Vector3, forca: float) -> void:
+	TremorDeImpacto.em(get_tree(), onde, forca)
+	_espelhar(Fx.TREMOR, onde, Vector3.ZERO, forca)
+
 
 func fx_clarao(onde: Vector3, raio: float, duracao := 0.15) -> void:
 	VfxGoroMinePiece.clarao(ator, onde, raio, duracao)
+	_espelhar(Fx.CLARAO, onde, Vector3.ZERO, raio, duracao)
 
 func fx_som(onde: Vector3, nome: String, volume := -6.0) -> void:
+	VfxGoroMinePiece.som(ator, onde, nome, volume)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_som_goro.rpc(onde, nome, volume)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _som_goro(onde: Vector3, nome: String, volume: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or servidor() or not is_instance_valid(ator):
+		return
 	VfxGoroMinePiece.som(ator, onde, nome, volume)
 
 func fx_marca(onde: Vector3, raio: float) -> void:
 	VfxGoroMinePiece.marca(ator, onde, raio)
+	_espelhar(Fx.MARCA, onde, Vector3.ZERO, raio)
 
 func fx_raio(pontos: PackedVector3Array, largura: float) -> void:
 	VfxGoroMinePiece.relampago(ator, pontos, largura, 0.15)
+	_espelhar(Fx.RAIO, Vector3.ZERO, Vector3.ZERO, largura, 0.0, pontos)
 
 func fx_relampago(de_p: Vector3, ate: Vector3) -> void:
 	VfxGoroMinePiece.relampago(ator, VfxGoroMinePiece.zigue_zague(de_p, ate, 0.35, 6), 0.18, 0.1)
+	_espelhar(Fx.RELAMPAGO, de_p, ate)
 
 ## O feixe do El Thor: o ParticleGenerator do mod envolve a reta com faíscas num raio
 ## de 3 × tamanho; aqui, núcleo claro, zigue-zague em volta e as faíscas.
 func fx_feixe(de_p: Vector3, ate: Vector3, largura: float) -> void:
+	_feixe_local(de_p, ate, largura)
+	_espelhar(Fx.FEIXE, de_p, ate, largura)
+
+func _feixe_local(de_p: Vector3, ate: Vector3, largura: float) -> void:
 	var trechos := maxi(int(de_p.distance_to(ate) / 2.0), 2)
 	VfxGoroMinePiece.relampago(ator, VfxGoroMinePiece.zigue_zague(de_p, ate, largura, trechos), largura * 1.2, 0.12)
 	VfxGoroMinePiece.relampago(ator, PackedVector3Array([de_p, ate]), largura * 0.6, 0.12, VfxGoroMinePiece.COR_NUCLEO)
@@ -720,6 +818,9 @@ func fx_feixe(de_p: Vector3, ate: Vector3, largura: float) -> void:
 
 func fx_descarga(centro: Vector3, raio: float) -> void:
 	VfxGoroMinePiece.descarga(ator, centro, raio, 4)
+	_espelhar(Fx.DESCARGA, centro, Vector3.ZERO, raio)
 
 func fx_raio_do_ceu(onde: Vector3) -> void:
 	VfxGoroMinePiece.raio_do_ceu(ator, onde)
+	_espelhar(Fx.RAIO_DO_CEU, onde)
+

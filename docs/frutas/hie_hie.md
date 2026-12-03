@@ -1,11 +1,47 @@
-# Hie Hie no Mi — gelo
+# Hie Hie no Mi — gelo (a ÚNICA Hie do jogo, 27/11/2026)
 
-**Id:** `hie_hie` · **Tipo:** Logia · **Passiva declarada:** Trilha Congelante —
-só `speed_mod 1,15` está implementado (o rastro de gelo ao correr não existe no
-código).
+**Id:** `hie_hie` · **Tipo:** Logia · **Passiva:** speed_mod 1,15 (`FruitPassiveSystem`).
+Plano, decisões e checkpoint: [`../HIE_HIE_NOVA_PLANO.md`](../HIE_HIE_NOVA_PLANO.md).
 
-**A identidade da fruta é CONTROLE:** dois dos quatro golpes trocam knockback
-por congelamento. Onde as outras frutas arremessam, a Hie Hie prende.
+**Decisão do dono (27/11/2026):** a Hie recriada na Unreal (`~/dev/unreal-hie-hie`) é a única Hie do jogo. A da arena
+(`IceFX`: Disparo/Iceberg/Investida/Ice Age, kit `Z_ice` do Builder), a "Mine Piece" (`hie_hie_mine_piece`, `mp_hie_*`)
+e o executor do mod (`frutas_mine_piece/hie.gd`) **saíram**. A fruta **sai da arena** (só existe na história).
+A bicicleta (F) **continua**.
+
+## Como se usa: SEGURAR e SOLTAR (27/11/2026, pedido do dono)
+Apertar Z/X/C/V **começa a segurar**: o corpo fica **paralisado até soltar** (também **no ar**, sem cair); só a direção (câmera) muda. **Soltar dispara** (a energia é cobrada e a recarga começa ao soltar). Apertar sem energia suficiente ou em recarga não segura. Enquanto uma está segurada, as outras não começam. Na **Ice Ball** a bola continua crescendo enquanto se segura (soltar antes = bola pequena); se a tecla nunca soltar (perdeu o foco), a trava solta sozinha em 5 s (`HieRegras.SEGURAR_MAXIMO`). Mecanismo: `HieHie.iniciar/soltar` + `ControladorFrutaDoMod.controla_movimento/velocidade` (velocidade ZERO).
+**Knockback** (`HieRegras`): tridente 9 cada (os 5 somam), águia 20, Ice Ball 26 em cheio e 16 na onda do despedaço, mais 30% para cima; atordoamento 0,4 s.
+
+## As quatro técnicas (Z X C V) — `src/combat/hie/`
+| Tecla | Técnica | Efeito | Custo / recarga |
+|---|---|---|---|
+| **Z** | Tridentes | 5 tridentes lado a lado em arco, TODOS mirando o MESMO ponto (o do retículo); cada acerto: dano 30 + gelo 3,5 s | 60 · 3 s |
+| **X** | Águia de Gelo | águia rente ao chão por 28 m: congela o CHÃO (faixa de 4,4 m, uma zona a cada 2 m) e o que acertar (dano 45, gelo 4 s) | 100 · 6 s |
+| **C** | Ice Ball | o jogador ESTICA UM BRAÇO PARA CIMA e a bola azul nasce EM CIMA da mão (cresce em 0,6 s, longe do chão); é DISPARADA como projétil (quase reto, 26 m/s) no ponto mirado; ao atingir qualquer coisa SE DESPEDAÇA em 14 fragmentos e congela o local (blocos em 3,2 m; quem está perto leva metade do dano e 3 s de gelo; o acertado em cheio, dano 55 e 5 s) | 90 · 8 s |
+| **V** | Ice Age | a onda de gelo cobre **25 m** em **0,35 s** (na hora do disparo) e dura 12 s; os BLOCOS viram BRANCO (tom claro) ou AZUL (tom escuro) e as **casas, árvores e pedras** (modelos do cenário) ganham gelo também; o **personagem ganha a textura de gelo** enquanto dura; quem pisa no chão congelado congela (4 s); quem está NO AR: deslocamento ×0,5 e gasto de energia ×2; o dono é imune; o chão degela 30 s depois | 160 · 25 s |
+
+Números em `HieRegras` (`hie_regras.gd`, unidades em metros; dano na escala da história: inimigo 250 de vida = Unreal ×2,5).
+
+## Onde mora
+| arquivo | papel |
+|---|---|
+| `src/combat/hie/hie_hie.gd` | o controlador (nó filho do `ControladorFrutaDoMod`, como Ushi/Kira): custo, recarga, mira, HUD |
+| `hie_regras.gd` | números e regras puras (posições dos tridentes, tom claro/escuro, raio da Ice Age) |
+| `hie_tridente.gd` · `hie_aguia.gd` · `hie_bola.gd` · `hie_era.gd` · `hie_fragmento.gd` | os projéteis, a zona e os cacos |
+| `hie_gelo.gd` + `src/voxel/bloco_minecraft.gdshader` | o gelo nos BLOCOS: zonas (128) lidas pelo shader; branco/azul pela cor média da textura do bloco |
+| `hie_gelo_cenario.gd` + `.gdshader` | o gelo nas casas, árvores e pedras (`material_overlay` na camada do cenário, mesma máscara de zonas) |
+| `hie_acerto.gd` · `hie_visual.gd` | alvos/dano (`CombatResolver`, `IceFX.congelar`) e modelos/texturas |
+| `src/anim/hie_poses.gd` | o braço esticado para cima (pose `hie_bola`, ligada ao `ProceduralAnimator`) |
+| `assets/hie/` | GLB do Blender (tridente, águia v3, bola) e texturas/ícones do Codex |
+| `Player.gd` | ganchos da Ice Age: `_no_ar_gelado`, `gastar_energia` (×2), `_etapa_mover` (×0,5) |
+
+**Ficou de `IceFX`:** `congelar` (servidor, rede, bloco de gelo, imunidade — também usado pelo Skills Builder), `bullet` e `_crystal_mat`.
+
+## Decisões e limites (declarados)
+- **Gelo nos blocos por shader, não por tipo de bloco:** vale para laje/escada/octante e não renumera ids salvos. Só PINTA (a colisão não muda; não escorrega) e só nas ilhas com texturas de bloco (sem `assets/minecraft_local`, o plano B do `GradeVoxel` não usa shader). **Casas, árvores e pedras** congelam por overlay (só o que está na camada de cenário, bit 10; testado com caixas de teste, não com as casas reais do mapa).
+- **Offline (história):** sem replicação em rede nesta etapa.
+- **Energia ×2 no ar** vale para o que passa por `Player.gastar_energia` (técnicas, dash no ar, parkour); gastos contínuos que mexem em `energy` direto (invisibilidade) não dobram.
+- **Sem playtest humano** até o dono jogar. Validação: `test_hie_nova.gd` (25) e `test_hie_hie_jogo.gd` (38), headless.
 
 ## F no modo história — bicicleta de gelo (13/10/2026)
 
@@ -21,115 +57,4 @@ Rodas, pedais, selim e guidão são gerados por
 Escopo: história offline, como as montarias da campanha. A passiva de corrida da arena
 continua distinta deste F. Evidências: `docs/MACHADO_BICICLETA_CHECKPOINT.md`.
 
-**Regra posterior ao kit de 07/10:** no modo história, desde 10/10, as salvas do Z
-prolongam o congelamento; somente a terceira, se acertar, concede imunidade ao final.
-Ver `docs/PEDIDO_2026-10-10_HISTORIA.md`. O teste antigo `test_hie_builder` ainda espera
-0,7 s totais; os testes atuais são `test_hie_z_imunidade` e `test_hie_v_gelo`.
-
-## 🆕 Refeita no Skills Builder (07/10/2026)
-
-Pedido do dono: "todos os golpes irão congelar por 0.7 segundos; deixar o novo teste de
-skill Z fruta do gelo no lugar do Z antigo e melhorar o teste". Plano e números:
-[`docs/HIE_BUILDER_PLANO.md`](../HIE_BUILDER_PLANO.md).
-
-| tecla | agora | dano (arena) | recarga |
-|---|---|---|---|
-| Z | **Espinhos de Gelo** (Builder, `res://mapas/skills/Z_ice.json`, feito por `tools/criar_hie_hie.gd` a partir do `Z_ice` do dono): recua ~6,7 m disparando 3 salvas de 8 estacas de gelo **entre as mãos**, em leque de 26°, para a mira; cada estaca estoura em gelo (0,8 m) e congela | 8 por estaca (24 = 192) | 5 s |
-| X | Iceberg (código) — agora também congela | 168 | 7 s |
-| C | Investida de Gelo (código) | 192 | 10 s |
-| V | Ice Age (código), o campo | 32 por tique + 256 | 25 s |
-
-**Todos congelam 0,7 s**, com 0,5 s de imunidade depois de descongelar (`IceFX.CONGELAR`,
-`IceFX.IMUNIDADE`; antes C e V prendiam 5 s + 2 s e o Z e o X não prendiam).
-- **Em rede:** o servidor decide e espalha (`Player.congelar_em_rede`); medido na sonda `net_hie_*_probe`.
-- **Boneco, inimigo e bicho:** a física para enquanto o gelo dura.
-- **Bloco de gelo:** fica no meio do corpo.
-
-A "fruta do gelo" de teste saiu do catálogo. O rascunho original do dono está na biblioteca
-do editor como `Z_ice_original`. O código antigo do Z (`_disparo_de_gelo`) fica sem uso
-até o dono aprovar o novo. As tabelas abaixo descrevem a Hie de antes.
-
----
-
-## Onde mora cada parte
-
-| arquivo | papel |
-|---|---|
-| `src/effects/IceFX.gd` | os 4 golpes, a flecha de gelo (`bullet`) e `_congelar_alvo` |
-| `src/player/disparo_sustentado.gd` | a **rajada** do Z (mesma da Mera Mera) |
-| `src/combat/StatusFX.gd` | o ícone e o estado `CONGELADO` na tela |
-
----
-
-## O que cada tecla faz, hoje
-
-| tecla | golpe | o que acontece | hitbox |
-|---|---|---|---|
-| **Z** | Disparo de Gelo | **rajada** (16 flechas, 0,09 s de intervalo) pelo `DisparoSustentado`; a flecha é `IceFX.bullet` | dano 12 · kb 9 · `fwd × 55` · vida 0,7 s · raio 0,32 |
-| **X** | Iceberg | ergue a mão e lança um bloco gigante | dano 168 · kb 25 · `fwd × 22` · vida 1,8 s · raio 2,5 |
-| **C** | Investida de Gelo | **dash congelante**: o conjurador é impulsionado a `fwd × 28 + UP × 4` e a zona viaja junto | dano 192 · **kb 0** · `fwd × 26,7` · vida 0,45 s · raio 2,2 · quem encosta congela **5 s** (+2 s de imunidade) |
-| **V** | Ice Age | erupção inicial + campo que cresce e **dura 50 s** | erupção: dano 256 · kb 8 · raio 5 · vida 1 s · campo: **32 por tique** a cada 0,2 s, congela e recongela · teto 768 |
-
-Os números saem de `src/combat/Balance.gd` e são **finais** — é o que a barra de
-vida perde. Ver a seção "Dano" do [README da pasta](README.md).
-
-**A rajada Z inteira é UMA conjuração**, não dezesseis: as 16 flechas dividem o
-`cast_id` aberto por `Player._spec_do_disparo`, e o pente cheio vale
-12 × 16 = 192, logo abaixo do teto de 200 do slot Z. Quem acerta tudo entrega o
-pente; quem acerta metade entrega metade — era esse o ponto de ter teto em vez
-de baixar o dano por flecha.
-
-**Por que o C tem knockback zero:** a investida **prende** o alvo num bloco de
-gelo. Empurrar mandaria o bloco para longe e desmancharia o controle, que é o
-ponto do golpe. Está escrito no código, e vale como precedente para qualquer
-golpe de captura novo.
-
-**Por que o campo do V dura 50 s:** é área negada, antes de ser dano. O ciclo é
-5 s congelado → 2 s de imunidade → recongela. Os 34 nós que a auditoria marcou
-como "vazamento" eram esse campo vivo — o teste esperava 8,9 s e o efeito dura
-55. Nenhuma duração foi encurtada para agradar o cronômetro.
-
-**E por que ele não executa ninguém, apesar dos 250 tiques.** A constante local
-`AGE_DPS := 30.0` **foi removida em 2026-08-21** — era mais um número de
-balanceamento morando longe dos outros, e o tique aplicava
-`AGE_DPS * DamageZone.DAMAGE_SCALE * 0.2` direto em `take_damage`, ou seja um
-remendo à mão para compensar estar fora do funil (o mesmo caso do tornado da
-Suna Suna). Hoje o valor vem da tabela: **32 por tique**, e o tique passa pelo
-`CombatResolver`.
-
-O freio agora não é só o valor ser baixo — é o **teto**, que o campo divide com
-a erupção de abertura, porque as duas partes nascem do mesmo aperto de tecla e
-carregam o mesmo `cast_id`. Quem toma a erupção (256) chega aos 768 do slot V em
-mais ~16 tiques, cerca de 3 s dentro do gelo; **a partir daí o campo é só
-controle** — continua congelando e recongelando pelos 50 s, sem tirar mais vida.
-Dano alto em alvo que não pode se mexer seria execução, não pressão.
-
----
-
-## Bicicleta no Modo História — 13/10/2026
-
-Com Hie equipada no item Fruta, **F** monta/desmonta. **WASD** conduz,
-**Shift** acelera, **Ctrl** empina em movimento e as curvas inclinam a bicicleta.
-**Espaço** pula; soltar e apertar novamente executa o segundo salto com giro
-horizontal de **360°** do veículo e do ciclista. Não há terceiro impulso.
-Pousar no chão ou sobre o mar recupera os saltos. Segurar Espaço não repete.
-Menus bloqueiam comandos; trocar de item, congelamento e morte desmontam.
-
-Código: `src/historia/equipamentos/bicicleta_de_gelo.gd`.
-Teste integrado: `tools/dev_tests/test_sharkman_manobras.gd`.
-
-## Pendências
-
-- **Item 11 da lista:** `IceFX.gd:166` usa `caster.has_node("_char_model")`, mas
-  `_char_model` é **campo**, não nó filho — a condição é **sempre falsa** e o
-  tween que levanta o braço direito **nunca roda**. O jeito certo, já usado pelo
-  `BukiFX.gd:140`, é `caster.get("_char_model")`. Não corrigido porque ligar isso
-  **adiciona** uma animação que o golpe hoje não tem: é decisão de design.
-- **Item 7:** o campo da Ice Age passou a causar dano em 2026-08-11 e foi
-  reescalado em 2026-08-21 (32 por tique, vindos da tabela, com teto). O que
-  segue em aberto é se **recongelar em ciclo** é desejável numa rodada de
-  10 minutos — o teto tirou o dano de cena depois de ~3 s, mas o controle
-  continua valendo os 50 s inteiros.
-- A auditoria de 2026-08-10 pegou a Hie Hie em **2/4** golpes com hitbox (C e V
-  eram só visual). Os dois foram corrigidos; o histórico do que era cada defeito
-  está em [`../erros.md`](../erros.md).
+Escopo da bicicleta: história offline, como as montarias da campanha. A passiva de corrida (`speed_mod`) é distinta do F. Evidências: `docs/MACHADO_BICICLETA_CHECKPOINT.md`.

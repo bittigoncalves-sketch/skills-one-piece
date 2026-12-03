@@ -22,6 +22,12 @@ const LUZ_G := PASTA + "particle_light_large.png"
 const ESPADA := "amano_murakumo"
 ## DamageFix com a mão vazia: atributo de ataque 1 → ×(1 + 0,333 × 0,333).
 const DAMAGE_FIX := 1.0 + 0.333 * 0.333
+# Yasakani redesenhado (02/12/2026, medição: 6 de dano e 844 nós por 397 de energia): a rajada do mod (8 flechas/tick, imprecisão 35)
+# espalhava tanto que ~1 flecha em 240 acertava um alvo. Agora: 5 flechas/tick (menos nós), imprecisão 14 (cone fechado: a rajada é
+# uma ARMA, não confete) e cada flecha vale 2,4× (o dano por tick de quem está no cone sobe, o custo de desenho cai).
+const YASAKANI_FLECHAS_POR_TICK := 3     # ciclo 16 (02/12): era 5. O dano é limitado pela imunidade do alvo, não pelo nº de flechas: menos nós, mesmo volume
+const YASAKANI_IMPRECISAO := 14.0
+const YASAKANI_DANO_DA_FLECHA := 4.5     # ciclo 16: era 2,4 (125 de dano por 397 de energia = 0,31; o resto da Pika fica em 0,44–0,72)
 
 var c
 var tecnica := 0
@@ -115,9 +121,32 @@ func _a_frente(altura: float, dist: float, com_pitch := true) -> Vector3:
 		olhar = olhar.normalized()
 	return c.pe() + Vector3.UP * B.m(B.ALTURA_JOGADOR * altura) + olhar * B.m(dist)
 
-func _teleportar(pe: Vector3) -> void:
-	c.ator.global_position += pe - c.pe()
+func _teleportar(pe: Vector3, ferir := true) -> void:
+	var de: Vector3 = c.pe()
+	c.ator.global_position += pe - de
 	c.ator.velocity = Vector3.ZERO
+	if ferir:
+		_rastro_de_luz(de, pe)
+
+
+## Mecânica única da Pika (ciclo 17, 02/12/2026 — "luz como posição"): o corpo viaja À VELOCIDADE DA LUZ, então o caminho
+## inteiro do teletransporte é um feixe que fere quem estava nele. Só nas técnicas (a passiva, de graça, não fere).
+## Para 2 blocos antes do destino: o golpe da chegada é da própria técnica e a imunidade não pode engoli-lo.
+const RASTRO_DANO := 8.0          # unidades do mod (×4 do AJUSTE_DE_COMBATE na história)
+const RASTRO_MINIMO_B := 4.0      # teleporte curto não deixa rastro
+func _rastro_de_luz(de: Vector3, ate: Vector3) -> void:
+	var d := de.distance_to(ate)
+	if d < B.m(RASTRO_MINIMO_B):
+		return
+	var meio := Vector3.UP * B.m(B.ALTURA_JOGADOR * 0.5)
+	var util := (d - B.m(2.0)) / d
+	if c.servidor():
+		var n := maxi(int(ceil(d * util / B.m(2.0))), 1)
+		for i in n + 1:
+			var p := de.lerp(ate, util * float(i) / n) + meio
+			B.ataque_em_area(c.ator, p, p, B.Ataque.new(RASTRO_DANO, 2.5, 0.4, false), c.tick, c.imunidade,
+				PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
+	VfxFrutaMinePiece.feixe(c.ator, de + meio, ate + meio, B.m(0.35), COR_LUZ, 0.6)     # o risco fica no ar um instante: marca por onde a luz passou
 
 func _solido(pe: Vector3) -> bool:
 	return B.solido(c.ator.get_world_3d(), pe, B.ALTURA_JOGADOR, B.LARGURA_JOGADOR)
@@ -216,7 +245,7 @@ func _passo_do_feixe(do_pe: bool, altura: float, fim_feixe: int, k6: float, fich
 		if dis > 0:
 			dis = -10
 			B.ataque_em_area(c.ator, _ponto, _ponto, B.Ataque.new(dano, 2.0, 0.1, false), c.tick, c.imunidade,
-				PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+				PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 			achou = B.primeiro_no_cubo(c.ator, _ponto, 2.0) != null
 		var parede := false
 		for eixo in [Vector3(passo.x, 0, 0), Vector3(0, passo.y, 0), Vector3(0, 0, passo.z)]:
@@ -234,7 +263,7 @@ func _passo_do_feixe(do_pe: bool, altura: float, fim_feixe: int, k6: float, fich
 func _explodir_laser(do_pe: bool, parede: bool, dano: float, k6: float) -> void:
 	var lado := (24.0 if do_pe else 12.0) * k6
 	B.ataque_em_area(c.ator, _ponto, _ponto, B.Ataque.new(dano, lado, 1.0, false), c.tick, c.imunidade,
-		PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+		PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 	if parede:
 		VfxFrutaMinePiece.placa(c.ator, _ponto, B.m((8.0 * k6 if do_pe else 4.0) * 0.5), Color(0.1, 0.08, 0.02, 0.4), 6.0)
 	var onda := Onda.new()
@@ -247,6 +276,8 @@ func _explodir_laser(do_pe: bool, parede: bool, dano: float, k6: float) -> void:
 	VfxGoroMinePiece.clarao(c.ator, _ponto, B.m(lado) * 0.25, 0.2, COR_LUZ)
 	VfxFrutaMinePiece.onda_de_choque(c.ator, _ponto, B.m(lado) * 0.6, COR_LUZ, 0.5)
 	_nsom("laser_explosao", _ponto, 8.0 * _tamanho())
+	# Tremor de impacto (02/12, pedido do dono): o código da técnica roda em todos os peers, então cada um treme a própria câmera.
+	TremorDeImpacto.em(c.get_tree(), _ponto, 0.6 if do_pe else 0.4)
 	# AMATERASU (nome de jogo; One Piece Wiki, Pika Pika no Mi): o flash dos dois dedos que CEGA quem olha. Aqui só o flash na tela de quem está perto do impacto
 	# (sem cegueira mecânica: isso não é do mod). Mais forte quanto mais perto; nada a mais de 25 m.
 	var cena_fx: Node = c.get_tree().root.get_node_or_null("ScreenFX")
@@ -333,11 +364,12 @@ func _chute() -> void:
 		return
 	if cnt2 == 1:
 		_nsom("espelho_chute", _meio(), tam)
+		TremorDeImpacto.em(c.get_tree(), _meio(), 0.35)
 		c.pose("kick_right" if randf() < 0.5 else "kick_left")
 		_origem = _meio() + c.olhar() * B.m(3.0 * tam * tam)
 		_luz(_origem, 1, 0.0, 0.0, true)
 	var a := B.Ataque.new(float(Balance.MINE_PIECE_PIKA.chute) * _k6(), 6.0 * tam, 2.0, false)
-	B.ataque_em_area(c.ator, c.pe(), _origem, a, c.tick, c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+	B.ataque_em_area(c.ator, c.pe(), _origem, a, c.tick, c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 	B.empurrar_area(c.ator, c.pe(), _origem, 6.0 * tam, 2.0)
 
 
@@ -375,7 +407,7 @@ func _velocidade_e_poder() -> void:
 		if cnt10 >= 20:
 			_teleportar(p)
 			var a := B.Ataque.new(float(ficha.mergulho), 6.0 * tam, 1.5, false)
-			B.ataque_em_area(c.ator, p, p, a, c.tick, c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+			B.ataque_em_area(c.ator, p, p, a, c.tick, c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 			B.empurrar_area(c.ator, p, p, 6.0 * tam, 1.5)
 		if _solido(p):
 			p -= Vector3.UP * B.METROS_POR_BLOCO
@@ -390,9 +422,10 @@ func _velocidade_e_poder() -> void:
 			VfxGoroMinePiece.clarao(c.ator, p, B.m(4.0), 0.2, COR_LUZ)
 			VfxFrutaMinePiece.onda_de_choque(c.ator, p, B.m(5.0), COR_LUZ, 0.4)
 			VfxFrutaMinePiece.feixe(c.ator, _ponto, p, B.m(2.2 * tam), COR_LUZ, 0.45)   # o mergulho: coluna do alto até o impacto
+			TremorDeImpacto.em(c.get_tree(), p, 0.75)                                       # o golpe mais pesado da Pika
 		_luz(p, int(25.0 * tam), 2.0 * tam, 2.0, false)
 		var a := B.Ataque.new(float(ficha.impacto_mergulho), 12.0 * tam, 1.5, false)
-		B.ataque_em_area(c.ator, p, p, a, c.tick, c.imunidade, PerfilDeFrutas.ESCALA_DO_MOD, 0.3)
+		B.ataque_em_area(c.ator, p, p, a, c.tick, c.imunidade, PerfilDeFrutas.escala_do_mod(c.fruta_id), 0.3)
 		B.empurrar_area(c.ator, p, p, 12.0 * tam, 1.5)
 		VfxFrutaMinePiece.placa(c.ator, p, B.m(2.0 * tam), Color(0.1, 0.08, 0.02, 0.35), 6.0)
 	else:
@@ -444,12 +477,12 @@ func _yasakani() -> void:
 		_luz(frente, 2, 0.0)
 	elif cnt1 < 40:
 		cnt4 += 1
-		var dano := ceilf(8.0 * float(Balance.MINE_PIECE_PIKA.flecha) * DAMAGE_FIX)
+		var dano := ceilf(8.0 * float(Balance.MINE_PIECE_PIKA.flecha) * DAMAGE_FIX * YASAKANI_DANO_DA_FLECHA)
 		var olhos: Vector3 = c.pe() + Vector3.UP * B.m(B.OLHOS_JOGADOR - 0.1)
-		for i in 8:
+		for i in YASAKANI_FLECHAS_POR_TICK:
 			var rumo: Vector3 = c.olhar()
 			# Projectile.shoot: direção + gaussiana × 0,0075 × imprecisão (35).
-			rumo = (rumo.normalized() + Vector3(randfn(0.0, 1.0), randfn(0.0, 1.0), randfn(0.0, 1.0)) * 0.0075 * 35.0).normalized()
+			rumo = (rumo.normalized() + Vector3(randfn(0.0, 1.0), randfn(0.0, 1.0), randfn(0.0, 1.0)) * 0.0075 * YASAKANI_IMPRECISAO).normalized()
 			var luz := Luz.new()
 			luz.c = c.controlador()
 			luz.rumo = rumo * 8.0
@@ -577,7 +610,7 @@ func _passiva() -> void:
 				break
 			if i % 4 == 0:
 				_luz(pe + Vector3.UP * B.m(B.ALTURA_JOGADOR * 0.5), 1, 0.1 * tam)
-		_teleportar(pe)
+		_teleportar(pe, false)
 		_nsom("passiva_chegada", _meio(), tam)
 		c.invisivel(false)
 	if cnt3 > 3:

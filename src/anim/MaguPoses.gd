@@ -1,20 +1,14 @@
 class_name MaguPoses
 extends RefCounted
 # ============================================================================
-#  POSES DA MAGU MAGU NO MODO HISTÓRIA (14/10/2026).
+#  POSES DA MAGU MAGU NO MODO HISTÓRIA (reescrito em 29/11/2026 para a Magu nova, `src/combat/magu/`).
 #
-#  Z — soco de lava: `magu_z_prep` arma o braço direito para trás (torção do tronco
-#  contra o golpe) e `magu_z_soco` estende o braço; as duas são a mesma pose com um
-#  cursor `s` (0 = armado, 1 = socando) para o animador misturar sem corte.
-#  X — surfe: `magu_x_surf`, base larga e joelhos dobrados, braços abertos para o
-#  equilíbrio, tronco inclinado e cabeça olhando para onde a onda vai.
-#
-#  O modelo, no surfe, é virado de lado para o rumo da onda (ver Player.gd,
-#  `magu_surf`): o corpo olha para a DIREITA do rumo e o rumo fica à ESQUERDA do
-#  personagem — por isso a cabeça gira para +Y (esquerda) e as pernas se abrem no
-#  eixo X do próprio corpo (que é o eixo da prancha).
-#  Como as outras poses de fruta, recebe o `_add` do animador (espelhamento e filtro
-#  de papéis ausentes ficam com ele).
+#  Z — Inugami Guren: `magu_z_prep` arma o braço direito para trás (torção do tronco contra o golpe) e `magu_z_soco` o estende; as duas são a
+#  mesma pose com um cursor `s` (0 = armado, 1 = socando) para o animador misturar sem corte.
+#  C — Ryusei Kazan: `magu_braco_c`, o braço direito ERGUIDO para o céu (é o braço de lava, que segue a pose).
+#  X — Dai Funka: `magu_braco_x`, o braço direito ESTENDIDO para a frente (é o braço gigante de lava).
+#  V — Corpo de Magma: sem pose de corpo (o monstro tem esqueleto próprio, `MaguMonstro`).
+#  Como as outras poses de fruta, recebe o `_add` do animador (espelhamento e filtro de papéis ausentes ficam com ele).
 # ============================================================================
 
 static func soco(add: Callable, off: Dictionary, w: float, s: float, t: float) -> void:
@@ -37,22 +31,34 @@ static func soco(add: Callable, off: Dictionary, w: float, s: float, t: float) -
 	add.call(off, "Shin_R", Vector3(-0.45, 0.0, 0.0).lerp(Vector3(-0.30, 0.0, 0.0), a) * w)
 	add.call(off, "Foot_R", Vector3(0.25, 0.0, 0.0) * w)
 
-static func surf(add: Callable, off: Dictionary, w: float, t: float) -> void:
+## C (Ryusei Kazan, 29/11/2026): o braço direito ERGUIDO para o céu (é o braço de lava, que segue esta pose); o outro abre para o lado, pernas firmes, olhar para cima.
+static func braco_alto(add: Callable, off: Dictionary, w: float, t: float) -> void:
 	if w <= 0.001:
 		return
-	var balanco := sin(t * 3.1)
-	# Base larga sobre a prancha (mesma abertura do Hibashira) com joelhos dobrados.
-	add.call(off, "Thigh_L", Vector3(0.50, 0.0, -0.52 - 0.04 * balanco) * w)
-	add.call(off, "Thigh_R", Vector3(0.50, 0.0, 0.52 + 0.04 * balanco) * w)
-	add.call(off, "Shin_L", Vector3(-0.90, 0.0, 0.0) * w)
-	add.call(off, "Shin_R", Vector3(-0.90, 0.0, 0.0) * w)
-	add.call(off, "Foot_L", Vector3(0.35, 0.0, 0.2) * w)
-	add.call(off, "Foot_R", Vector3(0.35, 0.0, -0.2) * w)
-	# Braços abertos, o da frente (esquerdo) mais baixo e esticado para a onda.
-	add.call(off, "UpperArm_L", Vector3(0.10, 0.0, -1.15 + 0.10 * balanco) * w)
-	add.call(off, "UpperArm_R", Vector3(0.10, 0.0, 1.30 - 0.10 * balanco) * w)
-	add.call(off, "ForeArm_L", Vector3(0.20, 0.0, 0.0) * w)
-	add.call(off, "ForeArm_R", Vector3(0.35, 0.0, 0.0) * w)
-	# Tronco inclinado para dentro da curva e cabeça olhando para onde a onda vai.
-	add.call(off, "Torso", Vector3(-0.30, 0.45, 0.08 * balanco) * w)
-	add.call(off, "Head", Vector3(0.20, 0.55, 0.0) * w)
+	var tremor := sin(t * 20.0) * 0.012
+	add.call(off, "UpperArm_R", Vector3(-2.95 + tremor, 0.0, 0.18) * w)
+	add.call(off, "ForeArm_R", Vector3(-0.08, 0.0, 0.0) * w)
+	add.call(off, "UpperArm_L", Vector3(0.20, 0.0, -0.45) * w)
+	add.call(off, "ForeArm_L", Vector3(0.50, 0.0, 0.0) * w)
+	add.call(off, "Torso", Vector3(-0.10, 0.0, 0.0) * w)
+	add.call(off, "Head", Vector3(-0.28, 0.0, 0.0) * w)
+	add.call(off, "Thigh_R", Vector3(-0.30, 0.0, 0.0) * w)
+	add.call(off, "Thigh_L", Vector3(-0.30, 0.0, 0.0) * w)
+	add.call(off, "Shin_R", Vector3(0.55, 0.0, 0.0) * w)
+	add.call(off, "Shin_L", Vector3(0.55, 0.0, 0.0) * w)
+
+
+## X (Dai Funka, 29/11/2026): o braço direito ESTENDIDO para a frente (é o braço gigante de lava, que aponta para a mira); o outro recua; base larga.
+static func braco_a_frente(add: Callable, off: Dictionary, w: float, t: float) -> void:
+	if w <= 0.001:
+		return
+	var tremor := sin(t * 24.0) * 0.012
+	add.call(off, "UpperArm_R", Vector3(-1.55 + tremor, 0.0, 0.10) * w)
+	add.call(off, "ForeArm_R", Vector3(-0.05, 0.0, 0.0) * w)
+	add.call(off, "UpperArm_L", Vector3(0.60, 0.0, -0.40) * w)
+	add.call(off, "ForeArm_L", Vector3(0.90, 0.0, 0.0) * w)
+	add.call(off, "Torso", Vector3(-0.08, -0.25, 0.0) * w)
+	add.call(off, "Thigh_L", Vector3(0.40, 0.0, -0.10) * w)
+	add.call(off, "Thigh_R", Vector3(-0.30, 0.0, 0.12) * w)
+	add.call(off, "Shin_L", Vector3(-0.55, 0.0, 0.0) * w)
+	add.call(off, "Shin_R", Vector3(-0.35, 0.0, 0.0) * w)

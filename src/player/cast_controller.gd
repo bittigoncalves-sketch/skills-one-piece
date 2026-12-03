@@ -323,8 +323,6 @@ func _comecar_ope(slot_pedido: String) -> void:
 
 # Usado pelo respawn/troca de fruta: aborta sem disparar nada.
 func abortar() -> void:
-	if is_instance_valid(_dono) and (_dono.has_meta("magu_acao") and is_instance_valid(_dono.get_meta("magu_acao"))):
-		_dono.get_meta("magu_acao").encerrar()
 	for tecla in _kit_ativacoes.keys():
 		var ativ: Variant = _kit_ativacoes[tecla]
 		if is_instance_valid(ativ):
@@ -385,8 +383,6 @@ func abortar() -> void:
 # --------------------------------------------- começar a segurar a tecla
 func comecar(slot_pedido: String) -> void:
 	if _dono.has_meta("combate_mine_piece"):
-		return
-	if (_dono.has_meta("magu_acao") and is_instance_valid(_dono.get_meta("magu_acao"))):
 		return
 	if _suprimido:
 		print("❌ Poderes desativados (Yami Yami).")
@@ -597,7 +593,7 @@ func comecar(slot_pedido: String) -> void:
 	#   existia pelo nó de CARGA (`MeraZChargeNode`), que além de esperar também
 	#   era quem SACAVA as pistolas. Tirá-la de `CARREGAVEIS` sem trazer o saque
 	#   para cá deixou o Z sem efeito nenhum — nem armas, nem rajada, nem erro.
-	if slot_pedido == "Z" and na_fruta and (fruta == "hie_hie" or fruta == "mera_mera"):
+	if slot_pedido == "Z" and na_fruta and (fruta == "mera_mera"):
 		_dono.trigger_skill_cooldown("Z")
 		if fruta == "mera_mera" and _dono.has_node("PlayerRig"):
 			var rig := _dono.get_node("PlayerRig") as PlayerRig
