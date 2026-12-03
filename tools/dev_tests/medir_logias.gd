@@ -228,8 +228,8 @@ func rodar() -> void:
 	var quer := func(k: String) -> bool: return filtro == "" or filtro.contains(k)
 	var controle = load("res://src/combat/frutas_mine_piece/controlador.gd")
 	# ---- Moku e Pika: controlador genérico das frutas Mine Piece
-	for def in [["moku", "moku_moku_mine_piece", [[21, "White Fist", 0.3], [23, "White Vine", 0.3], [25, "White Launcher", 0.4], [30, "White Out", 0.3]]],
-			["pika", "pika_pika_mine_piece", [[21, "Laser", 0.5], [22, "Amano-Iwato", 0.3], [24, "Yata no Kagami", 0.3], [27, "Aceleração", 0.3], [29, "Yasakani no Magatama", 1.0]]]]:
+	# 02/12/2026: a Moku antiga (moku_moku_mine_piece) saiu do jogo; a Moku nova (MokuMoku, teclas Z/X/C/V) é medida no fim.
+	for def in [["pika", "pika_pika_mine_piece", [[21, "Laser", 0.5], [22, "Amano-Iwato", 0.3], [24, "Yata no Kagami", 0.3], [27, "Aceleração", 0.3], [29, "Yasakani no Magatama", 1.0]]]]:
 		if not quer.call(def[0]):
 			continue
 		var antes_nos := {}
@@ -297,6 +297,22 @@ func rodar() -> void:
 				goro.selecao = int(t[0])
 				print("DEBUG goro %d: ativa=%s livre=%s sessao=%s recarga=%s validos=%s energia=%.0f/%.0f custo=%.0f tempestade=%s" % [int(t[0]), str(goro.fruta_ativa()), str(p.corpo_livre_para_golpe()), str(goro.sessao_de(int(t[0]))), str(goro.recargas.get(int(t[0]), 0.0)), str(goro.numeros_validos()), float(p.energy), float(p.max_energy), goro.energia_de(int(t[0])), str(goro.get("tempestade"))])
 				await medir("goro", int(t[0]), str(t[1]), func() -> void: goro.usar(true), func() -> void: goro.usar(false), float(t[2]))
+	# ---- Moku nova (MokuMoku no controlador das frutas): segura além do PREPARO e solta, como o jogador
+	if quer.call("moku"):
+		for t: String in ["Z", "X", "C", "V"]:
+			if OS.get_environment("SOP_TECNICAS") != "" and not (","+OS.get_environment("SOP_TECNICAS")+",").contains(","+t+","):
+				continue
+			equipar("")
+			await quadros(10)
+			equipar("moku_moku")
+			await quadros(150)
+			var ctl = p.get_node_or_null("FrutaMinePiece")
+			if ctl == null or ctl.get("moku") == null:
+				print("MED|moku|%s|sem MokuMoku" % t)
+				continue
+			await a_postos(null, null)
+			ctl = p.get_node_or_null("FrutaMinePiece")
+			await medir("moku", int(MokuRegras.NUMERO[t]), str(t), func() -> void: ctl.usar_tecla(t, true), func() -> void: ctl.usar_tecla(t, false), float(MokuRegras.PREPARO[t]) + 0.1)
 	print("MEDICAO_FIM %d técnicas" % linhas.size())
 	modo.set("mapa_forcado", "")
 	modo.set("progresso_forcado", "")

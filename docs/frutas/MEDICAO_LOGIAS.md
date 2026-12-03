@@ -358,6 +358,22 @@ que Sango/Mamaragan/Raigo mediam "gasto 0"; agora `item_ativo = "fruta"`.
 Desenho (lavapipe, janela 180): Sango 118 draw / 3422 tri (dano 304); Mamaragan (V em área) 9 draw / 40604 tri —
 barato em chamadas, os triângulos são a cúpula/raios da tempestade (dano 0 na medição: a tempestade cai no ponto mirado, longe do alvo). Testes: Goro 65/0, V 12/12, controlador 31/31.
 
+## Ciclo 26 — Moku nova entra na medição de desenho/FPS (02/12/2026)
+`medir_logias.gd` media a Moku ANTIGA (`moku_moku_mine_piece`, fora do jogo); agora mede a nova (`moku_moku`, Z/X/C/V pelas
+teclas, segura PREPARO + 0,1 s). Janela 180, display :98.
+
+| golpe | draw extra | pico script (GPU real) | pico física |
+|---|---:|---:|---:|
+| Z | 10 | 23,7 ms | 10,8 ms |
+| X | 71 | 22,8 ms | 19,5 ms |
+| C | 73 | 24,4 ms | 9,4 ms |
+| V | 15 | 24,0 ms | 3,7 ms |
+
+No lavapipe o pico do 1º Z foi 646 ms (e 210–260 nos outros): compilação de shader na CPU, não custo do golpe.
+Na GPU real, ~24 ms em todos (≈ um quadro perdido no instante do golpe). Gatilho para revisitar: se o playtest sentir
+engasgo ao soltar, pré-aquecer os shaders da MokuForma/MokuVeu ao equipar a fruta.
+`gasto=0` na tabela da ferramenta: a Moku cobra ao SOLTAR, depois do quadro 2 que a ferramenta lê (os custos estão em `MokuRegras.CUSTO`).
+
 ## Próximos ciclos (gatilho: cada um só fecha com medição antes/depois e teste)
 1. Ajuste por técnica de Launcher, White Out, Amano-Iwato, Aceleração (hoje 0,23–0,28) — ou dar-lhes efeito de controle que justifique o custo.
 2. ~~Pika Yasakani (29): reduzir nós e dar dano real~~ (ciclo 16). Goro Raigo: janela de 20 s na medição e custo/benefício (1500 de energia).
