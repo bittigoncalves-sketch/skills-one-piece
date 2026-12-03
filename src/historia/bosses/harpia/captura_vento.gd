@@ -54,7 +54,7 @@ static func centro(no: Node3D) -> Vector3:
 
 
 static func tomar(no: Node3D, dono: Node3D, indice := 0) -> Node:
-	if not vivo(no) or not no is PhysicsBody3D or no == dono or no.get_meta("magu_cao_ativo", false):
+	if not vivo(no) or not no is PhysicsBody3D or no == dono:
 		return null
 	if is_instance_valid(_meta(no, "captura_vento")) or is_instance_valid(_meta(no, "arremesso_vento")):
 		return null
@@ -67,7 +67,7 @@ static func tomar(no: Node3D, dono: Node3D, indice := 0) -> Node:
 
 
 static func aplicar_arremesso(no: Node3D, impulso: Vector3) -> bool:
-	if not vivo(no) or not impulso.is_finite() or no.get_meta("magu_cao_ativo", false):
+	if not vivo(no) or not impulso.is_finite():
 		return false
 	if no.get_multiplayer().has_multiplayer_peer() and not no.get_multiplayer().is_server():
 		return false

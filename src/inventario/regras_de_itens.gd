@@ -29,6 +29,8 @@ static func limite(id: String) -> int:
 		return BauTesouros.LIMITE
 	if id == BauMisteriosoItem.ID:
 		return 1                                   # item de missão: sempre um só
+	if ItensDePolvora.e_de(id):
+		return ItensDePolvora.limite(id)           # mosquete (1), pólvora e bala (64)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.LIMITE                 # Akuma no Mi e fruta do pomar: pilha de até 64
 	if ItensDoJogo.e_do_jogo(id):
@@ -88,6 +90,8 @@ static func nome(id: String) -> String:
 		return "Baú de tesouros · colecionável"
 	if id == BauMisteriosoItem.ID:
 		return BauMisteriosoItem.NOME
+	if ItensDePolvora.e_de(id):
+		return ItensDePolvora.nome(id)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.nome(id)
 	if ItensDoJogo.e_do_jogo(id):
@@ -136,6 +140,8 @@ static func icone(id: String) -> Texture2D:
 		return BauTesouros.icone()
 	if id == BauMisteriosoItem.ID:
 		return BauMisteriosoItem.icone()
+	if ItensDePolvora.e_de(id):
+		return ItensDePolvora.icone(id)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.icone(id)
 	if ItensDoJogo.e_do_jogo(id):

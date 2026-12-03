@@ -83,11 +83,18 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 		if prog.entregar_missao(missao): return "Você escolheu %s e recebeu 60 pães. Coma pelo menu B." % acao.capitalize()
 	if acao == "aceitar" and prog.aceitar_missao(missao):
 		return "Missão aceita: %s  ·  0 / %d" % [d["nome"], int(d["meta"])]
+	var comercio_antes := bool(prog.desbloqueios.get("ilha_comercio", false))
 	if acao == "entregar" and prog.entregar_missao(missao):
 		var texto := "Missão concluída: %s  ·  +%d XP  ·  +%s" % [d["nome"], int(d["xp"]), moedas(int(d["ouro"]))]
 		if d.has("premio"):
 			texto += "  ·  BÚSSOLA: aponta para a Ilha dos Macacos"
 		if d.has("fruta"):
 			texto += "  ·  %s (N › FRUTAS)" % PerfilDeFrutas.nome_da_fruta(str(d["fruta"]))
+		if not comercio_antes and bool(prog.desbloqueios.get("ilha_comercio", false)):
+			texto += "  ·  BÚSSOLA: aponta para a Vila de Comércio"
+		if d.has("barco"):
+			var nav := Engine.get_main_loop().get_first_node_in_group("navegacao_historia") as Node
+			var motivo: String = nav.lancar(str(d["barco"]), str(d.get("barco_npc", ""))) if nav != null else "O porto não está pronto."
+			texto += "  ·  BOTE seu atracado fora da ilha (Y no leme)" if motivo.is_empty() else "  ·  BOTE seu (%s)" % motivo
 		return texto
 	return ""

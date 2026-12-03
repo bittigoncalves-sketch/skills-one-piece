@@ -81,9 +81,12 @@ var _barra: BarraDeItensHud = null
 var _tempo_do_aviso := 0.0
 
 
+var _barras_de_criaturas: Control      # rótulos "L1 pirata" acima das criaturas
+
 func _ready() -> void:
 	add_to_group("hud")
-	add_child(preload("res://src/ui/barras_de_criaturas.gd").new())
+	_barras_de_criaturas = preload("res://src/ui/barras_de_criaturas.gd").new()
+	add_child(_barras_de_criaturas)
 	# Vida dos chefes no topo da tela (08/10/2026).
 	add_child(BarrasDeChefes.new())
 	add_child(BarraDeEstamina.new())   # Epic Fight (10/11/2026): o roll gasta estamina
@@ -141,6 +144,8 @@ func ligar_agua(na_agua: JogadorNaAgua) -> void:
 
 ## Liga o status do personagem: cria a janela (fechada) e os avisos de nível.
 func ligar_progressao(prog: ProgressaoDoPersonagem) -> void:
+	if _barras_de_criaturas != null:
+		_barras_de_criaturas.progressao = prog
 	if _itens_do_mod != null:
 		_itens_do_mod.ligar(prog)
 	_barra = BarraDeItensHud.new()
@@ -756,6 +761,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	# `can_use_skills`, que fica falso), então a tecla é do Blast Off.
 	# Kit do Builder com skill no F (06/10/2026): o F é dela — aperta e solta como Z/X/C/V.
 	var fruta_atual := str(jogador.get("current_fruit_id"))
+	if (k.keycode == KEY_F or k.physical_keycode == KEY_F) and fruta_atual == "moku_moku":
+		# Moku nova (02/12/2026): F = Corpo de Fumaça (o corpo vira fumaça e voa livre). Liga/desliga no aperto.
+		var moku_c := jogador.get_node_or_null("FrutaMinePiece")
+		if k.pressed and not k.echo and not is_menu_open() and moku_c != null and moku_c.has_method("usar_tecla"):
+			moku_c.usar_tecla("F", true)
+		get_viewport().set_input_as_handled()
+		return
 	if (k.keycode == KEY_F or k.physical_keycode == KEY_F) and fruta_atual == "hie_hie":
 		if k.pressed and not is_menu_open():
 			var bicicleta := jogador.get_node_or_null("BicicletaDeGelo")

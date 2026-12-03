@@ -52,6 +52,14 @@ const ESCALA_DA_ARENA := 250.0 / 2048.0
 ## Frutas do Mine Piece: o código guarda o dano do mod × 10 (`MundoMinePiece`); esta escala o
 ## devolve ao número do mod, sem converter vida de um jogo para o outro (1 ponto = 1 ponto).
 const ESCALA_DO_MOD := 1.0 / 10.0
+## Ajuste de COMBATE por fruta (02/12/2026, meta "calcular e aprimorar para o combate os poderes"): o número do mod, medido no jogo
+## (`tools/dev_tests/medir_logias.gd`, docs/frutas/MEDICAO_LOGIAS.md), rendia 0,06–0,22 de dano por ponto de energia nas três logias
+## (Mera nova: 0,7–1,3) — ~14 White Fists para matar um bandido de 250. Multiplica o dano de TODAS as técnicas da fruta; ajuste fino
+## por técnica fica para o redesenho de cada uma. 1,0 = fiel ao número do mod (as demais frutas do mod continuam assim).
+const AJUSTE_DE_COMBATE := {"moku_moku_mine_piece": 4.0, "pika_pika_mine_piece": 4.0, "goro_goro_mine_piece": 4.0}
+
+static func escala_do_mod(id: String) -> float:
+	return ESCALA_DO_MOD * float(AJUSTE_DE_COMBATE.get(id, 1.0))
 ## Energia por tecla na história e regeneração por segundo. Escritos para a barra de 10;
 ## ×10 em 23/10/2026: energia virou 100 por nível (era 10 no nível 1) — a proporção do
 ## nível 1 fica a de antes, e cada nível acima dá mais usos.
@@ -130,7 +138,7 @@ const PODER_DAS_FRUTAS := {
 	"ryu_ryu_pachycephalosaurus": 3, "nikyu_nikyu_mine_piece": 3, "nikyu_nikyu": 3,
 	# 4 · Épica: logias de elemento e paramecias de campo de batalha
 	"mera_mera": 4, "hie_hie": 4, "suna_suna": 4, "kage_kage": 4, "zushi_zushi": 4, "gomu_gomu": 4, "imu": 4,
-	"hie_hie_mine_piece": 4, "moku_moku_mine_piece": 4, "moku_moku": 4,
+	"moku_moku_mine_piece": 4, "moku_moku": 4,
 	# 5 · Lendária: míticas e as que decidem uma luta sozinhas
 	"ope_ope": 5, "gura_gura": 5, "yami_yami": 5, "magu_magu": 5, "pika_pika": 5, "goro_goro": 5, "tori_tori_phoenix": 5,
 	"hito_hito_daibutsu": 5, "uo_uo_seiryu": 5, "inu_inu_okuchi_no_makami": 5,

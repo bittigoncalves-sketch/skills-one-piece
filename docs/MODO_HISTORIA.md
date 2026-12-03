@@ -297,6 +297,7 @@ exportado), senão `GLTFDocument` em tempo de execução (recém-importado pela 
 
 **Singleplayer puro, sem `MultiplayerSpawner`.**
 - ⚠️ **Gatilho:** Modo História cooperativo → nascer pelo `Main._spawn_player_data`.
+  - **30/11/2026:** etapa 1 do co-op FEITA (sala de rede do Modo História: o anfitrião roda a história, convidados entram numa cena enxuta e veem terreno e jogadores). Ver `docs/MODO_HISTORIA_COOP_PLANO.md`.
 
 **Menu: card JOGAR com três botões** (escolha do dono). O menu já estava a 4 px do
 limite de 720; um card a mais passava para 825 px.

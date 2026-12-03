@@ -113,7 +113,9 @@ var limite_de_recompensa := 10000.0
 var conquistas_mod: Dictionary = {}
 var ouro := 0                                # §13
 var skills := {"combate": SKILL_MINIMA["combate"], "espada": 0, "fruta": 0}
-var desbloqueios := {"dash": false, "pulo_duplo": false, "bussola": false, "geppo": false}
+var desbloqueios := {"dash": false, "pulo_duplo": false, "bussola": false, "geppo": false, "ilha_comercio": false}
+## As 5 missões de NPC da Ilha dos Macacos; entregar as cinco libera a vila de comércio (a do Gorila-rei, `rei_da_selva`, NÃO conta — decisão do dono, 02/12/2026).
+const MISSOES_DOS_MACACOS := ["cesto_de_bananas", "pesca_do_cais", "os_saqueadores", "fruto_dourado", "os_quatro_totens"]
 ## Akuma no Mi comida (id da fruta) ou "". Uma por personagem: comer é definitivo no
 ## progresso salvo. Quem come ganha Fruta ≥ 1 (decisão do dono, 21/09/2026: "tudo na Fruta 1").
 var fruta := ""
@@ -738,6 +740,7 @@ func definir_fruta_ativa(ativa: bool) -> void:
 ## Comer uma Akuma no Mi: guarda a fruta e garante Fruta 1 (o que libera as técnicas).
 ## Devolve `false` se já era esta fruta — quem chama decide se avisa.
 func comer_fruta(id: String) -> bool:
+	id = CatalogoFrutasMinePiece.atual(id)             # fruta que saiu do jogo (Hie antiga) vale a nova
 	if id.is_empty() or fruta == id:
 		return false
 	fruta = id
@@ -887,12 +890,15 @@ func entregar_missao(id: String) -> bool:
 	missoes[id]["estado"] = Missoes.ENTREGUE
 	ouro += int(d.get("ouro", 0))
 	if d.has("equipamento"): equipamentos[str(d.equipamento)] = true
+	if d.has("barco"): barcos[str(d["barco"])] = true      # o pescador dá um bote (02/12/2026); a frota o atraca (`Comando.lancar`)
 	if d.has("alimentos"):
 		preload("res://src/historia/tripulantes/provisoes.gd").guardar(self, "pao", int(d.alimentos))
 	if desbloqueios.has(str(d.get("premio", ""))):
 		desbloqueios[str(d["premio"])] = true     # a bússola da última missão do Guarda
 	if d.has("fruta"):
 		receber_fruta(str(d["fruta"]))          # recompensa extra: uma Akuma no Mi nas frutas guardadas (a missão só se entrega uma vez, então não duplica)
+	if not bool(desbloqueios.get("ilha_comercio", false)) and MISSOES_DOS_MACACOS.all(func(m: String) -> bool: return estado_da_missao(m) == Missoes.ENTREGUE):
+		desbloqueios["ilha_comercio"] = true     # a bússola passa a apontar a vila de comércio
 	if int(d.get("xp", 0)) > 0: ganhar_xp(int(d.xp))
 	else: mudou.emit() # Missões sem XP também precisam salvar recompensa e conclusão.
 	return true

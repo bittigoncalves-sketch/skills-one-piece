@@ -240,6 +240,9 @@ func _mover() -> void:
 	if dono is Node3D and is_instance_valid(dono):
 		corpo.ponto_de_origem = (dono as Node3D).global_position       # a criatura invocada tem o dono como "casa": segue e defende
 	var casa := corpo.ponto_de_origem
+	var atirador := corpo.get_node_or_null("AtiradorDeMosquete") as AtiradorDeMosquete
+	if atirador != null and atirador.dirige(alvo):
+		return                    # bandido atirador: mantém distância e mira (o tiro é do `AtiradorDeMosquete`)
 	var tatica := corpo.get_node_or_null("TaticaDeMissao") as TaticaDeMissao
 	if tatica != null and tatica.dirige(alvo):
 		return                    # em missão: a tática de posicionamento (atirador no alto, espadachim cercando) anda por ele

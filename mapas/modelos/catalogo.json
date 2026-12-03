@@ -15500,6 +15500,302 @@
 				"npcs"
 			],
 			"comportamento": "npc_treinador"
+		},
+		{
+			"id": "vila_casa_pequena",
+			"nome": "Casa pequena (voxel)",
+			"arquivo": "vila_casa_pequena.glb",
+			"sha256": "f18dc2627dc37fcdb647e20d0fcfc420f975ce59ffff7d963ebea49eb561e01f",
+			"centro": [
+				0.0,
+				2.80000019073486,
+				0.0
+			],
+			"tamanho": [
+				8.19999980926514,
+				7.40000009536743,
+				7.0
+			],
+			"triangulos": 1116,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				8.19999980926514,
+				7.40000009536743,
+				7.0
+			]
+		},
+		{
+			"id": "vila_casa_media",
+			"nome": "Casa média (voxel)",
+			"arquivo": "vila_casa_media.glb",
+			"sha256": "c72e19f5d13bcb374362d2c18542369ee173f3296068ee54eb4710c6b0ecf6f9",
+			"centro": [
+				0.0,
+				3.05000019073486,
+				0.0
+			],
+			"tamanho": [
+				11.3999996185303,
+				7.90000009536743,
+				8.19999980926514
+			],
+			"triangulos": 1476,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				11.3999996185303,
+				7.90000009536743,
+				8.19999980926514
+			]
+		},
+		{
+			"id": "vila_casa_sobrado",
+			"nome": "Sobrado (voxel)",
+			"arquivo": "vila_casa_sobrado.glb",
+			"sha256": "937f934fd68370913aaa7e69e345d53e686008b7216885d83f149eea16d153e6",
+			"centro": [
+				0.0,
+				4.59999990463257,
+				0.0
+			],
+			"tamanho": [
+				10.1999998092651,
+				11.0,
+				8.80000019073486
+			],
+			"triangulos": 1896,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				10.1999998092651,
+				11.0,
+				8.80000019073486
+			]
+		},
+		{
+			"id": "vila_estalagem",
+			"nome": "Estalagem (voxel)",
+			"arquivo": "vila_estalagem.glb",
+			"sha256": "cab36d08fa159ef8c25a278cf53600eb6f900e87e629ab253ef1b7198fa87582",
+			"centro": [
+				0.0,
+				5.39999961853027,
+				0.0
+			],
+			"tamanho": [
+				15.3999996185303,
+				12.5999994277954,
+				11.8000001907349
+			],
+			"triangulos": 3960,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				15.3999996185303,
+				12.5999994277954,
+				11.8000001907349
+			]
+		},
+		{
+			"id": "vila_ferraria",
+			"nome": "Ferraria (voxel)",
+			"arquivo": "vila_ferraria.glb",
+			"sha256": "6e62483199276e0e5ae6c1942abdf2508b5873d9ea7f5208de1940473b1ac3a8",
+			"centro": [
+				0.0,
+				3.54999971389771,
+				0.0
+			],
+			"tamanho": [
+				11.3999996185303,
+				8.89999961853027,
+				9.0
+			],
+			"triangulos": 732,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				11.3999996185303,
+				8.89999961853027,
+				9.0
+			]
+		},
+		{
+			"id": "vila_poco",
+			"nome": "Poço (voxel)",
+			"arquivo": "vila_poco.glb",
+			"sha256": "9efc75948404b39e138c8ffe8bd5920084da7add8bcdf15fe1c6539a5946aa39",
+			"centro": [
+				0.0,
+				1.67500007152557,
+				0.0
+			],
+			"tamanho": [
+				3.0,
+				4.55000019073486,
+				2.40000009536743
+			],
+			"triangulos": 108,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				3.0,
+				4.55000019073486,
+				2.40000009536743
+			]
+		},
+		{
+			"id": "vila_poste",
+			"nome": "Poste de luz (voxel)",
+			"arquivo": "vila_poste.glb",
+			"sha256": "6cf8195cd48807cd0715ba211625f5e90f3d289f5406efd57979321a856acbb6",
+			"centro": [
+				0.0,
+				1.79999995231628,
+				0.0
+			],
+			"tamanho": [
+				1.20000004768372,
+				4.59999990463257,
+				1.20000004768372
+			],
+			"triangulos": 72,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				1.20000004768372,
+				4.59999990463257,
+				1.20000004768372
+			]
+		},
+		{
+			"id": "vila_cerca",
+			"nome": "Cerca de 4 m (voxel)",
+			"arquivo": "vila_cerca.glb",
+			"sha256": "33280234ee16325d39cd73410d7437e98ee46a46618ec2b04d71f203c78a121a",
+			"centro": [
+				0.0,
+				0.474999964237213,
+				0.0
+			],
+			"tamanho": [
+				4.03999996185303,
+				1.54999995231628,
+				0.239999994635582
+			],
+			"triangulos": 72,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				4.03999996185303,
+				1.54999995231628,
+				0.239999994635582
+			]
+		},
+		{
+			"id": "vila_placa",
+			"nome": "Placa de rua (voxel)",
+			"arquivo": "vila_placa.glb",
+			"sha256": "721a39bafb0168471710beea32439ee5c8b03d5401874a0dc5a0c8e05359110c",
+			"centro": [
+				0.0,
+				0.999999940395355,
+				0.0
+			],
+			"tamanho": [
+				2.0,
+				2.59999990463257,
+				0.280000001192093
+			],
+			"triangulos": 36,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				2.0,
+				2.59999990463257,
+				0.280000001192093
+			]
+		},
+		{
+			"id": "vila_barraca",
+			"nome": "Barraca de feira (voxel)",
+			"arquivo": "vila_barraca.glb",
+			"sha256": "da47a3f9226992fafd6388fe33d89f4d27662b9c39f0284b395602b42103354f",
+			"centro": [
+				0.0,
+				1.375,
+				0.0
+			],
+			"tamanho": [
+				3.40000009536743,
+				2.75,
+				2.79999995231628
+			],
+			"triangulos": 192,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				3.40000009536743,
+				2.75,
+				2.79999995231628
+			]
+		},
+		{
+			"id": "npc_armeiro",
+			"nome": "Armeiro",
+			"arquivo": "npc_armeiro.glb",
+			"sha256": "110d1a9be7051909ab30e03fbace3d2c68fff346e3be54a43d871a9049950ae3",
+			"centro": [
+				0.0,
+				1.00174999237061,
+				-0.027075007557869
+			],
+			"tamanho": [
+				1.06500005722046,
+				1.97750008106232,
+				0.419149994850159
+			],
+			"triangulos": 3872,
+			"categorias": [
+				"npcs"
+			],
+			"comportamento": "npc_armeiro"
+		},
+		{
+			"id": "vila_banca_armeiro",
+			"nome": "Banca do armeiro (voxel)",
+			"arquivo": "vila_banca_armeiro.glb",
+			"sha256": "399cf4ce58aa8e810b621a51287bbf8e744c6543420b3d3c3803a7095c0ae981",
+			"centro": [
+				0.0,
+				1.43999981880188,
+				0.100000023841858
+			],
+			"tamanho": [
+				4.80000019073486,
+				3.47999978065491,
+				3.79999995231628
+			],
+			"triangulos": 828,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				4.80000019073486,
+				3.47999978065491,
+				3.79999995231628
+			]
 		}
 	]
 }

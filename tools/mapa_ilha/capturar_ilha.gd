@@ -55,6 +55,12 @@ func _executar() -> void:
 	var t0 := Time.get_ticks_usec()
 	MapaMontador.montar(mundo, lido["mapa"])
 	var montagem_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	# Os volumes de área de animais só existem no editor (o jogo os esconde em `populacao_de_animais.gd`): fora das fotos.
+	for pc: Dictionary in lido["mapa"]["pecas"]:
+		if pc["tipo"] == "area_animais":
+			var vol := mundo.find_child(String(pc["id"]), true, false)
+			if vol != null:
+				vol.hide()
 	var oceano: Node3D = load("res://src/world/oceano_historia.gd").new()
 	oceano.name = "Oceano"
 	mundo.add_child(oceano)

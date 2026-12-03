@@ -29,6 +29,8 @@ const DISTANCIA_DE_SURGIR := 38.0
 const DURACAO_MAXIMA := 120.0
 const DESISTE_LONGE := 250.0
 const FOLGA_ENTRE_ENCONTROS := 90.0
+## A serpente do mar é CHEFE: desligada junto dos demais chefes (pedido do dono, 02/12/2026; só o Gorila-rei fica). `true` a religa.
+const SERPENTE_NASCE := false
 const PESOS := {"besta_mar_bovina": 30.0, "besta_mar_girafa": 30.0, "besta_mar_javali": 25.0, "besta_mar_serpente": 15.0}
 
 enum Fase { ESPERA, AVISO, COMBATE, RECUO }
@@ -196,13 +198,13 @@ func _animar_aviso(delta: float) -> void:
 func _sortear_especie(prof: float) -> String:
 	var total := 0.0
 	for id in PESOS:
-		if id == "besta_mar_serpente" and prof < PROFUNDIDADE_SERPENTE:
+		if id == "besta_mar_serpente" and (prof < PROFUNDIDADE_SERPENTE or not SERPENTE_NASCE):
 			continue
 		if _bib.tem(id):
 			total += PESOS[id]
 	var u := rng.randf() * total
 	for id in PESOS:
-		if (id == "besta_mar_serpente" and prof < PROFUNDIDADE_SERPENTE) or not _bib.tem(id):
+		if (id == "besta_mar_serpente" and (prof < PROFUNDIDADE_SERPENTE or not SERPENTE_NASCE)) or not _bib.tem(id):
 			continue
 		u -= PESOS[id]
 		if u <= 0.0:

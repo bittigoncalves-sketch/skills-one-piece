@@ -31,7 +31,7 @@ static func colocar_npcs(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelo
 	for npc in controlador.npcs: colocados[npc.tipo] = true
 	for p: Dictionary in mapa.get("pecas", []):
 		var modelo := str(p.get("modelo", ""))
-		var tipo := "npc_comida" if modelo == "market_stalls_compact" else ("npc_treinador" if modelo == "centro_treino_voxel" else ("npc_ferreiro" if modelo == "blacksmith" else ""))
+		var tipo := "npc_comida" if modelo == "market_stalls_compact" else ("npc_treinador" if modelo == "centro_treino_voxel" else ("npc_ferreiro" if modelo == "blacksmith" or modelo == "vila_ferraria" else ""))
 		if tipo.is_empty() or colocados.has(tipo): continue
 		var npc := NpcDaIlha.new()
 		npc.name = "Jornada_" + tipo
@@ -46,6 +46,23 @@ static func colocar_npcs(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelo
 		raiz.add_child(npc)
 		controlador.npcs.append(npc)
 		colocados[tipo] = true
+	# Plano B: sem nenhum ferreiro (nem peça de NPC nem ferraria no mapa), ele nasce ao lado do centro de treino.
+	if not colocados.has("npc_ferreiro"):
+		for p: Dictionary in mapa.get("pecas", []):
+			if str(p.get("modelo", "")) != "centro_treino_voxel": continue
+			var npc_f := NpcDaIlha.new()
+			npc_f.name = "Jornada_npc_ferreiro"
+			npc_f.tipo = "npc_ferreiro"
+			npc_f.biblioteca = bib
+			var c: Vector3 = p.posicao
+			var t: Vector3 = p.tamanho
+			var g := deg_to_rad((p.rotacao_graus as Vector3).y)
+			var desl := Vector3(t.x * 0.5 + 2.5, 0, 0).rotated(Vector3.UP, g)
+			npc_f.position = Vector3(c.x + desl.x, c.y - t.y * 0.5, c.z + desl.z)
+			raiz.add_child(npc_f)
+			controlador.npcs.append(npc_f)
+			colocados["npc_ferreiro"] = true
+			break
 	var d := P.estado(controlador.progressao)
 	var vitimas: Dictionary = d.get("vitimas", {})
 	for npc in controlador.npcs:

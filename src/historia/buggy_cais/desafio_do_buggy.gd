@@ -8,12 +8,15 @@ extends Node
 #  → jogo dos copos → acerto (4000 XP) ou erro (a missão da luta: treinar até o nível 3 e desafiar o Buggy no ringue). Recarregar o jogo no meio refaz o cais SEM a cena (estado vem do progresso).
 #  Só o jogador local vê/joga (estado no progresso dele). GATILHO: coop real → estado no host.
 # ============================================================================
-const CAIS := Vector3(272.0, 0.0, 40.0)            # o deck de tábuas do píer da vila (medido numa vista aérea: tábuas em x≈262–273, z≈36–44; areia até x≈259; mar depois)
+## Local da chegada, marcado pelo dono com o cubo "aqui" no editor (27/11/2026; cubo removido do mapa): x=246, z=141, na costa leste entre o porto (z≈40) e a ponta da ilha.
+## `ChegadaDoBuggy` mede tudo em offsets desta âncora; ela fica 17,2 m a leste do ponto marcado, que é onde o Buggy (centro do acampamento) para: `ChegadaDoBuggy.PRAIA_BUGGY`.
+const MARCA_AQUI := Vector3(246.0, 0.0, 141.0)
+const CAIS := Vector3(MARCA_AQUI.x - ChegadaDoBuggy.PRAIA_BUGGY.x, 0.0, MARCA_AQUI.z)
 const MarcadorDeMissao := preload("res://src/ui/marcador_de_missao.gd")
 const RAIO_DO_BUGGY := 6.0                          # m: perto assim dele a conversa começa
-const RAIO_DA_ILHA := 160.0                         # moradores mais longe que isso (outras ilhas) não correm
+const RAIO_DA_ILHA := 260.0                         # moradores mais longe que isso (outras ilhas) não correm; a ilha tem 500 m de lado e o cais agora fica na ponta
 const TEMPO_ENTRE_VERIFICACOES := 0.5
-const PASSOS_ATRAS_DA_MESA := 2.5                  # m a oeste da mesa: o Buggy fica a ~5,3 m (dentro dos 6 m da conversa)
+const PASSOS_ATRAS_DA_MESA := 14.0                 # m a oeste da mesa: o jogador chega PERTO do desafio mas não em cima dele (o Buggy fica a ~17 m; a bússola e a conversa fazem o resto)
 const PASSOS_FORA_DO_RINGUE := 5.5                   # m a oeste do centro do ringue (a borda fica a 3,2 m + cordas)
 const REABRIR_OFERTA_APOS := 25.0                   # s: fechou a janela sem responder → pergunta de novo só depois disto
 
@@ -31,7 +34,6 @@ var chegada: ChegadaDoBuggy
 var _jogo: JogoDosCopos
 var _bussola: Control
 var _verificar_em := 0.0
-var _caminhada := -1.0                # s desde o fim da cena; -1 = não está caminhando (o Buggy e a tripulação vão do deck à praia)
 var _t_cena := 0.0
 var _oferta_livre_em := 0.0
 var _interlocutor: InterlocutorDoBuggy
@@ -142,14 +144,9 @@ func _process(delta: float) -> void:
 		_t_cena += delta
 		if _t_cena < ChegadaDoBuggy.T_CHEGADA_DO_NAVIO:
 			chegada.andar_navio(_t_cena)
-			chegada.colocar_no_navio()
 		else:
 			chegada.andar_navio(ChegadaDoBuggy.T_CHEGADA_DO_NAVIO)
 		return
-	if _caminhada >= 0.0 and chegada != null:
-		_caminhada += delta
-		if chegada.caminhar_para_a_praia(_caminhada):
-			_caminhada = -1.0
 	_foco_andar(delta)
 	_verificar_em -= delta
 	if _verificar_em > 0.0:
@@ -166,7 +163,7 @@ func _process(delta: float) -> void:
 			if RegrasDoDesafioBuggy.deve_chegar(progressao) and not _treino_ativo() and j.get("health") != null and float(j.health) > 0.0:
 				_iniciar_cena()
 		Etapa.CORRIDA:
-			if chegada != null and _caminhada < 0.0 and j.global_position.distance_to(chegada.buggy.global_position) <= RAIO_DO_BUGGY:
+			if chegada != null and j.global_position.distance_to(chegada.buggy.global_position) <= RAIO_DO_BUGGY:
 				_ao_chegar_perto(j)
 
 
@@ -208,7 +205,6 @@ func _iniciar_cena() -> void:
 	var planos := chegada.planos(_legendas("chegada", padrao))
 	_t_cena = 0.0
 	chegada.andar_navio(0.0)
-	chegada.colocar_no_navio()
 	etapa = Etapa.CENA
 	if not cena.tocar(planos, _ao_fim_da_cena):
 		etapa = Etapa.OCIOSO
@@ -217,7 +213,6 @@ func _iniciar_cena() -> void:
 func _ao_fim_da_cena(_pulou: bool) -> void:
 	# 22/11/2026 (pedido do dono): o jogador NASCE de frente para o bando do Buggy e a conversa começa; antes ele tinha de seguir a bússola e correr até lá.
 	chegada.colocar_na_praia()           # pulou ou terminou: o Buggy e a tripulação já estão na praia, sem a caminhada do deck
-	_caminhada = -1.0
 	RegrasDoDesafioBuggy.marcar_chegada(progressao)
 	_plateia_montada = false
 	_chamar_plateia(true)                # os moradores também já estão em volta da mesa

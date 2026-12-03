@@ -109,7 +109,11 @@ func ligar_frota(prog: ProgressaoDoPersonagem) -> void:
 	var id := str(prog.dados_de(SISTEMA_FROTA).get("ativo", ""))
 	if not prog.barcos.has(id):
 		id = str(prog.barcos.keys()[0])
-	if barco_do_jogador(id) == null and not lancar(id).is_empty():
+	# O barco volta ao cais de onde saiu da última vez (o do pescador da Ilha dos Macacos, ou o do vendedor); sem esse NPC carregado, cai no vendedor.
+	var origem := str(prog.dados_de(SISTEMA_FROTA).get("origem", ""))
+	if not origem.is_empty() and npc_do_tipo(origem) == null:
+		origem = ""
+	if barco_do_jogador(id) == null and not lancar(id, origem).is_empty():
 		push_warning("[Frota] sem vaga no cais para %s" % id)
 
 
@@ -123,20 +127,25 @@ func barco_do_jogador(id: String) -> CharacterBody3D:
 
 ## O vendedor de barcos do mapa (a vaga é procurada em volta dele), ou null.
 func vendedor() -> Node3D:
+	return npc_do_tipo(VENDEDOR)
+
+
+func npc_do_tipo(tipo: String) -> Node3D:
 	for n in get_tree().get_nodes_in_group("npc"):
-		if str(n.get("tipo")) == VENDEDOR:
+		if str(n.get("tipo")) == tipo:
 			return n
 	return null
 
 
 ## Põe o barco `id` da frota numa vaga do cais (cria se ainda não existe). Devolve "" ou
 ## o motivo de não ter dado.
-func lancar(id: String) -> String:
+## `npc`: tipo do NPC em volta de quem se procura a vaga (o pescador dá o bote no cais dele); vazio = o vendedor de barcos.
+func lancar(id: String, npc := "") -> String:
 	if _raiz == null or _bib == null:
 		return "O porto não está pronto."
-	var v := vendedor()
+	var v := npc_do_tipo(npc) if not npc.is_empty() else vendedor()
 	if v == null:
-		return "Não há vendedor de barcos no mapa."
+		return "Não há vendedor de barcos no mapa." if npc.is_empty() else "O cais de %s não está carregado." % npc
 	var b := barco_do_jogador(id)
 	if b != null and b.has_meta("piloto"):
 		return "Solte o leme antes de trazer o barco."
@@ -174,7 +183,7 @@ func lancar(id: String) -> String:
 		b.global_transform = t
 		PhysicsServer3D.body_set_state(b.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, b.global_transform)
 	if progressao != null:
-		progressao.gravar_dados(SISTEMA_FROTA, {"ativo": id})
+		progressao.gravar_dados(SISTEMA_FROTA, {"ativo": id, "origem": npc})
 	return ""
 
 

@@ -1,6 +1,7 @@
 extends CharacterBody3D
 ## Corpo de campo dos humanos; o visual é o mesmo dos tripulantes de bordo.
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
+const Combate := preload("res://src/historia/tripulantes/combate_do_aliado.gd")
 var alvo_de: Callable
 var sistema: Node
 var id := ""
@@ -8,6 +9,7 @@ var health := 100.0
 var max_health := 100.0
 var visual: TripulanteHumano
 var _ataque := 0.0
+var perfil: Dictionary = Combate.PADRAO       # combate básico: dano, alcance, recarga… por tipo (`combate_do_aliado.gd`)
 var _alvo: Node3D
 var _golpe_em := 0.0
 var _golpe_alvo: Node3D
@@ -34,6 +36,7 @@ func montar(personagem: String, bib: BibliotecaDeModelos) -> void:
 	var recrutado := Tripulacao.ficha_recrutada(sistema.progressao, personagem)
 	visual.montar(personagem, bib, recrutado)
 	if not recrutado.is_empty():
+		perfil = Combate.perfil_do_modelo(str(recrutado["modelo"]))
 		max_health = maxf(1, float(recrutado.get("vida", 100)))
 		health = max_health
 	HurtboxDeCombate.instalar(self, Vector3(0.7, 1.8, 0.7))
@@ -46,15 +49,16 @@ func _physics_process(delta: float) -> void:
 	var d := P.estado(sistema.progressao)
 	if _golpe_em > 0:
 		_golpe_em -= delta
-		if _golpe_em <= 0 and is_instance_valid(_golpe_alvo) and global_position.distance_to(_golpe_alvo.global_position) < 2.6:
+		if _golpe_em <= 0 and is_instance_valid(_golpe_alvo):
 			if _golpe_alvo.is_in_group("npc"):
-				_crime(_golpe_alvo, d)
-			elif _golpe_alvo.has_method("take_damage"):
-				CombatResolver.aplicar(_golpe_alvo, 10, 0, 0, global_position, Vector3.ZERO, 0.2, 0, false, self)
+				if global_position.distance_to(_golpe_alvo.global_position) < 2.6:
+					_crime(_golpe_alvo, d)
+			else:
+				Combate.acertar(self, _golpe_alvo, perfil)
 	_ataque = maxf(0, _ataque - delta)
 	var hostil: bool = P.tem_cargo(sistema.progressao, 4) and d.alinhamento == "maligno"
 	var defender: bool = not P.tem_cargo(sistema.progressao, 4) or d.alinhamento != "amigavel"
-	_alvo = Tripulacao.inimigo_mais_proximo(get_tree(), dono.global_position, 15) if defender else null
+	_alvo = Combate.escolher_alvo(get_tree(), dono.global_position, _alvo, perfil) if defender else null
 	if hostil and _alvo == null:
 		for n in get_tree().get_nodes_in_group("npc"):
 			if n is Node3D and not bool(n.get_meta("capturado", false)) and not bool(n.get_meta("morto", false)) and global_position.distance_to(n.global_position) < 10:
@@ -92,9 +96,9 @@ func _physics_process(delta: float) -> void:
 		_andando = vel > (0.3 if _andando else 0.6)
 		visual.definir_velocidade(vel if _andando else 0.0)
 		visual.virar_para(dir, minf(1, delta * 8))
-	if _alvo != null and distancia < 2.2 and _ataque <= 0:
-		_ataque = 1.2
-		_golpe_em = 0.22
+	if _alvo != null and Combate.pode_golpear(global_position, _alvo, _ataque, perfil):
+		_ataque = float(perfil["recarga"])
+		_golpe_em = float(perfil["aviso"])
 		_golpe_alvo = _alvo
 		if visual != null: visual.golpear()
 

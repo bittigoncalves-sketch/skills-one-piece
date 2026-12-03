@@ -22,6 +22,9 @@ var alvo := Ilhas.MACACOS
 var ponto_de_missao: Callable = Callable()
 var nome_do_ponto := "Cais"
 var caixa := Rect2()                     # a placa da ilha-alvo
+## Vila de comércio (02/12/2026, pedido do dono: "apontar com a bússola"): ao entregar as 5 missões da Ilha dos Macacos (`desbloqueios.ilha_comercio`)
+## a agulha passa a apontar a vila, até o jogador chegar a ela; depois volta ao alvo de antes.
+var caixa_comercio := Rect2()
 var abaixo_de: Control                   # as barras de vida e energia
 var _angulo := 0.0
 var _rotulo: Label
@@ -49,22 +52,28 @@ func _process(_delta: float) -> void:
 	if ponto is Vector3:
 		_processar_ponto(j, cam, hud, ponto as Vector3)
 		return
-	visible = progressao != null and bool(progressao.desbloqueios.get("bussola", false)) and progressao.ilha != alvo \
-		and j != null and cam != null and caixa.has_area() \
+	var alvo_ativo := alvo
+	var caixa_ativa := caixa
+	if progressao != null and bool(progressao.desbloqueios.get("ilha_comercio", false)) and caixa_comercio.has_area() \
+			and not (Ilhas.COMERCIO in progressao.ilhas_visitadas):
+		alvo_ativo = Ilhas.COMERCIO
+		caixa_ativa = caixa_comercio
+	visible = progressao != null and (bool(progressao.desbloqueios.get("bussola", false)) or alvo_ativo == Ilhas.COMERCIO) and progressao.ilha != alvo_ativo \
+		and j != null and cam != null and caixa_ativa.has_area() \
 		and not (hud != null and hud.has_method("is_menu_open") and hud.call("is_menu_open"))
 	if not visible:
 		return
 	if abaixo_de != null:
 		position = abaixo_de.position + Vector2(0.0, abaixo_de.size.y + ESPACO)
 	var p := j.global_position
-	var para := Vector3(caixa.get_center().x, 0.0, caixa.get_center().y) - Vector3(p.x, 0.0, p.z)
+	var para := Vector3(caixa_ativa.get_center().x, 0.0, caixa_ativa.get_center().y) - Vector3(p.x, 0.0, p.z)
 	var frente := -cam.global_basis.z
 	var direita := cam.global_basis.x
 	var angulo := atan2(para.dot(Vector3(direita.x, 0.0, direita.z)), para.dot(Vector3(frente.x, 0.0, frente.z)))
 	if absf(wrapf(angulo - _angulo, -PI, PI)) > deg_to_rad(0.5):
 		_angulo = angulo
 		queue_redraw()
-	_rotulo.text = "%s\n%s" % [Ilhas.nome(alvo), _distancia(Ilhas.distancia(caixa, p))]
+	_rotulo.text = "%s\n%s" % [Ilhas.nome(alvo_ativo), _distancia(Ilhas.distancia(caixa_ativa, p))]
 
 
 func _processar_ponto(j: Node3D, cam: Camera3D, hud: Node, alvo_pos: Vector3) -> void:

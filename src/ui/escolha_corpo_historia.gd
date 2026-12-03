@@ -29,7 +29,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	tom_de_pele = Tons.normalizar(tom_de_pele)
 	aparencia = Catalogo.normalizar(aparencia)
-	_selecionado = corpo_inicial if corpo_inicial in CorpoHistoria.TIPOS else ""
+	# Personagem novo abre com masculino pré-selecionado (decisão do dono, 26/11/2026).
+	_selecionado = corpo_inicial if corpo_inicial in CorpoHistoria.TIPOS else CorpoHistoria.TIPOS[0]
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var fundo := ColorRect.new()
 	fundo.color = Color("101d27")

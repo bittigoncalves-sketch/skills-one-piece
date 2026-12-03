@@ -8,7 +8,8 @@ extends Node3D
 #  convés, filho do barco, então vai e volta com ele.
 # ============================================================================
 
-const ALTURA_DO_COZINHEIRO := 1.75
+## 26/11/2026: do tamanho do JOGADOR do Modo História (era 1,75 m; o corpo de rig, 1,5 m).
+const ALTURA_DO_COZINHEIRO := EscalaDoJogador.ALTURA_NO_MODO_HISTORIA
 
 var tripulante := ""
 var _rig: PlayerRig
@@ -35,7 +36,8 @@ func montar(a_tripulante: String, bib: BibliotecaDeModelos = null, recrutado: Di
 				_clipes = players[0] as AnimationPlayer
 				_tocar("descanso")
 	else:
-		corpo.position = Vector3.UP * NpcDaIlha.CENTRO_DO_CORPO
+		corpo.position = Vector3.UP * NpcDaIlha.CENTRO_DO_CORPO * EscalaDoJogador.escala()
+		corpo.scale = Vector3.ONE * EscalaDoJogador.escala()
 		_rig = PlayerRig.new()
 		_rig.name = "Rig"
 		corpo.add_child(_rig)

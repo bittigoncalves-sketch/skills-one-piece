@@ -26,6 +26,10 @@ const INTERVALO_DE_DETALHE := 0.2
 static var renasce_em := 30.0
 static var boss_renasce_em := 300.0
 const TENTATIVAS_DE_PONTO := 16
+## CHEFES (pedido do dono, 02/12/2026): só o Gorila-rei da Ilha dos Macacos nasce. Os demais chefes de área (Harpia, gorila dos morros) ficam DESLIGADOS —
+## o código e as áreas do mapa continuam; para religar, `CHEFES_NASCEM := true` ou acrescente o id em `CHEFES_QUE_NASCEM`.
+const CHEFES_NASCEM := false
+const CHEFES_QUE_NASCEM := ["gorila_rei"]
 ## ILHA TODA (10/11/2026, pedido do dono: "ao invés de spawnarem na vila, aumente o spawn para toda a ilha"): estas espécies deixam de nascer
 ## e de passear só no volume pequeno da vila e passam a usar a PLACA da ilha inteira. De fora: a vaca e os cavalos (ficam onde estão).
 ## Como a área ficou muito maior, nasce o dobro (`QUANTIDADE_NA_ILHA_TODA`) e o sorteio tenta mais pontos (a ilha tem água, telhado e pedra).
@@ -55,6 +59,8 @@ func ligar(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelos, ilha := "",
 		if corpo:
 			corpo.visible = false          # a área é do editor; no jogo não se vê
 		var esp: String = p["especie"]
+		if FaunaRemovida.removida(esp):
+			continue            # retirada pedida pelo dono (27/11/2026): ver `fauna_removida.gd`
 		if not bib.tem(esp) or bib.ficha_de_animal(esp).is_empty():
 			push_warning("[Animais] área \"%s\": \"%s\" não é animal da loja (sem ficha) — ninguém nasce" % [p["id"], esp])
 			continue
@@ -100,9 +106,19 @@ func definir_jogador(j: Node3D) -> void:
 		a.alvo = j
 
 
+## Área de chefe que não deve nascer agora (ver `CHEFES_NASCEM`). Área comum sempre nasce.
+static func chefe_nasce(area: Dictionary) -> bool:
+	if CHEFES_NASCEM or str(area.get("especie", "")) in CHEFES_QUE_NASCEM:
+		return true
+	var ficha = area.get("ficha")
+	return not (ficha is Dictionary and bool(ficha.get("boss", false)))
+
+
 func _povoar(bib: BibliotecaDeModelos, areas: Array[Dictionary]) -> void:
 	await get_tree().physics_frame
 	for area in areas:
+		if not chefe_nasce(area):
+			continue
 		for i in int(area["quantidade"]):
 			var animal := AnimalDaIlha.new()
 			if area["especie"] == "harpia_-_animated_low_poly":

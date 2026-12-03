@@ -16,6 +16,17 @@ var mimico: BauMimico
 var drop: BauMisteriosoDrop
 var _verificar_em := 0.0
 var _bussola: Control
+## Cutscenes do Unity (27/11/2026, `CutsceneDeVideo`): a oferta toca quando a missão COMEÇA e a entrega quando ela é ENTREGUE. `tocador` é trocável (os testes não tocam vídeo).
+const Missoes := preload("res://src/historia/missoes/missoes.gd")
+const CUTSCENE_OFERTA := "res://assets/cutscenes/missao3_oferta.ogv"
+const CUTSCENE_ENTREGA := "res://assets/cutscenes/missao3_entrega.ogv"
+var cutscenes_ligadas := true
+var tocador: Callable = Callable(self, "_tocar_video")
+var _fase_vista := ""
+var _estado_visto := ""
+var _viu_a_primeira_vez := false
+var _fila_de_cutscenes: Array[String] = []
+var _cutscene_atual: CutsceneDeVideo
 
 
 func _ready() -> void:
@@ -45,11 +56,35 @@ func _process(delta: float) -> void:
 		return
 	_verificar_em = TEMPO_ENTRE_VERIFICACOES
 	RegrasDoResgateDoBau.comecar(progressao)             # aceitou a missão com o Barba Negra → começa a procura
+	_observar_cutscenes()
 	match RegrasDoResgateDoBau.fase(progressao):
 		RegrasDoResgateDoBau.PROCURANDO:
 			_garantir_mimico()
 		RegrasDoResgateDoBau.SOLTO:
 			_garantir_drop()
+
+
+## Transições VISTAS AO VIVO: a 1ª leitura só grava a linha de base (carregar um save no meio, ou de missão já entregue, não toca cutscene).
+func _observar_cutscenes() -> void:
+	var fase := RegrasDoResgateDoBau.fase(progressao)
+	var estado := progressao.estado_da_missao(MISSAO)
+	if _viu_a_primeira_vez and cutscenes_ligadas:
+		if fase == RegrasDoResgateDoBau.PROCURANDO and _fase_vista == RegrasDoResgateDoBau.NADA:
+			_fila_de_cutscenes.append(CUTSCENE_OFERTA)
+		if estado == Missoes.ENTREGUE and _estado_visto != Missoes.ENTREGUE:
+			_fila_de_cutscenes.append(CUTSCENE_ENTREGA)
+	_viu_a_primeira_vez = true
+	_fase_vista = fase
+	_estado_visto = estado
+	# Espera o menu (a janela do Barba Negra) fechar e nenhuma outra cutscene estar tocando.
+	if not _fila_de_cutscenes.is_empty() and not is_instance_valid(_cutscene_atual) and not (hud != null and hud.is_menu_open()):
+		var arquivo: String = _fila_de_cutscenes.pop_front()
+		var r: Variant = tocador.call(arquivo)
+		_cutscene_atual = r as CutsceneDeVideo
+
+
+func _tocar_video(arquivo: String) -> CutsceneDeVideo:
+	return CutsceneDeVideo.tocar(self, arquivo)
 
 
 func _ponto_no_chao(base: Vector3) -> Vector3:

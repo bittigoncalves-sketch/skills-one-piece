@@ -29,12 +29,30 @@ const VELOCIDADE_POR_ATRIBUTO := 15.0
 static var tempo_de_renascer := 60.0
 static var tempo_de_renascer_chefe := 300.0
 const SUMIR_EM := 1.6
+## Humanoides comuns (ficha.altura 1,7–1,9 m, a maioria) saíam com ~2,05 m visíveis contra 1,51 m do corpo do jogador (1,36×; medido em 26/11/2026,
+## `tools/dev_tests/medir_personagens_vs_jogador.gd`). Pedido do dono: tamanho próximo ao do jogador. 0,75 → ~1,5 m (1,02×). Gigantes, bichos e personagens
+## de altura própria (Brook, Crocodile, Sentomaru, Brogy…) ficam como estão.
+const ESCALA_HUMANOIDE := 0.75
+## 26/11/2026 (pedido do dono: tamanho de NPCs e inimigos base em relação ao jogador). A escala fixa 0,75 deixava o MODELO visível em 1,6 m (hurtbox e cápsula de
+## 1,35 m = o 1,8 m antigo da ficha × 0,75): a cabeça passava da caixa de acerto. Agora a escala sai da ALTURA REAL do modelo: o humanoide comum fica com
+## `ALTURA_DO_HUMANOIDE` visíveis (a do jogador do Modo História) e cápsula, hurtbox, plaqueta e XP usam essa mesma altura. Mulheres: `FATOR_FEMININO`.
+## 26/11/2026 (2ª correção, bug do dono "ainda menores que o jogador"): o jogador do Modo História mede `EscalaDoJogador.ALTURA_NO_MODO_HISTORIA` (2,05 m; o corpo de 1,5 m × 1,367), não os 1,512 m do corpo de NPC que servi
+## de referência na 1ª tentativa — por isso saíam 24 % menores. A altura vem do jogador, num lugar só.
+static func altura_do_humanoide() -> float:
+	return EscalaDoJogador.ALTURA_NO_MODO_HISTORIA
+const FATOR_FEMININO := 0.96
+static var _altura_natural: Dictionary = {}
 const COR_DA_FACCAO := {"marinha": Color("#3c78d8"), "aliado": Color("#e8c547"), "nenhuma": Color("#8a5a3c")}
 
 const RegrasDeRecompensa := preload("res://src/historia/recompensa_mine_piece.gd")
 const UniformesFaccoes := preload("res://src/historia/east_blue/uniformes_faccoes.gd")
 
 var ficha: Dictionary = {}
+var escala_base := 1.0
+## Altura visível (m) do corpo com escala 1× de Pehkui: a da cápsula, da hurtbox e da plaqueta (humanoide comum = `ALTURA_DO_HUMANOIDE`; os demais, a da ficha).
+var altura_base := 1.8
+## O .glb realmente usado (a variante sorteada, quando há).
+var modelo_visual_id := ""
 ## CAPANGA do chefe (08/11/2026, pedido do dono): não dá XP e morre com 5 GOLPES, não pela conta de vida. Um golpe que passaria da vida
 ## dele conta 1 golpe e o DERRUBA por `TEMPO_CAIDO` s. Capanga = não é chefe e é de raid ou de uma zona que tem chefe (`e_capanga`).
 const GOLPES_DO_CAPANGA := 5
@@ -85,6 +103,10 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	set_meta("modelo_recrutavel", modelo_id)
 	ficha = a_ficha
 	id_personagem = str(ficha.get("id", ""))
+	# Pirata, marinheiro e bandido: um dos 5 corpos (3 M + 2 F). `semente_da_variante` (meta) fixa o corpo; sem ela, sorteio.
+	var semente := int(get_meta("semente_da_variante")) if has_meta("semente_da_variante") else randi()
+	modelo_id = VariantesDeHumanoide.escolher(id_personagem, modelo_id, semente)
+	modelo_visual_id = modelo_id
 	name = "MP_" + id_personagem
 	max_health = float(ficha.get("vida", 20.0))
 	# O mod não dá nível a criatura: o nível é o da recompensa dela (a que o jogador ganha ao
@@ -95,8 +117,10 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	golpes_restantes = GOLPES_DO_CAPANGA
 	collision_layer = 1
 	collision_mask = 1
-	var altura := float(ficha.get("altura", 1.8))
-	var largura := float(ficha.get("largura", 0.6))
+	escala_base = escala_do_humanoide(ficha, modelo_id)
+	altura_base = altura_do_personagem(ficha, modelo_id)
+	var altura := altura_base
+	var largura := float(ficha.get("largura", 0.6)) * (altura_base / float(ficha.get("altura", 1.8)))
 	var col := CollisionShape3D.new()
 	var forma := CapsuleShape3D.new()
 	forma.radius = maxf(0.25, largura * 0.5)
@@ -137,10 +161,15 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 		var desvio := DesvioDeChefe.new()           # chefe desvia de projétil: teleporte, 15 s de recarga
 		desvio.name = "DesvioDeChefe"
 		add_child(desvio)
-	ia_do_mod = IaDoMod.new()
-	ia_do_mod.name = "IaDoMod"
-	add_child(ia_do_mod)
-	ia_do_mod.montar(self, id_personagem)
+	if VariantesDeHumanoide.e_atirador(modelo_visual_id):
+		var atirador := AtiradorDeMosquete.new()      # bandido atirador: o mosquete (mira, tiro, recarga) substitui a IA de golpes do mod
+		atirador.name = "AtiradorDeMosquete"
+		add_child(atirador)
+	else:
+		ia_do_mod = IaDoMod.new()
+		ia_do_mod.name = "IaDoMod"
+		add_child(ia_do_mod)
+		ia_do_mod.montar(self, id_personagem)
 	if is_inside_tree():
 		_equipar_de_fogo()
 	else:
@@ -160,8 +189,8 @@ func _equipar_de_fogo() -> void:
 
 ## Pehkui `height`/`width` do mod (`McEntidade.definirEscala`): modelo, cápsula, hurtbox e rótulo crescem juntos.
 func aplicar_escala_mc(h: float, w: float) -> void:
-	var altura := float(ficha.get("altura", 1.8)) * h
-	var largura := float(ficha.get("largura", 0.6)) * w
+	var altura := altura_base * h
+	var largura := float(ficha.get("largura", 0.6)) * (altura_base / float(ficha.get("altura", 1.8))) * w
 	for filho in get_children():
 		if filho is CollisionShape3D and (filho as CollisionShape3D).shape is CapsuleShape3D:
 			var forma := (filho as CollisionShape3D).shape as CapsuleShape3D
@@ -170,9 +199,63 @@ func aplicar_escala_mc(h: float, w: float) -> void:
 			(filho as CollisionShape3D).position.y = forma.height * 0.5
 	HurtboxDeCombate.redimensionar(self, Vector3(largura + 0.2, altura, largura + 0.2), altura * 0.5)
 	if _modelo != null:
-		_modelo.scale = Vector3(w, h, w)
+		_modelo.scale = Vector3(w, h, w) * escala_base
 	if _rotulo != null:
 		_rotulo.position.y = altura + 0.45
+
+
+static func e_humanoide_comum(f: Dictionary) -> bool:
+	var a := float(f.get("altura", 1.8))
+	return a >= 1.7 and a <= 1.9
+
+
+## Altura visível do corpo com escala 1×: o humanoide comum vira `ALTURA_DO_HUMANOIDE` (× `FATOR_FEMININO` nas variantes `_f*`); os demais, a da ficha.
+static func altura_do_personagem(f: Dictionary, modelo_id := "") -> float:
+	if not e_humanoide_comum(f):
+		return float(f.get("altura", 1.8))
+	return altura_do_humanoide() * (FATOR_FEMININO if "_f" in modelo_id.get_slice("pi_", 1) else 1.0)
+
+
+## Escala do modelo: altura desejada ÷ altura natural do .glb (medida uma vez por modelo). 1,0 para quem tem altura própria.
+static func escala_do_humanoide(f: Dictionary, modelo_id := "") -> float:
+	if not e_humanoide_comum(f):
+		return 1.0
+	var natural := altura_natural_do_modelo(modelo_id)
+	return altura_do_personagem(f, modelo_id) / natural if natural > 0.1 else ESCALA_HUMANOIDE
+
+
+## Altura (m) das malhas do `mapas/modelos/<id>.glb` na pose de repouso; 0 se o modelo não existe (cápsula de reserva).
+static func altura_natural_do_modelo(modelo_id: String) -> float:
+	if _altura_natural.has(modelo_id):
+		return _altura_natural[modelo_id]
+	var h := 0.0
+	var caminho := "res://mapas/modelos/%s.glb" % modelo_id
+	if ResourceLoader.exists(caminho):
+		var cena := load(caminho) as PackedScene
+		if cena != null:
+			var raiz := cena.instantiate() as Node3D
+			var lo := 1e9
+			var hi := -1e9
+			for m in raiz.find_children("*", "MeshInstance3D", true, false):
+				var mi := m as MeshInstance3D
+				if mi.mesh == null or str(mi.name).to_lower().begins_with("item"):
+					continue
+				var caixa := _caixa_no_repouso(mi, raiz)
+				lo = minf(lo, caixa.position.y)
+				hi = maxf(hi, caixa.end.y)
+			raiz.free()
+			h = hi - lo if hi > lo else 0.0
+	_altura_natural[modelo_id] = h
+	return h
+
+
+static func _caixa_no_repouso(mi: MeshInstance3D, raiz: Node3D) -> AABB:
+	var t := Transform3D.IDENTITY
+	var n: Node = mi
+	while n != null and n != raiz:
+		t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t * mi.mesh.get_aabb()
 
 
 func _montar_modelo(modelo_id: String, altura: float) -> void:
@@ -185,6 +268,7 @@ func _montar_modelo(modelo_id: String, altura: float) -> void:
 	else:
 		_modelo = _capsula_de_reserva(altura)
 	_modelo.name = "Modelo"
+	_modelo.scale = Vector3.ONE * escala_base
 	UniformesFaccoes.aplicar(_modelo, modelo_id)
 	add_child(_modelo)
 	_anim = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -487,6 +571,8 @@ const ARMA_OSSO := {&"MAINHAND": "itemMainHand", &"OFFHAND": "itemOffHand"}
 func equipar_na_mao(espaco: StringName, item: StringName) -> void:
 	if _modelo == null:
 		return
+	if VariantesDeHumanoide.e_variante(modelo_visual_id) and espaco == &"MAINHAND":
+		return          # as variantes já trazem a arma própria na mão (sabre, espada, terçado, mosquete): o item sorteado do mod ficava duplicado por cima
 	var osso := _modelo.find_child(ARMA_OSSO.get(espaco, "itemMainHand"), true, false) as Node3D
 	if osso == null:
 		osso = _modelo.find_child("right_arm", true, false) as Node3D
@@ -506,6 +592,10 @@ func equipar_na_mao(espaco: StringName, item: StringName) -> void:
 	var arma := cena.instantiate() as Node3D
 	arma.name = nome
 	osso.add_child(arma)
+
+
+func player_de_animacao() -> AnimationPlayer:
+	return _anim
 
 
 func _tocar_base(tipo: String) -> void:

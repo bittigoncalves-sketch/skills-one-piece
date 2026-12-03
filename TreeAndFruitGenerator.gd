@@ -51,13 +51,6 @@ const _DEFINICOES_MINE_PIECE: Array[Dictionary] = [
 		"fruit_glow": Color(1.0, 1.0, 0.62), "leaf_shape": "rounded"
 	},
 	{
-		"id": "hie_hie_no_mi_mine_piece", "nome": "Árvore do Gelo (Hie Hie, Mine Piece)",
-		"foliage_color": Color(0.82, 0.95, 1.0),     # Branco de geada
-		"trunk_color": Color(0.55, 0.66, 0.76),
-		"fruit_color": Color(0.55, 0.86, 1.0),
-		"fruit_glow": Color(0.72, 0.96, 1.0), "leaf_shape": "crystal"
-	},
-	{
 		"id": "moku_moku_no_mi_mine_piece", "nome": "Árvore da Fumaça (Moku Moku, Mine Piece)",
 		"foliage_color": Color(0.8, 0.8, 0.84),      # Fumaça branca
 		"trunk_color": Color(0.4, 0.38, 0.36),
@@ -118,15 +111,6 @@ static func _todas_as_definicoes() -> Array[Dictionary]:
 			"trunk_color": Color(0.18, 0.38, 0.42),
 			"fruit_color": Color(0.52, 0.84, 0.86),
 			"fruit_glow": Color(0.72, 1.0, 1.0),
-			"leaf_shape": "crystal"
-		},
-		{
-			"id": "hie_hie",
-			"nome": "Árvore de Gelo (Hie Hie)",
-			"foliage_color": Color(0.45, 0.82, 1.0),      # Azul Gelo
-			"trunk_color": Color(0.35, 0.45, 0.55),      # Cinza Glacial
-			"fruit_color": Color(0.3, 0.75, 1.0),        # Ciano Cristal
-			"fruit_glow": Color(0.5, 0.9, 1.0),
 			"leaf_shape": "crystal"
 		},
 		{

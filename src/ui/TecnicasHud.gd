@@ -34,6 +34,7 @@ const ID_DO_LAYOUT := "tecnicas"
 var _titulo: Label
 var _linhas := {}   # slot → {raiz, nome, estado}
 var _fruta := ""
+var _ultimo := {}   # slot → último estado desenhado: `add_theme_color_override` a cada quadro refaz o tema do Label (medido 02/12/2026: ~2 ms por linha na GPU real)
 
 
 func _ready() -> void:
@@ -181,6 +182,10 @@ func atualizar_mine_piece(goro: Node, fruta_id: String, nome_fruta: String) -> v
 		var chave: String = str(e.nome) if int(repetidos[e.nome]) == 1 else "%s (%s)" % [e.nome, str(e.get("tecla", ""))]
 		chaves.append(chave)
 		nomes[chave] = chave
+	# Bicicleta de gelo (F) é da Hie Hie na história (27/11/2026: a Hie nova mora no fluxo do mod, que lista só as 4 técnicas).
+	var com_bicicleta := fruta_id == "hie_hie"
+	if com_bicicleta:
+		nomes["F"] = "Bicicleta de gelo"
 	var direta: bool = goro.has_method("tem_teclas_diretas") and goro.tem_teclas_diretas()
 	var sufixo := "" if direta else "  ·  R troca"
 	if _fruta != fruta_id or nomes.keys() != _linhas.keys():
@@ -194,25 +199,43 @@ func atualizar_mine_piece(goro: Node, fruta_id: String, nome_fruta: String) -> v
 		var linha: Dictionary = _linhas[chaves[indice]]
 		var estado: Label = linha.estado
 		var bloqueada := bool(e.bloqueada)
-		_bloquear_linha(chaves[indice], bloqueada)
-		linha.tecla.text = ("[%s]" % e.tecla) if str(e.get("tecla", "")) != "" else ("[Z]" if e.selecionada else " · ")
+		var texto_tecla: String = ("[%s]" % e.tecla) if str(e.get("tecla", "")) != "" else ("[Z]" if e.selecionada else " · ")
+		var texto_estado: String
+		var cor_estado: Color
 		if bloqueada:
-			estado.text = "requer %s ⚡" % _segundos(float(e.custo))
-			estado.add_theme_color_override("font_color", Estilo.APAGADO)
+			texto_estado = "requer %s ⚡" % _segundos(float(e.custo))
+			cor_estado = Estilo.APAGADO
 		elif not str(e.get("requisito", "")).is_empty():
-			estado.text = str(e.requisito)
-			estado.add_theme_color_override("font_color", Estilo.APAGADO)
+			texto_estado = str(e.requisito)
+			cor_estado = Estilo.APAGADO
 		elif float(e.recarga) > 0.05:
-			estado.text = "faltam %s s" % _segundos(float(e.recarga))
-			estado.add_theme_color_override("font_color", Estilo.APAGADO)
+			texto_estado = "faltam %s s" % _segundos(float(e.recarga))
+			cor_estado = Estilo.APAGADO
 		elif bool(e.sem_energia):
-			estado.text = "sem energia (%s ⚡)" % _segundos(float(e.custo))
-			estado.add_theme_color_override("font_color", Estilo.AVISO)
+			texto_estado = "sem energia (%s ⚡)" % _segundos(float(e.custo))
+			cor_estado = Estilo.AVISO
 		else:
-			estado.text = "%s ⚡ · recarga %s s" % [_segundos(float(e.custo)), _segundos(float(e.recarga_total))]
-			estado.add_theme_color_override("font_color", Estilo.LIGADO)
-		linha.nome.add_theme_color_override("font_color", Estilo.AVISO if e.selecionada \
-			else (Estilo.APAGADO if float(e.recarga) > 0.05 or bool(e.sem_energia) else Color(1, 1, 1)))
+			texto_estado = "%s ⚡ · recarga %s s" % [_segundos(float(e.custo)), _segundos(float(e.recarga_total))]
+			cor_estado = Estilo.LIGADO
+		var cor_nome: Color = Estilo.AVISO if e.selecionada \
+			else (Estilo.APAGADO if float(e.recarga) > 0.05 or bool(e.sem_energia) else Color(1, 1, 1))
+		# Só toca nos controles quando algo MUDOU (o texto igual o Label já ignora; a cor não).
+		var chave_cache := [bloqueada, texto_tecla, texto_estado, cor_estado, cor_nome]
+		if _ultimo.get(chaves[indice]) == chave_cache:
+			continue
+		_ultimo[chaves[indice]] = chave_cache
+		_bloquear_linha(chaves[indice], bloqueada)
+		linha.tecla.text = texto_tecla
+		estado.text = texto_estado
+		estado.add_theme_color_override("font_color", cor_estado)
+		linha.nome.add_theme_color_override("font_color", cor_nome)
+	if com_bicicleta and _linhas.has("F"):
+		var linha_f: Dictionary = _linhas["F"]
+		var dono: Node = goro.get("ator")
+		_bloquear_linha("F", false)
+		linha_f.tecla.text = "[F]"
+		linha_f.estado.text = "F para desmontar" if dono != null and dono.get_meta("bicicleta_gelo", false) else "F para montar"
+		linha_f.estado.add_theme_color_override("font_color", Estilo.LIGADO)
 
 
 func texto_da_linha(slot: String) -> String:
@@ -245,6 +268,7 @@ func _montar(perfil: PerfilDeFrutas) -> void:
 
 
 func _montar_linhas(id: String, titulo_texto: String, nomes: Dictionary) -> void:
+	_ultimo.clear()
 	for filho in get_children():
 		filho.queue_free()
 	_linhas.clear()

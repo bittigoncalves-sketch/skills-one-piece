@@ -11,6 +11,11 @@ var _busca_em := 0.0
 var _oclusao_em := 0.0
 var _ocultas := {}
 var _linhas: Array[Dictionary] = []
+var _dificuldades := {}        # criatura → [L, até quando vale (ms)]: a conta de dano roda a cada 0,5 s, não a cada quadro
+## Progressão do jogador (para o nível de DIFICULDADE do inimigo contra ele); a HUD liga em `ligar_progressao`.
+var progressao: ProgressaoDoPersonagem
+## Nome em português por id de ficha quando a ficha não traz um ("pirate" → "pirata").
+const NOMES_PT := {"pirate": "pirata", "marine": "marinheiro", "bandit": "bandido"}
 
 func _ready() -> void:
 	name = "BarrasDeCriaturas"
@@ -33,6 +38,37 @@ static func nivel_de(no: Node) -> int:
 		if ficha is Dictionary: nivel = ficha.get("nivel", 1)
 	return maxi(1, int(nivel)) if nivel != null else 1
 
+## Nome para o rótulo: `nome_de_exibicao()` da criatura, ou `nome_exibido`, ou o nome da ficha; minúsculo, como em "L1 pirata". Vazio se não houver.
+static func nome_de(no: Node) -> String:
+	var nome := ""
+	if no.has_method("nome_de_exibicao"):
+		nome = str(no.call("nome_de_exibicao"))
+	if nome.is_empty():
+		var exibido: Variant = no.get("nome_exibido")
+		nome = str(exibido) if exibido != null else ""
+	if nome.is_empty():
+		var ficha: Variant = no.get("ficha")
+		if ficha is Dictionary:
+			nome = str((ficha as Dictionary).get("nome", ""))
+	nome = nome.strip_edges().to_lower()
+	return str(NOMES_PT.get(nome, nome))
+
+
+func _dificuldade(no: Node, nivel_do_jogador: int) -> int:
+	var agora := Time.get_ticks_msec()
+	var c: Variant = _dificuldades.get(no)
+	if c != null and int(c[1]) > agora and int(c[2]) == nivel_do_jogador:
+		return int(c[0])
+	var l := DificuldadeDoInimigo.nivel(no, nivel_do_jogador)
+	_dificuldades[no] = [l, agora + 500, nivel_do_jogador]
+	return l
+
+
+## Pets e NPCs seguem com "N<nível>"; inimigos e bichos hostis mostram "L<dificuldade> <nome>".
+static func e_alvo_de_dificuldade(no: Node) -> bool:
+	return not (no.is_in_group("pets_historia") or no.is_in_group("npc"))
+
+
 func _buscar() -> void:
 	_criaturas.clear()
 	var vistos := {}
@@ -45,6 +81,7 @@ func _buscar() -> void:
 		if not is_instance_valid(no) or not vistos.has(no):
 			_ancoras.erase(no)
 			_ocultas.erase(no)
+			_dificuldades.erase(no)
 
 func _ancora(no: Node3D) -> Dictionary:
 	# AABB no espaço do corpo: respeita modelos com origem no centro e escalas
@@ -116,7 +153,13 @@ func _process(delta: float) -> void:
 		if not get_viewport_rect().grow(-24).has_point(tela): continue
 		if conferir or not _ocultas.has(no): _ocultas[no] = _tapada(no, camera, ponto)
 		if _ocultas.get(no, false): continue
-		_linhas.append({"no": no, "ponto": tela, "vida": clampf(vida / maxima, 0, 1), "nivel": nivel_de(no), "cor": Estilo.cor_da_vida(vida / maxima)})
+		var nivel := nivel_de(no)
+		var texto := "N%d" % nivel
+		if e_alvo_de_dificuldade(no):
+			var do_jogador: int = progressao.nivel if progressao != null else 1
+			var nome := nome_de(no)
+			texto = "L%d%s" % [_dificuldade(no, do_jogador), (" " + nome) if not nome.is_empty() else ""]
+		_linhas.append({"no": no, "ponto": tela, "vida": clampf(vida / maxima, 0, 1), "nivel": nivel, "texto": texto, "cor": Estilo.cor_da_vida(vida / maxima)})
 	queue_redraw()
 
 func _draw() -> void:
@@ -126,7 +169,7 @@ func _draw() -> void:
 		draw_rect(caixa.grow(2), Color("09151e"))
 		draw_rect(caixa, Color("34414b"))
 		draw_rect(Rect2(caixa.position, Vector2(LARGURA * linha.vida, ALTURA)), linha.cor)
-		var texto := "N%d" % linha.nivel
+		var texto: String = linha.texto
 		# Alinhado à esquerda, na ponta da barra (17/10/2026, pedido do dono); era centralizado.
 		var pos: Vector2 = Vector2(caixa.position.x, linha.ponto.y - ALTURA - 7)
 		draw_string_outline(fonte, pos, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color("09151e"))

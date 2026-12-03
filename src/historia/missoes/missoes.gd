@@ -160,12 +160,15 @@ const TABELA := {
 		"xp": 450,
 		"ouro": 80,
 		"entrega_vara": true,
+		# Pedido do dono (02/12/2026): ao entregar, o pescador dá um BOTE; ele nasce na água em frente ao cais, fora da ilha (`Comando.lancar`).
+		"barco": "boat",
+		"barco_npc": "npc_macaco_pescador",
 		"tarefa": "Pesque 3 peixes (equipado com a vara, perto do cais)",
 		"contador": "Peixes pescados",
 		"marcar": {"npc": "npc_macaco_pescador"},
 		"oferta": "Os macacos não pescam mais com o Rei por perto. Pesque 3 peixes no cais para a vila.",
 		"andamento": "A vara já está na sua barra: equipe-a, mire a água perto do cais e lance. Só conta peixe pescado depois de aceitar.",
-		"pronta": "Peixe fresco! Você pesca bem.",
+		"pronta": "Peixe fresco! Você pesca bem. Leve este bote: está atracado logo ali, fora da ilha.",
 		"concluida": "O cais está mais animado com você por aqui."
 	},
 	"os_saqueadores": {

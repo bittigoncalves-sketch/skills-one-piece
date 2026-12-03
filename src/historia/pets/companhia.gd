@@ -14,6 +14,7 @@ extends Node3D
 const Caranguejo := preload("res://src/historia/pets/caranguejo.gd")
 const FichaMontaria := preload("res://src/historia/pets/ficha_montaria.gd")
 const COMPORTAMENTO := "pet_caranguejo"
+const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 const MAX_FORA := 6
 const EM_CORRIDA := "em_corrida"
 const CAVALO_DA_VILA := "animals__farm__horse_1__base_1"
@@ -69,6 +70,9 @@ func _especie(id: String) -> String:
 ## há chão livre ao lado do dono para a busca de sempre).
 func chamar(id := "caranguejo", ponto_dado: Variant = null) -> bool:
 	motivo = ""
+	if not Regras.especie_de_pet_permitida(_especie(id)):
+		motivo = Regras.MOTIVO
+		return false
 	var alvo: Node3D = alvo_de.call() if alvo_de.is_valid() else null
 	if not is_instance_valid(alvo):
 		return false
@@ -134,6 +138,9 @@ func _novo_corpo(id: String, especie: String) -> CharacterBody3D:
 ## Herbívoro domado agora: vira pet no progresso e, se couber, já sai no lugar dele.
 ## Devolve {id, fora}.
 func adotar(especie: String, nome: String, posicao: Vector3, yaw: float) -> Dictionary:
+	if not Regras.especie_de_pet_permitida(especie):
+		motivo = Regras.MOTIVO
+		return {"id": "", "fora": false}
 	var id := progressao.adicionar_pet(especie, nome) if progressao != null else especie
 	if quantos_fora() >= MAX_FORA:
 		pets_mudaram.emit()
@@ -243,6 +250,11 @@ func _ligar_montaria_do_mapa(raiz: Node3D, p: Dictionary, bib: BibliotecaDeModel
 	var original := raiz.get_node_or_null(NodePath(str(p["id"]))) as Node3D
 	if original == null:
 		return false
+	# Fauna retirada (27/11/2026, pedido do dono; `FaunaRemovida`): a peça some do mapa e NINGUÉM ganha o pet (o cavalo da vila era um pet inicial).
+	if FaunaRemovida.removida(str(p["modelo"])):
+		raiz.remove_child(original)
+		original.queue_free()
+		return true
 	# Este cavalo pertence ao jogador, mas começa guardado como os pets iniciais.
 	# Não criamos um PetDomado LIVRE: sua recuperação ao empacar o traria até o
 	# jogador sem invocação. Só removemos o marcador runtime; o mapa fica intacto.

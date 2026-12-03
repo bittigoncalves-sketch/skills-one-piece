@@ -77,9 +77,16 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 	return ninhos
 
 
+## 26/11/2026 (pedido do dono): o bandido "Base com roupa" foi ELIMINADO — a peça de bandido do mapa vira o personagem `bandit` com um dos 5 corpos próprios
+## (`PersonagensEastBlue`). `true` religa o antigo (código mantido). GATILHO: apagar `RoupaDeBandido` e o ramo BANDIDO quando o dono aprovar os novos no jogo.
+static var bandido_antigo_ativo := false
+
+
 static func eh_ninho(p: Dictionary, biblioteca: BibliotecaDeModelos) -> bool:
-	return InimigoDoMapa.eh_inimigo(p, biblioteca) \
-		and biblioteca.comportamento_do_modelo(p["modelo"]) in COMPORTAMENTOS
+	var comp := biblioteca.comportamento_do_modelo(p.get("modelo", ""))
+	if comp == BANDIDO and not bandido_antigo_ativo:
+		return false
+	return InimigoDoMapa.eh_inimigo(p, biblioteca) and comp in COMPORTAMENTOS
 
 
 ## O chão da peça: o centro dela menos meia altura. O editor põe o modelo em pé no

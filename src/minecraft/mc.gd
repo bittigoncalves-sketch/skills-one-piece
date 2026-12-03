@@ -104,6 +104,7 @@ static func aquecer() -> int:
 ## Procedures AJUSTADAS de propósito (13/11/2026, HTCS): NÃO são equivalentes à gerada — mudam mecânica/leitura de um poder (cada arquivo diz o que mudou e por quê).
 const AJUSTADAS := {
 	&"FujitoraMeteorSmallProcedure": "res://src/minecraft/ajustadas/FujitoraMeteorSmallProcedure.gd",
+	&"LogicLogiaAvoidProcedure": "res://src/minecraft/ajustadas/LogicLogiaAvoidProcedure.gd",   # imunidade física das logias DESLIGADA (interruptor IMUNIDADE_LOGIA) — dono, 02/12/2026
 	&"LogicRifleProcedure": "res://src/minecraft/ajustadas/LogicRifleProcedure.gd",       # atirador alcança 48 m (era 24) — decisão do dono, 15/11/2026
 }
 

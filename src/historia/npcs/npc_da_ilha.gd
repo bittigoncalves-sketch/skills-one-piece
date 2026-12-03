@@ -27,6 +27,12 @@ const FICHAS := {
 		"capa": Color(0.38, 0.52, 0.22), "calca": Color(0.42, 0.27, 0.14),
 		"item": "", "loja": "res://src/historia/npcs/loja_do_domador.gd",
 	},
+	# Armeiro (26/11/2026): feira da vila da Ilha Inicial; vende mosquete, pólvora e balas (`loja_do_armeiro.gd`, itens em `itens_de_polvora.gd`). Referência do Codex: `art_src/references/polvora_codex/armeiro.png`.
+	"npc_armeiro": {
+		"nome": "Armeiro",
+		"capa": Color(0.27, 0.3, 0.42), "calca": Color(0.36, 0.24, 0.16),
+		"item": "", "loja": "res://src/historia/npcs/loja_do_armeiro.gd",
+	},
 	"npc_vendedor_frutas": {
 		"nome": "Vendedor de frutas",
 		"capa": Color(0.56, 0.24, 0.62), "calca": Color(0.2, 0.18, 0.26),
@@ -165,20 +171,27 @@ static func tingir(raiz: Node, f: Dictionary) -> void:
 		tingir(filho, f)
 
 
+## 26/11/2026 (bug do dono: "os inimigos/NPCs ainda estão menores que o jogador"): no Modo História o JOGADOR é escalado para `EscalaDoJogador.ALTURA_NO_MODO_HISTORIA` (2,05 m; ×1,367 sobre o corpo de 1,5 m),
+## mas o corpo do NPC ficava no 1,5 m antigo. Agora ele cresce na mesma escala (os de `rig` próprio, como o Barba Negra, seguem com a ficha dele).
+var _k_modo := 1.0
+
+
 func _ready() -> void:
 	add_to_group("npc")
 	var f := ficha(tipo)
+	_k_modo = 1.0 if f.has("rig") else EscalaDoJogador.escala()
 	var col := CollisionShape3D.new()
 	var forma := CapsuleShape3D.new()
 	forma.radius = RAIO
-	var altura := ALTURA * float(f.get("escala", 1.0))
+	var altura := ALTURA * _k_modo * float(f.get("escala", 1.0))
 	forma.height = altura
 	col.shape = forma
 	col.position = Vector3.UP * altura * 0.5
 	add_child(col)
 	_corpo = Node3D.new()
 	_corpo.name = "Corpo"
-	_corpo.position = Vector3.UP * CENTRO_DO_CORPO
+	_corpo.position = Vector3.UP * CENTRO_DO_CORPO * _k_modo
+	_corpo.scale = Vector3.ONE * _k_modo
 	add_child(_corpo)
 	# Corpo em CAIXAS do Minecraft (o mesmo do jogador); o `PlayerRig` o lê da meta do dono. Ficha com `corpo` (instrutor) usa o dela; os moradores vêm do `VisualDeMorador`.
 	var morador := not f.has("rig") and not f.has("corpo") and VisualDeMorador.tem(tipo)
@@ -205,7 +218,7 @@ func _ready() -> void:
 			_visual_animado = visual          # o instrutor se mexe: `pose_animada(t, falando)` a cada quadro (21/11/2026)
 	if f.has("tamanho"):
 		# Mais alto que o jogador (1,5 m de corpo): escala o corpo em volta dos PÉS (o modelo mede ~0,83 m do centro do corpo até a sola) — colisor e rótulos seguem `escala`.
-		var k := float(f["tamanho"])
+		var k := float(f["tamanho"]) * _k_modo
 		_corpo.scale = Vector3.ONE * k
 		_corpo.position = Vector3.UP * (PES_DO_CORPO * k)
 	if str(f.get("item", "")) == "vara":
@@ -250,9 +263,9 @@ func _ready() -> void:
 		_marca.outline_size = 22
 		_marca.outline_modulate = Color(0.25, 0.16, 0.0)
 		_marca.modulate = COR_MISSAO
-		_marca.position = Vector3.UP * (ALTURA + 0.85)
+		_marca.position = Vector3.UP * (ALTURA * _k_modo + 0.85)
 		add_child(_marca)
-		_fala.position = Vector3.UP * (ALTURA + 1.45)       # a fala acima da "?"
+		_fala.position = Vector3.UP * (ALTURA * _k_modo + 1.45)       # a fala acima da "?"
 
 
 ## Bandeira quadriculada de chegada num mastro fincado ao lado (o organizador da corrida).
@@ -465,7 +478,7 @@ func _process_corpo(delta: float) -> void:
 	if _fala.visible and _relogio >= _fala_ate:
 		_fala.visible = false
 	if _marca != null:
-		_marca.position.y = ALTURA + 0.85 + 0.07 * sin(_relogio * 2.6)    # flutua
+		_marca.position.y = ALTURA * _k_modo + 0.85 + 0.07 * sin(_relogio * 2.6)    # flutua
 	var vel := _passo_da_corrida(delta) if _correndo else Vector3.ZERO      # anda MESMO fora da vista (a economia só pula o animador)
 	# Idle de verdade (o mesmo animador do jogador, parado).
 	var animador := _rig.procedural() if _rig != null else null

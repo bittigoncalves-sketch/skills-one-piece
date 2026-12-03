@@ -154,7 +154,32 @@ func _build_ui() -> void:
 	btn_create.add_theme_color_override("font_color", Color(1, 1, 1))
 	btn_create.add_theme_font_size_override("font_size", 15)
 	btn_create.pressed.connect(_on_create_server_pressed)
-	online_vbox.add_child(btn_create)
+	# Lado a lado com o CRIAR SERVIDOR (30/11/2026): a altura do menu é medida, uma linha a mais empurra CONFIGURAÇÕES para fora.
+	# "NA HISTÓRIA" cria a sala no Modo História (co-op: os amigos entram no mundo do anfitrião).
+	var linha_servidor := HBoxContainer.new()
+	linha_servidor.name = "LinhaCriarServidor"
+	linha_servidor.add_theme_constant_override("separation", 6)
+	linha_servidor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_create.text = "＋  CRIAR SERVIDOR"
+	btn_create.size_flags_stretch_ratio = 1.0
+	linha_servidor.add_child(btn_create)
+	var btn_create_story := Button.new()
+	btn_create_story.name = "CriarServidorHistoria"
+	btn_create_story.text = "📜  NA HISTÓRIA"
+	btn_create_story.tooltip_text = "Cria o servidor no Modo História: os amigos entram no seu mundo"
+	btn_create_story.custom_minimum_size = Vector2(0, 40)
+	btn_create_story.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var story_style := create_style.duplicate()
+	story_style.bg_color = Color(0.75, 0.11, 0.16)
+	story_style.border_color = Color(0.55, 0.06, 0.1, 1.0)
+	btn_create_story.add_theme_stylebox_override("normal", story_style)
+	btn_create_story.add_theme_stylebox_override("hover", _hover_style(story_style))
+	btn_create_story.add_theme_stylebox_override("pressed", story_style)
+	btn_create_story.add_theme_color_override("font_color", Color(1, 1, 1))
+	btn_create_story.add_theme_font_size_override("font_size", 15)
+	btn_create_story.pressed.connect(_on_create_story_server_pressed)
+	linha_servidor.add_child(btn_create_story)
+	online_vbox.add_child(linha_servidor)
 
 	# --- CONECTAR POR LAN ---
 	# Caminho SEM digitação: o host anuncia por UDP e este botão acha sozinho.
@@ -599,6 +624,10 @@ func _on_map_editor_pressed() -> void:
 
 func _on_skills_builder_pressed() -> void:
 	GameFlow.start_skills_builder()
+
+func _on_create_story_server_pressed() -> void:
+	GameFlow.create_room_historia()
+
 
 func _on_create_server_pressed() -> void:
 	# Cria a sala (host). O ID gerado (codifica o IP do host) aparece no HUD do jogo.

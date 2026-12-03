@@ -22,14 +22,19 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 		if p.get("tipo", "") != "modelo":
 			continue
 		var modelo := str(p.get("modelo", ""))
-		if not biblioteca.tem(modelo) or biblioteca.comportamento_do_modelo(modelo) != DadosEastBlue.COMPORTAMENTO:
+		if not biblioteca.tem(modelo):
 			continue
-		var ficha := DadosEastBlue.ficha_do_modelo(modelo)
+		var bandido_do_mapa := biblioteca.comportamento_do_modelo(modelo) == NinhoDeInimigo.BANDIDO and not NinhoDeInimigo.bandido_antigo_ativo
+		if biblioteca.comportamento_do_modelo(modelo) != DadosEastBlue.COMPORTAMENTO and not bandido_do_mapa:
+			continue
+		var ficha := DadosEastBlue.ficha("bandit") if bandido_do_mapa else DadosEastBlue.ficha_do_modelo(modelo)
 		if ficha.is_empty():
 			push_warning("[PersonagensEastBlue] modelo sem ficha: " + modelo)
 			continue
 		var pers := PersonagemMinePiece.new()
-		pers.montar(ficha, modelo)
+		pers.set_meta("semente_da_variante", absi(String(p["id"]).hash()))      # a mesma peça, sempre o mesmo corpo
+		# Ficha com arte própria (`pi_*`, 25/11/2026): a peça do mapa pode ainda citar o modelo do mod; o visual é o da ficha.
+		pers.montar(ficha, str(ficha.get("modelo", modelo)) if ficha.has("modelo_do_mod") else modelo)
 		pers.name = "MP_" + String(p["id"])
 		# Posição e giro ANTES de entrar na árvore (docs/erros.md, 16/09).
 		pers.position = NinhoDeInimigo.pe_da_peca(p)

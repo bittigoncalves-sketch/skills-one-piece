@@ -13,6 +13,7 @@ extends Node
 #  Chefes e membros da tripulação não são capturáveis.
 # ============================================================================
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
+const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 const GRUPO := "recrutamento_historia"
 enum Resultado { CAPTURADO, VIDA_ALTA, NAO_CAPTURAVEL, TRIPULACAO_CHEIA, SEM_PERMISSAO, ESCAPOU }
 
@@ -37,6 +38,10 @@ func _modelo_de(alvo: Node) -> String:
 	var modelo := str(alvo.get_meta("modelo_recrutavel", ""))
 	if alvo.get("especie") != null:
 		modelo = str(alvo.get("especie"))
+	# Arte própria (`pi_*`, 25/11/2026) fora do catálogo da biblioteca: o recruta usa o modelo do mod, que o catálogo conhece.
+	var ficha: Variant = alvo.get("ficha")
+	if ficha is Dictionary and biblioteca != null and not biblioteca.tem(modelo) and not str((ficha as Dictionary).get("modelo_do_mod", "")).is_empty():
+		modelo = str((ficha as Dictionary)["modelo_do_mod"])
 	return modelo
 
 
@@ -53,6 +58,8 @@ func avaliar(alvo: Node3D) -> Resultado:
 		return Resultado.NAO_CAPTURAVEL
 	var ficha: Variant = alvo.get("ficha")
 	if ficha is Dictionary and bool(ficha.get("chefe", false)):
+		return Resultado.NAO_CAPTURAVEL
+	if not Regras.pode_ser_aliado(alvo):          # só pirata e marinheiro básicos (26/11/2026)
 		return Resultado.NAO_CAPTURAVEL
 	var modelo := _modelo_de(alvo)
 	if modelo.is_empty() or biblioteca == null or not biblioteca.tem(modelo):
@@ -118,7 +125,7 @@ func mensagem(r: Resultado, alvo: Node) -> String:
 			return "Vida ainda em %d%% · enfraqueça até ficar vermelha (abaixo de %d%%)" % [
 				roundi(fracao_de_vida(alvo) * 100.0), roundi(Estilo.LIMITE_VERMELHO * 100.0)]
 		Resultado.NAO_CAPTURAVEL:
-			return "Este alvo não pode ser capturado"
+			return "Este alvo não pode ser capturado · " + Regras.MOTIVO
 		Resultado.TRIPULACAO_CHEIA:
 			return "Tripulação cheia (%d) · libere uma vaga em M › Pets" % P.MAX_MEMBROS
 	return ""

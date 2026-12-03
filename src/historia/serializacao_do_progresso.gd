@@ -123,6 +123,12 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	if d.get("inventario") is Dictionary:
 		p.inventario = InventarioMinecraft.de_dict(d["inventario"])
 		p.inventario.mudou.connect(func(): p.itens_do_mod_mudaram.emit())
+		# Frutas que saíram do jogo (a Hie antiga): o item do inventário vira a fruta nova, senão ela equipa "vazia" (sem técnica nem HUD).
+		for velho: String in CatalogoFrutasMinePiece.LEGADAS:
+			for prefixo: String in [ItensDeFruta.AKUMA, ItensDeFruta.POMAR]:
+				var quantas: int = p.inventario.contar(prefixo + velho)
+				if quantas > 0 and p.inventario.remover(prefixo + velho, quantas):
+					p.inventario.inserir(InventarioMinecraft.nova(prefixo + str(CatalogoFrutasMinePiece.LEGADAS[velho]), quantas))
 	var itens_mod: Variant = d.get("itens_do_mod", {})        # save antigo: contador de biscoitos → itens do inventário
 	if itens_mod is Dictionary:
 		for k in itens_mod:
@@ -145,7 +151,8 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 		for id in fp:
 			var qtd := _inteiro(fp[id])
 			if qtd > 0 and str(id).length() <= 64:
-				p.frutas_do_pomar[str(id)] = mini(qtd, 9999)
+				var id_atual := CatalogoFrutasMinePiece.atual(str(id))
+				p.frutas_do_pomar[id_atual] = mini(int(p.frutas_do_pomar.get(id_atual, 0)) + qtd, 9999)
 	p.recolher_frutas_para_o_inventario()          # saves antigos: as frutas das listas passam para o inventário (25/11/2026)
 	# Missões: só as da tabela, estado conhecido, abates entre 0 e a meta.
 	var ms2: Variant = d.get("missoes", {})

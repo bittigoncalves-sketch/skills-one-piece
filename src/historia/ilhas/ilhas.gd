@@ -15,6 +15,8 @@ extends RefCounted
 
 const INICIAL := "ilha_inicial"
 const MACACOS := "ilha_dos_macacos"
+## 3ª ilha (02/12/2026): a vila de comércio (docs/ILHA_VILA_DE_COMERCIO_PLANO.md; tools/mapa_ilha/gerar_ilha_vila_comercio.gd).
+const COMERCIO := "ilha_vila_comercio"
 ## Ilha do East Blue (17/10/2026): os personagens do Mine Piece, uma zona por bando
 ## (docs/EAST_BLUE_PLANO.md; gerada por tools/mapa_ilha/gerar_ilha_east_blue.gd).
 const EAST_BLUE := "ilha_east_blue"
@@ -24,6 +26,7 @@ const EAST_BLUE := "ilha_east_blue"
 const TABELA := {
 	INICIAL: {"nome": "Ilha Inicial", "base": "baseplate", "mar": "east_blue", "elenco_mp": ["pirate", "suzume", "chouchou"]},
 	MACACOS: {"nome": "Ilha dos Macacos", "base": "baseplate_macacos", "mar": "east_blue"},
+	COMERCIO: {"nome": "Vila de Comércio", "base": "baseplate_comercio", "mar": "east_blue"},
 	EAST_BLUE: {"nome": "Ilha do East Blue", "base": "baseplate_east_blue", "mar": "east_blue"},
 	"ilha_marinha_153": {"nome": "Base da Marinha 153", "base": "baseplate_marinha_153", "mar": "east_blue"},
 	"ilha_acampamento_pirata": {"nome": "Acampamento Pirata", "base": "baseplate_acampamento_pirata", "mar": "east_blue"},
@@ -33,6 +36,8 @@ const TABELA := {
 	"ilha_water_seven": {"nome": "Water Seven", "base": "baseplate_water_seven", "mar": "grand_line"},
 	"ilha_wano": {"nome": "Wano", "base": "baseplate_wano", "mar": "grand_line"},
 	"ilha_shandora": {"nome": "Shandora", "base": "baseplate_shandora", "mar": "grand_line"},
+	# Arlong Island (02/12/2026): a 4ª ilha da campanha; Arlong Park com homens-peixe comuns (tools/mapa_ilha/gerar_ilha_arlong.gd).
+	"ilha_arlong": {"nome": "Arlong Island", "base": "baseplate_arlong", "mar": "east_blue"},
 }
 ## Além da placa ainda é "na ilha": o anel de praia (24 m) e o raso da costa.
 const MARGEM := 40.0

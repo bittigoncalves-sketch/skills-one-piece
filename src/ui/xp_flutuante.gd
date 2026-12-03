@@ -17,7 +17,7 @@ static func sobre(no: Node3D, nome: String, xp: int) -> XpFlutuante:
 	var altura := 2.2
 	var ficha: Variant = no.get("ficha")          # personagens do East Blue: a altura da ficha (a mesma da plaqueta de nome)
 	if ficha is Dictionary and (ficha as Dictionary).has("altura"):
-		altura = float((ficha as Dictionary).altura) + 0.45
+		altura = float(no.get("altura_base")) + 0.45 if no.get("altura_base") != null else float((ficha as Dictionary).altura) + 0.45
 	return mostrar(no.get_tree().current_scene, no.global_position + Vector3.UP * altura, "" if tem_plaqueta else nome, xp)
 
 

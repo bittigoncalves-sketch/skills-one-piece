@@ -87,6 +87,7 @@ func _init() -> void:
 ## Material dos blocos: o shader de textura vanilla; sem as texturas locais, o mesmo visual de antes (cor por vértice).
 static func _material_de_blocos(translucido: bool) -> Material:
 	if TexturasDeBloco.tem_textura():
+		HieGelo.registrar_global()                    # o shader lê as zonas congeladas da Hie Hie: a global precisa existir antes de compilar
 		var sh := Shader.new()
 		var codigo := (load("res://src/voxel/bloco_minecraft.gdshader") as Shader).code
 		sh.code = ("#define TRANSLUCIDO\n" if translucido else "") + codigo
@@ -95,6 +96,8 @@ static func _material_de_blocos(translucido: bool) -> Material:
 		sm.set_shader_parameter("blocos", TexturasDeBloco.matriz)
 		sm.set_shader_parameter("grama_personalizada", TexturasDeBloco.GRAMA_PERSONALIZADA)
 		sm.set_shader_parameter("camada_grama", float(TexturasDeBloco.camada(TiposDeBloco.GRAMA, 3)))
+		sm.set_shader_parameter("hie_gelo_branco", HieGelo.BRANCO)
+		sm.set_shader_parameter("hie_gelo_azul", HieGelo.AZUL)
 		return sm
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true

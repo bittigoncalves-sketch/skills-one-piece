@@ -73,6 +73,8 @@ var progressao: ProgressaoDoPersonagem
 
 var _hud: HistoriaHud
 var _jogadores: Node3D
+var _prontos_coop: Array[int] = []                 # convidados cuja cena já abriu (só estes recebem os spawns)
+var _spawner_coop: MultiplayerSpawner          # só na sala de rede do Modo História (co-op): replica os jogadores
 var _boneco: BonecoDeDuelo = null
 var _companhia: Node3D
 ## Os bichos das áreas de animais do mapa (docs/ANIMAIS_CHECKPOINT.md).
@@ -112,6 +114,8 @@ var _navegacao: Node
 var _pesca: Pescaria
 var _npcs: NpcsDaIlha
 var desafio_buggy: DesafioDoBuggy
+## Portas, janelas, cadeiras e camas das casas da vila.
+var casas: CasasInterativas
 var resgate_do_bau: ResgateDoBau
 var missao_da_alvida: MissaoDaAlvida
 ## Corrida de caranguejos (06/10/2026): o NPC da corrida e o F8 começam.
@@ -250,7 +254,6 @@ func _ready() -> void:
 	# NPC, inimigo ou bicho. As texturas do gelo saem agora, no carregamento.
 	await MonitorDeCarga.etapa("Cenário, gelo e oceano")
 	MapaMontador.marcar_cenario(raiz_do_mapa)
-	EraDoGelo.preparar()
 	var oceano := preload("res://src/world/oceano_historia.gd").new()
 	oceano.name = "Oceano"
 	add_child(oceano)
@@ -310,6 +313,26 @@ func _ready() -> void:
 	_npcs.jogador_de = jogador_local
 	add_child(_npcs)
 	_hud.ligar_npcs(_npcs, progressao, bib)
+	# Casas da vila (27/11/2026): portas e janelas abrem por proximidade; cadeiras e camas respondem ao E (`src/historia/casas/`).
+	casas = CasasInterativas.new()
+	casas.name = "CasasInterativas"
+	casas.jogador_de = jogador_local
+	var assentos := AssentosDasCasas.new()
+	assentos.name = "AssentosDasCasas"
+	assentos.jogador_de = jogador_local
+	assentos.hud = _hud
+	casas.assentos = assentos
+	casas.add_child(assentos)
+	var objetos_casas := ObjetosDasCasas.new()
+	objetos_casas.name = "ObjetosDasCasas"
+	objetos_casas.jogador_de = jogador_local
+	casas.objetos = objetos_casas
+	casas.add_child(objetos_casas)
+	add_child(casas)
+	_hud.ligar_interagivel(assentos)
+	_hud.ligar_interagivel(objetos_casas)
+	assentos.aviso.connect(_hud.avisar)
+	objetos_casas.aviso.connect(_hud.avisar)
 	desafio_buggy = DesafioDoBuggy.new()          # o Buggy chega ao cais depois do treino (21/11/2026, docs/DESAFIO_DO_BUGGY_PLANO.md)
 	desafio_buggy.progressao = progressao
 	desafio_buggy.hud = _hud
@@ -401,7 +424,9 @@ func _ready() -> void:
 	add_child(props_dos_macacos)
 	props_dos_macacos.ligar({"progressao": progressao, "hud": _hud}, jogador_local)
 	if _ilhas.caixas.has(DetectorDeIlha.Ilhas.MACACOS):
-		_hud.ligar_bussola(progressao, _ilhas.caixas[DetectorDeIlha.Ilhas.MACACOS], jogador_local)
+		var bussola: Control = _hud.ligar_bussola(progressao, _ilhas.caixas[DetectorDeIlha.Ilhas.MACACOS], jogador_local)
+		if _ilhas.caixas.has(DetectorDeIlha.Ilhas.COMERCIO):
+			bussola.set("caixa_comercio", _ilhas.caixas[DetectorDeIlha.Ilhas.COMERCIO])
 	# Desenho por distância das ilhas JÁ montadas: longe = blocos + copas; fora de vista, nada. O chão (relevo, fundo) é de todas.
 	_lod = LodDasIlhas.new()
 	_lod.name = "LodDasIlhas"
@@ -435,6 +460,8 @@ func _ready() -> void:
 	_jogadores = Node3D.new()
 	_jogadores.name = "Players"
 	add_child(_jogadores)
+	if _e_sala_de_historia():
+		_ligar_coop()
 	# Adiado pelo mesmo motivo do `Main`: criar o corpo no meio do `_ready` da
 	# cena deixa a árvore "busy" para o que o Player monta no próprio `_ready`.
 	preload("res://src/historia/missoes/inicio_da_jornada.gd").ligar(self)
@@ -509,6 +536,8 @@ func _ligar_ilha(id: String, sub: Dictionary) -> void:
 	var n0 := _npcs.npcs.size()
 	_npcs.ligar_no_mapa(raiz, sub, bib)
 	entidades.append_array(_npcs.npcs.slice(n0))
+	if casas != null:
+		casas.ligar_no_mapa(raiz, sub, bib)
 	if props_dos_macacos != null:
 		props_dos_macacos.ligar_no_mapa(raiz, sub)      # cachos, totens e fruto dourado das missões da Ilha dos Macacos
 	await MonitorDeCarga.etapa("Inimigos do mapa")
@@ -783,7 +812,12 @@ func _antes_de_sair() -> void:
 
 
 func _nascer_jogador(posicao: Vector3) -> void:
-	var jogador := colocar_civil(_jogadores, multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)
+	var jogador: Player
+	if _spawner_coop != null:                                    # sala de rede: o anfitrião nasce pelo spawner (os convidados o veem) e ganha o combate depois
+		jogador = _spawner_coop.spawn(_dados_de_spawn(multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)) as Player
+		instalar_combate_direcional(jogador)
+	else:
+		jogador = colocar_civil(_jogadores, multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)
 	aplicar_progressao(jogador, progressao, true)
 	if _animais != null:
 		_animais.definir_jogador(jogador)
@@ -793,6 +827,97 @@ func _nascer_jogador(posicao: Vector3) -> void:
 		await get_tree().physics_frame
 		ir_a_ilha(ilha_de_teste, true)
 	_terminar_carga()
+
+
+## Esta cena é a SALA de rede do Modo História (o anfitrião)? Offline (história sozinha) continua exatamente como antes.
+func _e_sala_de_historia() -> bool:
+	return GameFlow.modo_da_sala == "historia" and GameFlow.mode == GameFlow.Mode.HOST and multiplayer.has_multiplayer_peer() and multiplayer.is_server() \
+		and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+
+
+func _ligar_coop() -> void:
+	_spawner_coop = ligar_spawner(self, _jogadores)
+	multiplayer.peer_disconnected.connect(_convidado_saiu)
+	var espelho := EspelhoDeEntidades.new()                      # inimigos e NPCs do mapa: os convidados os veem se mexer (etapa 2a)
+	espelho.name = "EspelhoDeEntidades"
+	espelho.raiz = _raiz_do_mapa
+	add_child(espelho)
+	print("[ModoHistoria] sala de co-op aberta: convidados nascem em %s" % str(_jogadores.get_path()))
+
+
+static func _dados_de_spawn(id: int, posicao: Vector3, corpo: String, tom, aparencia: Dictionary, fruta := "") -> Dictionary:
+	return {"id": id, "pos": [posicao.x, posicao.y, posicao.z], "corpo": corpo, "tom": tom, "aparencia": aparencia, "fruta": fruta}
+
+
+## Chamado pelo `GameFlow` quando um convidado pede para nascer (ele manda o corpo, o tom e a aparência do próprio save). Só o servidor.
+func nascer_convidado(id: int, corpo: String, tom, aparencia: Dictionary, fruta := "") -> Node:
+	if _spawner_coop == null or _jogadores.has_node(str(id)):
+		return null
+	var base := _spawn_do_mapa if _spawn_do_mapa != Vector3.INF else Vector3(0.0, 4.0, 0.0)
+	var anfitriao := jogador_local()
+	if anfitriao != null:
+		base = anfitriao.global_position                       # nasce ao lado de quem hospeda
+	var lado := Vector3(1.5 + randf() * 1.5, 0.5, randf_range(-1.5, 1.5))
+	print("[ModoHistoria] convidado %d nasce" % id)
+	# 1) o convidado já está pronto: passa a ver quem já existe; 2) nasce; 3) o recém-nascido aparece para todos os prontos (e para ele mesmo).
+	_prontos_coop.append(id)
+	for n in _jogadores.get_children():
+		_mostrar_para(n, id)
+	var fruta_ok := fruta if fruta.length() <= 64 and fruta.is_valid_identifier() else ""      # o servidor não confia no cliente: só um identificador simples
+	var novo := _spawner_coop.spawn(_dados_de_spawn(id, base + lado, corpo, tom, aparencia, fruta_ok))
+	for pronto in _prontos_coop:
+		_mostrar_para(novo, pronto)
+	return novo
+
+
+func _mostrar_para(jogador: Node, peer: int) -> void:
+	var sync := jogador.get_node_or_null("Sync") as MultiplayerSynchronizer if jogador != null else null
+	if sync != null and peer != 1:
+		sync.set_visibility_for(peer, true)
+
+
+## Dano e ritmo do golpe do convidado (PROVISÓRIOS: o dono ajusta no playtest) e o alcance que o servidor aceita (maior que o do clique, por causa da latência).
+const XP_POR_GOLPE_DO_CONVIDADO := 2                         # PROVISÓRIO: dono escolheu "XP próprio" (30/11); valores a calibrar no playtest
+const XP_POR_DERROTA_DO_CONVIDADO := 10
+const DANO_DO_CONVIDADO := 12.0
+const ALCANCE_DO_CONVIDADO := 4.0
+const RITMO_DO_CONVIDADO_MS := 400
+var _golpes_coop := {}                                         # id → msec do último golpe aceito
+
+
+## O convidado `id` bateu na entidade `chave`. O servidor NÃO confia no cliente: o jogador precisa existir, estar perto e respeitar o ritmo.
+func golpe_de_convidado(id: int, chave: String) -> bool:
+	var jogador := _jogadores.get_node_or_null(str(id)) as Node3D if _jogadores != null else null
+	var no: Node3D = null
+	if chave.length() < 256 and not chave.begins_with("/") and not chave.contains(".."):
+		if chave.begins_with("~"):
+			no = get_node_or_null(NodePath(chave.substr(1))) as Node3D        # criatura de tempo de jogo fora da raiz do mapa
+		elif _raiz_do_mapa != null:
+			no = _raiz_do_mapa.get_node_or_null(NodePath(chave)) as Node3D
+	if jogador == null or no == null or not no.has_method("take_damage"):
+		return false
+	var agora := Time.get_ticks_msec()
+	if agora - int(_golpes_coop.get(id, -100000)) < RITMO_DO_CONVIDADO_MS:
+		return false
+	if jogador.global_position.distance_to(no.global_position) > ALCANCE_DO_CONVIDADO:
+		return false
+	_golpes_coop[id] = agora
+	var dir := (no.global_position - jogador.global_position)
+	dir.y = 0.0
+	var antes: Variant = no.get("health")
+	no.take_damage(DANO_DO_CONVIDADO, jogador.global_position, dir.normalized() * 3.0, 0.25)
+	var depois: Variant = no.get("health") if is_instance_valid(no) else 0.0
+	var derrotou := (antes is float or antes is int) and float(antes) > 0.0 and (not is_instance_valid(no) or float(depois) <= 0.0)
+	GameFlow.rpc_id(id, "_xp_do_coop", XP_POR_GOLPE_DO_CONVIDADO + (XP_POR_DERROTA_DO_CONVIDADO if derrotou else 0))      # o XP é decidido AQUI; o convidado só recebe e guarda no PC dele
+	return true
+
+
+func _convidado_saiu(id: int) -> void:
+	_golpes_coop.erase(id)
+	_prontos_coop.erase(id)
+	var no := _jogadores.get_node_or_null(str(id)) if _jogadores != null else null
+	if no != null:
+		no.queue_free()
 
 
 ## Fim da carga: devolve o processamento da cena e fecha o monitor (resumo no console e em `user://carga/ultima_carga.txt`).
@@ -1096,6 +1221,9 @@ static var chance_de_doma := 0.35
 
 
 func _tentar_domar(fruta_id: String) -> void:
+	if not preload("res://src/historia/tripulantes/regras_de_aliados.gd").PETS_ANTIGOS_ATIVOS:
+		_hud.avisar("Domar animais está desligado: aliados são só piratas e marinheiros comuns (capture com a pokébola)")
+		return
 	var jogador := jogador_local()
 	if jogador == null or _animais == null:
 		return
@@ -1156,6 +1284,10 @@ func _ao_derrotar_personagem_east_blue(p: PersonagemMinePiece) -> void:
 	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
 	XpFlutuante.sobre(p, p.nome_de_exibicao(), xp)
 	var extra := ""
+	if str(p.ficha.get("id", "")) == "bandit":
+		for id in progressao.contar_abate(NinhoDeInimigo.BANDIDO):       # missão do bandido (antes contada pelo ninho do boneco)
+			var d := preload("res://src/historia/missoes/missoes.gd").dados(id)
+			extra += "  ·  %s %d / %d" % [d["nome"], progressao.abates_da_missao(id), int(d["meta"])]
 	if str(p.ficha.get("id", "")) == "macaco_humanoide":
 		for id in progressao.contar_abate("macaco"):       # missão "Os saqueadores" (Ilha dos Macacos v2)
 			var d := preload("res://src/historia/missoes/missoes.gd").dados(id)
@@ -1332,7 +1464,54 @@ func _ao_mudar_progresso() -> void:
 ## O jogador do Modo História, pronto e já na árvore. É FONTE ÚNICA: o "Testar" do
 ## editor de mapa chama esta mesma função, para o teste ser o jogo de verdade.
 ## `pai` precisa estar na origem (a posição é aplicada como local).
-static func colocar_civil(pai: Node3D, id: int, posicao: Vector3, corpo := "masculino", tom := ProgressaoDoPersonagem.TonsDePele.PADRAO, aparencia: Dictionary = {}) -> Player:
+## CO-OP DO MODO HISTÓRIA (30/11/2026, docs/MODO_HISTORIA_COOP_PLANO.md, etapa 1): o servidor cria os jogadores por um `MultiplayerSpawner` (o mesmo caminho nos
+## dois lados: `ModoHistoria/PlayerSpawner` → `ModoHistoria/Players`) e o `MultiplayerSynchronizer` mantém posição e pose. Dados do spawn: id, pos, corpo, tom, aparência.
+static func spawn_civil_data(dados: Dictionary) -> Node:
+	var id := int(dados.get("id", 1))
+	var p: Array = dados.get("pos", [0.0, 4.0, 0.0])
+	var jogador := criar_civil(id, Vector3(p[0], p[1], p[2]), str(dados.get("corpo", "masculino")), dados.get("tom", ProgressaoDoPersonagem.TonsDePele.PADRAO), dados.get("aparencia", {}))
+	var sync := sync_do_jogador()
+	var arvore := Engine.get_main_loop() as SceneTree
+	if arvore != null and arvore.get_multiplayer().has_multiplayer_peer() and arvore.get_multiplayer().is_server():
+		sync.public_visibility = false          # NO SERVIDOR o jogador só aparece (spawn) para quem já avisou que a cena está pronta: ver `nascer_convidado`
+	jogador.add_child(sync)
+	var fruta := str(dados.get("fruta", ""))
+	if fruta.is_empty():
+		jogador.call_deferred("equip_fruit", "")                # o Civil não tem fruta (adiado: equipar mexe no modelo montado no `_ready`)
+	else:
+		jogador.capacidades = CapacidadesDoJogador.completas()  # co-op: o convidado que leva fruta luta (ANTES de entrar na árvore)
+		(func() -> void:                                         # em TODOS os processos: cada um precisa da fruta (id + perfil) para ver e rodar a técnica
+			jogador.equip_fruit(fruta)
+			equipar_fruta(jogador, fruta)).call_deferred()
+	return jogador
+
+
+## A mesma lista de propriedades replicadas do `Main._make_player_sync` (cópia: unificar num ponto só quando surgir um 3º usuário).
+static func sync_do_jogador() -> MultiplayerSynchronizer:
+	var cfg := SceneReplicationConfig.new()
+	for p in ["position", "net_velocity", "net_facing", "net_on_floor", "net_charge_pose",
+			"net_charge_progress", "current_fruit_id", "combat_mode", "current_style_idx",
+			"net_parkour", "net_agachado", "net_assento", "net_assento_yaw", "net_escalando", "net_parede_lado", "net_subida", "net_inclinacao",
+			"net_acao_clipe", "net_acao_tempo"]:
+		cfg.add_property(NodePath(".:" + p))
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	sync.replication_config = cfg
+	return sync
+
+
+## Spawner dos jogadores sobre o nó `Players` (criado nos dois lados com o MESMO caminho). Só o servidor chama `spawn`.
+static func ligar_spawner(pai: Node3D, jogadores: Node3D) -> MultiplayerSpawner:
+	var spawner := MultiplayerSpawner.new()
+	spawner.name = "PlayerSpawner"
+	pai.add_child(spawner)
+	spawner.spawn_path = jogadores.get_path()
+	spawner.spawn_function = spawn_civil_data
+	return spawner
+
+
+## Monta o Civil SEM pôr na árvore e sem o combate: é o que o spawner de rede (co-op) cria nos dois lados. `colocar_civil` é o caminho de sempre.
+static func criar_civil(id: int, posicao: Vector3, corpo := "masculino", tom := ProgressaoDoPersonagem.TonsDePele.PADRAO, aparencia: Dictionary = {}) -> Player:
 	var jogador: Player = load("res://Player.gd").new()
 	jogador.name = str(id)
 	jogador.set_multiplayer_authority(id)
@@ -1351,6 +1530,11 @@ static func colocar_civil(pai: Node3D, id: int, posicao: Vector3, corpo := "masc
 	# `position` local antes de entrar é seguro com o pai na origem.
 	# (A regra 3 do guia é sobre `global_position`/`look_at` fora da árvore.)
 	jogador.position = posicao
+	return jogador
+
+
+static func colocar_civil(pai: Node3D, id: int, posicao: Vector3, corpo := "masculino", tom := ProgressaoDoPersonagem.TonsDePele.PADRAO, aparencia: Dictionary = {}) -> Player:
+	var jogador := criar_civil(id, posicao, corpo, tom, aparencia)
 	pai.add_child(jogador)
 	instalar_combate_direcional(jogador)
 	# O Player nasce com `FRUTA_INICIAL` para a arena. O Civil não tem fruta —

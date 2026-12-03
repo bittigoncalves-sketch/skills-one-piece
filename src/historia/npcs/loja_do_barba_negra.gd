@@ -17,6 +17,7 @@ extends LojaDeNpc
 #  (`comprar_habilidade`, `PRECO_HABILIDADE`); os custos de energia, nas capacidades.
 # ============================================================================
 
+const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 const ACAO_RETIRAR := "retirar"
 const ACAO_COMPRAR := "comprar"
 const ACAO_GIRAR := "girar"
@@ -98,9 +99,8 @@ func Missoes_da_vez() -> String:
 
 
 func _fala_das_lojas() -> String:
-	return "Gwahaha! Tiro a fruta do seu corpo de graça, giro a sorte da tripulação por %s, ensino o Geppo, pulos no ar enquanto durar a energia, por %s e o dash por %s." \
-		% [moedas(CatalogoDeTripulantes.PRECO_DA_ROLETA), moedas(ProgressaoDoPersonagem.preco_da_habilidade("pulo_duplo")),
-			moedas(ProgressaoDoPersonagem.preco_da_habilidade("dash"))]
+	return "Gwahaha! Tiro a fruta do seu corpo de graça, ensino o Geppo, pulos no ar enquanto durar a energia, por %s e o dash por %s." \
+		% [moedas(ProgressaoDoPersonagem.preco_da_habilidade("pulo_duplo")), moedas(ProgressaoDoPersonagem.preco_da_habilidade("dash"))]
 
 
 func consumir_giro() -> Dictionary:
@@ -121,12 +121,14 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 		detalhe = "%s  ·  %s" % [PerfilDeFrutas.nome_da_fruta(prog.fruta), detalhe]
 	saida.append(linha(ID_FRUTA, "Retirar fruta", detalhe,
 		[botao("Retirar", ACAO_RETIRAR, not prog.fruta.is_empty())], 0, COR_GRATIS, "cruz"))
-	var restam := CatalogoDeTripulantes.restantes(prog.recrutados).size()
-	var preco_roleta := CatalogoDeTripulantes.PRECO_DA_ROLETA
-	var texto_roleta := "Comuns: Nami, Sanji e cozinheiros  ·  incomum: Crocodile  ·  lendário: Barba Negra  ·  restam %d de %d" \
-		% [restam, CatalogoDeTripulantes.ids().size()] if restam > 0 else "todos os tripulantes já são seus"
-	saida.append(linha(ID_ROLETA, "Roleta de tripulantes", texto_roleta,
-		[botao("Girar", ACAO_GIRAR, restam > 0 and prog.ouro >= preco_roleta)], preco_roleta, COR_ROLETA, "roleta"))
+	# A ROLETA DE TRIPULANTES saiu da loja (26/11/2026): aliados são só pirata e marinheiro básicos, recrutados por captura (`RegrasDeAliados`).
+	if Regras.ROLETA_ATIVA:
+		var restam := CatalogoDeTripulantes.restantes(prog.recrutados).size()
+		var preco_roleta := CatalogoDeTripulantes.PRECO_DA_ROLETA
+		var texto_roleta := "Comuns: Nami, Sanji e cozinheiros  ·  incomum: Crocodile  ·  lendário: Barba Negra  ·  restam %d de %d" \
+			% [restam, CatalogoDeTripulantes.ids().size()] if restam > 0 else "todos os tripulantes já são seus"
+		saida.append(linha(ID_ROLETA, "Roleta de tripulantes", texto_roleta,
+			[botao("Girar", ACAO_GIRAR, restam > 0 and prog.ouro >= preco_roleta)], preco_roleta, COR_ROLETA, "roleta"))
 	for chave: String in ProgressaoDoPersonagem.HABILIDADES_A_VENDA:
 		var h: Dictionary = HABILIDADES[chave]
 		var comprada := bool(prog.desbloqueios[chave])
@@ -165,7 +167,7 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 		prog.tirar_fruta()
 		return "%s retirada  ·  a fruta se perdeu" % nome
 	if acao == ACAO_GIRAR and id == ID_ROLETA:
-		return _girar(prog)
+		return _girar(prog) if Regras.ROLETA_ATIVA else ""
 	if acao != ACAO_COMPRAR or not HABILIDADES.has(id):
 		return ""
 	if bool(prog.desbloqueios[id]):

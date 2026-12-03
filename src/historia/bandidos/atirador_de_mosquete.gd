@@ -1,0 +1,175 @@
+class_name AtiradorDeMosquete
+extends Node
+# ============================================================================
+#  ATIRADOR DE MOSQUETE (26/11/2026, pedido do dono: mosquete personalizado para os bandidos, com tempo de recarga e animação de recarga).
+#  Filho de um `PersonagemMinePiece` cujo corpo é um dos bandidos atiradores (`VariantesDeHumanoide.ATIRADORES`: `bandit_m3`, `bandit_f2`).
+#  Ciclo: PRONTO → MIRANDO (`MIRAR_S`, braços erguidos) → TIRO (bala de `DamageZone`, coice) → RECARREGANDO (`AnimacaoDoMosquete`, `RECARGA_S`) → PRONTO.
+#  Entre dois tiros passam `INTERVALO` s (mira + recarga). Mantém distância: recua de perto, avança de longe (`dirige`, chamado pelo cérebro).
+#  Números são ESCOLHA minha (o dono não deu): 12 de dano como o aliado atirador; recarga LONGA de propósito — o mosquete é de um tiro só,
+#  quem se aproxima ganha o duelo. GATILHO: ajustar no playtest (`DANO`, `RECARGA_S`).
+# ============================================================================
+enum Estado { PRONTO, MIRANDO, RECARREGANDO }
+
+const ALCANCE := 42.0
+const DISTANCIA_IDEAL := Vector2(10.0, 26.0)
+const MIRAR_S := 0.6
+const RECARGA_S := AnimacaoDoMosquete.DURACAO_DA_RECARGA
+const INTERVALO := MIRAR_S + RECARGA_S
+const DANO := 12.0
+const VELOCIDADE_DA_BALA := 85.0
+const RAIO_DA_BALA := 0.2
+
+var corpo: PersonagemMinePiece
+var estado := Estado.PRONTO
+var disparos := 0
+var ultimo_projetil: Node = null
+var _t := 0.0
+var _clipes_ok := false
+
+
+func _ready() -> void:
+	corpo = get_parent() as PersonagemMinePiece
+	if corpo != null:
+		_clipes_ok = AnimacaoDoMosquete.instalar(corpo.player_de_animacao())
+
+
+func pronto() -> bool:
+	return estado == Estado.PRONTO
+
+
+## Segundos que faltam para o mosquete poder atirar de novo (0 = pronto para mirar).
+func recarga_restante() -> float:
+	return 0.0 if estado == Estado.PRONTO else (MIRAR_S - _t if estado == Estado.MIRANDO else 0.0) + (RECARGA_S - _t if estado == Estado.RECARREGANDO else RECARGA_S)
+
+
+## O cérebro chama a cada decisão de andar: true = este nó anda por ele neste quadro.
+func dirige(alvo: Node3D) -> bool:
+	if corpo == null or alvo == null or not is_instance_valid(alvo):
+		return false
+	var para := alvo.global_position - corpo.global_position
+	para.y = 0.0
+	var d := para.length()
+	if d > ALCANCE:
+		return false
+	var dir := para / maxf(d, 0.001)
+	if estado == Estado.MIRANDO:
+		corpo.andar(Vector3.ZERO)               # mira parado
+	elif d < DISTANCIA_IDEAL.x:
+		corpo.andar(-dir * corpo.velocidade_de_andar() * 0.8)
+	elif d > DISTANCIA_IDEAL.y:
+		corpo.andar(dir * corpo.velocidade_de_andar())
+	else:
+		corpo.andar(Vector3.ZERO)
+	corpo.encarar(alvo.global_position)
+	return true
+
+
+func _alvo() -> Node3D:
+	return corpo.cerebro.alvo if corpo != null and corpo.cerebro != null else null
+
+
+func _physics_process(delta: float) -> void:
+	if corpo == null or not corpo.vivo() or corpo.esta_caido():
+		if estado == Estado.MIRANDO:
+			estado = Estado.PRONTO
+		_t = 0.0 if estado != Estado.RECARREGANDO else _t
+		return
+	match estado:
+		Estado.PRONTO:
+			var alvo := _alvo()
+			if alvo != null and is_instance_valid(alvo) and _distancia(alvo) <= ALCANCE and _linha_livre(alvo):
+				estado = Estado.MIRANDO
+				_t = 0.0
+				if _clipes_ok:
+					corpo.tocar_clipe(AnimacaoDoMosquete.MIRAR, MIRAR_S + 0.2)
+		Estado.MIRANDO:
+			_t += delta
+			var alvo := _alvo()
+			if alvo == null or not is_instance_valid(alvo) or _distancia(alvo) > ALCANCE:
+				estado = Estado.PRONTO
+				return
+			if _t >= MIRAR_S:
+				if _linha_livre(alvo):
+					disparar(alvo)
+				estado = Estado.RECARREGANDO
+				_t = 0.0
+				if _clipes_ok:
+					corpo.tocar_clipe(AnimacaoDoMosquete.RECARREGAR, RECARGA_S)
+		Estado.RECARREGANDO:
+			_t += delta
+			if _t >= RECARGA_S:
+				estado = Estado.PRONTO
+				_t = 0.0
+
+
+func _distancia(alvo: Node3D) -> float:
+	return corpo.global_position.distance_to(alvo.global_position)
+
+
+func _peito(alvo: Node3D) -> Vector3:
+	return alvo.call("centro_do_corpo") if alvo.has_method("centro_do_corpo") else alvo.global_position + Vector3.UP * 1.0
+
+
+func boca() -> Vector3:
+	var frente := -corpo.global_transform.basis.z
+	return corpo.global_position + Vector3.UP * corpo.altura_base * 0.72 + frente * 0.9
+
+
+func _linha_livre(alvo: Node3D) -> bool:
+	if not corpo.is_inside_tree():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(boca(), _peito(alvo), 1, [corpo.get_rid()])
+	var r := corpo.get_world_3d().direct_space_state.intersect_ray(q)
+	return r.is_empty() or r["collider"] is CharacterBody3D or r["collider"] is Area3D
+
+
+func disparar(alvo: Node3D) -> Node:
+	var origem := boca()
+	var dir := (_peito(alvo) - origem).normalized()
+	var mundo := corpo.get_parent()
+	var zona := DamageZone.new()
+	mundo.add_child(zona)
+	zona.global_position = origem
+	zona.look_at(origem + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
+	zona.setup(DANO, 5.0, dir * VELOCIDADE_DA_BALA, ALCANCE / VELOCIDADE_DA_BALA + 0.3, corpo, RAIO_DA_BALA)
+	zona.is_projectile = true
+	zona.feedback_global = false
+	# Sem fogo amigo: o bando (todo o grupo "enemy") atravessa a bala.
+	zona._hit[corpo] = true
+	for e in get_tree().get_nodes_in_group("enemy"):
+		zona._hit[e] = true
+	zona.add_child(_rastro())
+	_clarao(mundo, origem)
+	var som := get_node_or_null("/root/AudioFX")
+	if som != null and som.has_method("pistol"):
+		som.call("pistol", mundo, origem, 1.0)
+	disparos += 1
+	ultimo_projetil = zona
+	return zona
+
+
+func _rastro() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var caixa := BoxMesh.new()
+	caixa.size = Vector3(0.06, 0.06, 1.3)
+	m.mesh = caixa
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.85, 0.5)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.7, 0.3)
+	mat.emission_energy_multiplier = 3.0
+	m.material_override = mat
+	m.position.z = 0.65
+	return m
+
+
+func _clarao(mundo: Node, origem: Vector3) -> void:
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.75, 0.35)
+	luz.light_energy = 3.0
+	luz.omni_range = 5.0
+	mundo.add_child(luz)
+	luz.global_position = origem
+	var t := luz.create_tween()
+	t.tween_property(luz, "light_energy", 0.0, 0.1)
+	t.tween_callback(luz.queue_free)

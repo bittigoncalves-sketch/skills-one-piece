@@ -41,6 +41,11 @@ static func _ler() -> void:
 			_por_modelo[str(f.get("modelo", ""))] = str(f.id)
 			for m: Variant in f.get("modelos", []):
 				_por_modelo[str(m)] = str(f.id)
+			# Peças do mapa que ainda citam o modelo do mod (mp_pirate_pirate1..8) continuam achando a ficha depois da troca por arte própria.
+			if f.has("modelo_do_mod"):
+				_por_modelo[str(f["modelo_do_mod"])] = str(f.id)
+			for m: Variant in f.get("modelos_do_mod", []):
+				_por_modelo[str(m)] = str(f.id)
 	else:
 		push_warning("[DadosEastBlue] sem dados em " + ARQUIVO)
 	var anims: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_ANIMACOES)) if FileAccess.file_exists(ARQUIVO_DE_ANIMACOES) else null
@@ -54,6 +59,7 @@ static func _preferir_arte_propria(f: Dictionary) -> void:
 	var proprio := "pi_%s" % str(f["id"])
 	if ResourceLoader.exists("res://mapas/modelos/%s.glb" % proprio):
 		f["modelo_do_mod"] = f.get("modelo", "")
+		f["modelos_do_mod"] = f.get("modelos", [])
 		f["modelo"] = proprio
 		f["modelos"] = []
 

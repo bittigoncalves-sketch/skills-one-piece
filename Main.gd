@@ -297,7 +297,7 @@ func _make_player_sync() -> MultiplayerSynchronizer:
 	for p in ["position", "net_velocity", "net_facing", "net_on_floor", "net_charge_pose",
 			"net_charge_progress", "current_fruit_id", "combat_mode", "current_style_idx",
 			# Parkour e locomoção (03/10/2026): wall run, escalada e inclinação de curva.
-			"net_parkour", "net_agachado", "net_escalando", "net_parede_lado", "net_subida", "net_inclinacao",
+			"net_parkour", "net_agachado", "net_assento", "net_assento_yaw", "net_escalando", "net_parede_lado", "net_subida", "net_inclinacao",
 			# Roll (Q) e ações com clipe: animação e tempo (Ctrl agora agacha).
 			"net_acao_clipe", "net_acao_tempo"]:
 		cfg.add_property(NodePath(".:" + p))

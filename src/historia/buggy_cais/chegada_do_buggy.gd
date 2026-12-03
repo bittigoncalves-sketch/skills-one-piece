@@ -10,6 +10,8 @@ extends Node3D
 # ============================================================================
 const NAVIO := "mpe_ship_pirate_mini_1"
 const CHEFE := "mp_buggy"
+## Presença de cada tripulante no acampamento, na ordem de `TRIPULANTES`: Cabaji escorado na palmeira, o leão Richie deitado, um pirata armando a barraca, o outro deitado.
+const POSES := [AcampamentoDoBuggy.Pose.ESCORADO, AcampamentoDoBuggy.Pose.DEITADO, AcampamentoDoBuggy.Pose.ARMANDO_BARRACA, AcampamentoDoBuggy.Pose.DEITADO]
 const TRIPULANTES := ["mp_cabaji", "mp_richie", "mp_pirate_pirate4", "mp_pirate_pirate5"]      # a ficha do Codex (Richie é um leão quadrúpede)
 const DISTANCIA_INICIAL_DO_NAVIO := 95.0       # m ao leste do ponto de atracação
 const ATRACACAO := Vector3(17.0, 0.0, -2.0)     # onde o navio para, relativo à âncora
@@ -21,9 +23,6 @@ const PRAIA_BUGGY := Vector3(-17.2, 0.0, 0.0)   # o Buggy atrás da mesa (lado d
 const PRAIA_TRIPULACAO_DX := 1.7                # a tripulação fica uns passos atrás dele, em linha
 const RAIO_DA_PLATEIA := 5.8                    # m em volta da mesa
 const ALTURA_DA_MESA := 0.85
-const DURACAO_DO_DESEMBARQUE := 6.0       # s do convés ao píer, somando os planos 3a e 3b
-const DURACAO_3A := 4.5
-const DURACAO_DA_CAMINHADA := 9.0               # s do deck até a praia
 const PISO_DO_CAIS := 0.2                       # y do deck: o píer é só visual (sem colisão; raios caem no fundo raso, ~−0,5) e começa no nível da areia (medido: 0,4 em x 244–256)
 
 var biblioteca: BibliotecaDeModelos
@@ -32,11 +31,10 @@ var buggy: Node3D
 var tripulacao: Array[Node3D] = []
 var navio: Node3D
 var mesa: Node3D
+var acampamento: AcampamentoDoBuggy
 var animadores: Dictionary = {}          # modelo → `AnimacoesDoElenco`
 const COR_DO_REMENDO := Color(0.62, 0.08, 0.1)   # onde o modelo do navio traz material SEM textura em magenta (bug de arte visto nos prints): vermelho-bandeira do Buggy
-var prancha: MeshInstance3D              # a prancha do navio ao píer: só durante o desembarque
 var _espuma: CPUParticles3D              # esteira/espuma da proa: só enquanto o navio anda
-var _pisou: Dictionary = {}              # ator → já levantou poeira / fez o gesto ao pisar no píer
 var _y_agua := 0.0
 var _quilha := 0.0          # y mais baixo do casco no espaço do modelo (a origem do modelo é o centro, não a quilha)
 const CALADO := 1.6          # m da quilha abaixo da linha d'água
@@ -50,6 +48,7 @@ func montar(ancora_no_chao: Vector3, bib: BibliotecaDeModelos) -> void:
 	navio = _modelo(NAVIO)
 	navio.name = "NavioDoBuggy"
 	add_child(navio)
+	_esconder_colisao(navio)
 	_corrigir_magenta(navio)
 	_quilha = _menor_y(navio)
 	navio.global_position = _pos_do_navio(0.0)
@@ -75,11 +74,20 @@ func montar(ancora_no_chao: Vector3, bib: BibliotecaDeModelos) -> void:
 	for no: Node3D in [buggy] + tripulacao:
 		ExpressoesDoBuggy.textura_do_corpo(no, str(no.get_meta("modelo_id", no.name)))       # texturas novas do Codex, se já existirem
 		animadores[no] = AnimacoesDoElenco.de(no)
-	esconder_tripulacao()                                          # só aparecem quando desembarcam (plano 3): antes ficavam "boiando" no convés
+	esconder_tripulacao()                                          # só aparecem no acampamento da praia (plano 3): sem desembarque, o convés fica vazio
 	_montar_mesa()
 	_montar_espuma()
-	_montar_prancha()
-	colocar_no_navio()
+	acampamento = AcampamentoDoBuggy.new()
+	add_child(acampamento)
+	acampamento.centro = ponto_do_buggy_na_praia()
+	acampamento.montar(self, bib)
+
+
+## A malha "Colisao" do .glb (material magenta, só para a física) NUNCA aparece: o mapa a esconde (`BibliotecaModelos._esconder_colisao`), mas aqui o modelo é carregado direto — ela cobria o casco e
+## era o que dava a textura "bugada" do navio (27/11/2026). Sem ela visível o remendo magenta abaixo vira só rede de segurança.
+func _esconder_colisao(raiz: Node) -> void:
+	for no in raiz.find_children("Colisao*", "MeshInstance3D", true, false):
+		(no as MeshInstance3D).visible = false
 
 
 ## O modelo do navio tem uma superfície MAGENTA sem textura (material de teste esquecido): vira o vermelho do Buggy.
@@ -186,32 +194,6 @@ func _montar_espuma() -> void:
 	navio.add_child(_espuma)
 
 
-## A prancha de desembarque: tábua larga ao longo da linha do convés ao píer (a mesma que o elenco percorre), na metade final.
-func _montar_prancha() -> void:
-	prancha = MeshInstance3D.new()
-	prancha.name = "PranchaDoNavio"
-	var b := BoxMesh.new()
-	b.size = Vector3(1.0, 0.14, 4.4)
-	prancha.mesh = b
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.42, 0.27, 0.14)
-	prancha.material_override = m
-	prancha.visible = false
-	add_child(prancha)
-
-
-func _posicionar_prancha() -> void:
-	var de := tripulacao_no_convés().lerp(ponto_no_chao(POS_BUGGY), 0.5)
-	var ate := ponto_no_chao(POS_BUGGY) + Vector3(0.9, 0.0, 0.0)
-	var d := ate - de
-	(prancha.mesh as BoxMesh).size.x = d.length()
-	prancha.global_position = (de + ate) * 0.5 - Vector3.UP * 0.1
-	var x := d.normalized()                                # o comprimento do BoxMesh (X) acompanha a rampa
-	var z := x.cross(Vector3.UP).normalized()
-	prancha.global_basis = Basis(x, z.cross(x).normalized(), z)
-	prancha.visible = true
-
-
 ## A mesa dos copos: tampo de madeira + 4 pés, em caixas (a estética do jogo). Fica escondida até o Buggy chegar à praia. O tampo está a `ALTURA_DA_MESA`.
 func _montar_mesa() -> void:
 	mesa = Node3D.new()
@@ -256,10 +238,6 @@ func ponto_do_buggy_na_praia() -> Vector3:
 	return ponto_no_chao(PRAIA_BUGGY)
 
 
-func _praia_da_tripulacao(i: int) -> Vector3:
-	return ponto_no_chao(Vector3(PRAIA_BUGGY.x + PRAIA_TRIPULACAO_DX, 0.0, (i - (tripulacao.size() - 1) * 0.5) * 1.8))
-
-
 func colocar_na_praia() -> void:
 	mostrar_tripulacao()
 	andar_elenco(false)
@@ -268,41 +246,27 @@ func colocar_na_praia() -> void:
 	_encerrar_efeitos_do_navio()
 	buggy.global_position = ponto_do_buggy_na_praia()
 	virar_para_terra(buggy)
-	for i in tripulacao.size():
-		tripulacao[i].global_position = _praia_da_tripulacao(i)
-		virar_para_terra(tripulacao[i])
+	_acampar()
 	navio.global_position = _pos_do_navio(1.0)
 
 
-## Navio parado: sem espuma, sem balanço forçado e sem a prancha.
+## Põe cada tripulante na sua pose; quem arma a barraca gesticula (o elenco sem o gesto só fica em `idle`).
+func _acampar() -> void:
+	acampamento.visible = true
+	acampamento.centro = ponto_do_buggy_na_praia()
+	for i in tripulacao.size():
+		acampamento.posicionar(tripulacao[i], POSES[i], i)
+		var a: AnimacoesDoElenco = animadores.get(tripulacao[i])
+		if a != null:
+			a.falar(POSES[i] == AcampamentoDoBuggy.Pose.ARMANDO_BARRACA)
+
+
+## Navio parado: sem espuma e sem balanço forçado.
 func _encerrar_efeitos_do_navio() -> void:
 	if _espuma != null:
 		_espuma.emitting = false
-	if prancha != null:
-		prancha.visible = false
 	navio.rotation.x = 0.0
 	navio.rotation.z = 0.0
-
-
-## A caminhada do deck até a praia: `t` s desde o fim da cena. Devolve true quando chegou.
-func caminhar_para_a_praia(t: float) -> bool:
-	mesa.global_position = ponto_no_chao(POS_MESA)
-	mesa.visible = true
-	var k := smoothstep(0.0, 1.0, clampf(t / DURACAO_DA_CAMINHADA, 0.0, 1.0))
-	var passada := 0.0
-	andar_elenco(t < DURACAO_DA_CAMINHADA)
-	_mover(buggy, ponto_no_chao(POS_BUGGY), ponto_do_buggy_na_praia(), k, passada)
-	for i in tripulacao.size():
-		var atraso := clampf((k - 0.06 * float(i)) / (1.0 - 0.06 * float(tripulacao.size())), 0.0, 1.0)
-		_mover(tripulacao[i], posicao_da_tripulacao(i), _praia_da_tripulacao(i), atraso, passada)
-	return t >= DURACAO_DA_CAMINHADA
-
-
-func _mover(no: Node3D, de: Vector3, para: Vector3, k: float, passada: float) -> void:
-	var p := de.lerp(para, k)
-	p.y = chao(p.x, p.z) + passada
-	no.global_position = p
-	virar_para_terra(no)
 
 
 func _modelo(id: String) -> Node3D:
@@ -352,106 +316,8 @@ func andar_navio(t: float) -> void:
 		_espuma.emitting = k < 0.92
 
 
-func tripulacao_no_convés() -> Vector3:
-	return navio.global_position + Vector3(0.0, 4.0, 0.0)
-
-
-func colocar_no_navio() -> void:
-	buggy.global_position = tripulacao_no_convés()
-	for i in tripulacao.size():
-		tripulacao[i].global_position = tripulacao_no_convés() + Vector3(0.0, 0.0, (i - 1.5) * 1.6)
-
-
-## Posições finais no píer (a tripulação em linha atrás do Buggy, todos de frente para a terra).
-func posicao_da_tripulacao(i: int) -> Vector3:
-	return ponto_no_chao(Vector3(POS_BUGGY.x + 2.2, 0.0, (i - (tripulacao.size() - 1) * 0.5) * 2.2))
-
-
 func virar_para_terra(no: Node3D) -> void:
 	no.rotation.y = PI / 2.0                           # a frente (−Z) aponta para −X
-
-
-func colocar_no_pier() -> void:
-	_encerrar_efeitos_do_navio()
-	mostrar_tripulacao()
-	andar_elenco(false)
-	buggy.global_position = ponto_no_chao(POS_BUGGY)
-	virar_para_terra(buggy)
-	for i in tripulacao.size():
-		tripulacao[i].global_position = posicao_da_tripulacao(i)
-		virar_para_terra(tripulacao[i])
-	navio.global_position = _pos_do_navio(1.0)
-
-
-## Desembarque: Buggy e tripulação andam do convés ao píer em `dur` s (deslocamento em linha, com um pulinho de passada).
-func desembarcar(t: float, dur: float) -> void:
-	andar_elenco(t < dur)
-	if prancha != null and not prancha.visible:
-		_posicionar_prancha()
-	var k := smoothstep(0.0, 1.0, clampf(t / dur, 0.0, 1.0))
-	var passada := 0.0                                   # quem anda é a animação `walk` do próprio modelo
-	var de_b := tripulacao_no_convés()
-	buggy.global_position = de_b.lerp(ponto_no_chao(POS_BUGGY), clampf(k * 1.1, 0.0, 1.0)) + Vector3.UP * passada
-	virar_para_terra(buggy)
-	for i in tripulacao.size():
-		var kk := clampf((k - 0.12 * float(i)) / (1.0 - 0.12 * float(tripulacao.size())), 0.0, 1.0)
-		var de := tripulacao_no_convés() + Vector3(0.0, 0.0, (i - 1.5) * 1.6)
-		tripulacao[i].global_position = de.lerp(posicao_da_tripulacao(i), kk) + Vector3.UP * passada
-		virar_para_terra(tripulacao[i])
-		if kk >= 1.0:
-			_ao_pisar(tripulacao[i], 0.35 * float(i + 1))
-	if k * 1.1 >= 1.0:
-		_ao_pisar(buggy, 0.0)
-
-
-## Primeira vez que o ator chega ao ponto final: nuvem de poeira nos pés e (se o modelo tiver) um gesto de "cheguei" — o Buggy de braços ao alto, o bando batendo palmas.
-func _ao_pisar(no: Node3D, atraso: float) -> void:
-	if _pisou.has(no):
-		return
-	_pisou[no] = true
-	_poeira(no.global_position)
-	var a: AnimacoesDoElenco = animadores.get(no)
-	if a != null:
-		if no == buggy:
-			a.gesto("both_arm_up")
-		else:
-			get_tree().create_timer(atraso).timeout.connect(func() -> void: a.gesto("clap"))
-
-
-## Nuvem curta de poeira (uma vez só) que se desfaz sozinha.
-func _poeira(onde: Vector3) -> void:
-	var p := CPUParticles3D.new()
-	var bola := SphereMesh.new()
-	bola.radius = 0.2
-	bola.height = 0.4
-	bola.radial_segments = 6
-	bola.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.78, 0.7, 0.55)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	bola.material = mat
-	p.mesh = bola
-	p.one_shot = true
-	p.explosiveness = 0.9
-	p.amount = 14
-	p.lifetime = 1.1
-	p.direction = Vector3.UP
-	p.spread = 80.0
-	p.initial_velocity_min = 0.8
-	p.initial_velocity_max = 1.8
-	p.gravity = Vector3(0.0, -1.2, 0.0)
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.6
-	var rampa := Gradient.new()
-	rampa.set_color(0, Color(1, 1, 1, 0.6))
-	rampa.set_color(1, Color(1, 1, 1, 0.0))
-	p.color_ramp = rampa
-	add_child(p)
-	p.global_position = onde + Vector3.UP * 0.1
-	p.emitting = true
-	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
 
 
 ## Plateia em ANEL em volta da mesa (raio `RAIO_DA_PLATEIA`), deixando livres o lado da vila (oeste, de onde o jogador chega) e o do Buggy (leste): os lugares se alternam norte/sul
@@ -471,18 +337,18 @@ func posicoes_da_plateia(n: int) -> Array[Vector3]:
 	return saida
 
 
-## O roteiro = o storyboard do Codex (`art_src/references/desafio_buggy/PLANO.md`), 4 planos: 1 navio aparece, 2 atraca, 3 desembarque, 4 CLOSE NO ROSTO do Buggy (a ÚNICA legenda,
-## `chegada[0]`; o dono pediu foco no rosto quando ele fala). Mais lenta (21/11, pedido do dono): ~26 s. `legendas` = as falas do estado "chegada"; só a primeira entra na cena.
+## O roteiro = o storyboard do Codex (`art_src/references/desafio_buggy/PLANO.md`), 4 planos: 1 navio aparece, 2 atraca, 3 o acampamento na praia (sem desembarque), 4 CLOSE NO ROSTO do Buggy (a ÚNICA legenda,
+## `chegada[0]`; o dono pediu foco no rosto quando ele fala). ~26 s (cena lenta, pedido do dono 21/11; sem desembarque desde 27/11). `legendas` = as falas do estado "chegada"; só a primeira entra na cena.
 func planos(legendas: Array[Dictionary]) -> Array[Dictionary]:
 	var A := ancora
 	var y := chao(A.x - 2.0, A.z)
 	var l1: Dictionary = legendas[0] if legendas.size() > 0 else {}
-	# Onde o ROSTO estará quando ele terminar de descer: põe o Buggy (escondido) no ponto final, lê o nó `head` do modelo e devolve-o onde estava.
+	# Onde fica o ROSTO do Buggy na praia: põe o Buggy (escondido) no ponto final, lê o nó `head` do modelo e devolve-o onde estava.
 	var guardado := buggy.global_position
-	buggy.global_position = ponto_no_chao(POS_BUGGY)
+	buggy.global_position = ponto_do_buggy_na_praia()
 	virar_para_terra(buggy)
 	var rosto := rosto_do_buggy()
-	var pe := ponto_no_chao(POS_BUGGY)
+	var pe := ponto_do_buggy_na_praia()
 	buggy.global_position = guardado
 	return [
 		# 1 — da terra para o mar: o navio aparece e se aproxima (devagar).
@@ -493,14 +359,10 @@ func planos(legendas: Array[Dictionary]) -> Array[Dictionary]:
 		{"dur": 6.0, "de": Vector3(A.x + 12.0, _y_agua + 4.0, A.z + 34.0), "de_fim": Vector3(A.x + 14.0, _y_agua + 4.5, A.z + 30.0),
 			"para": Vector3(A.x + 24.0, _y_agua + 8.0, A.z - 2.0), "para_fim": Vector3(A.x + 18.0, _y_agua + 7.0, A.z - 2.0), "fov": 52.0,
 			"tremor": 0.03, "balanco": Vector2(0.7, 0.12)},
-		# 3a — câmera baixa no cais, três quartos, DE LONGE do costado do navio (colada nele, a tela ficava toda de casco): o Buggy desembarca pela prancha e a tripulação vem atrás.
-		{"dur": DURACAO_3A, "de": Vector3(A.x - 6.5, y + 1.3, A.z + 4.8), "de_fim": Vector3(A.x - 5.0, y + 1.5, A.z + 4.0),
-			"para": Vector3(A.x + 4.0, y + 2.8, A.z - 1.0), "para_fim": Vector3(A.x + 1.0, y + 2.2, A.z), "fov": 52.0, "tremor": 0.015,
-			"ao_entrar": Callable(self, "mostrar_tripulacao"), "atualizar": Callable(self, "_atualizar_desembarque")},
-		# 3b — contra-plongée de frente para o Buggy pisando no píer (poeira, braços ao alto), o bando chegando atrás: ele ganha estatura antes do close.
-		{"dur": 3.0, "de": pe + Vector3(-3.4, 0.35, 1.9), "de_fim": pe + Vector3(-2.8, 0.55, 1.5),
-			"para": pe + Vector3(0.0, 1.5, 0.0), "para_fim": pe + Vector3(0.4, 1.9, 0.0), "fov": 46.0, "tremor": 0.01,
-			"atualizar": Callable(self, "_atualizar_desembarque_b")},
+		# 3 — a PRAIA: o bando já acampado (Cabaji escorado na palmeira, gente deitada, um pirata armando a barraca). Câmera baixa vinda da vila, abrindo devagar sobre o acampamento.
+		{"dur": 7.0, "de": pe + Vector3(-9.0, 1.6, -5.0), "de_fim": pe + Vector3(-8.0, 1.9, 3.0),
+			"para": pe + Vector3(2.2, 1.0, 0.0), "para_fim": pe + Vector3(1.6, 1.2, 1.2), "fov": 56.0, "tremor": 0.01,
+			"ao_entrar": Callable(self, "colocar_na_praia")},
 		# 4 — CLOSE no rosto do Buggy (câmera se aproxima devagar) com a legenda.
 		{"dur": 7.0, "de": rosto + Vector3(-2.3, 0.15, 0.9), "de_fim": rosto + Vector3(-1.5, 0.08, 0.45),
 			"para": rosto, "para_fim": rosto + Vector3(0.0, -0.02, 0.0), "fov": 32.0, "legenda": l1, "tremor": 0.005,
@@ -514,12 +376,3 @@ func _close_do_buggy() -> void:
 	var a := animador_do_buggy()
 	if a != null:
 		a.falar(true)
-
-
-func _atualizar_desembarque(t: float, _dur: float) -> void:
-	desembarcar(t, DURACAO_DO_DESEMBARQUE)
-
-
-## Segunda metade do desembarque (plano 3b): o tempo continua de onde o plano 3a parou.
-func _atualizar_desembarque_b(t: float, _dur: float) -> void:
-	desembarcar(t + DURACAO_3A, DURACAO_DO_DESEMBARQUE)
