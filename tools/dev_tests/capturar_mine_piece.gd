@@ -7,7 +7,6 @@ const PASTA := "res://art_src/validation/mine_piece"
 ## fruta → [[tecla, distância do alvo (m), segurar (quadros; 0 = toque)]]
 const CASOS := {
 	"pika_pika_no_mi_mine_piece": [["Z", 12.0, 50], ["X", 6.0, 0], ["C", 4.0, 0]],
-	"hie_hie_no_mi_mine_piece": [["Z", 10.0, 0], ["X", 10.0, 40], ["C", 10.0, 0]],
 	"moku_moku_no_mi_mine_piece": [["Z", 7.0, 0]],
 	"nikyu_nikyu_no_mi_mine_piece": [["Z", 7.0, 30], ["X", 7.0, 0], ["C", 5.0, 0]],
 }

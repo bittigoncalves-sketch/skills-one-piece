@@ -82,16 +82,9 @@ func rodar() -> void:
 		if d > 90.0: longe[e] = int(longe.get(e, 0)) + 1
 	print("  animais por espécie: ", total)
 	print("  afastamento máximo da vila (m): ", dist_max)
-	for e in ["beagle", "cat", "bird_2", "chicken", "duck"]:
-		ok(int(total.get(e, 0)) >= 2 and float(dist_max.get(e, 0.0)) > 90.0, "%s espalhado pela ilha (>90 m da vila): %s" % [e, str(snappedf(float(dist_max.get(e, 0.0)), 1.0))])
-	# vaca e cavalo: continuam na ÁREA ORIGINAL de cada um (cow em (110,-150), horse em (150,-92)), mesma quantidade de antes
-	var origem := {"cow": Vector2(110, -150), "horse": Vector2(150, -92)}
-	var qtd_antes := {"cow": 4, "horse": 3}
-	for e in ["cow", "horse"]:
-		var pior := 0.0
-		for a in get_nodes_in_group("animais"):
-			if a.especie == e:
-				pior = maxf(pior, Vector2(a.global_position.x, a.global_position.z).distance_to(origem[e]))
-		ok(int(total.get(e, 0)) == qtd_antes[e] and pior < 60.0, "%s: %d bichos, a no máximo %.0f m da área original" % [e, int(total.get(e, 0)), pior])
+	# 27/11/2026 (pedido do dono): estas espécies foram RETIRADAS do mapa (`FaunaRemovida`); antes espalhavam-se pela ilha toda (>90 m da vila)
+	for e in ["beagle", "cat", "bird_2", "chicken", "duck", "cow", "horse"]:
+		ok(int(total.get(e, 0)) == 0, "%s retirado do mapa: %d bichos" % [e, int(total.get(e, 0))])
+	ok(int(total.get("pelican_-_animated_low_poly", 0)) >= 1, "o pelicano continua no mapa")
 	print("test_animais_ilha_toda_e_dano: %d ok, %d falhas" % [_ok, _f])
 	quit(1 if _f > 0 else 0)

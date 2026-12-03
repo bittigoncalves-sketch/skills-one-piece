@@ -5,8 +5,9 @@ extends SceneTree
 const MAPA := "user://test_pika_mine_piece_mapa.json"
 const SAVE := "user://test_pika_mine_piece_progresso.json"
 const ID := "pika_pika_mine_piece"
+const FLECHAS: int = preload("res://src/combat/frutas_mine_piece/pika.gd").YASAKANI_FLECHAS_POR_TICK
 const ANTIGA := "pika_pika_no_mi_mine_piece"
-const ESCALA := 1.0 / 10.0   # PerfilDeFrutas.ESCALA_DO_MOD: o dano do mod, sem conversão (26/10/2026)
+const ESCALA := 4.0 / 10.0   # PerfilDeFrutas.escala_do_mod: número do mod (1/10) × ajuste de combate 4 (02/12/2026)
 var falhas := 0
 var passou := 0
 var luzes_criadas := 0
@@ -51,6 +52,8 @@ func rodar() -> void:
 	root.get_node("GameFlow").start_story()
 	await quadros(120)
 	var p = get_first_node_in_group("player")
+	process_frame.connect(func() -> void:
+		if is_instance_valid(p) and p._camera != null: tremor_max = maxf(tremor_max, p._camera.trauma()))
 	var prog: ProgressaoDoPersonagem = current_scene.progressao
 
 	# ------------------------------------------------ loja, substituição, save
@@ -121,9 +124,10 @@ func rodar() -> void:
 	await quadros(1)
 	tecla_sel(c, false)
 	await quadros(60)
+
 	conferir("Yata no Kagami: teleporta até o alvo (%.1f m)" % p.global_position.distance_to(alvo.global_position),
 		p.global_position.distance_to(alvo.global_position) < 4.0)
-	conferir("e o chute fere 17 × CNT6 (%.2f)" % (1000.0 - alvo.health), (1000.0 - alvo.health) >= 17.0 * 10.0 * ESCALA - 0.05)
+	conferir("e o chute fere chute × CNT6 (%.2f)" % (1000.0 - alvo.health), (1000.0 - alvo.health) >= float(Balance.MINE_PIECE_PIKA.chute) * 10.0 * ESCALA - 0.05)
 	await quadros(40)
 	conferir("Yata no Kagami termina", not c.ativo)
 
@@ -153,10 +157,21 @@ func rodar() -> void:
 	conferir("Yasakani: o corpo salta (%.1f m acima)" % (p.global_position.y - origem.y), p.global_position.y > origem.y + 5.0)
 	alvo.global_position = p.global_position + Vector3(0, 0, -9)   # na altura do salto
 	await quadros(75)
-	conferir("8 flechas de luz por tick (%d)" % luzes_criadas, luzes_criadas >= 8 * 10)
+	conferir("%d flechas de luz por tick (%d)" % [FLECHAS, luzes_criadas], luzes_criadas >= FLECHAS * 10)
 	await capturar("pika_yasakani")
 	conferir("as flechas ferem (%.2f)" % (1000.0 - alvo.health), alvo.health < 1000.0)
-	await quadros(100)
+	var no_caminho := Alvo.new()           # ciclo 17: a volta do Yasakani é teletransporte — quem está no caminho leva o rastro de luz
+	current_scene.add_child(no_caminho)
+	no_caminho.global_position = origem.lerp(p.global_position, 0.5)
+	var resta := 100
+	while resta > 0 and p.global_position.distance_to(origem) > 1.0:
+		await quadros(1)
+		resta -= 1
+	await quadros(3)
+	await capturar("pika_rastro_de_luz")     # o risco da volta fica 0,6 s no ar
+	await quadros(maxi(resta, 0))
+	conferir("rastro de luz: quem estava no caminho da volta apanha (%.2f)" % (1000.0 - no_caminho.health), no_caminho.health < 1000.0)
+	no_caminho.queue_free()
 	conferir("volta ao ponto de partida e termina", not c.ativo and p.global_position.distance_to(origem) < 1.0)
 
 	# ------------------------------------------------ 30 Ama no Murakumo
@@ -227,7 +242,10 @@ func tecla_fisica(codigo: Key, apertou: bool) -> void:
 	evento.pressed = apertou
 	Input.parse_input_event(evento)
 
+var tremor_max := 0.0
 func a_postos(p, c, alvo) -> void:
+	print("TREMOR|tecnica %d|%.2f" % [c.selecao, tremor_max])    # maior trauma da câmera na técnica anterior (só com tela)
+	tremor_max = 0.0
 	c.cancelar()
 	c.recarga = 0.0
 	c.imunidade.clear()

@@ -59,6 +59,8 @@ func rodar() -> void:
 	ok(jogador.get("current_fruit_id") == TesteDeIlha.FRUTA, "fruta equipada: %s" % jogador.get("current_fruit_id"))
 	var ponto: Vector3 = jogador.get("ponto_de_renascimento")
 	jogador.global_position += Vector3(40, 0, 25)
+	# 18/11/2026: a 1ª morte abre a reanimação do coração (minijogo); este teste mede só o ponto de renascer.
+	ReanimacaoDoCoracao.habilitada = false
 	jogador.call("die_and_respawn")
 	var voltou := false
 	for i in 900:

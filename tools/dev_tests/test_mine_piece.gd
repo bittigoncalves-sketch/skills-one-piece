@@ -12,7 +12,6 @@ const PROGRESSO := "user://test_mine_piece.json"
 ## fruta → [[tecla, distância do alvo (m), segurar (quadros; 0 = toque)]]
 const CASOS := {
 	"pika_pika_no_mi_mine_piece": [["Z", 9.0, 50], ["X", 6.0, 0], ["C", 4.0, 0]],
-	"hie_hie_no_mi_mine_piece": [["Z", 9.0, 0], ["X", 9.0, 40], ["C", 9.0, 0]],
 	"moku_moku_no_mi_mine_piece": [["Z", 6.0, 0]],
 	"nikyu_nikyu_no_mi_mine_piece": [["Z", 6.0, 30], ["X", 7.0, 0], ["C", 5.0, 0]],
 }

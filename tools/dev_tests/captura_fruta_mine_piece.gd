@@ -23,7 +23,7 @@ var lateral: Camera3D   # vista de lado (jogador e alvo no quadro), além da câ
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	fruta = args[0] if args.size() > 0 else "hie_hie_mine_piece"
+	fruta = args[0] if args.size() > 0 else "pika_pika_mine_piece"
 	if args.size() > 1:
 		saida = args[1]
 	for a in args:

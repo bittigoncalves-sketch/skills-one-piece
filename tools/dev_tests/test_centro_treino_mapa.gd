@@ -1,6 +1,6 @@
 extends SceneTree
 ## Centro de treino voxel no MAPA REAL, no lugar da loja de armas onde está o NPC ferreiro (20/11/2026, decisão do dono: "colocar onde
-## está o npc ferreiro"; a ferraria `blacksmith_1` ficou como estava). Roda com --headless. Confere: a peça entrou, a loja de armas
+## está o npc ferreiro"; a ferraria passou a ser `vila_ferraria_1`, voxel, em 26/11/2026). Roda com --headless. Confere: a peça entrou, a loja de armas
 ## `mpi_ilha_inicial_loja_0` saiu e a ferraria continua; o modelo está no catálogo; a colisão existe; o ferreiro e o vendedor de comida
 ## continuam únicos, de pé no chão e FORA da geometria; a loja do ferreiro abre.
 const SAVE := "user://test_centro_treino_mapa.json"
@@ -27,7 +27,7 @@ func executar() -> void:
 	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAPA))
 	var pecas: Array = json["pecas"]
 	var ids := pecas.map(func(p): return str(p.get("id", "")))
-	ok(ids.has("centro_treino_voxel_1") and ids.has("blacksmith_1") and not ids.has("mpi_ilha_inicial_loja_0"), "mapa: centro entrou, a loja de armas saiu e a ferraria ficou (%d peças)" % pecas.size())
+	ok(ids.has("centro_treino_voxel_1") and ids.has("vila_ferraria_1") and not ids.has("mpi_ilha_inicial_loja_0"), "mapa: centro entrou, a loja de armas saiu e a ferraria ficou (%d peças)" % pecas.size())
 	var centro_p: Dictionary = pecas[ids.find("centro_treino_voxel_1")]
 	var cp: Array = centro_p["posicao"]
 	ok(ids.count("centro_treino_voxel_1") == 1, "mapa: uma só peça do centro")

@@ -42,7 +42,7 @@ func _rodar() -> void:
 	ok("a cena começa sozinha após o treino entregue", d.etapa == 1 and d.cena.rodando())
 	ok("HUD escondida e jogador congelado (is_menu_open)", hud.is_menu_open())
 	ok("TRÉGUA: o combate do jogador fica desligado desde o começo da cena", d.tregua_ativa() and not p.capacidades.can_attack and not p.capacidades.can_use_skills and not p.capacidades.can_use_fruit)
-	ok("Buggy e tripulação ficam escondidos no começo da cena (antes do desembarque)", not d.chegada.buggy.visible and d.chegada.tripulacao.all(func(t): return not t.visible))
+	ok("Buggy e tripulação ficam escondidos no começo da cena (o navio chega vazio: sem desembarque)", not d.chegada.buggy.visible and d.chegada.tripulacao.all(func(t): return not t.visible))
 	var magenta := 0
 	for mi in d.chegada.navio.find_children("*", "MeshInstance3D", true, false):
 		for sf in mi.mesh.get_surface_count():
@@ -67,19 +67,22 @@ func _rodar() -> void:
 	print("  buggy a %.1f m da âncora; pos %s ; âncora %s" % [db, d.chegada.buggy.global_position, ancora])
 	ok("o Buggy já está na praia, sem caminhada (≤ 1 m do ponto dele)", d.chegada.buggy.global_position.distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
 	ok("Barba Negra (rig próprio) não corre com a vila", d.npcs.npcs.all(func(n): return not (is_instance_valid(n) and n.tipo == "npc_barba_negra" and n.correndo())))
-	# 22/11/2026 (pedido do dono): ao fim da cena o jogador NASCE de frente para o bando e a conversa abre sozinha — sem bússola, sem correr.
-	ok("sem bússola: o jogador já está no Buggy", d.ponto_da_bussola() == null)
+	# 27/11/2026 (pedido do dono): o jogador NÃO nasce em cima do desafio: é posto PERTO (fora do raio da conversa), de frente para o bando, e a bússola aponta o Buggy.
 	var dist_buggy: float = p.global_position.distance_to(d.chegada.buggy.global_position)
-	ok("o jogador foi posto perto do Buggy (%.1f m, dentro de 6 m)" % dist_buggy, dist_buggy <= d.RAIO_DO_BUGGY)
+	ok("o jogador foi posto perto do desafio, mas fora do raio da conversa (%.1f m: entre %.0f e 30 m)" % [dist_buggy, d.RAIO_DO_BUGGY], dist_buggy > d.RAIO_DO_BUGGY and dist_buggy <= 30.0)
+	ok("a bússola aponta o Buggy", d.ponto_da_bussola() is Vector3 and (d.ponto_da_bussola() as Vector3).distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
 	var rumo: Vector3 = d.chegada.buggy.global_position - p.global_position
 	rumo.y = 0.0
 	ok("e de frente para ele (olha para o Buggy)", RosaDosVentos.frente(p._yaw).dot(rumo.normalized()) > 0.95)
 	var a_oeste: bool = p.global_position.x < d.chegada.ponto_no_chao(d.chegada.POS_MESA).x
 	ok("do lado da vila (oeste da mesa)", a_oeste)
+	await frames(60)
+	ok("sem chegar perto, a conversa NÃO abre sozinha", d.etapa == 2)
+	p.global_position = d.chegada.ponto_no_chao(d.chegada.POS_MESA) + Vector3(-3.0, 1.2, 0.0)      # o jogador anda até o desafio
 	for i in 240:
 		await physics_frame
 		if d.etapa == 3: break
-	ok("a conversa do desafio abre sozinha", d.etapa == 3 and hud.caixa_de_fala().ativa())
+	ok("ao chegar perto, a conversa do desafio abre", d.etapa == 3 and hud.caixa_de_fala().ativa())
 	ok("moradores já estão em volta da mesa, sem correr", d.npcs.npcs.all(func(n): return not (is_instance_valid(n) and n.correndo())))
 	var mesa_pos = d.chegada.ponto_no_chao(d.chegada.POS_MESA)
 	var corredores = d.npcs.npcs.filter(func(n): return is_instance_valid(n) and n.global_position.distance_to(d.chegada.ancora) <= d.RAIO_DA_ILHA and not n.has_meta("morto") and not n.get_meta("escravizado", false) and n.tipo != "npc_barba_negra")      # os mesmos que a plateia chama
@@ -91,8 +94,9 @@ func _rodar() -> void:
 	var anim = d.chegada.animador_do_buggy()
 	ok("o Buggy tem animações (idle quando parado)", anim != null and anim.tem("idle") and anim.tem("walk") and anim.atual == "idle")
 	var buggy_praia = d.chegada.buggy.global_position
-	ok("o Buggy andou do deck até a praia (≤ 1 m do ponto dele; a %.1f m)" % buggy_praia.distance_to(d.chegada.ponto_do_buggy_na_praia()), buggy_praia.distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
-	ok("a tripulação está ao lado dele na praia", d.chegada.tripulacao.all(func(t): return t.global_position.distance_to(buggy_praia) < 6.0 and t.global_position.y > 0.1))
+	ok("o Buggy está na praia (≤ 1 m do ponto dele; a %.1f m)" % buggy_praia.distance_to(d.chegada.ponto_do_buggy_na_praia()), buggy_praia.distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
+	ok("ACAMPAMENTO: barraca, 2 palmeiras e cada tripulante em sua pose (Cabaji escorado, Richie e 1 pirata deitados, 1 armando a barraca)", d.chegada.acampamento.visible and d.chegada.acampamento.barraca != null and d.chegada.acampamento.get_child_count() >= 3 and absf(d.chegada.tripulacao[1].rotation.x) > 1.2 and absf(d.chegada.tripulacao[3].rotation.x) > 1.2 and absf(d.chegada.tripulacao[0].rotation.z) > 0.1 and absf(d.chegada.tripulacao[2].rotation.x) < 0.1)
+	ok("a tripulação está no acampamento perto dele", d.chegada.tripulacao.all(func(t): return t.global_position.distance_to(buggy_praia) < 9.0 and t.global_position.y > 0.1))
 	var caixa = hud.caixa_de_fala()
 	ok("a conversa do desafio está aberta", d.etapa == 3 and caixa.ativa())
 	ok("FOCO: a câmera vai para o rosto do Buggy enquanto ele fala", root.get_viewport().get_camera_3d() != null and root.get_viewport().get_camera_3d().name == "CameraDoRosto")

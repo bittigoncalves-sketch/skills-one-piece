@@ -156,8 +156,11 @@ func _executar() -> void:
 	goro.usar(false)
 	for i in 60:
 		await physics_frame
-	_ok("Mamaragan liga 60 s de tempestade (%.1f)" % goro.mamaragan, goro.mamaragan > 55.0)
-	_ok("o R já cai no Raigo (%d)" % goro.selecao, goro.selecao == 29 and 29 in goro.numeros_validos())
+	# 02/12/2026: o V virou a tempestade EM ÁREA (GoroTempestade, test_goro_v_area); o Mamaragan canalizado de 60 s saiu.
+	_ok("V abre a tempestade em área, não a canalizada antiga", is_instance_valid(goro.tempestade) and goro.mamaragan <= 0.0)
+	# O Raigo (29) segue no código, mas só aparece com mamaragan > 0 — inalcançável no jogo; testado à força.
+	goro.mamaragan = 60.0
+	_ok("com a tempestade antiga forçada, o Raigo entra no ciclo", 29 in goro.numeros_validos())
 	await _a_postos()
 	var antes_r := float(boneco.get("health"))
 	goro.selecao = 29

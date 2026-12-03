@@ -121,7 +121,7 @@ func _rodar() -> void:
 	ok("dano interrompe voo", p._phoenix.voo == 0)
 	await preparar()
 	await cast("Z")
-	p.equip_fruit("magu_magu")
+	p.equip_fruit("rocket")
 	await frames(3)
 	ok("troca restaura corpo e remove fênix", not p._phoenix.transformado and p.modelo_visual().visible and p._phoenix.get_child_count()==0)
 	p.equip_fruit("tori_tori_phoenix")

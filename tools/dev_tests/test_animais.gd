@@ -153,6 +153,8 @@ func _no_jogo() -> void:
 		if p["tipo"] == "area_animais":
 			# 10/11/2026: as espécies da ilha toda nascem em dobro (PopulacaoDeAnimais.QUANTIDADE_NA_ILHA_TODA)
 			var qtd := int(p["quantidade"])
+			if FaunaRemovida.removida(String(p["especie"])):
+				qtd = 0                 # fauna retirada a pedido do dono (27/11/2026)
 			if PopulacaoDeAnimais.ESPECIES_PELA_ILHA_TODA.has(String(p["especie"])):
 				qtd = maxi(int(ceil(float(qtd) * PopulacaoDeAnimais.QUANTIDADE_NA_ILHA_TODA)), 1)
 			esperado += qtd

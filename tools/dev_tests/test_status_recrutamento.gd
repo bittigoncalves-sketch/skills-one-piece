@@ -22,6 +22,11 @@ func tecla(hud: Node, codigo: Key) -> void:
 	e.pressed = true
 	hud._input(e)
 func executar() -> void:
+	# Aliados só pirata/marinheiro básicos desde 26/11/2026 (`regras_de_aliados.gd`): este teste mede a mecânica ANTIGA (captura de qualquer ficha, pets, roleta): liga o modo legado.
+	var Regras := load("res://src/historia/tripulantes/regras_de_aliados.gd")
+	Regras.RESTRINGIR = false
+	Regras.PETS_ANTIGOS_ATIVOS = true
+	Regras.ROLETA_ATIVA = true
 	await process_frame
 	var modo = load("res://src/historia/ModoHistoria.gd")
 	modo.mapa_forcado = "res://tools/dev_tests/fixtures/mapa_baseplate.json"

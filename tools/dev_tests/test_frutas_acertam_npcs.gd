@@ -169,6 +169,9 @@ func _golpe(f: String, slot: String, tipo: String) -> float:
 		if "velocity" in alvo:
 			alvo.set("velocity", Vector3.ZERO)
 	alvo.set("health", float(alvo.get("max_health")))
+	# Desde 22/11/2026 boneco e animal ESQUIVAM de disparos da Buki (`EsquivaDeDisparo`, recarga 3 s): o teste mede se o golpe enxerga o alvo,
+	# então a esquiva fica em recarga durante o golpe (ela tem teste próprio).
+	alvo.set_meta(EsquivaDeDisparo.META, Time.get_ticks_msec() + 60000)
 	for i in 20:
 		await physics_frame
 	await _mirar(alvo)

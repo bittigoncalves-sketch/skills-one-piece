@@ -100,6 +100,6 @@ func rodar() -> void:
 	McComandos.executar(fonte, "scale set pehkui:width 2 @s")
 	await quadros(3)
 	ok(perto(ea.getBbHeight(), h0 * 2.0) and cap_a.height > alt_a0 * 1.9, "personagem: caixa e cápsula 2× (%.2f → %.2f)" % [alt_a0, cap_a.height])
-	ok(arlong._modelo.scale.is_equal_approx(Vector3(2, 2, 2)), "personagem: modelo 2×")
+	ok(arlong._modelo.scale.is_equal_approx(Vector3(2, 2, 2) * arlong.escala_base), "personagem: modelo 2× (sobre a escala base de humanoide %.2f)" % arlong.escala_base)
 	print("\n%d/%d" % [total - falhas, total])
 	quit(1 if falhas > 0 else 0)

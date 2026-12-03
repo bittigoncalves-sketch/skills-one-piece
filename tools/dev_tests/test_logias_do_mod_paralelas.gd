@@ -64,6 +64,8 @@ func rodar() -> void:
 			continue
 		var mapa: Dictionary = c.mapa_de_teclas()
 		var teclas: Array = mapa.keys()
+		# Mera (02/12/2026): só o Z (Kagerō) é do mod; X/C/V são autorais, SEGURAM e prendem o corpo — testados em `test_mera_nova_jogo`.
+		var minimo := 1 if is_instance_valid(c.mera) else 2
 		ok(teclas.size() >= 3, "%s: uma tecla por técnica (%d)" % [id, teclas.size()])
 		var sem_som: Array = []
 		for letra: String in teclas:
@@ -78,18 +80,19 @@ func rodar() -> void:
 		await quadros(5)
 		var pico := 0
 		var comecadas := 0
-		for letra: String in teclas.slice(0, 4):
+		var do_mod: Array = teclas.slice(0, 1) if is_instance_valid(c.mera) else teclas.slice(0, 4)
+		for letra: String in do_mod:
 			tecla(OS.find_keycode_from_string(letra), true)
 			await quadros(3)
 			comecadas += 1
 			pico = maxi(pico, c.paralelas.total())
-		ok(pico >= 2, "%s: várias técnicas vivas juntas, nenhuma travou as outras (pico %d de %d)" % [id, pico, comecadas])
+		ok(pico >= minimo, "%s: várias técnicas vivas juntas, nenhuma travou as outras (pico %d de %d)" % [id, pico, comecadas])
 		var com_recarga := 0
 		for n in c._recargas.keys():
 			if float(c._recargas[n]) > 0.0:
 				com_recarga += 1
-		ok(com_recarga >= 2, "%s: recarga por técnica (%d em recarga)" % [id, com_recarga])
-		for letra: String in teclas.slice(0, 4):
+		ok(com_recarga >= minimo, "%s: recarga por técnica (%d em recarga)" % [id, com_recarga])
+		for letra: String in do_mod:
 			tecla(OS.find_keycode_from_string(letra), false)
 		for i in 900:
 			await physics_frame

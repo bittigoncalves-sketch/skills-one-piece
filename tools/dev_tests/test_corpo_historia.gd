@@ -43,7 +43,7 @@ func executar() -> void:
 			quit(1)
 			return
 		ok(get_first_node_in_group("player") == null, "não nasce nem recebe input antes da escolha")
-		ok((tela.find_child("Entrar", true, false) as Button).disabled, "entrada exige escolha explícita")
+		ok(not (tela.find_child("Entrar", true, false) as Button).disabled and (tela.find_child("Masculino", true, false) as Button).button_pressed, "entrada abre com Masculino pré-selecionado (decisão 26/11/2026)")
 		await foto("01_selecao")
 		(tela.find_child(tipo.capitalize(), true, false) as Button).pressed.emit()
 		var tom := "muito_escuro" if tipo == "feminino" else "claro"

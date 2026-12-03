@@ -66,13 +66,11 @@ func rodar() -> void:
 			erradas.append(id)
 		p.set("perfil_de_frutas", pf)
 		for slot in ["Z", "X", "C", "V"]:
-			if id in Balance.HISTORIA_SEM_BONUS_DE_TECNICA:
-				continue          # a Magu tem tabela própria na história (`MAGU_HISTORIA`): só a escala é conferida, acima
 			var sp := Balance.novo(id, slot, p.escala_de_dano_da_fruta(id))
 			var ar := Balance.novo(id, slot)
 			if sp != null and ar != null and not is_equal_approx(sp.dano, ar.dano * esperado):
 				erradas.append("%s/%s" % [id, slot])
-	ok(erradas.is_empty() and ids.size() > 10, "%d frutas da arena: técnica = arena x escala x 2,0 (Magu sem bônus); fora do padrão: %s" % [ids.size(), erradas])
+	ok(erradas.is_empty() and ids.size() > 10, "%d frutas da arena: técnica = arena x escala x 2,0; fora do padrão: %s" % [ids.size(), erradas])
 	var base := PerfilDeFrutas.new()
 	base.fruta = KitDoBuilder.ID
 	base.escala_de_dano = PerfilDeFrutas.ESCALA_DA_ARENA
@@ -80,8 +78,6 @@ func rodar() -> void:
 	p.set("perfil_de_frutas", base)
 	ok(is_equal_approx(p.escala_de_dano_da_fruta(KitDoBuilder.ID), PerfilDeFrutas.ESCALA_DA_ARENA * 1.5), "Player aplica x1,5 ao estilo base")
 	p.set("perfil_de_frutas", perfil)
-	var magu := PerfilDeFrutas.da_arena("magu_magu")
-	ok(is_equal_approx(magu.escala_das_tecnicas(), e), "Magu fora do +50 %% (dano próprio da história): × %.4f" % magu.escala_das_tecnicas())
 	# Fruta importada do Mine Piece: o mod manda, sem fator da história (A4/A5 da auditoria).
 	var mod := PerfilDeFrutas.new()
 	mod.fruta = "pika_pika_mine_piece"
@@ -92,7 +88,7 @@ func rodar() -> void:
 		and is_equal_approx(p.escala_de_dano_da_fruta("pika_pika_mine_piece", false), PerfilDeFrutas.ESCALA_DO_MOD),
 		"fruta do mod: técnica e soco só × ESCALA_DO_MOD (sem 1,5 nem 0,5)")
 	ok(is_equal_approx(PerfilDeFrutas.ESCALA_DO_MOD * 10.0, 1.0), "dano do mod × 10 (formato interno) × ESCALA_DO_MOD = dano do mod")
-	for id in ["pika_pika_mine_piece", "hie_hie_mine_piece", "moku_moku_mine_piece", "ope_ope_mine_piece"]:
+	for id in ["pika_pika_mine_piece", "moku_moku_mine_piece", "ope_ope_mine_piece"]:
 		var pf := CatalogoFrutasMinePiece.perfil(id)
 		if pf != null:
 			ok(pf.fiel_ao_mod and is_equal_approx(pf.escala_das_tecnicas(), PerfilDeFrutas.ESCALA_DO_MOD), "perfil real de %s é fiel ao mod" % id)

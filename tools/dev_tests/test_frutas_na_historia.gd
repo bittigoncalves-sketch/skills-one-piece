@@ -251,7 +251,7 @@ func _testar_fruta(f: String) -> String:
 ## Golpes que a ARENA não cobra como técnica: a rajada Z (Mera, Hie) cobra por BALA, e o
 ## Kurouzu (X) e o Black Hole (C) da Yami são de graça lá. Fiel à arena, na escala.
 func _sem_custo_fixo(f: String, slot: String) -> bool:
-	return (slot == "Z" and f in ["mera_mera", "hie_hie"]) or (f == "yami_yami" and slot in ["X", "C"])
+	return (slot == "Z" and f in ["mera_mera"]) or (f == "yami_yami" and slot in ["X", "C"])
 
 
 ## Golpes que a ARENA cobra duas vezes (o Mamaragan, V da Goro: 360 lá, 10 aqui) —

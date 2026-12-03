@@ -2,11 +2,11 @@ extends SceneTree
 # ============================================================================
 #  ESCOLHA DO CORPO (gênero) AO ENTRAR NO MODO HISTÓRIA — 15/11/2026.
 #
-#  A tela `EscolhaCorpoHistoria` é aberta pelo Customizar da entrada. Sem corpo salvo, nada vem escolhido; concluir habilita Jogar na entrada, que persiste a escolha.
+#  A tela `EscolhaCorpoHistoria` é aberta pelo Customizar da entrada. Sem corpo salvo, masculino vem pré-selecionado; concluir habilita Jogar na entrada, que persiste a escolha.
 #  O seletor também pode ser testado sozinho. Testes automatizados não esperam a entrada (`ModoHistoria.exigir_escolha_de_corpo = false`): escolhem
 #  `corpo_de_teste` sozinhos — este arquivo liga a interface real para conferi-la.
 #
-#    A. a tela sozinha: botões, nada escolhido, Entrar desabilitado, escolher habilita, o sinal sai com o tipo certo (masculino e feminino), Voltar sai com "";
+#    A. a tela sozinha: botões, masculino pré-selecionado, Entrar habilitado, trocar muda a seleção, o sinal sai com o tipo certo (masculino e feminino), Voltar sai com "";
 #    B. a história de verdade com save novo: a tela aparece e ESPERA; escolher Feminino segue, grava no save e o jogador nasce feminino;
 #    C. o save mantém a escolha (recarregar devolve o corpo); a entrada permite jogar sem customizar novamente;
 #    E. os DOIS corpos cumprem o contrato das mãos separáveis da Bara Bara (`Hand_L/R` com `Geo_Palm_*_Runtime`): sem isso a fruta nem lança no Modo História;
@@ -66,10 +66,8 @@ func _a_tela_sozinha() -> void:
 	var entrar := tela.find_child("Entrar", true, false) as Button
 	var voltar := tela.find_child("Voltar", true, false) as Button
 	_ok(masc != null and fem != null and entrar != null and voltar != null, "tem os botões Masculino, Feminino, Entrar e Voltar")
-	_ok(tela.get("_selecionado") == "", "nada vem escolhido por padrão")
-	_ok(entrar.disabled, "\"Entrar\" começa desabilitado")
-	entrar.pressed.emit()
-	_ok(_emitido.is_empty(), "apertar Entrar sem escolher não emite nada")
+	_ok(tela.get("_selecionado") == "masculino", "masculino vem pré-selecionado por padrão")
+	_ok(not entrar.disabled and masc.button_pressed, "\"Entrar\" já vem habilitado e Masculino marcado")
 	fem.pressed.emit()
 	_ok(not entrar.disabled and tela.get("_selecionado") == "feminino", "escolher Feminino habilita Entrar e marca 'feminino'")
 	masc.pressed.emit()

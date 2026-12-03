@@ -19,6 +19,11 @@ func _init() -> void:
 
 
 func _executar() -> void:
+	# Aliados só pirata/marinheiro básicos desde 26/11/2026 (`regras_de_aliados.gd`): este teste mede a mecânica ANTIGA (captura de qualquer ficha, pets, roleta): liga o modo legado.
+	var Regras := load("res://src/historia/tripulantes/regras_de_aliados.gd")
+	Regras.RESTRINGIR = false
+	Regras.PETS_ANTIGOS_ATIVOS = true
+	Regras.ROLETA_ATIVA = true
 	await process_frame
 	_dados()
 	_loja()

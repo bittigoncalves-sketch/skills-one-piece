@@ -1,176 +1,212 @@
 extends SceneTree
-# ============================================================================
-#  V DA HIE NO MODO HISTÓRIA: O LUGAR VIRA GELO, COM LIMITE (10/10/2026,
-#  docs/PEDIDO_2026-10-10_HISTORIA.md).
-#
-#    "$(./find_godot.sh)" --headless --path . --script tools/dev_tests/test_hie_v_gelo.gd
-#    DISPLAY=:1 "$(./find_godot.sh)" --path . --script tools/dev_tests/test_hie_v_gelo.gd -- --tela
-#
-#  Pedido do dono: "habilidade V fazer com que transforme o terreno ao redor em gelo
-#  trocando a cor do relevo, casas, árvores em branco azulado; ela não irá mais se
-#  expandir, nascerá com limite definido".
-#  No MAPA VIVO (a vila de verdade), save de TESTE, Hie comida:
-#    • o V cria a `EraDoGelo`; o gelo chega ao raio em ~0,35 s e NÃO cresce mais (5 s);
-#    • o decal só pinta a camada do cenário: o mapa está nela, o jogador não;
-#    • boneco parado DENTRO do raio congela; FORA, não;
-#    • com tela: a cena fica mais clara e mais azul (média de cor medida) — fotos
-#      antes/depois em art_src/validation/hie_v_gelo/;
-#    • fim: some sozinho (tempo acelerado);
-#    • controle positivo: fora do Modo História (= arena), o V é o antigo (placa que cresce).
-# ============================================================================
-
-const SAVE := "user://test_hie_v_gelo_progresso.json"
-const PASTA := "res://art_src/validation/hie_v_gelo"
-
+## Hie Hie 28/11/2026: Z ×1,5, minicubos (X/C), V (dano, água andável, estalactites) e a restrição (gelo quebra com ataque; outra skill solta tudo).
+##   godot --headless --path . --script tools/dev_tests/test_hie_v_gelo.gd
 var total := 0
 var falhas := 0
-var tela := false
-var p: Node3D       # sem tipo Player: tipar compila o Player.gd antes dos autoloads
+var jogador
 
+class Alvo extends StaticBody3D:
+	var health := 1000.0
+	var hits := 0
+	var maior_empurrao := 0.0
+	func _ready() -> void:
+		add_to_group(AlvosDeGolpe.GRUPO)
+		collision_layer = 1
+		collision_mask = 0
+		var col := CollisionShape3D.new()
+		var esfera := SphereShape3D.new()
+		esfera.radius = 0.6
+		col.shape = esfera
+		add_child(col)
+		var hb := Node3D.new()                     # inimigo de verdade tem Hurtbox: é a forma que `AlvosDeGolpe.distancia_ao_corpo` mede
+		hb.name = "Hurtbox"
+		add_child(hb)
+		var forma := CollisionShape3D.new()
+		forma.shape = esfera
+		hb.add_child(forma)
+	func take_damage(valor: float, _origem: Vector3, recebido: Vector3, _stun: float) -> void:
+		hits += 1
+		maior_empurrao = maxf(maior_empurrao, recebido.length())
+		health -= valor
 
 func _init() -> void:
 	rodar.call_deferred()
 
-
-func ok(cond: bool, msg: String) -> void:
+func ok(valor: bool, texto: String) -> void:
 	total += 1
-	falhas += 0 if cond else 1
-	print(("  ✅ " if cond else "  ❌ ") + msg)
-
+	if not valor:
+		falhas += 1
+	print(("PASS " if valor else "FALHA ") + texto)
 
 func quadros(n: int) -> void:
 	for i in n:
+		if is_instance_valid(jogador):
+			jogador.capacidades.can_use_fruit = true
+			jogador.max_energy = 2000.0
 		await physics_frame
+		await process_frame
 
+var alvos_criados: Array = []
+
+## Toque rápido: aperta e solta (as técnicas agora são SEGURADAS até soltar).
+func tocar(h, t: String) -> bool:
+	if not h.iniciar(t):
+		return false
+	return h.soltar(t)
+
+func alvo_em(pos: Vector3) -> Alvo:
+	var a := Alvo.new()
+	current_scene.add_child(a)
+	a.global_position = pos
+	alvos_criados.append(a)
+	return a
+
+## O corpo físico de um alvo novo só vale no quadro seguinte; e alvos velhos no caminho barrariam o disparo seguinte.
+func limpar_alvos() -> void:
+	for a in alvos_criados:
+		if is_instance_valid(a):
+			a.queue_free()
+	alvos_criados.clear()
+	await quadros(2)
+
+## Filhos da cena pelo NOME da classe (citar `HieEra` etc. no código do teste compilaria o `Player.gd` antes dos autoloads).
+func filhos_de(nome: String) -> Array:
+	var s := []
+	for n in current_scene.get_children():
+		var sc: Script = n.get_script()
+		if sc != null and sc.get_global_name() == nome:
+			s.append(n)
+	return s
+
+func dist_ponto_reta(p: Vector3, origem: Vector3, dir: Vector3) -> float:
+	var v := p - origem
+	return (v - dir * v.dot(dir)).length()
+
+class Mar extends Node3D:
+	var nivel := 0.0
+	var bases: Array = [{"posicao": Vector3(100000, 0, 100000), "tamanho": Vector3(1, 1, 1), "rotacao_graus": Vector3.ZERO}]
+
+func preso(a) -> bool:
+	return is_instance_valid(a) and bool(a.get_meta("is_frozen", false))
 
 func rodar() -> void:
-	tela = OS.get_cmdline_user_args().has("--tela")
-	await process_frame
 	var modo = load("res://src/historia/ModoHistoria.gd")
-	modo.set("mapa_forcado", "")
-	modo.set("progresso_forcado", SAVE)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
-	if tela:
-		root.size = Vector2i(1280, 720)
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA))
+	modo.set("mapa_forcado", "res://tools/dev_tests/fixtures/mapa_baseplate.json")
+	modo.set("progresso_forcado", "user://hie_nova_teste.json")
 	root.get_node("GameFlow").start_story()
-	await quadros(150)
-	var cena := current_scene
-	var prog: ProgressaoDoPersonagem = cena.get("progressao")
-	p = get_first_node_in_group("player")
-	p.set_meta("damage_immune", true)
-	ok(prog.comer_fruta("hie_hie"), "come a Hie")
-	await quadros(30)
-	var raiz := cena.get_node("Mapa")
-	var marcadas := 0
-	for no in raiz.find_children("*", "VisualInstance3D", true, false):
-		if (no as VisualInstance3D).layers & MapaMontador.CAMADA_CENARIO:
-			marcadas += 1
-	ok(marcadas > 500, "o cenário do mapa está na camada do gelo (%d desenhos)" % marcadas)
-	var modelo_do_jogador := (p.find_children("*", "VisualInstance3D", true, false))
-	ok(not modelo_do_jogador.is_empty() and modelo_do_jogador.all(func(v): return not (v.layers & MapaMontador.CAMADA_CENARIO)),
-		"o jogador NÃO está na camada do gelo (%d desenhos)" % modelo_do_jogador.size())
+	await quadros(200)
+	jogador = get_first_node_in_group("player")
+	var avancos = McEntidade.de(jogador).conquistas_do_jogador()
+	for d in McConquistas.definicoes().values():
+		if d != null:
+			for criterio in d.criterios:
+				avancos.award(d, criterio)
+	var prog = current_scene.get("progressao")
+	prog.fruta = "hie_hie"
+	prog.fruta_ativa = true
+	prog.skills["fruta"] = maxi(1, int(prog.skills.get("fruta", 0)))
+	prog.item_ativo = prog.NENHUM_ITEM
+	modo.equipar_fruta(jogador, "hie_hie")
+	await quadros(15)
+	var c = jogador.get_node("FrutaMinePiece")
+	var h = c.hie
+	jogador.max_energy = 2000.0
+	jogador.energy = 2000.0
+	jogador.set_meta("damage_immune", true)
+	DanoDaHistoria.ligar_para(true)
+	HieGelo.limpar()
+	var frente: Vector3 = -jogador.global_basis.z
+	frente.y = 0.0
+	frente = frente.normalized()
 
-	# Boneco dentro (8 m) e fora (RAIO + 6 m) do gelo, parados.
-	var centro: Vector3 = p.global_position
-	var dentro := await _boneco(centro + Vector3(8, 0, 0))
-	var fora := await _boneco(centro + Vector3(-(EraDoGelo.RAIO + 6.0), 0, 0))
-	var cam := get_root().get_viewport().get_camera_3d()
-	p.set("_pitch", deg_to_rad(-28.0))
-	p.call("_update_pivot")
-	await quadros(30)
-	var antes := await _foto("antes")
-
-	print("\n-- V --")
-	await _apertar_v()
-	await quadros(int(EraDoGelo.NASCER * 60.0) + 6)
-	var era := cena.find_child("EraDoGelo", true, false) as EraDoGelo
-	ok(era != null, "o V criou a Era do Gelo (Modo História)")
-	if era == null:
-		return _fim()
-	var geada := era.get_node("Geada") as Decal
-	ok(is_equal_approx(geada.size.x, EraDoGelo.RAIO * 2.0), "em %.2f s o gelo já está no limite (%.1f m de lado)" % [EraDoGelo.NASCER, geada.size.x])
-	ok(geada.cull_mask == MapaMontador.CAMADA_CENARIO, "o decal só pinta o cenário")
-	await quadros(300)
-	ok(is_equal_approx(geada.size.x, EraDoGelo.RAIO * 2.0), "5 s depois: não cresceu (%.1f m)" % geada.size.x)
-	ok(bool(dentro.get_meta("is_frozen", false)) or bool(dentro.get_meta("ice_immune", false)) or dentro.health < dentro.max_health,
-		"boneco dentro do gelo foi pego (congelado/imune/ferido)")
-	ok(not bool(fora.get_meta("is_frozen", false)) and not bool(fora.get_meta("ice_immune", false)) and is_equal_approx(fora.health, fora.max_health),
-		"boneco fora do limite: intocado")
-	var depois := await _foto("depois")
-	if tela:
-		print("     cor média antes %s  ·  depois %s" % [str(antes), str(depois)])
-		ok(depois.get_luminance() > antes.get_luminance() + 0.03 and (depois.b - depois.r) > (antes.b - antes.r),
-			"a cena ficou mais clara e mais azul (luz %.3f → %.3f)" % [antes.get_luminance(), depois.get_luminance()])
-		var cima := Camera3D.new()
-		current_scene.add_child(cima)
-		cima.global_position = centro + Vector3(0, 38, 30)
-		cima.look_at(centro)
-		cima.make_current()
-		await _foto("de_cima")
-		cima.queue_free()
-		cam.make_current()
-
-	print("\n-- fim --")
-	Engine.time_scale = 8.0
-	await quadros(int((EraDoGelo.DURACAO - 5.0) * 60.0 / 8.0) + 60)
-	Engine.time_scale = 1.0
-	await quadros(30)
-	ok(not is_instance_valid(era), "acabou: a Era do Gelo some sozinha")
-
-	print("\n-- controle positivo: fora do Modo História (arena) --")
-	cena.remove_from_group("modo_historia")
-	await _apertar_v()
-	await quadros(30)
-	ok(cena.find_child("EraDoGelo", true, false) == null, "na arena o V é o antigo (sem Era do Gelo)")
-	cena.add_to_group("modo_historia")
-	p.call("clear_spawned_skills")
-	_fim()
-
-
-func _boneco(onde: Vector3) -> BonecoDeDuelo:
-	var b := BonecoDeDuelo.new()
-	var q := PhysicsRayQueryParameters3D.create(onde + Vector3.UP * 30.0, onde + Vector3.DOWN * 40.0, 1)
-	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
-	b.position = (hit["position"] if not hit.is_empty() else onde) + Vector3.UP * 1.0
-	current_scene.add_child(b)
-	await quadros(30)
-	return b
-
-
-func _apertar_v() -> void:
-	(p.get("_fruit_cooldowns") as Dictionary)["V"] = 0.0
-	p.energy = p.max_energy
-	await quadros(40)
-	p.begin_charge("V")
+	# ---- Z: tamanho ×1,5
+	ok(is_equal_approx(HieRegras.TRIDENTE_ESCALA, 1.5), "tridente ×1,5")
+	await limpar_alvos()
+	ok(tocar(h, "Z"), "Z dispara")
 	await quadros(2)
-	p.release_charge("V")
+	var tri = filhos_de("HieTridente")
+	ok(tri.size() == 5 and is_equal_approx(tri[0].RAIO, 0.45 * 1.5), "5 tridentes, raio de acerto ×1,5")
+	ok(is_equal_approx(tri[0].get_child(0).scale.x, 1.15 * 1.5), "modelo do tridente ×1,5")
+	await quadros(200)
 
+	# ---- X: minicubos saem do jogador na partida
+	var antes := filhos_de("HieFragmento").size()
+	jogador.energy = 2000.0
+	c.iniciar_recarga(HieRegras.NUMERO["X"], 0.0)
+	ok(tocar(h, "X"), "X dispara")
+	await quadros(1)
+	ok(filhos_de("HieFragmento").size() - antes >= HieRegras.AGUIA_CUBOS_NA_PARTIDA, "a águia parte com minicubos do jogador")
+	await quadros(200)
 
-## Foto (com tela) e a cor média da metade de baixo (onde está o chão).
-func _foto(nome: String) -> Color:
-	if not tela:
-		return Color.BLACK
-	for i in 4:
-		await process_frame
-	await RenderingServer.frame_post_draw
-	var img := root.get_texture().get_image()
-	img.save_png(ProjectSettings.globalize_path(PASTA.path_join(nome + ".png")))
-	print("     foto: ", PASTA.path_join(nome + ".png"))
-	var soma := Color(0, 0, 0, 0)
-	var n := 0
-	for y in range(img.get_height() / 2, img.get_height(), 8):
-		for x in range(0, img.get_width(), 8):
-			soma += img.get_pixel(x, y)
-			n += 1
-	return Color(soma.r / n, soma.g / n, soma.b / n)
+	# ---- C: minicubos enquanto segura a bola
+	jogador.energy = 2000.0
+	c.iniciar_recarga(HieRegras.NUMERO["C"], 0.0)
+	var f0 := filhos_de("HieFragmento").size()
+	ok(h.iniciar("C"), "C: começa a segurar")
+	await quadros(40)
+	ok(filhos_de("HieFragmento").size() - f0 >= 3, "a bola solta minicubos ao redor enquanto é segurada (%d)" % (filhos_de("HieFragmento").size() - f0))
+	h.cancelar()
+	await quadros(100)
 
+	# ---- V: dano, água andável, estalactites
+	var mar := Mar.new()
+	mar.nivel = jogador.global_position.y - 1.0
+	current_scene.add_child(mar)
+	AguaDoMundo.registrar({"pecas": []}, mar)
+	HieGelo.limpar()
+	await limpar_alvos()
+	jogador.energy = 2000.0
+	c.iniciar_recarga(HieRegras.NUMERO["V"], 0.0)
+	var vitima := alvo_em(jogador.global_position + frente * 5.0 + Vector3.UP * 0.9)
+	await quadros(2)
+	ok(tocar(h, "V"), "V dispara")
+	ok(h.paralisa() and jogador.get_meta("custom_pose", "") == "hie_soco", "V: pose de soco no chão e corpo PARADO enquanto cresce")
+	await quadros(10)
+	ok(h.paralisa() and jogador.velocity.length() < 0.01, "ainda crescendo: o jogador não se move")
+	await quadros(60)
+	ok(not h.paralisa() and jogador.get_meta("custom_pose", "") != "hie_soco", "a onda terminou de crescer: solta o jogador e a pose")
+	var era = filhos_de("HieEra")[0]
+	ok(vitima.health < 1000.0, "a Ice Age FERE (vida %.0f)" % vitima.health)
+	ok(era.placas.size() > 20, "a água virou placas de gelo (%d)" % era.placas.size())
+	var topo: float = era.placas[0].global_position.y + HieRegras.AGUA_ESPESSURA * 0.5
+	ok(is_equal_approx(topo, mar.nivel + HieRegras.AGUA_TOPO_ACIMA), "o topo da placa fica logo acima da água")
+	ok(era.placas[0].collision_layer == 1, "a placa é sólida (andar em cima)")
+	ok(era.espetos.size() >= 5, "estalactites no chão congelado (%d)" % era.espetos.size())
+	ok(HieAguaGelo.quantas() == era.placas.size(), "placas registradas")
 
-func _fim() -> void:
-	Engine.time_scale = 1.0
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
-	var modo = load("res://src/historia/ModoHistoria.gd")
-	modo.set("mapa_forcado", "")
-	modo.set("progresso_forcado", "")
-	print("\nHIE_V_GELO %d/%d" % [total - falhas, total])
-	quit(1 if falhas else 0)
+	# ---- restrição 1: ataque quebra o gelo que prende
+	await quadros(30)
+	ok(preso(vitima), "o inimigo no chão congelado está preso")
+	CombatResolver.aplicar(vitima, 10.0, 0, 0.0, jogador.global_position, Vector3.ZERO, 0.0, 0.0, false, null, jogador)
+	ok(not preso(vitima), "um ataque QUEBRA o gelo que prende o inimigo")
+	await quadros(30)
+	ok(not preso(vitima), "e a zona não o prende de novo na hora (imunidade)")
+	# ataque também quebra a placa de gelo da água perto do golpe
+	var n0 := HieAguaGelo.quantas()
+	var p0: Vector3 = era.placas[0].global_position
+	HieAguaGelo.golpe_perto(p0)
+	await quadros(2)
+	ok(HieAguaGelo.quantas() < n0, "golpe perto quebra a placa de gelo da água")
+
+	# ---- restrição 2: outra skill solta o gelo e acaba a Ice Age
+	await quadros(300)
+	var presa := alvo_em(jogador.global_position + frente * 6.0 + Vector3.UP * 0.9)
+	await quadros(40)
+	ok(preso(presa) and not era.cancelada, "outro alvo preso, Ice Age ativa")
+	load("res://src/combat/poder/poder_da_fruta.gd").ativacao(jogador, "kira_kira", 100.0)
+	ok(era.cancelada and not preso(presa), "usar OUTRA fruta cancela a Ice Age e solta o preso")
+	jogador.energy = 2000.0
+	await quadros(250)
+	ok(HieAguaGelo.quantas() == 0, "as placas derretem depois do cancelamento")
+	# Z da própria Hie também cancela
+	c.iniciar_recarga(HieRegras.NUMERO["V"], 0.0)
+	c.iniciar_recarga(HieRegras.NUMERO["Z"], 0.0)
+	ok(tocar(h, "V"), "V de novo")
+	await quadros(20)
+	var era3 = filhos_de("HieEra").back()
+	ok(not era3.cancelada, "nova Ice Age ativa")
+	ok(tocar(h, "Z"), "Z dispara")
+	ok(era3.cancelada, "usar o Z da própria Hie cancela a Ice Age")
+	await quadros(250)
+	print("test_hie_v_gelo: %d verificações, %d falhas" % [total, falhas])
+	quit(1 if falhas > 0 else 0)

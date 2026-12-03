@@ -9,7 +9,7 @@ extends SceneTree
 #  • na arena de verdade, encostar na fruta equipa a fruta Mine Piece.
 # ============================================================================
 
-const IDS := ["pika_pika_no_mi_mine_piece", "hie_hie_no_mi_mine_piece", "moku_moku_no_mi_mine_piece",
+const IDS := ["pika_pika_no_mi_mine_piece", "moku_moku_no_mi_mine_piece",
 	"nikyu_nikyu_no_mi_mine_piece"]
 
 var total := 0
@@ -51,7 +51,7 @@ func _rodar() -> void:
 	root.add_child(raiz)
 	TreeScatter.scatter(raiz, blocos, 11, 771026)
 	var arvores := raiz.get_children()
-	ok(arvores.size() == 15, "11 de sempre + 4 Mine Piece (%d)" % arvores.size())
+	ok(arvores.size() == 14, "11 de sempre + 3 Mine Piece (%d)" % arvores.size())   # a Hie saiu (27/11/2026): uma árvore Mine Piece a menos
 	var iguais := true
 	for k in 11:
 		var a: Node3D = arvores[k]

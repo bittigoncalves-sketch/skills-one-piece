@@ -38,6 +38,11 @@ func _init() -> void:
 
 
 func _executar() -> void:
+	# O domador (loja de pets) saiu do mapa e pets/roleta foram desligados em 26/11/2026 (`regras_de_aliados.gd`); a loja e a mecânica antigas continuam no código: este teste as mede ligadas.
+	var Regras := load("res://src/historia/tripulantes/regras_de_aliados.gd")
+	Regras.RESTRINGIR = false
+	Regras.PETS_ANTIGOS_ATIVOS = true
+	Regras.ROLETA_ATIVA = true
 	await process_frame
 	print("\n===== loja do editor =====")
 	_loja_do_editor()

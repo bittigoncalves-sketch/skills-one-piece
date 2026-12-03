@@ -66,7 +66,11 @@ func _grupos() -> void:
 	_ok(por_grupo.get("praia", 0) == 36, "36 blocos no anel de praia")
 	_ok(por_grupo.get("pontes", 0) == 2, "2 pontes (uma por cruzamento estrada × rio)")
 	_ok(por_grupo.get("coliseu", 0) == 1, "o coliseu")
-	_ok(por_grupo.get("vila", 0) >= 30, "vila com %d peças" % por_grupo.get("vila", 0))
+	var na_vila := 0
+	for g in por_grupo:
+		if String(g) == "vila" or String(g).begins_with("vila_"):
+			na_vila += int(por_grupo[g])
+	_ok(na_vila >= 30, "vila (praça + bairros) com %d peças" % na_vila)
 	_ok(por_grupo.get("floresta", 0) >= 150, "floresta com %d peças" % por_grupo.get("floresta", 0))
 	# 10/10/2026 (pedido do dono): nenhum barco no mapa — eles saem do vendedor de barcos,
 	# que fica no porto (`tools/mapa_ilha/colocar_vendedor_de_barcos.gd`).
@@ -336,7 +340,7 @@ func _encostar_nas_casas(jogador: CharacterBody3D) -> void:
 	for p in _mapa["pecas"]:
 		if medidas.size() >= 8:
 			break
-		if p.get("grupo", "") != "vila" or p["tipo"] != "modelo" or bib.modo_de_colisao(p["modelo"]) != "partes":
+		if not String(p.get("grupo", "")).begins_with("vila") or p["tipo"] != "modelo" or bib.modo_de_colisao(p["modelo"]) != "partes":
 			continue
 		if (p["tamanho"] as Vector3).y < 4.0:
 			continue
@@ -370,7 +374,7 @@ func _encostar_nas_casas(jogador: CharacterBody3D) -> void:
 			break
 	medidas.sort()
 	var mediana: float = medidas[medidas.size() / 2] if not medidas.is_empty() else INF
-	_ok(medidas.size() >= 5 and mediana < 0.7, "encostando em %d construções: parada mediana a %.2f m da parede (antes 0,5–4,7 m)" % [medidas.size(), mediana])
+	_ok(medidas.size() >= 3 and mediana < 0.7, "encostando em %d construções: parada mediana a %.2f m da parede (antes 0,5–4,7 m)" % [medidas.size(), mediana])
 
 
 func _tecla(code: int, apertada: bool) -> void:

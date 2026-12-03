@@ -6660,3 +6660,12 @@ alvida 32 → 25,8; arlong → 12,8; marinha → 20,1. Teste: `tools/dev_tests/t
 **Causa raiz.** `TecnicasHud.atualizar_mine_piece` indexava as linhas pelo NOME da técnica; a Pika tem duas com o mesmo nome (24 e 29, custos 200 e 400), então a segunda sobrescrevia a primeira.
 **Correção.** A chave da linha leva a tecla quando o nome se repete ("Yasakani Sacred Jewel (C)"). Conferido por captura (Weston isolado): as 6 linhas aparecem, cada uma com a própria recarga.
 **Armadilha.** Chave de UI por nome de técnica só serve se o nome for único; qualquer fruta nova com golpes homônimos cairia no mesmo erro.
+
+## 2026-12-02 — co-op: fruta trocada no meio da sessão não chegava aos convidados
+- **Sintoma:** com o convidado já na sessão, o host equipava a Moku; no convidado, os eventos da fruta do host davam
+  `Node not found: ModoHistoria/Players/1/FrutaMinePiece` e nenhum efeito dele aparecia.
+- **Causa:** a fruta dos outros jogadores só era aplicada no nascimento (`spawn_civil_data` → `equipar_fruta`). Depois disso,
+  `current_fruit_id` era replicado, mas ninguém criava o controlador da fruta nova no convidado.
+- **Correção:** `ModoHistoriaConvidado._physics_process` confere a cada 0,25 s (`precisa_reequipar`) e reequipa os jogadores
+  remotos pelo mesmo caminho. Achado pela sonda `net_historia_moku_*_probe` (`SOP_TECLA=CEGO`).
+- **Pendente:** o lado do SERVIDOR quando um CONVIDADO troca de fruta no meio da sessão (o servidor teria de validar a troca).

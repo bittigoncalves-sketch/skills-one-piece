@@ -19,6 +19,11 @@ func _quadros(n: int) -> void:
 		await physics_frame
 
 func _executar() -> void:
+	# Aliados só pirata/marinheiro básicos desde 26/11/2026 (`regras_de_aliados.gd`): este teste mede a mecânica ANTIGA (captura de qualquer ficha, pets, roleta): liga o modo legado.
+	var Regras := load("res://src/historia/tripulantes/regras_de_aliados.gd")
+	Regras.RESTRINGIR = false
+	Regras.PETS_ANTIGOS_ATIVOS = true
+	Regras.ROLETA_ATIVA = true
 	_capturar = "--capturar" in OS.get_cmdline_user_args()
 	_modo = load("res://src/historia/ModoHistoria.gd")
 	_modo.mapa_forcado = "res://tools/dev_tests/fixtures/mapa_baseplate.json"

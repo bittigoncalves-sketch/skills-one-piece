@@ -548,7 +548,8 @@ func _editor_de_verdade() -> void:
 	ed.selecao.limpar()
 	await _clicar(tela)
 	_ok(ed.selecao.ids() == [id], "clique na caixa seleciona a caixa (%s)" % str(ed.selecao.ids()))
-	await _clicar(Vector2(tela.x, 20))
+	# y = 9: faixa de margem do topo da barra (a barra começa em y = 8); em y = 20 já cai num botão (a barra ganhou botões de inserir formas).
+	await _clicar(Vector2(tela.x, 9))
 	_ok(ed.selecao.ids() == [id], "clique em cima da BARRA não mexe na seleção")
 	await _clicar(Vector2(40, 60) if cam.unproject_position(Vector3(0, -1, 0)).distance_to(Vector2(40, 60)) > 1 else Vector2(60, 80))
 	await _clicar(tela)

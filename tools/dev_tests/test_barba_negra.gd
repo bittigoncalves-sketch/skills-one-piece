@@ -63,8 +63,8 @@ func _loja() -> void:
 	var loja := load("res://src/historia/npcs/loja_do_barba_negra.gd").new() as LojaDeNpc
 	var p := ProgressaoDoPersonagem.new()
 	var l := loja.linhas(p, null)
-	# Por preço: retirar (0), pulo e dash (10, empate pela ordem da lista), roleta (100).
-	_ok("4 linhas por preço: retirar fruta (0), pulo no ar (10), dash no ar (10), roleta (100)", l.size() == 4 and l[0]["id"] == "retirar_fruta" and l[1]["id"] == "pulo_duplo" and l[2]["id"] == "dash" and l[3]["id"] == "roleta")
+	# Por preço: retirar (0), pulo e dash (10, empate pela ordem da lista). A roleta de tripulantes saiu em 26/11/2026 (aliados são só pirata e marinheiro básicos).
+	_ok("3 linhas por preço: retirar fruta (0), pulo no ar (10), dash no ar (10), sem roleta", l.size() == 3 and l[0]["id"] == "retirar_fruta" and l[1]["id"] == "pulo_duplo" and l[2]["id"] == "dash")
 	_ok("sem fruta: Retirar desativado", not bool(l[0]["botoes"][0]["ativo"]))
 	_ok("sem ouro: comprar desativado", not bool(l[1]["botoes"][0]["ativo"]) and not bool(l[2]["botoes"][0]["ativo"]))
 	p.comer_fruta("rocket")

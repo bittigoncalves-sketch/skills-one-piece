@@ -129,7 +129,7 @@ func rodar() -> void:
 	print("\n-- lojas: E abre o vendedor --")
 	var npcs: NpcsDaIlha = cena.get("_npcs")
 	var vendedores := npcs.npcs.filter(func(v: NpcDaIlha): return String(v.name).begins_with("Npc_" + Gerador.PREFIXO))
-	ok(vendedores.size() == 33, "33 vendedores nas 11 ilhas (%d)" % vendedores.size())
+	ok(vendedores.size() == 30, "30 vendedores (3 por loja nas 10 ilhas com lojas; a Ilha dos Macacos não tem lojas desde 22/11/2026) (%d)" % vendedores.size())
 	var abriram := 0
 	for v: NpcDaIlha in vendedores:
 		jogador.global_position = v.global_position + Vector3(0.0, 0.3, 0.0) + v.global_transform.basis.z * 1.2
