@@ -3434,6 +3434,7 @@ func die_and_respawn() -> void:
 		net_force_respawn()
 
 ## Topo da cabeça em coordenada de mundo. Sai do COLISOR, não do modelo: é o
+	set_meta("morreu_em", Time.get_ticks_msec())     # AvisosDeTecnica: aviso/dano retido de ANTES desta morte não vale para a vida nova
 ## colisor que a raça escala (`forma.size = COLISOR_BASE * e`), então um gigante
 ## precisa de mais água para ficar coberto do que um humano — que é o que a
 ## palavra "completamente coberto" quer dizer.
@@ -3567,6 +3568,7 @@ func net_force_respawn() -> void:
 	if is_instance_valid(navegacao):
 		navegacao.sair(true)
 	if is_instance_valid(montaria):
+	set_meta("morreu_em", Time.get_ticks_msec())     # idem: a reanimação também começa uma vida nova (ver die_and_respawn)
 		montaria.desmontar(true)
 	if is_instance_valid(assento):
 		assento.levantar(true)

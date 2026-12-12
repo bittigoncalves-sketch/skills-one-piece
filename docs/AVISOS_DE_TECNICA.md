@@ -104,3 +104,10 @@ Casos dirigidos, sem afirmar cobertura global: (1) esquivar saindo do disco dura
 
 **Voo medido (12/12/2026):** 90 técnicas com `voo` (71 com largura ≤ 6 m viram faixa em jogo; as maiores, como o soco de gigante, ficam no disco medido). O voo da Fresh Fire do Cabaji (1357) só aparece quando o robô de medição
 fica a distância de lançamento (uma rodada teve 52 cubos distantes, três tiveram 7): o `voo` dela foi gravado a partir da rodada boa (largura 2,58 m, 53 cubos) e a ferramenta pode regravá-lo vazio — conferir após remedir.
+
+
+### Respawn e efeito contínuo (12/12/2026, decisões do dono)
+- **Respawn:** `Player.die_and_respawn` e `reviver_do_coracao` gravam o meta `morreu_em` (ms). Aviso/dano retido de antes dessa marca não vale para a vida nova (descritor `nasc` e a soltura do dano direto conferem). Teste: aviso → morte → renascimento antes da soltura (sem dano).
+- **Dano contínuo/status:** `McEntidade.setSecondsOnFire` e `addEffect` consultam `AvisosDeTecnica.nega_efeito`: dentro de um `RangeAttack` de inimigo o jogador só é incendiado/afetado se está no vermelho DESTE golpe;
+  o efeito contínuo (fogo, veneno...) nasce de uma área mostrada e dura o que o mod manda. Fora de golpe de inimigo (ambiente, poção) nada muda. Limite: o tique do efeito depois de aplicado não é revalidado, e dano sem autor fora de golpe segue livre.
+- A ferramenta de medição não apaga mais um `voo` já medido quando uma rodada sai sem ele.

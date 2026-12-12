@@ -252,7 +252,7 @@ static func _descritor(r: Dictionary, disco_centro: Variant = null, disco_raio: 
 	var carga_ms := int(float(r.get("dados", tabela().get(r.get("chave", ""), {})).get("primeiro", 0.0)) * 1000.0)
 	var area_pronto := int(r.get("t0", agora)) + carga_ms                      # a área da técnica só autoriza dano depois de completa...
 	return {"area": (a as Dictionary).duplicate() if a is Dictionary else null, "chave": r.get("chave", ""),
-		"area_pronto": area_pronto, "area_ate": int(r.get("area_ate", area_pronto + AREA_VISIVEL_MS)),   # ...e só enquanto o vermelho está na tela (copiado, nunca renovado)
+		"nasc": agora, "area_pronto": area_pronto, "area_ate": int(r.get("area_ate", area_pronto + AREA_VISIVEL_MS)),   # ...e só enquanto o vermelho está na tela (copiado, nunca renovado)
 		"disco": {"centro": disco_centro, "raio": disco_raio, "pronto_em": pronto_em, "ativo_ate": pronto_em + JANELA_DO_DISCO_MS} if disco_centro != null else null}
 
 
@@ -329,6 +329,12 @@ static func _contexto_do_cubo(golpe: Variant, x: float, y: float, z: float) -> V
 	return _descritor(r)
 
 
+## DANO CONTÍNUO / STATUS (12/12/2026, decisão do dono: "campo vermelho visível"): fogo e efeitos que um golpe de inimigo aplica ao jogador DENTRO de um `RangeAttack` só pegam se ele está no vermelho
+## deste golpe; assim o efeito contínuo nasce sempre de uma área mostrada e dura o que o mod manda. Fora de um golpe de inimigo (poção, ambiente) não interfere.
+static func nega_efeito(alvo: McEntidade) -> bool:
+	return _em_range > 0 and _ctx_cubo is Dictionary and alvo != null and alvo.valida() and alvo.no.is_in_group("player") and not vitima_no_vermelho(alvo)
+
+
 ## true = a vítima está dentro do vermelho REAL desta aplicação (área anunciada ou o disco que ela de fato mostrou). Sem descritor (golpe sem aviso/área): não julga.
 static func vitima_no_vermelho(alvo: McEntidade) -> bool:
 	if _ctx_cubo == null or not (_ctx_cubo is Dictionary) or alvo == null or not alvo.valida() or not alvo.no.is_in_group("player"):
@@ -336,6 +342,8 @@ static func vitima_no_vermelho(alvo: McEntidade) -> bool:
 	var d: Dictionary = _ctx_cubo
 	var pos := alvo.no.global_position
 	var agora := Time.get_ticks_msec()
+	if int(alvo.no.get_meta("morreu_em", 0)) > int(d.get("nasc", 0)):
+		return false                                      # o jogador morreu/renasceu depois deste aviso: vida nova, aviso velho
 	if d.get("area") is Dictionary and agora >= int(d["area_pronto"]) - TOLERANCIA_DE_RELOGIO_MS and agora <= int(d["area_ate"]) and _na_forma(d["area"], pos):
 		return true
 	var dk: Variant = d.get("disco")
@@ -395,6 +403,8 @@ static func retem_dano(alvo: McEntidade, fonte: Variant, dano: float) -> bool:
 			return                                         # despawn / troca de cena durante a espera
 		if autor.no is PersonagemMinePiece and not (autor.no as PersonagemMinePiece).vivo():
 			return                                         # o atacante morreu durante o aviso: o golpe não sai
+		if int(alvo.no.get_meta("morreu_em", 0)) > agora:
+			return                                         # morreu e renasceu durante a espera: o dano era da vida anterior
 		if alvo.no.get("health") != null and float(alvo.no.get("health")) <= 0.0:
 			return                                         # o jogador já morreu (respawn): nada a ferir
 		# REVALIDA no impacto: quem saiu do disco durante o aviso NÃO leva o dano (a esquiva vale).

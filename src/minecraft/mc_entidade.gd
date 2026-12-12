@@ -162,7 +162,10 @@ func swing(_mao: Variant = null, _todos := false) -> void: pass      # o golpe v
 ## Fogo do Minecraft: 1 de dano por segundo enquanto queima (`tick_efeitos` conta).
 var _fogo := 0
 func isOnFire() -> bool: return _fogo > 0
-func setSecondsOnFire(s: int) -> void: _fogo = maxi(_fogo, s * 20)
+func setSecondsOnFire(s: int) -> void:
+	if AvisosDeTecnica.nega_efeito(self):
+		return                                      # incendiar o jogador fora do vermelho do golpe (modo chefe): o efeito contínuo nasce só de uma área mostrada
+	_fogo = maxi(_fogo, s * 20)
 func getRemainingFireTicks() -> int: return _fogo
 func setRemainingFireTicks(n: int) -> void: _fogo = n
 func clearFire() -> void: _fogo = 0
@@ -355,6 +358,8 @@ func getLastHurtByMob() -> McEntidade:
 
 # ------------------------------------------------------------ efeitos
 func addEffect(inst: McEfeito.Instancia, _fonte: Variant = null) -> bool:
+	if AvisosDeTecnica.nega_efeito(self):
+		return false                                # idem: efeito (veneno, lentidão...) dentro de um golpe de inimigo só vale sobre o vermelho
 	if inst == null or inst.efeito == null:
 		return false
 	var atual: McEfeito.Instancia = _efeitos.get(inst.efeito)

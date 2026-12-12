@@ -131,7 +131,10 @@ func _gravar(novos: Array) -> void:
 		var a: Dictionary = AvisosDeTecnica.amostras[k]
 		var danos: Array = AvisosDeTecnica.amostras_dano.filter(func(x: Array) -> bool: return x[0] == k).map(func(x: Array) -> float: return x[1])
 		var voos: Array = AvisosDeTecnica.amostras_voo.filter(func(x: Array) -> bool: return x[0] == k).map(func(x: Array) -> float: return x[1])
+		var velho: Dictionary = tecnicas.get(k, {}) if tecnicas.get(k) is Dictionary else {}
 		tecnicas[k] = AvisosDeTecnica.resumir(a["cubos"], a["primeiro"], danos, voos)
+		if (tecnicas[k] as Dictionary).get("voo", {}).is_empty() and not (velho.get("voo", {}) as Dictionary).is_empty():
+			tecnicas[k]["voo"] = velho["voo"]          # o voo é raro e depende da distância do robô: uma rodada sem ele NÃO apaga o já medido
 		if OS.get_environment("AVISOS_CUBOS") != "":
 			print("CUBOS %s %s" % [k, JSON.stringify((a["cubos"] as Array).map(func(c: Array) -> Array: return [snappedf(c[0], 0.1), snappedf(c[1], 0.1), snappedf(c[2], 0.1)]))])
 	for id in novos:

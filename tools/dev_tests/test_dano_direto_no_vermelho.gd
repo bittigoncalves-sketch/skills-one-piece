@@ -110,6 +110,32 @@ func _rodar() -> void:
 	await q(120)
 	ok("quem saiu do disco não levou NENHUM dos dois danos", j.health >= j.max_health)
 	j.global_position = onde
+	print("-- aviso -> morte -> renascimento antes da soltura: o dano da vida anterior NÃO sai --")
+	await q(90)
+	pers.set_meta(AvisosDeTecnica.META, _registro(j.global_position + Vector3(40, 0, 0), 3.0))
+	j.health = j.max_health
+	alvo.hurt(fonte, 7.0)
+	await q(3)
+	j.set_meta("morreu_em", Time.get_ticks_msec())          # o que Player.die_and_respawn grava; o corpo é reutilizado e a vida volta cheia
+	await q(120)
+	ok("renasceu antes da soltura: sem dano", j.health >= j.max_health)
+	j.remove_meta("morreu_em")
+	print("-- fogo/efeito contínuo dentro de um golpe só pega sobre o vermelho --")
+	var ag2 := Time.get_ticks_msec() - 1000
+	AvisosDeTecnica._em_range = 1
+	AvisosDeTecnica._ctx_cubo = {"area": {"forma": 0, "a": j.global_position + Vector3(40, 0, 0), "b": j.global_position, "m": 3.0}, "chave": "pirate:100", "nasc": ag2, "area_pronto": ag2, "area_ate": ag2 + 5000, "disco": null}
+	alvo.clearFire()
+	alvo.setSecondsOnFire(2)
+	ok("fora do vermelho: não incendeia", not alvo.isOnFire())
+	AvisosDeTecnica._ctx_cubo = {"area": {"forma": 0, "a": j.global_position, "b": j.global_position, "m": 3.0}, "chave": "pirate:100", "nasc": ag2, "area_pronto": ag2, "area_ate": ag2 + 5000, "disco": null}
+	alvo.setSecondsOnFire(2)
+	ok("dentro do vermelho: incendeia", alvo.isOnFire())
+	alvo.clearFire()
+	AvisosDeTecnica._em_range = 0
+	AvisosDeTecnica._ctx_cubo = null
+	alvo.setSecondsOnFire(2)
+	ok("fora de golpe de inimigo (ambiente): incendeia normal", alvo.isOnFire())
+	alvo.clearFire()
 	print("-- o atacante some/morre durante a espera: o dano NÃO sai --")
 	await q(90)
 	var pers2 := PersonagemMinePiece.new()
