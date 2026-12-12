@@ -110,119 +110,146 @@
 			"raio": 2.91
 		},
 		"alvida_2:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 473.0,
-			"usos": 129.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "faixa",
-			"lado": 0.03,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 5.43
-		},
-		"alvida_2:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 95.0,
-			"usos": 95.0,
+			"amostras": 433.0,
+			"usos": 124.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.13,
-			"frente": 1.73,
-			"raio": 3.14
+			"lado": 0.25,
+			"frente": 0.6,
+			"raio": 4.26
+		},
+		"alvida_2:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 87.0,
+			"usos": 87.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": -0.06,
+			"frente": 1.83,
+			"raio": 3.51
 		},
 		"alvida_2:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 43.0,
-			"usos": 43.0,
+			"amostras": 46.0,
+			"usos": 46.0,
 			"cargas": [
-				0.4,
+				1.6,
 				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.22,
-			"frente": 1.91,
-			"raio": 2.95
+			"lado": 0.01,
+			"frente": 2.04,
+			"raio": 2.83
 		},
 		"aokiji:100": {
+			"voo": {
+				"largura": 2.05,
+				"n": 1122.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 7.0,
-			"usos": 2.0,
+			"amostras": 279.0,
+			"usos": 93.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.29,
-			"raio": 2.74
+			"lado": -0.06,
+			"frente": 1.14,
+			"raio": 3.5
 		},
 		"aokiji:101": {
+			"voo": {
+				"largura": 2.05,
+				"n": 1209.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 20.0,
-			"usos": 20.0,
+			"amostras": 50.0,
+			"usos": 50.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.61,
-			"frente": 2.02,
-			"raio": 4.59
+			"lado": -0.05,
+			"frente": 1.14,
+			"raio": 4.83
 		},
 		"aokiji:21": {
-			"primeiro": 0.5,
+			"voo": {
+				"largura": 2.05,
+				"n": 812.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.45,
 			"dano": 0.0,
-			"amostras": 531.0,
-			"usos": 5.0,
+			"amostras": 349.0,
+			"usos": 7.0,
 			"cargas": [
 				0.4,
-				0.5,
-				0.75
-			],
-			"forma": "faixa",
-			"lado": 5.16,
-			"de": -1.0,
-			"ate": 23.97,
-			"largura": 18.5,
-			"projetil": true
-		},
-		"aokiji:22": {
-			"primeiro": 0.5,
-			"dano": 0.0,
-			"amostras": 3.0,
-			"usos": 2.0,
-			"cargas": [
-				0.4,
-				0.5,
+				0.45,
 				0.5
 			],
 			"forma": "faixa",
-			"lado": 0.4,
-			"de": -0.33,
-			"ate": 5.26,
-			"largura": 2.16
+			"lado": 0.88,
+			"de": -1.0,
+			"ate": 20.54,
+			"largura": 8.09,
+			"projetil": true
+		},
+		"aokiji:22": {
+			"voo": {
+				"largura": 2.05,
+				"n": 51.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.45,
+			"dano": 0.0,
+			"amostras": 12.0,
+			"usos": 4.0,
+			"cargas": [
+				0.4,
+				0.45,
+				0.5
+			],
+			"forma": "faixa",
+			"lado": 0.0,
+			"de": -0.9,
+			"ate": 3.69,
+			"largura": 2.05
 		},
 		"aokiji:24": {
+			"voo": {
+				"largura": 2.05,
+				"n": 105.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.25,
 			"dano": 15.3,
-			"amostras": 44.0,
-			"usos": 1.0,
+			"amostras": 616.0,
+			"usos": 14.0,
 			"cargas": [
 				0.25,
 				0.25,
@@ -230,12 +257,13 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": 4.48,
-			"ate": 40.0,
+			"de": 0.39,
+			"ate": 26.56,
 			"largura": 7.74,
 			"projetil": true
 		},
 		"aokiji:25": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 19.4,
 			"amostras": 18.0,
@@ -246,25 +274,29 @@
 				0.55
 			],
 			"forma": "disco",
-			"lado": 0.05,
-			"frente": 0.7,
+			"lado": 0.0,
+			"frente": 0.12,
 			"raio": 23.6
 		},
 		"aokiji:651": {
-			"primeiro": 5.15,
+			"voo": {
+				"largura": 2.05,
+				"n": 2045.0,
+				"por": "projetil"
+			},
+			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 2.0,
-			"usos": 2.0,
+			"amostras": 31.0,
+			"usos": 31.0,
 			"cargas": [
 				1.6,
-				5.15,
-				5.15
+				1.6,
+				2.75
 			],
-			"forma": "faixa",
+			"forma": "disco",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 6.45,
-			"largura": 7.96
+			"frente": 0.98,
+			"raio": 4.99
 		},
 		"arlong:100": {
 			"primeiro": 0.05,
@@ -312,25 +344,27 @@
 			"raio": 4.81
 		},
 		"bellamy_grand_line:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 180.0,
-			"usos": 52.0,
+			"amostras": 312.0,
+			"usos": 95.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.21,
-			"raio": 2.65
+			"lado": 0.13,
+			"frente": 0.69,
+			"raio": 4.17
 		},
 		"bellamy_grand_line:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 37.0,
-			"usos": 37.0,
+			"amostras": 61.0,
+			"usos": 61.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -338,25 +372,27 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.21,
-			"raio": 2.65
+			"frente": 1.87,
+			"raio": 3.15
 		},
 		"bellamy_grand_line:651": {
-			"primeiro": 1.6,
-			"dano": 16.5,
-			"amostras": 16.0,
-			"usos": 16.0,
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 42.0,
+			"usos": 42.0,
 			"cargas": [
 				0.4,
-				1.6,
+				0.4,
 				1.6
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.21,
-			"raio": 2.65
+			"frente": 1.83,
+			"raio": 3.04
 		},
 		"bellamy_grand_line:655": {
+			"voo": {},
 			"primeiro": 0.95,
 			"dano": 15.0,
 			"amostras": 5.0,
@@ -368,8 +404,24 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 8.53,
+			"frente": 8.38,
 			"raio": 5.29
+		},
+		"bellamy_grand_line:656": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 8.0,
+			"amostras": 273.0,
+			"usos": 13.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": -2.27,
+			"frente": -18.86,
+			"raio": 18.93
 		},
 		"bellamy_grand_line:658": {
 			"primeiro": 0.8,
@@ -388,25 +440,11 @@
 			"largura": 5.31
 		},
 		"bellamy_new_world:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 323.0,
-			"usos": 91.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.16,
-			"frente": 0.62,
-			"raio": 4.24
-		},
-		"bellamy_new_world:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 61.0,
-			"usos": 61.0,
+			"amostras": 396.0,
+			"usos": 115.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -414,23 +452,40 @@
 			],
 			"forma": "disco",
 			"lado": -0.04,
-			"frente": 2.17,
-			"raio": 3.21
+			"frente": 1.07,
+			"raio": 3.8
+		},
+		"bellamy_new_world:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 70.0,
+			"usos": 70.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": -0.07,
+			"frente": 2.08,
+			"raio": 2.79
 		},
 		"bellamy_new_world:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 39.0,
-			"usos": 39.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 62.0,
+			"usos": 62.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.01,
-			"frente": 2.09,
-			"raio": 3.05
+			"lado": 0.1,
+			"frente": 1.34,
+			"raio": 3.53
 		},
 		"bellamy_new_world:655": {
 			"primeiro": 0.95,
@@ -463,24 +518,27 @@
 			"raio": 16.68
 		},
 		"bellamy_new_world:658": {
-			"primeiro": 0.8,
-			"amostras": 1.0,
-			"usos": 1.0,
+			"voo": {},
+			"primeiro": 0.9,
+			"dano": 12.4,
+			"amostras": 2.0,
+			"usos": 2.0,
 			"cargas": [
-				0.8,
-				0.8,
-				0.8
+				0.9,
+				0.9,
+				0.9
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 16.62,
-			"raio": 2.65
+			"frente": 18.55,
+			"raio": 2.83
 		},
 		"boa_hancock:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 101.0,
-			"usos": 86.0,
+			"amostras": 98.0,
+			"usos": 83.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -488,8 +546,8 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 0.51,
-			"raio": 3.12
+			"frente": 0.39,
+			"raio": 3.05
 		},
 		"boa_hancock:101": {
 			"primeiro": 0.05,
@@ -506,25 +564,27 @@
 			"raio": 2.65
 		},
 		"boa_hancock:23": {
-			"primeiro": 0.5,
-			"dano": 16.1,
-			"amostras": 68.0,
-			"usos": 68.0,
+			"voo": {},
+			"primeiro": 1.7,
+			"dano": 20.9,
+			"amostras": 62.0,
+			"usos": 62.0,
 			"cargas": [
 				0.5,
-				0.5,
-				2.95
+				1.7,
+				1.7
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 0.49,
-			"raio": 3.13
+			"frente": 0.39,
+			"raio": 3.05
 		},
 		"boa_hancock:24": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 12.1,
-			"amostras": 150.0,
-			"usos": 30.0,
+			"amostras": 159.0,
+			"usos": 32.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -532,8 +592,8 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 0.07,
-			"raio": 5.37
+			"frente": 0.0,
+			"raio": 5.29
 		},
 		"boa_hancock:25": {
 			"primeiro": 0.65,
@@ -551,70 +611,81 @@
 			"raio": 2.65
 		},
 		"boa_hancock:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 14.0,
-			"usos": 14.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 11.0,
+			"usos": 11.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.01,
-			"frente": 1.04,
-			"raio": 3.64
+			"lado": -0.22,
+			"frente": 1.02,
+			"raio": 3.56
 		},
 		"boa_hancock:655": {
-			"primeiro": 1.0,
+			"voo": {
+				"largura": 10.59,
+				"n": 10.0,
+				"por": "avanco"
+			},
+			"primeiro": 1.05,
 			"dano": 15.0,
-			"amostras": 5.0,
-			"usos": 1.0,
+			"amostras": 10.0,
+			"usos": 2.0,
 			"cargas": [
-				1.0,
-				1.0,
-				1.0
+				0.85,
+				1.05,
+				1.05
 			],
-			"forma": "disco",
+			"forma": "faixa",
 			"lado": 0.0,
-			"frente": 9.06,
-			"raio": 5.29
+			"de": 0.84,
+			"ate": 15.25,
+			"largura": 10.59,
+			"projetil": true
 		},
 		"bon_clay:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 293.0,
-			"usos": 106.0,
+			"amostras": 298.0,
+			"usos": 107.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.26,
-			"frente": 0.65,
-			"raio": 3.31
+			"lado": -0.41,
+			"frente": 0.63,
+			"raio": 3.33
 		},
 		"bon_clay:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 28.0,
-			"usos": 28.0,
+			"amostras": 35.0,
+			"usos": 35.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.2,
-			"frente": 0.72,
-			"raio": 3.32
+			"lado": 0.05,
+			"frente": 0.63,
+			"raio": 3.27
 		},
 		"bon_clay:1857": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 12.1,
-			"amostras": 356.0,
-			"usos": 68.0,
+			"amostras": 335.0,
+			"usos": 67.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -626,70 +697,79 @@
 			"raio": 5.29
 		},
 		"bon_clay:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 34.0,
-			"usos": 34.0,
+			"amostras": 31.0,
+			"usos": 31.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.07,
-			"frente": 0.8,
-			"raio": 3.44
+			"lado": 0.12,
+			"frente": 0.41,
+			"raio": 3.41
 		},
 		"brogy:100": {
+			"voo": {
+				"largura": 17.69,
+				"n": 26.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 131.0,
-			"usos": 94.0,
+			"amostras": 103.0,
+			"usos": 65.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": 0.03,
 			"de": -1.0,
-			"ate": 16.3,
-			"largura": 18.19,
+			"ate": 16.41,
+			"largura": 18.43,
 			"projetil": true
 		},
 		"brogy:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 6.0,
-			"usos": 6.0,
+			"amostras": 8.0,
+			"usos": 8.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.23,
-			"frente": 3.69,
-			"raio": 12.51
+			"lado": 0.33,
+			"frente": 3.58,
+			"raio": 12.61
 		},
 		"brogy:3168": {
-			"primeiro": 0.55,
-			"dano": 15.2,
-			"amostras": 346.0,
-			"usos": 47.0,
+			"voo": {},
+			"primeiro": 1.8,
+			"dano": 18.0,
+			"amostras": 253.0,
+			"usos": 30.0,
 			"cargas": [
 				0.55,
-				0.55,
-				2.7
+				1.8,
+				1.8
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 15.32,
-			"largura": 22.46,
+			"ate": 15.85,
+			"largura": 26.53,
 			"projetil": true
 		},
 		"brogy:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
 			"amostras": 14.0,
@@ -697,50 +777,53 @@
 			"cargas": [
 				0.4,
 				0.4,
-				0.4
+				1.75
 			],
 			"forma": "disco",
-			"lado": -0.47,
-			"frente": 3.5,
-			"raio": 12.56
+			"lado": 0.58,
+			"frente": 1.9,
+			"raio": 10.76
 		},
 		"brogy:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 1448.0,
-			"usos": 52.0,
+			"amostras": 1056.0,
+			"usos": 43.0,
 			"cargas": [
 				0.1,
 				0.1,
-				2.6
+				2.2
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 14.17,
+			"ate": 14.35,
 			"largura": 19.33,
 			"projetil": true
 		},
 		"brook:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 447.0,
-			"usos": 127.0,
+			"amostras": 478.0,
+			"usos": 135.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.06,
+			"lado": -0.29,
 			"frente": 0.74,
-			"raio": 5.23
+			"raio": 5.22
 		},
 		"brook:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 86.0,
-			"usos": 86.0,
+			"amostras": 88.0,
+			"usos": 88.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -748,61 +831,65 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.5,
+			"frente": 2.45,
 			"raio": 3.99
 		},
 		"brook:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 58.0,
-			"usos": 58.0,
+			"amostras": 53.0,
+			"usos": 53.0,
 			"cargas": [
 				0.4,
 				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.68,
-			"raio": 4.29
+			"lado": -0.05,
+			"frente": 2.44,
+			"raio": 3.67
 		},
 		"buchi:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 293.0,
-			"usos": 119.0,
+			"amostras": 280.0,
+			"usos": 106.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": 0.01,
 			"de": -0.48,
 			"ate": 6.26,
-			"largura": 5.92,
+			"largura": 5.74,
 			"projetil": true
 		},
 		"buchi:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 41.0,
-			"usos": 41.0,
+			"amostras": 37.0,
+			"usos": 37.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.09,
+			"lado": 0.02,
 			"frente": 2.36,
-			"raio": 2.98
+			"raio": 2.86
 		},
 		"buchi:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 33.0,
-			"usos": 33.0,
+			"amostras": 28.0,
+			"usos": 28.0,
 			"cargas": [
 				0.4,
 				1.6,
@@ -811,24 +898,25 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -0.47,
-			"ate": 7.23,
-			"largura": 5.64,
+			"ate": 7.16,
+			"largura": 5.61,
 			"projetil": true
 		},
 		"buchi:665": {
-			"primeiro": 0.3,
-			"dano": 15.2,
-			"amostras": 365.0,
-			"usos": 73.0,
+			"voo": {},
+			"primeiro": 1.35,
+			"dano": 18.6,
+			"amostras": 315.0,
+			"usos": 63.0,
 			"cargas": [
 				0.3,
-				0.3,
-				1.3
+				1.35,
+				1.5
 			],
 			"forma": "faixa",
-			"lado": 0.49,
+			"lado": -0.64,
 			"de": -1.0,
-			"ate": 10.3,
+			"ate": 10.57,
 			"largura": 12.24,
 			"projetil": true
 		},
@@ -878,66 +966,79 @@
 			"raio": 2.65
 		},
 		"cabaji:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 371,
-			"usos": 151,
+			"amostras": 241,
+			"usos": 104,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.58,
-			"raio": 3.31
+			"lado": 0.43,
+			"frente": 0.21,
+			"raio": 3.75
 		},
 		"cabaji:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 29,
-			"usos": 29,
+			"amostras": 22,
+			"usos": 22,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.08,
-			"frente": 0.58,
-			"raio": 3.07
+			"lado": 0.15,
+			"frente": 0.17,
+			"raio": 3.8
 		},
 		"cabaji:1357": {
+			"voo": {
+				"largura": 2.58,
+				"n": 53,
+				"por": "avanco"
+			},
 			"primeiro": 0.5,
 			"dano": 15.0,
-			"amostras": 2134,
-			"usos": 107,
+			"amostras": 1667,
+			"usos": 84,
 			"cargas": [
 				0.5,
 				0.5,
 				0.5
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.21,
-			"raio": 1.55
+			"lado": -0.02,
+			"frente": 0.17,
+			"raio": 1.6
 		},
 		"cabaji:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 43,
-			"usos": 43,
+			"amostras": 20,
+			"usos": 20,
 			"cargas": [
 				0.4,
 				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.01,
-			"frente": 0.57,
-			"raio": 3.32
+			"lado": 0.2,
+			"frente": 0.48,
+			"raio": 3.39
 		},
 		"cabaji:655": {
+			"voo": {
+				"largura": 10.59,
+				"n": 10,
+				"por": "avanco"
+			},
 			"primeiro": 1.05,
 			"dano": 15.0,
 			"amostras": 10,
@@ -950,15 +1051,20 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": 0.88,
-			"ate": 15.36,
-			"largura": 10.59,
+			"ate": 15.37,
+			"largura": 10.7,
 			"projetil": true
 		},
 		"charlotte_linlin_wano_country:100": {
+			"voo": {
+				"largura": 2.64,
+				"n": 25.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 73.0,
-			"usos": 51.0,
+			"amostras": 96.0,
+			"usos": 54.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -967,11 +1073,12 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 12.83,
-			"largura": 13.85,
+			"ate": 12.5,
+			"largura": 13.98,
 			"projetil": true
 		},
 		"charlotte_linlin_wano_country:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
 			"amostras": 3.0,
@@ -982,28 +1089,38 @@
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.02,
-			"frente": 2.58,
-			"raio": 13.3
+			"lado": 0.0,
+			"frente": 2.77,
+			"raio": 12.9
 		},
 		"charlotte_linlin_wano_country:23": {
+			"voo": {
+				"largura": 8.49,
+				"n": 2903.0,
+				"por": "avanco"
+			},
 			"primeiro": 1.0,
 			"dano": 22.5,
-			"amostras": 7040.0,
-			"usos": 12.0,
+			"amostras": 5836.0,
+			"usos": 19.0,
 			"cargas": [
 				1.0,
 				1.0,
 				1.0
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": -0.01,
 			"de": -1.0,
-			"ate": 26.56,
-			"largura": 39.17,
+			"ate": 23.83,
+			"largura": 45.4,
 			"projetil": true
 		},
 		"charlotte_linlin_wano_country:24": {
+			"voo": {
+				"largura": 2.64,
+				"n": 40.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.75,
 			"dano": 0.0,
 			"amostras": 12.0,
@@ -1013,82 +1130,102 @@
 				0.75,
 				0.75
 			],
-			"forma": "faixa",
+			"forma": "disco",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 3.11,
-			"largura": 2.64
+			"frente": 0.21,
+			"raio": 1.39
 		},
 		"charlotte_linlin_wano_country:25": {
+			"voo": {
+				"largura": 11.32,
+				"n": 360.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.6,
 			"dano": 16.0,
-			"amostras": 1384.0,
-			"usos": 8.0,
+			"amostras": 579.0,
+			"usos": 3.0,
 			"cargas": [
 				0.6,
 				0.6,
 				0.6
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": 0.06,
 			"de": -1.0,
-			"ate": 45.56,
-			"largura": 11.32,
+			"ate": 43.67,
+			"largura": 28.84,
 			"projetil": true
 		},
 		"charlotte_linlin_wano_country:3168": {
+			"voo": {
+				"largura": 2.64,
+				"n": 110.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.8,
 			"dano": 18.0,
-			"amostras": 100.0,
-			"usos": 20.0,
+			"amostras": 55.0,
+			"usos": 23.0,
 			"cargas": [
-				0.55,
+				0.8,
 				1.8,
-				1.8
+				2.3
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 15.09,
+			"ate": 17.97,
 			"largura": 20.48,
 			"projetil": true
 		},
 		"charlotte_linlin_wano_country:651": {
+			"voo": {
+				"largura": 2.64,
+				"n": 84.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 12.0,
-			"usos": 12.0,
+			"amostras": 7.0,
+			"usos": 7.0,
 			"cargas": [
 				1.6,
 				1.6,
-				2.75
+				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.09,
-			"raio": 12.31
+			"lado": 0.03,
+			"frente": 3.75,
+			"raio": 13.94
 		},
 		"charlotte_linlin_wano_country:657": {
+			"voo": {
+				"largura": 2.64,
+				"n": 60.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 864.0,
-			"usos": 32.0,
+			"amostras": 722.0,
+			"usos": 33.0,
 			"cargas": [
 				0.1,
 				0.1,
-				0.1
+				2.1
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 12.39,
-			"largura": 16.98,
+			"ate": 13.46,
+			"largura": 17.01,
 			"projetil": true
 		},
 		"chinjao:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 147.0,
+			"amostras": 160.0,
 			"usos": 100.0,
 			"cargas": [
 				0.05,
@@ -1099,14 +1236,15 @@
 			"lado": 0.0,
 			"de": -1.0,
 			"ate": 8.44,
-			"largura": 11.18,
+			"largura": 10.37,
 			"projetil": true
 		},
 		"chinjao:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 16.0,
-			"usos": 16.0,
+			"amostras": 17.0,
+			"usos": 17.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -1115,11 +1253,12 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 8.42,
-			"largura": 11.36,
+			"ate": 8.4,
+			"largura": 10.44,
 			"projetil": true
 		},
 		"chinjao:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
 			"amostras": 19.0,
@@ -1129,145 +1268,174 @@
 				0.4,
 				1.6
 			],
-			"forma": "faixa",
-			"lado": 0.04,
-			"de": -1.0,
-			"ate": 8.41,
-			"largura": 9.68,
-			"projetil": true
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 1.96,
+			"raio": 6.34
 		},
 		"chinjao:655": {
-			"primeiro": 0.95,
+			"voo": {},
+			"primeiro": 0.8,
 			"dano": 15.0,
-			"amostras": 10.0,
-			"usos": 2.0,
+			"amostras": 15.0,
+			"usos": 3.0,
 			"cargas": [
 				0.8,
-				0.95,
+				0.8,
 				0.95
 			],
 			"forma": "faixa",
-			"lado": 0.05,
-			"de": -0.27,
-			"ate": 16.28,
-			"largura": 14.03,
-			"projetil": true
+			"lado": -0.63,
+			"de": -1.0,
+			"ate": 16.31,
+			"largura": 15.89
 		},
 		"chinjao:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 2461.0,
-			"usos": 98.0,
+			"amostras": 2452.0,
+			"usos": 99.0,
 			"cargas": [
 				0.1,
 				0.1,
-				2.6
+				2.1
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 10.5,
+			"ate": 10.61,
 			"largura": 13.96,
 			"projetil": true
 		},
 		"coby:100": {
+			"voo": {
+				"largura": 1.71,
+				"n": 30.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 487.0,
-			"usos": 139.0,
+			"amostras": 299.0,
+			"usos": 85.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.34,
-			"frente": 0.06,
-			"raio": 4.81
+			"lado": 0.0,
+			"frente": 2.2,
+			"raio": 2.66
 		},
 		"coby:101": {
+			"voo": {
+				"largura": 1.71,
+				"n": 20.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 94.0,
-			"usos": 94.0,
+			"amostras": 60.0,
+			"usos": 60.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.29,
-			"frente": 1.97,
-			"raio": 3.55
+			"lado": 0.0,
+			"frente": 2.2,
+			"raio": 2.66
 		},
 		"coby:457": {
+			"voo": {
+				"largura": 1.71,
+				"n": 300.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.45,
 			"dano": 0.0,
-			"amostras": 20.0,
+			"amostras": 40.0,
 			"usos": 2.0,
 			"cargas": [
-				0.4,
+				0.45,
 				0.45,
 				0.45
 			],
 			"forma": "faixa",
-			"lado": 0.32,
-			"de": -0.42,
-			"ate": 11.8,
-			"largura": 5.13,
+			"lado": 0.0,
+			"de": -0.04,
+			"ate": 6.23,
+			"largura": 1.71,
 			"projetil": true
 		},
 		"coby:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 52.0,
-			"usos": 52.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 36.0,
+			"usos": 36.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
-			"forma": "faixa",
-			"lado": 0.32,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 6.26
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 2.2,
+			"raio": 2.66
 		},
 		"coby_2:100": {
+			"voo": {
+				"largura": 1.71,
+				"n": 135.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 291.0,
-			"usos": 95.0,
+			"amostras": 163.0,
+			"usos": 54.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.72,
-			"raio": 3.12
+			"lado": 0.15,
+			"frente": 0.84,
+			"raio": 3.67
 		},
 		"coby_2:101": {
+			"voo": {
+				"largura": 1.71,
+				"n": 45.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 46.0,
-			"usos": 46.0,
+			"amostras": 23.0,
+			"usos": 23.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.93,
-			"raio": 2.91
+			"lado": -0.08,
+			"frente": 1.15,
+			"raio": 3.36
 		},
 		"coby_2:1464": {
+			"voo": {
+				"largura": 1.71,
+				"n": 225.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.8,
 			"dano": 26.9,
-			"amostras": 493.0,
-			"usos": 17.0,
+			"amostras": 609.0,
+			"usos": 21.0,
 			"cargas": [
 				0.8,
 				0.8,
@@ -1276,47 +1444,58 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 76.58,
-			"largura": 19.49,
+			"ate": 42.49,
+			"largura": 19.23,
 			"projetil": true
 		},
 		"coby_2:457": {
+			"voo": {
+				"largura": 1.71,
+				"n": 990.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.5,
 			"dano": 0.0,
-			"amostras": 35.0,
+			"amostras": 55.0,
 			"usos": 2.0,
 			"cargas": [
-				0.4,
+				0.45,
 				0.5,
 				0.5
 			],
 			"forma": "faixa",
-			"lado": 0.28,
-			"de": -0.29,
-			"ate": 14.84,
-			"largura": 1.79,
+			"lado": 0.0,
+			"de": -0.23,
+			"ate": 8.4,
+			"largura": 1.71,
 			"projetil": true
 		},
 		"coby_2:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 41.0,
-			"usos": 41.0,
+			"amostras": 14.0,
+			"usos": 14.0,
 			"cargas": [
 				0.4,
 				0.4,
-				3.15
+				1.6
 			],
 			"forma": "disco",
-			"lado": -0.16,
-			"frente": 1.77,
-			"raio": 3.07
+			"lado": 0.04,
+			"frente": 1.32,
+			"raio": 3.55
 		},
 		"crocodile:100": {
+			"voo": {
+				"largura": 1.32,
+				"n": 24.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 363.0,
-			"usos": 106.0,
+			"amostras": 320.0,
+			"usos": 93.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -1324,14 +1503,19 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.48,
-			"raio": 4.48
+			"frente": 2.67,
+			"raio": 3.28
 		},
 		"crocodile:101": {
+			"voo": {
+				"largura": 1.32,
+				"n": 19.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 67.0,
-			"usos": 67.0,
+			"amostras": 60.0,
+			"usos": 60.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -1339,8 +1523,8 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.48,
-			"raio": 4.48
+			"frente": 2.67,
+			"raio": 3.28
 		},
 		"crocodile:21": {
 			"primeiro": 0.5,
@@ -1391,10 +1575,15 @@
 			"projetil": true
 		},
 		"crocodile:29": {
+			"voo": {
+				"largura": 1.32,
+				"n": 86.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.1,
 			"dano": 0.0,
-			"amostras": 44.0,
-			"usos": 6.0,
+			"amostras": 67.0,
+			"usos": 9.0,
 			"cargas": [
 				0.05,
 				0.1,
@@ -1403,52 +1592,67 @@
 			"forma": "disco",
 			"lado": 0.0,
 			"frente": 0.0,
-			"raio": 7.79
+			"raio": 15.98
 		},
 		"crocodile:651": {
+			"voo": {
+				"largura": 1.32,
+				"n": 26.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 40.0,
-			"usos": 40.0,
+			"amostras": 45.0,
+			"usos": 45.0,
 			"cargas": [
 				0.4,
 				1.6,
-				1.6
+				2.0
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.44,
-			"raio": 4.51
+			"frente": 2.67,
+			"raio": 3.28
 		},
 		"crocodile_cross_guild:100": {
+			"voo": {
+				"largura": 1.32,
+				"n": 35.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 281.0,
-			"usos": 89.0,
+			"amostras": 385.0,
+			"usos": 114.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.08,
-			"frente": 1.57,
-			"raio": 4.38
+			"lado": 0.01,
+			"frente": 2.59,
+			"raio": 3.37
 		},
 		"crocodile_cross_guild:101": {
+			"voo": {
+				"largura": 1.32,
+				"n": 16.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 47.0,
-			"usos": 47.0,
+			"amostras": 70.0,
+			"usos": 70.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.02,
-			"frente": 1.62,
-			"raio": 4.33
+			"lado": 0.0,
+			"frente": 2.59,
+			"raio": 3.37
 		},
 		"crocodile_cross_guild:21": {
 			"primeiro": 0.55,
@@ -1468,19 +1672,20 @@
 			"projetil": true
 		},
 		"crocodile_cross_guild:22": {
-			"primeiro": 0.6,
+			"voo": {},
+			"primeiro": 0.65,
 			"dano": 15.3,
-			"amostras": 13.0,
-			"usos": 13.0,
+			"amostras": 1.0,
+			"usos": 1.0,
 			"cargas": [
-				0.6,
-				0.6,
-				1.1
+				0.65,
+				0.65,
+				0.65
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.21,
-			"raio": 6.34
+			"frente": 6.93,
+			"raio": 4.33
 		},
 		"crocodile_cross_guild:24": {
 			"primeiro": 0.45,
@@ -1498,21 +1703,31 @@
 			"raio": 3.91
 		},
 		"crocodile_cross_guild:29": {
-			"primeiro": 0.15,
+			"voo": {
+				"largura": 1.32,
+				"n": 94.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.2,
 			"dano": 0.0,
-			"amostras": 18.0,
-			"usos": 3.0,
+			"amostras": 56.0,
+			"usos": 8.0,
 			"cargas": [
-				0.15,
-				0.15,
-				0.25
+				0.05,
+				0.2,
+				0.35
 			],
 			"forma": "disco",
 			"lado": 0.0,
 			"frente": 0.0,
-			"raio": 22.47
+			"raio": 22.69
 		},
 		"crocodile_cross_guild:651": {
+			"voo": {
+				"largura": 1.32,
+				"n": 20.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.4,
 			"dano": 11.4,
 			"amostras": 33.0,
@@ -1520,50 +1735,57 @@
 			"cargas": [
 				0.4,
 				0.4,
-				2.05
+				0.4
 			],
 			"forma": "disco",
-			"lado": 0.06,
-			"frente": 1.26,
-			"raio": 4.3
+			"lado": 0.03,
+			"frente": 2.59,
+			"raio": 3.37
 		},
 		"dorry:100": {
+			"voo": {
+				"largura": 17.69,
+				"n": 17.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 151.0,
-			"usos": 99.0,
+			"amostras": 158.0,
+			"usos": 104.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": 0.12,
+			"lado": 0.04,
 			"de": -1.0,
-			"ate": 16.3,
-			"largura": 18.52,
+			"ate": 16.71,
+			"largura": 17.71,
 			"projetil": true
 		},
 		"dorry:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 7.0,
-			"usos": 7.0,
+			"amostras": 10.0,
+			"usos": 10.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.4,
-			"frente": 1.48,
-			"raio": 11.21
+			"lado": 0.0,
+			"frente": 3.5,
+			"raio": 12.69
 		},
 		"dorry:3168": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 15.2,
-			"amostras": 324.0,
-			"usos": 41.0,
+			"amostras": 407.0,
+			"usos": 51.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -1572,30 +1794,32 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 14.78,
+			"ate": 13.88,
 			"largura": 22.46,
 			"projetil": true
 		},
 		"dorry:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 19.0,
-			"usos": 19.0,
+			"amostras": 14.0,
+			"usos": 14.0,
 			"cargas": [
 				0.4,
 				0.4,
 				0.4
 			],
 			"forma": "disco",
-			"lado": -0.05,
-			"frente": 1.43,
-			"raio": 11.72
+			"lado": 0.0,
+			"frente": 1.42,
+			"raio": 10.61
 		},
 		"dorry:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 1686.0,
-			"usos": 62.0,
+			"amostras": 1566.0,
+			"usos": 58.0,
 			"cargas": [
 				0.1,
 				0.1,
@@ -1604,15 +1828,16 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 14.71,
+			"ate": 13.3,
 			"largura": 19.33,
 			"projetil": true
 		},
 		"elizabello_ii:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 241.0,
-			"usos": 110.0,
+			"amostras": 257.0,
+			"usos": 117.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -1621,30 +1846,34 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 8.14,
-			"largura": 8.38,
+			"ate": 7.6,
+			"largura": 8.68,
 			"projetil": true
 		},
 		"elizabello_ii:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 46.0,
-			"usos": 46.0,
+			"amostras": 56.0,
+			"usos": 56.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "disco",
+			"forma": "faixa",
 			"lado": 0.0,
-			"frente": 1.23,
-			"raio": 5.24
+			"de": -1.0,
+			"ate": 7.58,
+			"largura": 8.49,
+			"projetil": true
 		},
 		"elizabello_ii:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 35.0,
-			"usos": 35.0,
+			"amostras": 18.0,
+			"usos": 18.0,
 			"cargas": [
 				0.4,
 				0.4,
@@ -1652,59 +1881,64 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.24,
-			"raio": 5.18
+			"frente": 1.65,
+			"raio": 5.73
 		},
 		"foxy:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 100.0,
-			"usos": 52.0,
+			"amostras": 60.0,
+			"usos": 32.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.21,
-			"raio": 2.65
+			"forma": "faixa",
+			"lado": -0.45,
+			"de": -1.0,
+			"ate": 4.87,
+			"largura": 6.22
 		},
 		"foxy:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 4.0,
-			"usos": 4.0,
+			"amostras": 1.0,
+			"usos": 1.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.21,
+			"lado": 0.6,
+			"frente": 2.13,
 			"raio": 2.65
 		},
 		"foxy:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 12.0,
-			"usos": 12.0,
+			"amostras": 6.0,
+			"usos": 6.0,
 			"cargas": [
-				1.6,
+				0.4,
 				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
+			"lado": 0.45,
 			"frente": 2.21,
-			"raio": 2.65
+			"raio": 3.11
 		},
 		"foxy:652": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 8.2,
-			"amostras": 744.0,
-			"usos": 93.0,
+			"amostras": 724.0,
+			"usos": 66.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -1713,15 +1947,16 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -0.44,
-			"ate": 6.89,
+			"ate": 7.64,
 			"largura": 5.31,
 			"projetil": true
 		},
 		"franky:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 230.0,
-			"usos": 118.0,
+			"amostras": 206.0,
+			"usos": 105.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -1729,10 +1964,11 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 0.48,
-			"raio": 3.24
+			"frente": 0.44,
+			"raio": 3.16
 		},
 		"franky:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
 			"amostras": 8.0,
@@ -1744,55 +1980,68 @@
 			],
 			"forma": "disco",
 			"lado": 0.02,
-			"frente": 0.02,
-			"raio": 2.68
+			"frente": 0.71,
+			"raio": 3.34
 		},
 		"franky:1357": {
+			"voo": {
+				"largura": 2.58,
+				"n": 60.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.5,
 			"dano": 15.0,
-			"amostras": 980.0,
-			"usos": 46.0,
+			"amostras": 925.0,
+			"usos": 45.0,
 			"cargas": [
 				0.5,
 				0.5,
-				1.55
+				3.05
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": -0.89,
-			"ate": 9.33,
-			"largura": 3.13,
+			"de": -0.96,
+			"ate": 9.59,
+			"largura": 2.58,
 			"projetil": true
 		},
 		"franky:1358": {
+			"voo": {
+				"largura": 31.68,
+				"n": 48.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.55,
 			"dano": 15.0,
-			"amostras": 983.0,
-			"usos": 61.0,
+			"amostras": 909.0,
+			"usos": 56.0,
 			"cargas": [
 				0.55,
 				0.55,
 				3.5
 			],
-			"forma": "disco",
+			"forma": "faixa",
 			"lado": 0.0,
-			"frente": 0.08,
-			"raio": 10.63
+			"de": -1.0,
+			"ate": 24.0,
+			"largura": 31.68,
+			"projetil": true
 		},
 		"franky:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 25.0,
-			"usos": 25.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 18.0,
+			"usos": 18.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.12,
-			"frente": 0.54,
-			"raio": 3.21
+			"lado": 0.0,
+			"frente": 0.16,
+			"raio": 2.82
 		},
 		"fullbody:100": {
 			"primeiro": 0.05,
@@ -1885,57 +2134,71 @@
 			"raio": 2.65
 		},
 		"gunko:100": {
+			"voo": {
+				"largura": 6.84,
+				"n": 105.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 275.0,
-			"usos": 86.0,
+			"amostras": 374.0,
+			"usos": 110.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.04,
-			"frente": 0.53,
-			"raio": 2.88
+			"lado": 0.01,
+			"frente": 0.77,
+			"raio": 3.19
 		},
 		"gunko:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 42.0,
-			"usos": 42.0,
+			"amostras": 69.0,
+			"usos": 69.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.03,
-			"frente": 0.51,
-			"raio": 2.85
+			"lado": 0.04,
+			"frente": 0.79,
+			"raio": 3.17
 		},
 		"gunko:21": {
-			"primeiro": 0.1,
-			"dano": 6.7,
-			"amostras": 282.0,
-			"usos": 25.0,
+			"voo": {
+				"largura": 9.12,
+				"n": 566.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.15,
+			"dano": 46.6,
+			"amostras": 451.0,
+			"usos": 39.0,
 			"cargas": [
 				0.05,
-				0.1,
-				0.4
+				0.15,
+				0.35
 			],
-			"forma": "faixa",
-			"lado": 0.18,
-			"de": -1.0,
-			"ate": 7.88,
-			"largura": 9.12,
-			"projetil": true
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 0.38,
+			"raio": 4.94
 		},
 		"gunko:22": {
+			"voo": {
+				"largura": 2.65,
+				"n": 24.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.55,
 			"dano": 15.3,
-			"amostras": 174.0,
-			"usos": 5.0,
+			"amostras": 30.0,
+			"usos": 1.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -1943,9 +2206,9 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 14.86,
-			"largura": 2.68,
+			"de": 0.46,
+			"ate": 16.08,
+			"largura": 2.65,
 			"projetil": true
 		},
 		"gunko:25": {
@@ -1964,19 +2227,24 @@
 			"raio": 6.01
 		},
 		"gunko:651": {
-			"primeiro": 1.6,
-			"dano": 16.5,
-			"amostras": 31.0,
-			"usos": 31.0,
+			"voo": {
+				"largura": 6.84,
+				"n": 28.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 24.0,
+			"usos": 24.0,
 			"cargas": [
 				0.4,
-				1.6,
-				2.7
+				0.4,
+				1.6
 			],
 			"forma": "disco",
-			"lado": 0.04,
-			"frente": 0.79,
-			"raio": 3.13
+			"lado": 0.06,
+			"frente": 0.56,
+			"raio": 3.06
 		},
 		"hatchan:100": {
 			"primeiro": 0.05,
@@ -2114,65 +2382,72 @@
 			"raio": 3.4
 		},
 		"jango_marine:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 159.0,
-			"usos": 46.0,
+			"amostras": 451.0,
+			"usos": 130.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.44,
-			"frente": 0.02,
-			"raio": 5.11
+			"lado": -0.15,
+			"frente": 1.96,
+			"raio": 3.17
 		},
 		"jango_marine:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 27.0,
-			"usos": 27.0,
+			"amostras": 77.0,
+			"usos": 77.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "faixa",
-			"lado": 0.31,
-			"de": -1.0,
-			"ate": 5.13,
-			"largura": 6.24
+			"forma": "disco",
+			"lado": -0.03,
+			"frente": 2.29,
+			"raio": 2.84
 		},
 		"jango_marine:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 23.0,
-			"usos": 23.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 61.0,
+			"usos": 61.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.21,
-			"frente": 1.61,
-			"raio": 3.52
+			"lado": -0.05,
+			"frente": 2.31,
+			"raio": 2.86
 		},
 		"jinbe:100": {
+			"voo": {
+				"largura": 2.85,
+				"n": 10.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 121.0,
-			"usos": 108.0,
+			"amostras": 119.0,
+			"usos": 94.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.67,
-			"raio": 4.22
+			"lado": 0.1,
+			"frente": 1.59,
+			"raio": 4.52
 		},
 		"jinbe:101": {
 			"primeiro": 0.05,
@@ -2190,89 +2465,109 @@
 			"raio": 3.54
 		},
 		"jinbe:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 8.0,
-			"usos": 8.0,
+			"amostras": 11.0,
+			"usos": 11.0,
 			"cargas": [
 				0.4,
 				0.4,
-				1.6
+				0.4
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.63,
-			"raio": 4.12
+			"lado": 0.11,
+			"frente": 2.05,
+			"raio": 4.26
 		},
 		"jinbe:756": {
+			"voo": {
+				"largura": 2.85,
+				"n": 40.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.8,
 			"dano": 20.1,
-			"amostras": 140.0,
-			"usos": 28.0,
+			"amostras": 175.0,
+			"usos": 35.0,
 			"cargas": [
 				0.8,
 				0.8,
-				2.95
-			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": -1.0,
-			"ate": 15.45,
-			"largura": 24.46,
-			"projetil": true
-		},
-		"jinbe:757": {
-			"primeiro": 0.5,
-			"dano": 16.1,
-			"amostras": 60.0,
-			"usos": 60.0,
-			"cargas": [
-				0.5,
-				0.5,
-				1.7
+				0.8
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.63,
-			"raio": 4.16
+			"lado": -0.04,
+			"frente": 1.42,
+			"raio": 13.18
+		},
+		"jinbe:757": {
+			"voo": {
+				"largura": 2.85,
+				"n": 40.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.5,
+			"dano": 16.1,
+			"amostras": 50.0,
+			"usos": 50.0,
+			"cargas": [
+				0.5,
+				0.5,
+				2.85
+			],
+			"forma": "disco",
+			"lado": -0.01,
+			"frente": 1.47,
+			"raio": 4.69
 		},
 		"jinbe:758": {
-			"primeiro": 0.45,
+			"voo": {
+				"largura": 2.85,
+				"n": 15.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.5,
 			"dano": 0.0,
-			"amostras": 35.0,
-			"usos": 3.0,
+			"amostras": 5.0,
+			"usos": 1.0,
 			"cargas": [
-				0.45,
-				0.45,
+				0.5,
+				0.5,
 				0.5
 			],
 			"forma": "disco",
-			"lado": 0.78,
-			"frente": 1.08,
+			"lado": 0.67,
+			"frente": 0.54,
 			"raio": 3.14
 		},
 		"jinbe:760": {
+			"voo": {
+				"largura": 2.85,
+				"n": 70.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.0,
 			"dano": 19.1,
-			"amostras": 2756.0,
-			"usos": 11.0,
+			"amostras": 3770.0,
+			"usos": 16.0,
 			"cargas": [
 				1.0,
 				1.0,
 				1.0
 			],
 			"forma": "faixa",
-			"lado": 0.98,
+			"lado": 0.91,
 			"de": -1.0,
-			"ate": 34.22,
-			"largura": 14.93,
+			"ate": 33.34,
+			"largura": 7.99,
 			"projetil": true
 		},
 		"jinbe:765": {
+			"voo": {},
 			"primeiro": 1.55,
 			"dano": 33.3,
-			"amostras": 45.0,
-			"usos": 3.0,
+			"amostras": 30.0,
+			"usos": 2.0,
 			"cargas": [
 				1.55,
 				1.55,
@@ -2281,14 +2576,79 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 15.03,
+			"ate": 13.9,
 			"largura": 16.31,
 			"projetil": true
 		},
 		"kalgara:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 533.0,
+			"amostras": 485.0,
+			"usos": 136.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.09,
+			"frente": 0.01,
+			"raio": 4.86
+		},
+		"kalgara:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 98.0,
+			"usos": 98.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.26,
+			"frente": 1.9,
+			"raio": 3.82
+		},
+		"kalgara:651": {
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 52.0,
+			"usos": 52.0,
+			"cargas": [
+				0.4,
+				0.4,
+				3.3
+			],
+			"forma": "disco",
+			"lado": 0.12,
+			"frente": 0.01,
+			"raio": 4.86
+		},
+		"kalgara:658": {
+			"voo": {},
+			"primeiro": 0.7,
+			"dano": 12.4,
+			"amostras": 2.0,
+			"usos": 2.0,
+			"cargas": [
+				0.65,
+				0.7,
+				0.7
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 11.11,
+			"raio": 3.79
+		},
+		"killer:100": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 9.0,
+			"amostras": 507.0,
 			"usos": 147.0,
 			"cargas": [
 				0.05,
@@ -2296,186 +2656,136 @@
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.02,
-			"raio": 4.85
-		},
-		"kalgara:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 109.0,
-			"usos": 109.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": -0.12,
-			"frente": 1.91,
-			"raio": 3.55
-		},
-		"kalgara:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 47.0,
-			"usos": 47.0,
-			"cargas": [
-				0.4,
-				0.4,
-				1.6
-			],
-			"forma": "faixa",
-			"lado": 0.07,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 5.91
-		},
-		"kalgara:658": {
-			"primeiro": 0.65,
-			"dano": 12.4,
-			"amostras": 2.0,
-			"usos": 2.0,
-			"cargas": [
-				0.65,
-				0.65,
-				0.65
-			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": 4.31,
-			"ate": 15.28,
-			"largura": 5.31
-		},
-		"killer:100": {
-			"primeiro": 0.05,
-			"dano": 9.0,
-			"amostras": 515.0,
-			"usos": 144.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": -0.03,
-			"frente": 0.03,
-			"raio": 4.82
+			"lado": -0.01,
+			"frente": 0.12,
+			"raio": 4.74
 		},
 		"killer:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 103.0,
-			"usos": 103.0,
+			"amostras": 92.0,
+			"usos": 92.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.03,
-			"frente": 1.04,
-			"raio": 3.81
+			"lado": -0.07,
+			"frente": 1.81,
+			"raio": 3.77
 		},
 		"killer:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 60.0,
-			"usos": 60.0,
+			"amostras": 66.0,
+			"usos": 66.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.15,
-			"frente": 0.14,
-			"raio": 4.73
+			"lado": -0.05,
+			"frente": 1.7,
+			"raio": 3.51
 		},
 		"killer:655": {
-			"primeiro": 0.95,
+			"voo": {
+				"largura": 10.59,
+				"n": 10.0,
+				"por": "avanco"
+			},
+			"primeiro": 1.0,
 			"dano": 15.0,
 			"amostras": 10.0,
 			"usos": 2.0,
 			"cargas": [
 				0.75,
-				0.95,
-				0.95
+				1.0,
+				1.0
 			],
 			"forma": "faixa",
-			"lado": 0.05,
-			"de": -0.27,
-			"ate": 13.96,
-			"largura": 10.63,
+			"lado": 0.0,
+			"de": -0.34,
+			"ate": 14.88,
+			"largura": 10.59,
 			"projetil": true
 		},
 		"komachiyo:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 349.0,
-			"usos": 115.0,
+			"amostras": 336.0,
+			"usos": 110.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": -0.02,
-			"de": -0.89,
-			"ate": 9.04,
-			"largura": 10.96,
+			"lado": 0.03,
+			"de": -1.0,
+			"ate": 9.03,
+			"largura": 11.07,
 			"projetil": true
 		},
 		"komachiyo:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 66.0,
-			"usos": 66.0,
+			"amostras": 60.0,
+			"usos": 60.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": -0.03,
-			"de": -0.86,
+			"lado": 0.09,
+			"de": -1.0,
 			"ate": 8.96,
-			"largura": 10.73,
+			"largura": 11.59,
 			"projetil": true
 		},
 		"komachiyo:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 38.0,
-			"usos": 38.0,
+			"amostras": 37.0,
+			"usos": 37.0,
 			"cargas": [
 				0.4,
 				0.4,
-				2.05
+				1.6
 			],
 			"forma": "faixa",
-			"lado": -0.05,
-			"de": -0.87,
+			"lado": 0.02,
+			"de": -0.84,
 			"ate": 9.03,
-			"largura": 10.33,
+			"largura": 10.08,
 			"projetil": true
 		},
 		"krieg:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 138.0,
-			"usos": 94.0,
+			"amostras": 158.0,
+			"usos": 107.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.8,
-			"raio": 2.87
+			"lado": 0.03,
+			"frente": 1.52,
+			"raio": 3.33
 		},
 		"krieg:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
 			"amostras": 17.0,
@@ -2486,30 +2796,32 @@
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.03,
-			"frente": 0.69,
-			"raio": 2.73
+			"lado": 0.09,
+			"frente": 1.54,
+			"raio": 3.05
 		},
 		"krieg:651": {
-			"primeiro": 1.6,
-			"dano": 16.5,
-			"amostras": 14.0,
-			"usos": 14.0,
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 23.0,
+			"usos": 23.0,
 			"cargas": [
 				0.4,
-				1.6,
+				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.75,
-			"raio": 2.95
+			"lado": -0.03,
+			"frente": 1.21,
+			"raio": 3.55
 		},
 		"krieg:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 2060.0,
-			"usos": 106.0,
+			"amostras": 1809.0,
+			"usos": 90.0,
 			"cargas": [
 				0.1,
 				0.1,
@@ -2518,15 +2830,16 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 4.67,
-			"largura": 10.59,
+			"ate": 8.55,
+			"largura": 10.86,
 			"projetil": true
 		},
 		"kumacy:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 221.0,
-			"usos": 134.0,
+			"amostras": 183.0,
+			"usos": 117.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -2535,66 +2848,68 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 6.88,
-			"largura": 8.58,
+			"ate": 6.83,
+			"largura": 8.26,
 			"projetil": true
 		},
 		"kumacy:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 39.0,
-			"usos": 39.0,
+			"amostras": 25.0,
+			"usos": 25.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "faixa",
-			"lado": 0.23,
-			"de": -1.0,
-			"ate": 6.82,
-			"largura": 8.54,
-			"projetil": true
+			"forma": "disco",
+			"lado": -0.21,
+			"frente": 2.55,
+			"raio": 4.37
 		},
 		"kumacy:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 22.0,
-			"usos": 22.0,
+			"amostras": 25.0,
+			"usos": 25.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "faixa",
-			"lado": -0.03,
+			"lado": -0.05,
 			"de": -1.0,
-			"ate": 7.07,
-			"largura": 7.72,
+			"ate": 6.84,
+			"largura": 7.65,
 			"projetil": true
 		},
 		"kumacy:655": {
+			"voo": {},
 			"primeiro": 0.95,
 			"dano": 15.0,
 			"amostras": 10.0,
 			"usos": 2.0,
 			"cargas": [
-				0.8,
+				0.85,
 				0.95,
 				0.95
 			],
 			"forma": "faixa",
-			"lado": 0.01,
-			"de": -0.43,
-			"ate": 15.25,
+			"lado": -0.01,
+			"de": 0.5,
+			"ate": 15.16,
 			"largura": 12.56,
 			"projetil": true
 		},
 		"kumacy:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 2407.0,
-			"usos": 132.0,
+			"amostras": 2093.0,
+			"usos": 117.0,
 			"cargas": [
 				0.1,
 				0.1,
@@ -2602,13 +2917,14 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.4,
-			"raio": 6.4
+			"frente": 2.26,
+			"raio": 6.42
 		},
 		"kuro:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 7.0,
+			"amostras": 16.0,
 			"usos": 4.0,
 			"cargas": [
 				0.05,
@@ -2616,24 +2932,25 @@
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.2,
-			"frente": 2.54,
-			"raio": 2.98
+			"lado": 0.1,
+			"frente": 2.06,
+			"raio": 3.28
 		},
 		"kuro:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 1.0,
-			"usos": 1.0,
+			"amostras": 2.0,
+			"usos": 2.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.07,
-			"frente": 2.21,
-			"raio": 2.65
+			"lado": -0.07,
+			"frente": 1.93,
+			"raio": 2.92
 		},
 		"kuro:651": {
 			"primeiro": 1.6,
@@ -2651,53 +2968,64 @@
 			"raio": 3.18
 		},
 		"kuro:656": {
+			"voo": {
+				"largura": 4.41,
+				"n": 16.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.05,
 			"dano": 8.0,
-			"amostras": 546.0,
-			"usos": 26.0,
+			"amostras": 483.0,
+			"usos": 23.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": -4.76,
+			"lado": 5.92,
 			"de": -1.0,
-			"ate": 655.6,
-			"largura": 22.02,
+			"ate": 1390.72,
+			"largura": 20.3,
 			"projetil": true
 		},
 		"kuro:658": {
-			"primeiro": 0.75,
+			"voo": {},
+			"primeiro": 0.9,
 			"dano": 12.4,
-			"amostras": 3.0,
-			"usos": 3.0,
+			"amostras": 2.0,
+			"usos": 2.0,
 			"cargas": [
-				0.6,
-				0.75,
+				0.7,
+				0.9,
 				0.9
 			],
 			"forma": "faixa",
-			"lado": 0.02,
-			"de": -0.57,
-			"ate": 21.06,
-			"largura": 5.34
+			"lado": 0.0,
+			"de": 4.69,
+			"ate": 22.31,
+			"largura": 5.31
 		},
 		"kuro:666": {
+			"voo": {
+				"largura": 5.28,
+				"n": 2788.0,
+				"por": "avanco"
+			},
 			"primeiro": 1.0,
 			"dano": 12.2,
-			"amostras": 3857.0,
-			"usos": 3.0,
+			"amostras": 6237.0,
+			"usos": 5.0,
 			"cargas": [
 				1.0,
 				1.0,
 				1.0
 			],
 			"forma": "faixa",
-			"lado": -1.86,
+			"lado": 0.95,
 			"de": -1.0,
-			"ate": 40.63,
-			"largura": 76.91,
+			"ate": 41.91,
+			"largura": 77.98,
 			"projetil": true
 		},
 		"kuroobi:100": {
@@ -2746,25 +3074,15 @@
 			"raio": 2.65
 		},
 		"kuzan:100": {
+			"voo": {
+				"largura": 2.05,
+				"n": 692.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 341.0,
-			"usos": 108.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.07,
-			"frente": 1.64,
-			"raio": 3.23
-		},
-		"kuzan:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 65.0,
-			"usos": 65.0,
+			"amostras": 136.0,
+			"usos": 42.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -2772,47 +3090,81 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.17,
-			"raio": 3.98
+			"frente": 0.3,
+			"raio": 2.81
+		},
+		"kuzan:101": {
+			"voo": {
+				"largura": 2.05,
+				"n": 356.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 25.0,
+			"usos": 25.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 0.3,
+			"raio": 2.81
 		},
 		"kuzan:21": {
-			"primeiro": 0.45,
+			"voo": {
+				"largura": 2.05,
+				"n": 7535.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.4,
 			"dano": 0.0,
-			"amostras": 93.0,
-			"usos": 1.0,
+			"amostras": 714.0,
+			"usos": 13.0,
 			"cargas": [
-				0.45,
-				0.45,
-				0.45
+				0.4,
+				0.4,
+				0.6
 			],
 			"forma": "faixa",
-			"lado": 8.17,
+			"lado": 0.96,
 			"de": -1.0,
-			"ate": 18.63,
-			"largura": 31.37,
+			"ate": 23.47,
+			"largura": 10.53,
 			"projetil": true
 		},
 		"kuzan:22": {
-			"primeiro": 0.5,
+			"voo": {
+				"largura": 2.05,
+				"n": 1321.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.45,
 			"dano": 0.0,
-			"amostras": 9.0,
-			"usos": 5.0,
+			"amostras": 14.0,
+			"usos": 8.0,
 			"cargas": [
 				0.4,
-				0.5,
+				0.45,
 				0.55
 			],
-			"forma": "faixa",
-			"lado": 0.61,
-			"de": -0.65,
-			"ate": 4.32,
-			"largura": 2.26
+			"forma": "disco",
+			"lado": 0.64,
+			"frente": 0.22,
+			"raio": 1.68
 		},
 		"kuzan:24": {
+			"voo": {
+				"largura": 7.74,
+				"n": 78.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.25,
 			"dano": 15.3,
-			"amostras": 484.0,
-			"usos": 11.0,
+			"amostras": 176.0,
+			"usos": 4.0,
 			"cargas": [
 				0.25,
 				0.25,
@@ -2820,103 +3172,119 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": 1.83,
-			"ate": 29.35,
+			"de": -1.0,
+			"ate": 32.18,
 			"largura": 7.74,
 			"projetil": true
 		},
 		"kuzan:25": {
+			"voo": {
+				"largura": 2.05,
+				"n": 32.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.55,
 			"dano": 19.4,
-			"amostras": 63.0,
-			"usos": 7.0,
+			"amostras": 36.0,
+			"usos": 4.0,
 			"cargas": [
 				0.55,
 				0.55,
 				0.55
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.26,
-			"raio": 17.87
+			"lado": 1.5,
+			"frente": 1.5,
+			"raio": 22.09
 		},
 		"kuzan:651": {
+			"voo": {
+				"largura": 2.05,
+				"n": 1524.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 43.0,
-			"usos": 43.0,
+			"amostras": 17.0,
+			"usos": 17.0,
 			"cargas": [
 				0.4,
 				1.6,
-				3.55
-			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.17,
-			"raio": 3.99
-		},
-		"kyros:100": {
-			"primeiro": 0.05,
-			"dano": 9.0,
-			"amostras": 419.0,
-			"usos": 124.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": -0.65,
-			"ate": 7.03,
-			"largura": 7.02,
-			"projetil": true
-		},
-		"kyros:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 80.0,
-			"usos": 80.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": -0.01,
-			"frente": 2.86,
-			"raio": 3.51
-		},
-		"kyros:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 52.0,
-			"usos": 52.0,
-			"cargas": [
-				0.4,
-				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.04,
-			"frente": 2.86,
-			"raio": 3.52
+			"lado": 0.0,
+			"frente": 0.17,
+			"raio": 2.71
+		},
+		"kyros:100": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 9.0,
+			"amostras": 313.0,
+			"usos": 89.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 0.7,
+			"raio": 3.83
+		},
+		"kyros:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 61.0,
+			"usos": 61.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 0.7,
+			"raio": 3.83
+		},
+		"kyros:651": {
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 26.0,
+			"usos": 26.0,
+			"cargas": [
+				0.4,
+				0.4,
+				0.4
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 0.7,
+			"raio": 3.83
 		},
 		"kyros:655": {
-			"primeiro": 0.95,
+			"voo": {
+				"largura": 12.12,
+				"n": 10.0,
+				"por": "avanco"
+			},
+			"primeiro": 0.85,
 			"dano": 15.0,
-			"amostras": 10.0,
-			"usos": 2.0,
+			"amostras": 80.0,
+			"usos": 16.0,
 			"cargas": [
-				0.75,
-				0.95,
-				0.95
+				0.85,
+				0.85,
+				1.15
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 14.28,
-			"largura": 12.12,
+			"ate": 17.99,
+			"largura": 12.27,
 			"projetil": true
 		},
 		"marine:100": {
@@ -3055,10 +3423,11 @@
 			"raio": 3.98
 		},
 		"monkey_d_garp:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 48.0,
-			"usos": 47.0,
+			"amostras": 3.0,
+			"usos": 3.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -3066,57 +3435,62 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.03,
-			"raio": 3.62
+			"frente": 1.26,
+			"raio": 3.39
 		},
 		"monkey_d_garp:1458": {
-			"primeiro": 1.05,
+			"voo": {},
+			"primeiro": 1.15,
 			"dano": 21.3,
-			"amostras": 45.0,
-			"usos": 5.0,
+			"amostras": 18.0,
+			"usos": 2.0,
 			"cargas": [
 				1.05,
-				1.05,
-				1.35
+				1.15,
+				1.15
 			],
-			"forma": "faixa",
+			"forma": "disco",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 16.23,
-			"largura": 21.18,
-			"projetil": true
+			"frente": 0.62,
+			"raio": 11.2
 		},
 		"monkey_d_garp:1459": {
+			"voo": {},
 			"primeiro": 0.55,
 			"dano": 10.4,
-			"amostras": 190.0,
-			"usos": 10.0,
+			"amostras": 126.0,
+			"usos": 7.0,
 			"cargas": [
 				0.55,
 				0.55,
 				0.55
 			],
 			"forma": "faixa",
-			"lado": 0.09,
+			"lado": -0.85,
 			"de": -1.0,
-			"ate": 12.8,
-			"largura": 11.58,
+			"ate": 10.97,
+			"largura": 11.22,
 			"projetil": true
 		},
 		"monkey_d_garp:1464": {
-			"primeiro": 0.8,
+			"voo": {
+				"largura": 20.82,
+				"n": 29.0,
+				"por": "avanco"
+			},
+			"primeiro": 1.3,
 			"dano": 26.9,
-			"amostras": 290.0,
-			"usos": 10.0,
+			"amostras": 87.0,
+			"usos": 3.0,
 			"cargas": [
-				0.8,
-				0.8,
+				0.95,
+				1.3,
 				1.3
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 57.17,
+			"ate": 90.15,
 			"largura": 20.82,
 			"projetil": true
 		},
@@ -3136,6 +3510,7 @@
 			"raio": 3.14
 		},
 		"monkey_d_garp:255": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 3.0,
 			"amostras": 3.0,
@@ -3151,19 +3526,20 @@
 			"raio": 23.29
 		},
 		"monkey_d_garp:3168": {
+			"voo": {},
 			"primeiro": 1.8,
 			"dano": 18.0,
-			"amostras": 35.0,
-			"usos": 7.0,
+			"amostras": 4.0,
+			"usos": 2.0,
 			"cargas": [
-				0.55,
+				1.8,
 				1.8,
 				1.8
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.39,
-			"raio": 7.14
+			"frente": 0.82,
+			"raio": 5.38
 		},
 		"monkey_d_garp:651": {
 			"primeiro": 0.4,
@@ -3181,19 +3557,22 @@
 			"raio": 2.65
 		},
 		"monkey_d_garp:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 33.0,
-			"usos": 1.0,
+			"amostras": 92.0,
+			"usos": 3.0,
 			"cargas": [
 				0.1,
 				0.1,
 				0.1
 			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.92,
-			"raio": 5.29
+			"forma": "faixa",
+			"lado": 0.38,
+			"de": -1.0,
+			"ate": 4.88,
+			"largura": 10.59,
+			"projetil": true
 		},
 		"mont_blanc_noland:100": {
 			"primeiro": 0.05,
@@ -3241,20 +3620,20 @@
 			"raio": 4.8
 		},
 		"morgan:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 252.0,
-			"usos": 252.0,
+			"amostras": 1.0,
+			"usos": 1.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "faixa",
-			"lado": 0.09,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 5.55
+			"forma": "disco",
+			"lado": 1.22,
+			"frente": 1.92,
+			"raio": 2.65
 		},
 		"morgan:101": {
 			"primeiro": 0.05,
@@ -3333,37 +3712,39 @@
 			"raio": 2.65
 		},
 		"mr_9:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 414.0,
-			"usos": 122.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "faixa",
-			"lado": -0.23,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 6.05
-		},
-		"mr_9:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 79.0,
-			"usos": 79.0,
+			"amostras": 454.0,
+			"usos": 132.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.17,
-			"frente": 2.14,
-			"raio": 2.85
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
+		},
+		"mr_9:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 89.0,
+			"usos": 89.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
 		},
 		"mr_9:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
 			"amostras": 52.0,
@@ -3373,34 +3754,39 @@
 				1.6,
 				1.6
 			],
-			"forma": "faixa",
-			"lado": 0.11,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 5.69
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
 		},
 		"ms_valentine:21": {
-			"primeiro": 2.1,
-			"dano": 15.0,
-			"amostras": 944.0,
-			"usos": 47.0,
+			"voo": {},
+			"primeiro": 0.1,
+			"dano": 10.1,
+			"amostras": 1126.0,
+			"usos": 53.0,
 			"cargas": [
 				0.1,
-				2.1,
+				0.1,
 				2.1
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 8.36,
-			"largura": 10.59,
+			"ate": 8.56,
+			"largura": 10.8,
 			"projetil": true
 		},
 		"ms_valentine:25": {
+			"voo": {
+				"largura": 8.82,
+				"n": 233.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.85,
 			"dano": 12.0,
-			"amostras": 554.0,
-			"usos": 17.0,
+			"amostras": 773.0,
+			"usos": 22.0,
 			"cargas": [
 				0.15,
 				0.85,
@@ -3409,15 +3795,20 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 11.21,
+			"ate": 11.26,
 			"largura": 8.82,
 			"projetil": true
 		},
 		"pacifista:21": {
+			"voo": {
+				"largura": 6.27,
+				"n": 644.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.55,
 			"dano": 17.0,
-			"amostras": 121.0,
-			"usos": 39.0,
+			"amostras": 120.0,
+			"usos": 42.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -3426,7 +3817,7 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 13.05,
+			"ate": 13.16,
 			"largura": 10.56,
 			"projetil": true
 		},
@@ -3476,38 +3867,38 @@
 			"raio": 2.69
 		},
 		"queen:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 167.0,
-			"usos": 88.0,
+			"amostras": 191.0,
+			"usos": 113.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": 0.02,
 			"de": -1.0,
-			"ate": 9.61,
-			"largura": 12.07,
+			"ate": 9.62,
+			"largura": 11.97,
 			"projetil": true
 		},
 		"queen:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 23.0,
-			"usos": 23.0,
+			"amostras": 19.0,
+			"usos": 19.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": -1.0,
-			"ate": 9.47,
-			"largura": 12.89,
-			"projetil": true
+			"forma": "disco",
+			"lado": 0.24,
+			"frente": 1.55,
+			"raio": 6.1
 		},
 		"queen:24": {
 			"primeiro": 1.6,
@@ -3525,6 +3916,7 @@
 			"raio": 2.79
 		},
 		"queen:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
 			"amostras": 18.0,
@@ -3532,52 +3924,37 @@
 			"cargas": [
 				0.4,
 				0.4,
-				1.6
+				0.4
 			],
 			"forma": "disco",
-			"lado": -0.22,
-			"frente": 2.38,
-			"raio": 7.07
+			"lado": -0.09,
+			"frente": 2.02,
+			"raio": 6.29
 		},
 		"queen:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 1887.0,
-			"usos": 77.0,
+			"amostras": 3037.0,
+			"usos": 105.0,
 			"cargas": [
 				0.1,
 				0.1,
-				2.1
+				0.35
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 11.03,
+			"ate": 11.67,
 			"largura": 14.76,
 			"projetil": true
 		},
 		"richie:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 542.0,
-			"usos": 153.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": -1.0,
-			"ate": 6.91,
-			"largura": 12.22,
-			"projetil": true
-		},
-		"richie:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 107.0,
-			"usos": 107.0,
+			"amostras": 489.0,
+			"usos": 141.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -3587,31 +3964,55 @@
 			"lado": 0.0,
 			"de": -1.0,
 			"ate": 6.84,
-			"largura": 11.62,
+			"largura": 11.69,
+			"projetil": true
+		},
+		"richie:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 98.0,
+			"usos": 98.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "faixa",
+			"lado": 0.0,
+			"de": -1.0,
+			"ate": 6.84,
+			"largura": 12.02,
 			"projetil": true
 		},
 		"richie:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 54.0,
-			"usos": 54.0,
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 51.0,
+			"usos": 51.0,
 			"cargas": [
 				0.4,
-				0.4,
+				1.6,
 				1.6
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
 			"ate": 6.84,
-			"largura": 10.7,
+			"largura": 9.53,
 			"projetil": true
 		},
 		"ryokugyu:100": {
+			"voo": {
+				"largura": 2.64,
+				"n": 598.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 260.0,
-			"usos": 85.0,
+			"amostras": 206.0,
+			"usos": 66.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -3620,66 +4021,80 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 6.89,
-			"largura": 8.06,
+			"ate": 7.12,
+			"largura": 7.8,
 			"projetil": true
 		},
 		"ryokugyu:101": {
+			"voo": {
+				"largura": 2.64,
+				"n": 297.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 43.0,
-			"usos": 43.0,
+			"amostras": 38.0,
+			"usos": 38.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
-			"forma": "faixa",
-			"lado": 0.0,
-			"de": -1.0,
-			"ate": 8.65,
-			"largura": 11.53,
-			"projetil": true
+			"forma": "disco",
+			"lado": -0.1,
+			"frente": 1.99,
+			"raio": 6.59
 		},
 		"ryokugyu:21": {
-			"primeiro": 1.5,
+			"voo": {
+				"largura": 2.64,
+				"n": 915.0,
+				"por": "projetil"
+			},
+			"primeiro": 1.55,
 			"dano": 90.8,
-			"amostras": 302.0,
-			"usos": 7.0,
+			"amostras": 524.0,
+			"usos": 12.0,
 			"cargas": [
 				1.45,
-				1.5,
-				1.55
+				1.55,
+				2.65
 			],
 			"forma": "faixa",
-			"lado": 0.0,
+			"lado": 0.02,
 			"de": -1.0,
-			"ate": 13.66,
-			"largura": 17.6,
+			"ate": 14.38,
+			"largura": 19.79,
 			"projetil": true
 		},
 		"ryokugyu:23": {
+			"voo": {},
 			"primeiro": 0.7,
 			"dano": 10.1,
-			"amostras": 106.0,
-			"usos": 2.0,
+			"amostras": 67.0,
+			"usos": 1.0,
 			"cargas": [
-				0.65,
+				0.7,
 				0.7,
 				0.7
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 9.37,
+			"de": -0.78,
+			"ate": 10.84,
 			"largura": 12.55,
 			"projetil": true
 		},
 		"ryokugyu:24": {
+			"voo": {
+				"largura": 2.64,
+				"n": 184.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 175.0,
-			"usos": 7.0,
+			"amostras": 200.0,
+			"usos": 8.0,
 			"cargas": [
 				0.1,
 				0.1,
@@ -3688,41 +4103,49 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 5.4,
+			"ate": 9.83,
 			"largura": 12.55,
 			"projetil": true
 		},
 		"ryokugyu:651": {
+			"voo": {
+				"largura": 2.64,
+				"n": 855.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 28.0,
-			"usos": 28.0,
+			"amostras": 24.0,
+			"usos": 24.0,
 			"cargas": [
 				0.4,
 				1.6,
-				2.25
+				1.95
 			],
-			"forma": "faixa",
+			"forma": "disco",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 8.74,
-			"largura": 11.2,
-			"projetil": true
+			"frente": 1.54,
+			"raio": 6.53
 		},
 		"sabo:100": {
+			"voo": {
+				"largura": 2.14,
+				"n": 24.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
 			"amostras": 96.0,
-			"usos": 59.0,
+			"usos": 72.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.41,
-			"raio": 3.44
+			"lado": -0.01,
+			"frente": 1.32,
+			"raio": 3.5
 		},
 		"sabo:101": {
 			"primeiro": 0.05,
@@ -3740,26 +4163,37 @@
 			"raio": 2.65
 		},
 		"sabo:22": {
-			"primeiro": 0.7,
+			"voo": {
+				"largura": 2.14,
+				"n": 44.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.8,
 			"dano": 0.0,
-			"amostras": 3.0,
-			"usos": 1.0,
+			"amostras": 12.0,
+			"usos": 2.0,
 			"cargas": [
-				0.7,
-				0.7,
-				0.7
+				0.55,
+				0.8,
+				0.8
 			],
 			"forma": "faixa",
-			"lado": 0.0,
-			"de": 1.32,
-			"ate": 5.21,
-			"largura": 2.14
+			"lado": -0.15,
+			"de": 1.26,
+			"ate": 11.55,
+			"largura": 2.34,
+			"projetil": true
 		},
 		"sabo:23": {
+			"voo": {
+				"largura": 2.14,
+				"n": 16.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.8,
 			"dano": 15.3,
-			"amostras": 10.0,
-			"usos": 1.0,
+			"amostras": 30.0,
+			"usos": 3.0,
 			"cargas": [
 				0.8,
 				0.8,
@@ -3767,46 +4201,57 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": 7.72,
-			"ate": 23.05,
+			"de": 6.42,
+			"ate": 22.48,
 			"largura": 15.72,
 			"projetil": true
 		},
 		"sabo:24": {
+			"voo": {
+				"largura": 2.14,
+				"n": 32.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.75,
 			"dano": 24.0,
-			"amostras": 607.0,
-			"usos": 6.0,
+			"amostras": 691.0,
+			"usos": 7.0,
 			"cargas": [
 				0.75,
 				0.75,
 				0.75
 			],
 			"forma": "disco",
-			"lado": -0.03,
-			"frente": -0.09,
-			"raio": 15.5
+			"lado": 0.05,
+			"frente": 0.04,
+			"raio": 15.51
 		},
 		"sabo:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 12.0,
-			"usos": 12.0,
+			"amostras": 11.0,
+			"usos": 11.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 2.36,
-			"raio": 3.76
+			"lado": 0.03,
+			"frente": 1.49,
+			"raio": 3.34
 		},
 		"sabo:855": {
+			"voo": {
+				"largura": 2.14,
+				"n": 88.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.5,
 			"dano": 16.1,
-			"amostras": 38.0,
-			"usos": 38.0,
+			"amostras": 43.0,
+			"usos": 43.0,
 			"cargas": [
 				0.5,
 				0.5,
@@ -3814,14 +4259,19 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.74,
-			"raio": 3.77
+			"frente": 1.53,
+			"raio": 3.73
 		},
 		"sabo:857": {
+			"voo": {
+				"largura": 2.14,
+				"n": 48.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.1,
 			"dano": 18.0,
-			"amostras": 28.0,
-			"usos": 28.0,
+			"amostras": 35.0,
+			"usos": 35.0,
 			"cargas": [
 				0.8,
 				1.1,
@@ -3830,15 +4280,16 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 17.41,
-			"largura": 5.74,
+			"ate": 16.47,
+			"largura": 6.1,
 			"projetil": true
 		},
 		"sabo:858": {
+			"voo": {},
 			"primeiro": 1.1,
 			"dano": 21.6,
-			"amostras": 5.0,
-			"usos": 1.0,
+			"amostras": 10.0,
+			"usos": 2.0,
 			"cargas": [
 				1.1,
 				1.1,
@@ -3846,25 +4297,27 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 0.0,
-			"raio": 20.12
+			"frente": 1.69,
+			"raio": 20.15
 		},
 		"sabo_flame_emperor:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 105.0,
-			"usos": 70.0,
+			"amostras": 80.0,
+			"usos": 57.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.01,
-			"frente": 1.29,
-			"raio": 3.56
+			"lado": 0.03,
+			"frente": 1.35,
+			"raio": 3.47
 		},
 		"sabo_flame_emperor:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
 			"amostras": 2.0,
@@ -3876,8 +4329,8 @@
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 1.68,
-			"raio": 3.04
+			"frente": 1.2,
+			"raio": 3.32
 		},
 		"sabo_flame_emperor:21": {
 			"primeiro": 0.55,
@@ -3913,10 +4366,11 @@
 			"largura": 2.14
 		},
 		"sabo_flame_emperor:23": {
+			"voo": {},
 			"primeiro": 0.8,
 			"dano": 15.3,
-			"amostras": 10.0,
-			"usos": 1.0,
+			"amostras": 30.0,
+			"usos": 3.0,
 			"cargas": [
 				0.8,
 				0.8,
@@ -3924,46 +4378,49 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": 2.27,
-			"ate": 18.69,
+			"de": 5.36,
+			"ate": 22.02,
 			"largura": 16.82,
 			"projetil": true
 		},
 		"sabo_flame_emperor:24": {
+			"voo": {},
 			"primeiro": 0.75,
 			"dano": 24.0,
 			"amostras": 633.0,
-			"usos": 7.0,
+			"usos": 6.0,
 			"cargas": [
 				0.75,
 				0.75,
 				0.75
 			],
 			"forma": "disco",
-			"lado": -0.04,
-			"frente": 0.05,
-			"raio": 16.85
+			"lado": 0.04,
+			"frente": 0.21,
+			"raio": 16.54
 		},
 		"sabo_flame_emperor:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 8.0,
-			"usos": 8.0,
+			"amostras": 7.0,
+			"usos": 7.0,
 			"cargas": [
 				0.4,
 				0.4,
-				0.4
+				1.6
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.27,
-			"raio": 3.12
+			"lado": 0.01,
+			"frente": 2.05,
+			"raio": 3.35
 		},
 		"sabo_flame_emperor:855": {
+			"voo": {},
 			"primeiro": 0.5,
 			"dano": 16.1,
-			"amostras": 46.0,
-			"usos": 46.0,
+			"amostras": 36.0,
+			"usos": 36.0,
 			"cargas": [
 				0.5,
 				0.5,
@@ -3971,14 +4428,19 @@
 			],
 			"forma": "disco",
 			"lado": 0.01,
-			"frente": 1.53,
-			"raio": 3.81
+			"frente": 1.73,
+			"raio": 3.59
 		},
 		"sabo_flame_emperor:857": {
+			"voo": {
+				"largura": 5.46,
+				"n": 20.0,
+				"por": "avanco"
+			},
 			"primeiro": 1.1,
 			"dano": 18.0,
-			"amostras": 31.0,
-			"usos": 31.0,
+			"amostras": 25.0,
+			"usos": 25.0,
 			"cargas": [
 				0.8,
 				1.1,
@@ -3986,61 +4448,65 @@
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": -1.0,
-			"ate": 14.6,
-			"largura": 6.15,
+			"de": -0.47,
+			"ate": 16.45,
+			"largura": 6.91,
 			"projetil": true
 		},
 		"sabo_flame_emperor:858": {
-			"primeiro": 1.6,
-			"dano": 23.8,
+			"voo": {},
+			"primeiro": 1.1,
+			"dano": 21.6,
 			"amostras": 5.0,
 			"usos": 1.0,
 			"cargas": [
-				1.6,
-				1.6,
-				1.6
+				1.1,
+				1.1,
+				1.1
 			],
 			"forma": "disco",
 			"lado": 0.0,
-			"frente": 2.77,
+			"frente": 1.65,
 			"raio": 21.53
 		},
 		"sentomaru:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 180.0,
-			"usos": 104.0,
+			"amostras": 187.0,
+			"usos": 119.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.01,
-			"frente": 1.93,
-			"raio": 4.08
+			"lado": 0.0,
+			"frente": 1.66,
+			"raio": 4.34
 		},
 		"sentomaru:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 35.0,
-			"usos": 35.0,
+			"amostras": 36.0,
+			"usos": 36.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.04,
-			"frente": 1.81,
-			"raio": 4.2
+			"lado": -0.08,
+			"frente": 1.85,
+			"raio": 4.08
 		},
 		"sentomaru:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 17.0,
-			"usos": 17.0,
+			"amostras": 19.0,
+			"usos": 19.0,
 			"cargas": [
 				0.4,
 				0.4,
@@ -4048,18 +4514,19 @@
 			],
 			"forma": "disco",
 			"lado": -0.03,
-			"frente": 2.53,
-			"raio": 3.49
+			"frente": 2.36,
+			"raio": 3.66
 		},
 		"sentomaru:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 2500.0,
-			"usos": 106.0,
+			"amostras": 2964.0,
+			"usos": 124.0,
 			"cargas": [
 				0.1,
 				0.1,
-				3.35
+				2.1
 			],
 			"forma": "faixa",
 			"lado": 0.0,
@@ -4069,21 +4536,23 @@
 			"projetil": true
 		},
 		"sham:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 423.0,
-			"usos": 126.0,
+			"amostras": 412.0,
+			"usos": 115.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.64,
-			"frente": 0.06,
-			"raio": 4.81
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
 		},
 		"sham:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
 			"amostras": 75.0,
@@ -4094,55 +4563,57 @@
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.04,
-			"frente": 1.92,
-			"raio": 3.3
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
 		},
 		"sham:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 56.0,
-			"usos": 56.0,
+			"amostras": 50.0,
+			"usos": 50.0,
 			"cargas": [
-				0.4,
+				1.6,
 				1.6,
 				1.6
 			],
-			"forma": "faixa",
-			"lado": -0.11,
-			"de": -1.0,
-			"ate": 4.87,
-			"largura": 5.53
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 2.21,
+			"raio": 2.65
 		},
 		"shamrock:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 309.0,
-			"usos": 94.0,
+			"amostras": 311.0,
+			"usos": 90.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.11,
-			"frente": 2.22,
-			"raio": 2.77
+			"lado": 0.24,
+			"frente": 2.09,
+			"raio": 3.03
 		},
 		"shamrock:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 49.0,
-			"usos": 49.0,
+			"amostras": 59.0,
+			"usos": 59.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.06,
-			"frente": 2.2,
-			"raio": 4.04
+			"lado": 0.41,
+			"frente": 2.05,
+			"raio": 4.41
 		},
 		"shamrock:256": {
 			"primeiro": 0.45,
@@ -4162,66 +4633,77 @@
 			"projetil": true
 		},
 		"shamrock:257": {
-			"primeiro": 0.8,
+			"voo": {
+				"largura": 7.96,
+				"n": 8.0,
+				"por": "avanco"
+			},
+			"primeiro": 0.9,
 			"dano": 14.0,
-			"amostras": 4.0,
-			"usos": 1.0,
+			"amostras": 8.0,
+			"usos": 2.0,
 			"cargas": [
 				0.8,
-				0.8,
-				0.8
+				0.9,
+				0.9
 			],
-			"forma": "disco",
-			"lado": -0.25,
-			"frente": 9.12,
-			"raio": 6.19
+			"forma": "faixa",
+			"lado": 0.0,
+			"de": 3.39,
+			"ate": 18.25,
+			"largura": 12.38,
+			"projetil": true
 		},
 		"shamrock:651": {
+			"voo": {},
 			"primeiro": 1.6,
 			"dano": 16.5,
-			"amostras": 41.0,
-			"usos": 41.0,
+			"amostras": 36.0,
+			"usos": 36.0,
 			"cargas": [
 				0.4,
 				1.6,
-				1.6
+				3.1
 			],
 			"forma": "disco",
-			"lado": -0.01,
-			"frente": 2.28,
-			"raio": 4.06
+			"lado": 0.31,
+			"frente": 0.93,
+			"raio": 5.39
 		},
 		"shanks_knightsof_god:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 408.0,
-			"usos": 123.0,
+			"amostras": 310.0,
+			"usos": 92.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.02,
-			"frente": 2.14,
-			"raio": 2.73
+			"lado": 0.11,
+			"frente": 2.21,
+			"raio": 2.76
 		},
 		"shanks_knightsof_god:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 70.0,
-			"usos": 70.0,
+			"amostras": 55.0,
+			"usos": 55.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.03,
+			"lado": 0.1,
 			"frente": 2.2,
-			"raio": 2.69
+			"raio": 2.75
 		},
 		"shanks_knightsof_god:255": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 3.0,
 			"amostras": 3.0,
@@ -4237,87 +4719,113 @@
 			"raio": 21.88
 		},
 		"shanks_knightsof_god:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 58.0,
-			"usos": 58.0,
+			"amostras": 45.0,
+			"usos": 45.0,
 			"cargas": [
 				0.4,
 				0.4,
-				0.4
+				1.6
 			],
 			"forma": "disco",
-			"lado": 0.08,
-			"frente": 2.21,
-			"raio": 2.73
+			"lado": -0.03,
+			"frente": 2.36,
+			"raio": 2.81
 		},
 		"smoker:100": {
+			"voo": {
+				"largura": 2.14,
+				"n": 942.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 376.0,
-			"usos": 118.0,
+			"amostras": 316.0,
+			"usos": 93.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.07,
-			"frente": 0.52,
-			"raio": 3.29
+			"lado": 0.0,
+			"frente": 0.51,
+			"raio": 3.16
 		},
 		"smoker:101": {
+			"voo": {
+				"largura": 2.14,
+				"n": 614.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 59.0,
-			"usos": 59.0,
+			"amostras": 56.0,
+			"usos": 56.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.05,
-			"frente": 0.62,
-			"raio": 3.27
+			"lado": 0.01,
+			"frente": 1.08,
+			"raio": 3.73
 		},
 		"smoker:21": {
+			"voo": {
+				"largura": 2.14,
+				"n": 778.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.45,
 			"dano": 11.0,
-			"amostras": 828.0,
-			"usos": 28.0,
+			"amostras": 459.0,
+			"usos": 14.0,
 			"cargas": [
 				0.45,
 				0.45,
 				0.45
 			],
 			"forma": "faixa",
-			"lado": -0.2,
+			"lado": -0.03,
 			"de": -1.0,
-			"ate": 25.56,
+			"ate": 21.72,
 			"largura": 5.31,
 			"projetil": true
 		},
 		"smoker:23": {
-			"primeiro": 0.55,
+			"voo": {
+				"largura": 2.14,
+				"n": 303.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.6,
 			"dano": 51.6,
-			"amostras": 56.0,
-			"usos": 14.0,
+			"amostras": 48.0,
+			"usos": 12.0,
 			"cargas": [
 				0.5,
-				0.55,
+				0.6,
 				0.65
 			],
 			"forma": "disco",
-			"lado": 0.12,
-			"frente": 0.51,
-			"raio": 1.7
+			"lado": -0.05,
+			"frente": 0.74,
+			"raio": 1.4
 		},
 		"smoker:30": {
+			"voo": {
+				"largura": 2.14,
+				"n": 75.0,
+				"por": "projetil"
+			},
 			"primeiro": 1.8,
 			"dano": 18.0,
-			"amostras": 40.0,
-			"usos": 4.0,
+			"amostras": 80.0,
+			"usos": 8.0,
 			"cargas": [
 				1.8,
 				1.8,
@@ -4329,19 +4837,24 @@
 			"raio": 14.08
 		},
 		"smoker:651": {
+			"voo": {
+				"largura": 2.14,
+				"n": 762.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 48.0,
-			"usos": 48.0,
+			"amostras": 32.0,
+			"usos": 32.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.06,
-			"frente": 0.93,
-			"raio": 3.58
+			"lado": 0.05,
+			"frente": 0.23,
+			"raio": 2.89
 		},
 		"smoker_2_years:100": {
 			"primeiro": 0.05,
@@ -4404,257 +4917,286 @@
 			"raio": 3.13
 		},
 		"tashigi_2_years:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 551.0,
-			"usos": 158.0,
+			"amostras": 459.0,
+			"usos": 141.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.18,
-			"frente": 0.23,
-			"raio": 4.64
+			"lado": 0.03,
+			"frente": 0.05,
+			"raio": 4.81
 		},
 		"tashigi_2_years:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 93.0,
-			"usos": 93.0,
+			"amostras": 90.0,
+			"usos": 90.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.5,
-			"frente": 1.51,
-			"raio": 3.76
+			"lado": 0.07,
+			"frente": 1.37,
+			"raio": 4.36
 		},
 		"tashigi_2_years:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 72.0,
-			"usos": 72.0,
+			"amostras": 70.0,
+			"usos": 70.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.14,
+			"lado": 0.58,
 			"frente": 0.01,
 			"raio": 4.86
 		},
 		"tashigi_2_years:658": {
+			"voo": {},
 			"primeiro": 0.75,
 			"dano": 12.4,
 			"amostras": 2.0,
 			"usos": 2.0,
 			"cargas": [
-				0.7,
+				0.65,
 				0.75,
 				0.75
 			],
 			"forma": "faixa",
 			"lado": 0.0,
-			"de": 6.95,
-			"ate": 18.39,
+			"de": 6.97,
+			"ate": 18.81,
 			"largura": 5.31
 		},
 		"trafalgar_d_water_law_grand_line:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 501.0,
-			"usos": 140.0,
+			"amostras": 505.0,
+			"usos": 148.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.14,
-			"frente": 0.37,
-			"raio": 4.49
+			"lado": 0.05,
+			"frente": 0.01,
+			"raio": 4.85
 		},
 		"trafalgar_d_water_law_grand_line:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 101.0,
-			"usos": 101.0,
+			"amostras": 103.0,
+			"usos": 103.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.89,
-			"raio": 3.26
+			"lado": -0.06,
+			"frente": 1.91,
+			"raio": 3.77
 		},
 		"trafalgar_d_water_law_grand_line:23": {
-			"primeiro": 0.6,
-			"dano": 0.0,
-			"amostras": 60.0,
-			"usos": 3.0,
-			"cargas": [
-				0.55,
-				0.6,
-				0.6
-			],
-			"forma": "faixa",
-			"lado": 2.85,
-			"de": 2.1,
-			"ate": 15.94,
-			"largura": 2.42,
-			"projetil": true
-		},
-		"trafalgar_d_water_law_grand_line:651": {
-			"primeiro": 0.4,
-			"dano": 11.4,
-			"amostras": 49.0,
-			"usos": 49.0,
-			"cargas": [
-				0.4,
-				0.4,
-				1.6
-			],
-			"forma": "disco",
-			"lado": 0.17,
-			"frente": 1.68,
-			"raio": 3.18
-		},
-		"trafalgar_d_water_law_seven_warlordsofthe_sea:100": {
-			"primeiro": 0.05,
-			"dano": 9.0,
-			"amostras": 235.0,
-			"usos": 70.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.69,
-			"raio": 2.7
-		},
-		"trafalgar_d_water_law_seven_warlordsofthe_sea:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 45.0,
-			"usos": 45.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.69,
-			"raio": 2.7
-		},
-		"trafalgar_d_water_law_seven_warlordsofthe_sea:23": {
-			"primeiro": 0.7,
-			"dano": 0.0,
-			"amostras": 40.0,
-			"usos": 3.0,
-			"cargas": [
-				0.55,
-				0.7,
-				0.7
-			],
-			"forma": "faixa",
-			"lado": 2.18,
-			"de": 1.82,
-			"ate": 15.45,
-			"largura": 2.29,
-			"projetil": true
-		},
-		"trafalgar_d_water_law_seven_warlordsofthe_sea:651": {
-			"primeiro": 1.6,
-			"dano": 16.5,
-			"amostras": 37.0,
-			"usos": 37.0,
-			"cargas": [
-				0.4,
-				1.6,
-				1.6
-			],
-			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.69,
-			"raio": 2.7
-		},
-		"trafalgar_d_water_law_wano_country:100": {
-			"primeiro": 0.05,
-			"dano": 9.0,
-			"amostras": 123.0,
-			"usos": 35.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.17,
-			"frente": 2.16,
-			"raio": 3.02
-		},
-		"trafalgar_d_water_law_wano_country:101": {
-			"primeiro": 0.05,
-			"dano": 13.8,
-			"amostras": 23.0,
-			"usos": 23.0,
-			"cargas": [
-				0.05,
-				0.05,
-				0.05
-			],
-			"forma": "disco",
-			"lado": 0.19,
-			"frente": 2.11,
-			"raio": 4.23
-		},
-		"trafalgar_d_water_law_wano_country:23": {
+			"voo": {
+				"largura": 1.71,
+				"n": 170.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.65,
 			"dano": 0.0,
 			"amostras": 30.0,
 			"usos": 2.0,
 			"cargas": [
-				0.6,
+				0.55,
 				0.65,
 				0.65
 			],
 			"forma": "faixa",
-			"lado": 2.91,
-			"de": 1.91,
-			"ate": 15.8,
-			"largura": 1.96,
+			"lado": 3.07,
+			"de": 1.14,
+			"ate": 14.93,
+			"largura": 2.5,
 			"projetil": true
 		},
-		"trafalgar_d_water_law_wano_country:651": {
-			"primeiro": 1.6,
-			"dano": 16.5,
-			"amostras": 11.0,
-			"usos": 11.0,
+		"trafalgar_d_water_law_grand_line:651": {
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 58.0,
+			"usos": 58.0,
 			"cargas": [
-				1.6,
-				1.6,
-				3.6
+				0.4,
+				0.4,
+				1.6
 			],
 			"forma": "disco",
 			"lado": 0.16,
-			"frente": 2.4,
-			"raio": 4.34
+			"frente": 0.03,
+			"raio": 4.84
 		},
-		"urouge_san:100": {
+		"trafalgar_d_water_law_seven_warlordsofthe_sea:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 117.0,
-			"usos": 70.0,
+			"amostras": 505.0,
+			"usos": 145.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.13,
+			"frente": 1.14,
+			"raio": 3.72
+		},
+		"trafalgar_d_water_law_seven_warlordsofthe_sea:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 97.0,
+			"usos": 97.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": 0.27,
+			"frente": 1.83,
+			"raio": 3.04
+		},
+		"trafalgar_d_water_law_seven_warlordsofthe_sea:23": {
+			"voo": {
+				"largura": 1.71,
+				"n": 227.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.65,
+			"dano": 0.0,
+			"amostras": 30.0,
+			"usos": 3.0,
+			"cargas": [
+				0.65,
+				0.65,
+				0.7
+			],
+			"forma": "faixa",
+			"lado": 2.9,
+			"de": 1.13,
+			"ate": 8.89,
+			"largura": 2.41,
+			"projetil": true
+		},
+		"trafalgar_d_water_law_seven_warlordsofthe_sea:651": {
+			"voo": {},
+			"primeiro": 0.4,
+			"dano": 11.4,
+			"amostras": 61.0,
+			"usos": 61.0,
+			"cargas": [
+				0.4,
+				0.4,
+				1.6
+			],
+			"forma": "disco",
+			"lado": -0.2,
+			"frente": 1.83,
+			"raio": 3.04
+		},
+		"trafalgar_d_water_law_wano_country:100": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 9.0,
+			"amostras": 318.0,
+			"usos": 92.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": -0.13,
+			"frente": 1.94,
+			"raio": 2.92
+		},
+		"trafalgar_d_water_law_wano_country:101": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 13.8,
+			"amostras": 57.0,
+			"usos": 57.0,
+			"cargas": [
+				0.05,
+				0.05,
+				0.05
+			],
+			"forma": "disco",
+			"lado": -0.09,
+			"frente": 1.94,
+			"raio": 4.25
+		},
+		"trafalgar_d_water_law_wano_country:23": {
+			"voo": {
+				"largura": 1.71,
+				"n": 150.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.65,
+			"dano": 0.0,
+			"amostras": 20.0,
+			"usos": 2.0,
+			"cargas": [
+				0.65,
+				0.65,
+				0.65
+			],
+			"forma": "faixa",
+			"lado": 2.63,
+			"de": 0.6,
+			"ate": 9.16,
+			"largura": 2.09,
+			"projetil": true
+		},
+		"trafalgar_d_water_law_wano_country:651": {
+			"voo": {},
+			"primeiro": 1.6,
+			"dano": 16.5,
+			"amostras": 36.0,
+			"usos": 36.0,
+			"cargas": [
+				0.4,
+				1.6,
+				2.7
+			],
+			"forma": "disco",
+			"lado": -0.02,
+			"frente": 1.95,
+			"raio": 4.26
+		},
+		"urouge_san:100": {
+			"voo": {},
+			"primeiro": 0.05,
+			"dano": 9.0,
+			"amostras": 81.0,
+			"usos": 49.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -4663,8 +5205,8 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 8.15,
-			"largura": 9.1,
+			"ate": 8.22,
+			"largura": 8.9,
 			"projetil": true
 		},
 		"urouge_san:101": {
@@ -4683,10 +5225,15 @@
 			"raio": 4.44
 		},
 		"urouge_san:3168": {
+			"voo": {
+				"largura": 13.7,
+				"n": 46.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.55,
 			"dano": 15.2,
-			"amostras": 422.0,
-			"usos": 63.0,
+			"amostras": 302.0,
+			"usos": 45.0,
 			"cargas": [
 				0.55,
 				0.55,
@@ -4695,19 +5242,20 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 11.93,
+			"ate": 14.01,
 			"largura": 13.7,
 			"projetil": true
 		},
 		"urouge_san:3169": {
+			"voo": {},
 			"primeiro": 3.05,
 			"dano": 36.0,
-			"amostras": 52.0,
-			"usos": 9.0,
+			"amostras": 30.0,
+			"usos": 5.0,
 			"cargas": [
-				1.55,
 				3.05,
-				3.05
+				3.05,
+				3.1
 			],
 			"forma": "disco",
 			"lado": 0.0,
@@ -4715,40 +5263,43 @@
 			"raio": 6.85
 		},
 		"urouge_san:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 11.0,
-			"usos": 11.0,
+			"amostras": 12.0,
+			"usos": 12.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.1,
-			"frente": 1.85,
-			"raio": 6.3
+			"lado": 0.0,
+			"frente": 1.84,
+			"raio": 6.26
 		},
 		"vergo:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 238.0,
-			"usos": 80.0,
+			"amostras": 214.0,
+			"usos": 76.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.04,
-			"frente": 0.84,
-			"raio": 3.46
+			"lado": -0.02,
+			"frente": 1.22,
+			"raio": 3.6
 		},
 		"vergo:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 28.0,
-			"usos": 28.0,
+			"amostras": 34.0,
+			"usos": 34.0,
 			"cargas": [
 				0.05,
 				0.05,
@@ -4756,55 +5307,57 @@
 			],
 			"forma": "disco",
 			"lado": -0.01,
-			"frente": 1.25,
-			"raio": 3.59
+			"frente": 1.03,
+			"raio": 3.36
 		},
 		"vergo:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 29.0,
-			"usos": 29.0,
+			"amostras": 25.0,
+			"usos": 25.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": 0.02,
-			"frente": 0.99,
-			"raio": 3.31
+			"lado": -0.03,
+			"frente": 1.24,
+			"raio": 3.62
 		},
 		"vergo:658": {
-			"primeiro": 0.9,
+			"voo": {},
+			"primeiro": 0.7,
 			"dano": 12.4,
 			"amostras": 3.0,
 			"usos": 3.0,
 			"cargas": [
 				0.7,
-				0.9,
-				0.9
-			],
-			"forma": "faixa",
-			"lado": -0.17,
-			"de": -0.67,
-			"ate": 13.41,
-			"largura": 5.65
-		},
-		"vergo:664": {
-			"primeiro": 0.9,
-			"dano": 22.1,
-			"amostras": 36.0,
-			"usos": 36.0,
-			"cargas": [
-				0.9,
-				0.9,
-				4.9
+				0.7,
+				0.8
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 5.92,
+			"ate": 18.75,
 			"largura": 5.31
+		},
+		"vergo:664": {
+			"voo": {},
+			"primeiro": 0.9,
+			"dano": 22.1,
+			"amostras": 30.0,
+			"usos": 30.0,
+			"cargas": [
+				0.9,
+				0.9,
+				2.2
+			],
+			"forma": "disco",
+			"lado": 0.0,
+			"frente": 1.24,
+			"raio": 3.35
 		},
 		"waporu:100": {
 			"primeiro": 0.05,
@@ -4852,25 +5405,35 @@
 			"raio": 3.4
 		},
 		"yamato:100": {
+			"voo": {
+				"largura": 3.42,
+				"n": 6.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 69.0,
-			"usos": 64.0,
+			"amostras": 58.0,
+			"usos": 55.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.28,
-			"frente": 0.64,
-			"raio": 3.55
+			"lado": -0.23,
+			"frente": 1.03,
+			"raio": 3.7
 		},
 		"yamato:23": {
+			"voo": {
+				"largura": 3.42,
+				"n": 21.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.8,
 			"dano": 19.3,
-			"amostras": 978.0,
-			"usos": 44.0,
+			"amostras": 866.0,
+			"usos": 34.0,
 			"cargas": [
 				0.55,
 				0.8,
@@ -4879,61 +5442,95 @@
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 12.89,
+			"ate": 11.9,
 			"largura": 3.53,
 			"projetil": true
 		},
 		"yamato:24": {
-			"primeiro": 0.6,
+			"voo": {
+				"largura": 3.42,
+				"n": 24.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.65,
 			"dano": 0.0,
-			"amostras": 12.0,
-			"usos": 3.0,
+			"amostras": 3.0,
+			"usos": 1.0,
 			"cargas": [
-				0.6,
-				0.6,
+				0.65,
+				0.65,
+				0.65
+			],
+			"forma": "faixa",
+			"lado": 0.0,
+			"de": 0.51,
+			"ate": 5.68,
+			"largura": 3.42
+		},
+		"yamato:26": {
+			"voo": {},
+			"primeiro": 0.7,
+			"dano": 15.0,
+			"amostras": 214.0,
+			"usos": 2.0,
+			"cargas": [
+				0.15,
+				0.7,
 				0.7
 			],
 			"forma": "faixa",
-			"lado": 0.07,
-			"de": 0.39,
-			"ate": 10.98,
-			"largura": 3.64
+			"lado": 0.0,
+			"de": -1.0,
+			"ate": 7.31,
+			"largura": 3.84,
+			"projetil": true
 		},
 		"yamato:3168": {
+			"voo": {
+				"largura": 3.42,
+				"n": 36.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.55,
 			"dano": 15.2,
-			"amostras": 78.0,
-			"usos": 19.0,
+			"amostras": 116.0,
+			"usos": 26.0,
 			"cargas": [
 				0.55,
 				0.55,
 				1.8
 			],
 			"forma": "disco",
-			"lado": -0.02,
-			"frente": 1.43,
-			"raio": 6.19
+			"lado": 0.0,
+			"frente": 1.41,
+			"raio": 6.18
 		},
 		"yamato:651": {
+			"voo": {
+				"largura": 3.42,
+				"n": 9.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 6.0,
-			"usos": 6.0,
+			"amostras": 11.0,
+			"usos": 11.0,
 			"cargas": [
 				0.4,
 				0.4,
 				0.4
 			],
 			"forma": "disco",
-			"lado": -0.23,
-			"frente": 1.5,
-			"raio": 4.04
+			"lado": -0.03,
+			"frente": 1.16,
+			"raio": 3.74
 		},
 		"yamato:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 260.0,
-			"usos": 10.0,
+			"amostras": 182.0,
+			"usos": 7.0,
 			"cargas": [
 				0.1,
 				0.1,
@@ -4947,144 +5544,174 @@
 			"projetil": true
 		},
 		"zephyr:100": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 115.0,
-			"usos": 85.0,
+			"amostras": 129.0,
+			"usos": 91.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 1.41,
-			"raio": 5.13
+			"lado": 0.03,
+			"frente": 1.32,
+			"raio": 5.05
 		},
 		"zephyr:101": {
+			"voo": {},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 4.0,
-			"usos": 4.0,
+			"amostras": 3.0,
+			"usos": 3.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.07,
-			"frente": 1.56,
-			"raio": 4.83
+			"lado": -0.59,
+			"frente": 1.97,
+			"raio": 4.99
 		},
 		"zephyr:3168": {
+			"voo": {
+				"largura": 12.61,
+				"n": 33.0,
+				"por": "avanco"
+			},
 			"primeiro": 0.55,
 			"dano": 15.2,
-			"amostras": 462.0,
-			"usos": 66.0,
+			"amostras": 490.0,
+			"usos": 71.0,
 			"cargas": [
 				0.55,
 				0.55,
-				1.8
+				0.55
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 11.97,
+			"ate": 12.75,
 			"largura": 12.61,
 			"projetil": true
 		},
 		"zephyr:651": {
+			"voo": {},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 12.0,
-			"usos": 12.0,
+			"amostras": 13.0,
+			"usos": 13.0,
 			"cargas": [
 				0.4,
 				0.4,
-				1.6
+				0.4
 			],
 			"forma": "disco",
-			"lado": -0.05,
-			"frente": 1.37,
-			"raio": 5.22
+			"lado": 0.01,
+			"frente": 1.19,
+			"raio": 4.92
 		},
 		"zephyr:657": {
+			"voo": {},
 			"primeiro": 0.1,
 			"dano": 10.1,
-			"amostras": 736.0,
+			"amostras": 787.0,
 			"usos": 30.0,
 			"cargas": [
 				0.1,
 				0.1,
-				2.1
+				0.1
 			],
 			"forma": "faixa",
 			"lado": 0.0,
 			"de": -1.0,
-			"ate": 9.88,
+			"ate": 9.58,
 			"largura": 12.61,
 			"projetil": true
 		},
 		"zoro_1:100": {
+			"voo": {
+				"largura": 1.32,
+				"n": 851.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 9.0,
-			"amostras": 389.0,
-			"usos": 135.0,
+			"amostras": 386.0,
+			"usos": 139.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": 0.0,
-			"frente": 0.34,
-			"raio": 3.17
+			"lado": -0.05,
+			"frente": 0.16,
+			"raio": 2.97
 		},
 		"zoro_1:101": {
+			"voo": {
+				"largura": 1.32,
+				"n": 747.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.05,
 			"dano": 13.8,
-			"amostras": 68.0,
-			"usos": 68.0,
+			"amostras": 74.0,
+			"usos": 74.0,
 			"cargas": [
 				0.05,
 				0.05,
 				0.05
 			],
 			"forma": "disco",
-			"lado": -0.03,
-			"frente": 0.42,
-			"raio": 3.07
+			"lado": -0.01,
+			"frente": 0.25,
+			"raio": 2.89
 		},
 		"zoro_1:157": {
-			"primeiro": 0.7,
+			"voo": {
+				"largura": 1.32,
+				"n": 673.0,
+				"por": "projetil"
+			},
+			"primeiro": 0.65,
 			"dano": 0.0,
-			"amostras": 58.0,
-			"usos": 50.0,
+			"amostras": 59.0,
+			"usos": 47.0,
 			"cargas": [
 				0.6,
-				0.7,
+				0.65,
 				0.75
 			],
 			"forma": "faixa",
-			"lado": 0.24,
+			"lado": -0.43,
 			"de": -1.0,
-			"ate": 3.5,
-			"largura": 2.57
+			"ate": 4.18,
+			"largura": 2.78,
+			"projetil": true
 		},
 		"zoro_1:651": {
+			"voo": {
+				"largura": 1.32,
+				"n": 1131.0,
+				"por": "projetil"
+			},
 			"primeiro": 0.4,
 			"dano": 11.4,
-			"amostras": 52.0,
-			"usos": 52.0,
+			"amostras": 54.0,
+			"usos": 54.0,
 			"cargas": [
 				0.4,
 				0.4,
 				1.6
 			],
 			"forma": "disco",
-			"lado": -0.05,
-			"frente": 1.02,
-			"raio": 3.68
+			"lado": -0.02,
+			"frente": 0.1,
+			"raio": 3.04
 		}
 	}
 }

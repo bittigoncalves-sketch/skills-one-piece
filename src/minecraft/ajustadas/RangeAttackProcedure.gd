@@ -5,7 +5,7 @@ const ORIGINAL := preload("res://src/minecraft/gerado/procedures/RangeAttackProc
 
 static func execute(world, x: float, y: float, z: float, entity) -> void:
 	if entity != null and not world.isClientSide():
-		if AvisosDeTecnica.adia_golpe(entity, x, y, z, func() -> void: AvisosDeTecnica.executar_range(func() -> void: ORIGINAL.execute(world, x, y, z, entity))):
+		if AvisosDeTecnica.adia_golpe(entity, x, y, z, func() -> void: AvisosDeTecnica.executar_range(entity, x, y, z, func() -> void: ORIGINAL.execute(world, x, y, z, entity))):
 			return                                          # golpe repetido: segurado pelo aviso (12/12/2026)
 		AvisosDeTecnica.ao_golpe(entity, x, y, z)
-	AvisosDeTecnica.executar_range(func() -> void: ORIGINAL.execute(world, x, y, z, entity))
+	AvisosDeTecnica.executar_range(entity, x, y, z, func() -> void: ORIGINAL.execute(world, x, y, z, entity))

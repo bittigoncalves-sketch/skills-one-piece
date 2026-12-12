@@ -71,6 +71,7 @@ func rodar() -> void:
 	AvisosDeTecnica.amostras.clear()
 	AvisosDeTecnica.iniciadas.clear()
 	AvisosDeTecnica.amostras_dano.clear()
+	AvisosDeTecnica.amostras_voo.clear()
 	var por_personagem := {}
 	for id in ids:
 		var antes := AvisosDeTecnica.amostras.size()
@@ -129,7 +130,8 @@ func _gravar(novos: Array) -> void:
 	for k in AvisosDeTecnica.amostras:
 		var a: Dictionary = AvisosDeTecnica.amostras[k]
 		var danos: Array = AvisosDeTecnica.amostras_dano.filter(func(x: Array) -> bool: return x[0] == k).map(func(x: Array) -> float: return x[1])
-		tecnicas[k] = AvisosDeTecnica.resumir(a["cubos"], a["primeiro"], danos)
+		var voos: Array = AvisosDeTecnica.amostras_voo.filter(func(x: Array) -> bool: return x[0] == k).map(func(x: Array) -> float: return x[1])
+		tecnicas[k] = AvisosDeTecnica.resumir(a["cubos"], a["primeiro"], danos, voos)
 		if OS.get_environment("AVISOS_CUBOS") != "":
 			print("CUBOS %s %s" % [k, JSON.stringify((a["cubos"] as Array).map(func(c: Array) -> Array: return [snappedf(c[0], 0.1), snappedf(c[1], 0.1), snappedf(c[2], 0.1)]))])
 	for id in novos:

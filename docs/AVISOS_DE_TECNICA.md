@@ -87,3 +87,20 @@ Piso 0,1 s (jab de 0,05 s → 0,1 s, nunca zero); teto 1,5 s. Limiares 24 e 40 s
 - Golpe nunca medido (personagem fora da medição, técnica rara que não saiu) não tem aviso. Remedir depois de mudar a IA do mod.
 - O convidado do co-op não vê o aviso (o gerente é local do host). Gatilho para revisitar: quando o co-op entrar em playtest com fortes.
 - A área é a do 1º impacto (janela de 1 s); técnicas que andam muito (o Kuro) mostram uma área grande.
+
+
+## Contrato do dano por vítima (12/12/2026, revisão do Codex #563–#569)
+- Dentro do `RangeAttack` o mod decide a colisão; o vermelho recorta por vítima (`vitima_no_vermelho`): o CENTRO do jogador precisa estar na forma MOSTRADA (`_na_forma`: tolerância do corpo 0,4 m, sem folga invisível) — área da técnica
+  (só depois de completa, janela de 1,5 s a partir da aplicação) ou o disco REAL que o cubo ganhou (pronto_em → +0,6 s).
+- Cada aplicação retida leva um descritor imutável (`_descritor`) e uma foto de `Damage`/`Range` da entidade que o RangeAttack lê; nada é reconstruído do META na soltura.
+- Dano direto (`retem_dano`): revalida no impacto contra o disco que o cobre (esquiva vale), por jogador, mesma `_na_forma`.
+- **Lacunas explícitas:** golpe sem área registrada/skill divergente passa (não há como julgar); dano contínuo/status corporal e dano sem autor passam; altura (volume vertical) e regiões novas de ricochete/guiado NÃO foram tocadas (a colisão real do mod decide);
+  tolerância 0,4 m, ruído dos segmentos e status aguardam decisão do dono.
+
+### Roteiro de playtest focado (12/12/2026)
+Casos dirigidos, sem afirmar cobertura global: (1) esquivar saindo do disco durante o aviso; (2) golpe repetido (jabs) e rajada longa — medir sobreposição/legibilidade/custo dos discos próprios;
+(3) bola de fogo do Cabaji (faixa de voo); (4) **aviso → morte → renascimento antes da soltura** (LACUNA: respawn que reutiliza o nó; se o dano passar, gravar um id de vida no descritor com o responsável pelo ciclo de vida);
+(5) troca de cena com aviso pendente; (6) co-op: convidado vê o aviso e a esquiva vale.
+
+**Voo medido (12/12/2026):** 90 técnicas com `voo` (71 com largura ≤ 6 m viram faixa em jogo; as maiores, como o soco de gigante, ficam no disco medido). O voo da Fresh Fire do Cabaji (1357) só aparece quando o robô de medição
+fica a distância de lançamento (uma rodada teve 52 cubos distantes, três tiveram 7): o `voo` dela foi gravado a partir da rodada boa (largura 2,58 m, 53 cubos) e a ferramenta pode regravá-lo vazio — conferir após remedir.
