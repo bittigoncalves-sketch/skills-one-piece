@@ -287,6 +287,8 @@ func hurt(fonte: Variant, dano: float) -> bool:
 	if fonte is McFonteDeDano and fonte.tipo == &"minepiece:start_animation":
 		McEvento.disparar(&"LivingAttackEvent", self, fonte, dano)
 		return false
+	if AvisosDeTecnica.retem_dano(self, fonte, dano):
+		return true                   # modo chefe (12/12/2026): dano de inimigo fora de uma área vermelha já mostrada espera o aviso (AvisosDeTecnica.retem_dano)
 	var atacante: McEntidade = fonte.atacante if fonte is McFonteDeDano else null
 	if atacante != null and atacante.valida() and CombatResolver.e_fogo_amigo(no, atacante.no):
 		return false                  # fruta do jogador não fere tripulação, pet nem aliado invocado dele

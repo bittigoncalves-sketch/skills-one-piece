@@ -171,6 +171,8 @@ func um_tick() -> void:
 	if _ent == null:
 		_ent = McEntidade.de(_corpo)
 		Cronometro.fim(&"IaDoMod.criar_entidade", t)
+	# Aviso vermelho dos inimigos (`AvisosDeTecnica`): o `skill` de antes e de depois do tick diz se um golpe começou (qualquer caminho do mod).
+	var skill_antes := _ent.getPersistentData().getDouble("skill")
 	if not _nasceu:
 		_nasceu = true
 		var t_n := Cronometro.ini()
@@ -191,6 +193,8 @@ func um_tick() -> void:
 	var t_e := Cronometro.ini()
 	McEvento.disparar(&"LivingTickEvent", _ent)
 	Cronometro.fim(&"IaDoMod.evento_tick", t_e)
+	if _ent.valida():
+		AvisosDeTecnica.ao_mudar_skill(_ent, skill_antes, _ent.getPersistentData().getDouble("skill"))
 
 
 func _rodar(p: Array) -> void:

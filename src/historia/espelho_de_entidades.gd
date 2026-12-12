@@ -34,6 +34,7 @@ func _physics_process(dt: float) -> void:
 		_servidor(dt)
 	else:
 		_convidado(dt)
+		_avisos_locais_passo()
 
 
 func _servidor(dt: float) -> void:
@@ -123,7 +124,22 @@ func alvos_conhecidos() -> Array[Node3D]:
 	for chave in _alvos.keys():
 		var no := _achar(chave)
 		if no == null:
-			no = _marcadores.get(chave) as Node3D
+			no = _vivo(_marcadores.get(chave))
+		if is_instance_valid(no):
+			saida.append(no)
+	return saida
+
+
+## Fantoches de inimigos e animais que podem receber VFX de combate no cliente.
+## O servidor continua decidindo quem é atingido e aplicando qualquer dano.
+func alvos_visuais_de_combate() -> Array[Node3D]:
+	var saida: Array[Node3D] = []
+	for chave in _alvos.keys():
+		if int((_alvos[chave] as Array)[2]) == 1:
+			continue
+		var no := _achar(chave)
+		if no == null:
+			no = _vivo(_marcadores.get(chave))
 		if is_instance_valid(no):
 			saida.append(no)
 	return saida
@@ -146,7 +162,7 @@ func _mostrar_vida(chave: String, vida: float) -> void:
 		return
 	var no := _achar(chave)
 	if no == null:
-		no = _marcadores.get(chave) as Node3D
+		no = _vivo(_marcadores.get(chave))
 	if no == null:
 		_vidas_pendentes[chave] = vida                          # o marcador/peça ainda não existe: aplica quando aparecer
 		return
@@ -168,21 +184,27 @@ func _mostrar_vida(chave: String, vida: float) -> void:
 func vida_mostrada(chave: String) -> String:
 	var no := _achar(chave)
 	if no == null:
-		no = _marcadores.get(chave) as Node3D
+		no = _vivo(_marcadores.get(chave))
 	var r := no.get_node_or_null("VidaCoop") as Label3D if no != null else null
 	return r.text if r != null else ""
+
+
+## Nó guardado ainda vivo, ou null. `x as Node3D` num objeto JÁ LIBERADO dá erro antes do `is_instance_valid` (04/12/2026: com a descarga de
+## ilhas do convidado consertada, os nós da ilha que sai são liberados e o cache os guardava: 14 mil erros "cast a freed object" numa sonda).
+static func _vivo(v: Variant) -> Node3D:
+	return v as Node3D if is_instance_valid(v) else null
 
 
 func _achar(chave: String) -> Node3D:
 	if chave.begins_with("~"):
 		return null                                             # só existe no servidor: aqui vira marcador
-	var no := _cache.get(chave) as Node3D
+	var no := _vivo(_cache.get(chave))
 	if is_instance_valid(no):
 		return no
 	no = raiz.get_node_or_null(NodePath(chave)) as Node3D if raiz != null else null
 	if no != null:
 		_cache[chave] = no
-		var m := _marcadores.get(chave) as Node3D                 # a peça de verdade carregou: o marcador sai
+		var m := _vivo(_marcadores.get(chave))                 # a peça de verdade carregou: o marcador sai
 		if is_instance_valid(m):
 			m.queue_free()
 		_marcadores.erase(chave)
@@ -210,7 +232,7 @@ func _fantoche_de_animal(especie: String) -> Node3D:
 
 ## Marcador (cápsula colorida) para uma entidade do servidor sem nó correspondente aqui: vermelho = inimigo, verde = NPC, cinza = outro.
 func _marcador(chave: String, tipo: int, onde: Vector3, visual := "") -> Node3D:
-	var m := _marcadores.get(chave) as Node3D
+	var m := _vivo(_marcadores.get(chave))
 	if is_instance_valid(m):
 		return m
 	if visual != "":
@@ -263,9 +285,67 @@ func _remover(chaves: PackedStringArray) -> void:
 	for k in chaves:
 		var no := _achar(k)
 		if no == null:
-			no = _marcadores.get(k) as Node3D
+			no = _vivo(_marcadores.get(k))
 		if is_instance_valid(no):
 			no.queue_free()
 		_marcadores.erase(k)
 		_alvos.erase(k)
 		_cache.erase(k)
+
+
+# ------------------------------------------------------------------ aviso vermelho dos inimigos (12/12/2026)
+## O host (único que roda a IA) manda UM evento por aviso; o convidado só DESENHA o disco/faixa e o enche pelo relógio local (duração + atraso vêm no evento). Confiável, sem
+## retrato para quem entra no meio (o aviso dura ≤ 1,5 s). A área sai da geometria do início do aviso: se o atacante andar enquanto carrega, o convidado vê a do início.
+const AvisoVermelho := preload("res://src/historia/bosses/gorila_rei/aviso_vermelho.gd")
+const FORMA_DISCO := 0
+const FORMA_FAIXA := 2
+var _avisos_locais: Array = []                             # convidado: [nó, início_ms, atraso_s, duração_s]
+
+
+## Servidor: manda o aviso aos convidados. Sem sala (jogo solo) não faz nada.
+static func difundir_aviso(arvore: SceneTree, forma: int, a: Vector3, b: Vector3, medida: float, duracao: float, atraso: float) -> void:
+	if arvore == null or arvore.current_scene == null:
+		return
+	var espelho := arvore.current_scene.get_node_or_null("EspelhoDeEntidades") as EspelhoDeEntidades
+	if espelho == null or not espelho.multiplayer.has_multiplayer_peer() or not espelho.multiplayer.is_server():
+		return
+	espelho._aviso.rpc(forma, a, b, medida, duracao, atraso)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _aviso(forma: int, a: Vector3, b: Vector3, medida: float, duracao: float, atraso: float) -> void:
+	if multiplayer.is_server() or raiz == null:
+		return
+	desenhar_aviso(forma, a, b, medida, duracao, atraso)
+
+
+## Desenha o aviso neste processo (o convidado chama pelo RPC; público para o teste).
+func desenhar_aviso(forma: int, a: Vector3, b: Vector3, medida: float, duracao: float, atraso: float) -> Node:
+	var aviso: MeshInstance3D = AvisoVermelho.new()
+	aviso.name = "AvisoDoHost"
+	raiz.add_child(aviso)
+	if forma == FORMA_FAIXA:
+		aviso.call("faixa", a, b, maxf(medida, 1.0))
+	else:
+		aviso.call("disco", a, maxf(medida, 1.0))
+	aviso.visible = atraso <= 0.0
+	_avisos_locais.append([aviso, Time.get_ticks_msec(), atraso, maxf(duracao, 0.05)])
+	return aviso
+
+
+func _avisos_locais_passo() -> void:
+	var seguem: Array = []
+	for p in _avisos_locais:
+		if not is_instance_valid(p[0]):
+			continue
+		var passou := (Time.get_ticks_msec() - int(p[1])) / 1000.0
+		var f := (passou - float(p[2])) / float(p[3])
+		(p[0] as MeshInstance3D).visible = f >= 0.0
+		(p[0] as Node).call("preencher", clampf(f, 0.0, 1.0))
+		if f >= 1.0:
+			if float(f) >= 1.0 + 0.3 / float(p[3]):
+				(p[0] as Node).queue_free()                  # 0,3 s depois do golpe some (o host acende e apaga igual)
+				continue
+			(p[0] as Node).call("estourar")
+		seguem.append(p)
+	_avisos_locais = seguem

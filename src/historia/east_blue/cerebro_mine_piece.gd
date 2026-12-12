@@ -19,6 +19,7 @@ extends Node
 #  o revide entre eles continua. Gatilho para ligar: o dono pedir as brigas.
 # ============================================================================
 
+const AvisoVermelho := preload("res://src/historia/bosses/gorila_rei/aviso_vermelho.gd")
 const PERIODO := 0.5
 ## Raio em volta de casa: além disto não persegue (as zonas da ilha não se misturam).
 const ZONA := 28.0
@@ -32,6 +33,11 @@ const BRIGAS_ENTRE_FACCOES := false
 ## missão de combate em andamento; sem missão, depois que ELE LEVOU DANO persegue até a METADE DA ILHA (em vez dos `ZONA` m de casa).
 ## Mobs comuns seguem como antes.
 const META_ILHA_PADRAO := 120.0
+## REVIDE LONGO + CURA AO DESISTIR (05/12/2026, bug dos jogadores de teste: "jogadores abusando do fato de não serem perseguidos a longas
+## distâncias"). Quem LEVOU dano persegue o agressor até `ZONA_DO_REVIDE` m de casa (não só os `ZONA` m); se o agressor ainda assim escapar
+## (tiro de longe, fuga), o inimigo volta e se CURA por completo — atacar de fora do alcance não rende mais dano "de graça".
+## Quem só viu o jogador continua na zona de casa (as zonas da ilha não se misturam).
+const ZONA_DO_REVIDE := 70.0
 var _sofreu_dano := false
 var corpo: PersonagemMinePiece = null
 var alvo: Node3D = null
@@ -89,6 +95,7 @@ func _physics_process_corpo(delta: float) -> void:
 	var lento := Lentidao.fator(corpo)
 	_relogio -= delta * lento
 	_mover()
+	_melee_resolver()
 	if _relogio > 0.0:
 		return
 	_relogio = PERIODO
@@ -106,13 +113,13 @@ func _e_chefe() -> bool:
 ## Raio em volta de casa em que este personagem ainda persegue. INF = nunca desiste.
 func zona_de_perseguicao() -> float:
 	if not _e_chefe():
-		return ZONA
+		return ZONA_DO_REVIDE if _sofreu_dano else ZONA
 	var cena := get_tree().current_scene if is_inside_tree() else null
 	var prog: Variant = cena.get("progressao") if cena != null else null
 	if prog != null and prog.has_method("tem_missao_de_combate") and prog.tem_missao_de_combate():
 		return INF
 	if _sofreu_dano:
-		return maxf(ZONA, _meia_ilha())
+		return maxf(ZONA_DO_REVIDE, _meia_ilha())
 	return ZONA
 
 
@@ -134,12 +141,17 @@ func _atualizar_alvo() -> void:
 	var casa := corpo.ponto_de_origem
 	var zona := zona_de_perseguicao()
 	if alvo != null and (not is_instance_valid(alvo) or not _vivo(alvo) or _plano(alvo.global_position, casa) > zona + 6.0 or _oculto(alvo)):
+		if _sofreu_dano and is_instance_valid(alvo) and _vivo(alvo) and _plano(alvo.global_position, casa) > zona + 6.0:
+			desistiu_e_curou()                        # o agressor escapou além da perseguição: volta inteiro
 		alvo = null
 	if _revide != null and (_tempo > _revide_ate or not is_instance_valid(_revide) or not _vivo(_revide)):
 		_revide = null
 	if _revide != null and _plano(_revide.global_position, casa) <= zona + 6.0:
 		alvo = _revide
 		return
+	if _revide != null and _sofreu_dano and alvo == null:
+		desistiu_e_curou()                            # quem bateu está fora do alcance desde o começo (tiro de longe)
+		_revide = null
 	if alvo != null:
 		return
 	var deteccao := maxf(DETECCAO_MINIMA, float(corpo.ficha.get("alcance_de_perseguicao", 16.0)))
@@ -192,7 +204,9 @@ func _hostil_a(n: Node) -> bool:
 			return true            # inimigo do jogo: o aliado do jogador o ataca sem passar pela conta de bando do mod
 		var eu := McEntidade.de(corpo)
 		return bool(Mc.proc(&"LogicAttackProcedure").execute(eu.level(), eu, McEntidade.de(n)))
-	var dele := "pirata:jogador" if n.is_in_group("player") or n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) else str((n as PersonagemMinePiece).ficha.get("faccao", "nenhuma")) if n is PersonagemMinePiece else "nenhuma"
+	# O jogador da MARINHA (honra > recompensa, `Reputacao`, 04/12/2026) é "marinha": marinheiros não o atacam, piratas sim. Pirata e civil: como antes.
+	var do_jogador := "marinha" if Reputacao.lado_do_jogador == Reputacao.MARINHA else "pirata:jogador"
+	var dele := do_jogador if n.is_in_group("player") or n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) else str((n as PersonagemMinePiece).ficha.get("faccao", "nenhuma")) if n is PersonagemMinePiece else "nenhuma"
 	if minha == "aliado":
 		return false
 	if n is PersonagemMinePiece and (n as PersonagemMinePiece).id_personagem == corpo.id_personagem:
@@ -237,7 +251,7 @@ func _decidir() -> void:
 
 func _mover() -> void:
 	var dono: Variant = corpo.get_meta("dono_no") if corpo.has_meta("dono_no") else null      # (get_meta com padrão null ainda loga erro por quadro)
-	if dono is Node3D and is_instance_valid(dono):
+	if is_instance_valid(dono) and dono is Node3D:          # `is` num nó já liberado é erro de script: validar antes (05/12/2026)
 		corpo.ponto_de_origem = (dono as Node3D).global_position       # a criatura invocada tem o dono como "casa": segue e defende
 	var casa := corpo.ponto_de_origem
 	var atirador := corpo.get_node_or_null("AtiradorDeMosquete") as AtiradorDeMosquete
@@ -281,25 +295,82 @@ func _mover() -> void:
 				corpo.andar(dir.normalized() * corpo.velocidade_de_andar() * 0.4)
 			return
 	corpo.andar(Vector3.ZERO)
-	if longe <= 2.0:
-		_sofreu_dano = false          # chegou em casa: a perseguição alargada acabou
+	if longe <= 2.0 and alvo == null and _revide == null:
+		_sofreu_dano = false          # chegou em casa SEM ninguém a revidar: a perseguição alargada acabou (antes zerava no próprio quadro do
+		                              # golpe, com o inimigo ainda em casa — e a perseguição longa nunca valia, 05/12/2026)
 	if longe <= 2.0 and not _passeio.is_finite():
 		corpo.rotation.y = lerp_angle(corpo.rotation.y, corpo.yaw_de_origem, 0.05)
+
+
+## Desistiu do agressor que escapou: vida cheia (evitar o "kite" de longe). Contada em `curas_ao_desistir` (testes).
+var curas_ao_desistir := 0
+
+
+func desistiu_e_curou() -> void:
+	if corpo == null or not corpo.vivo():
+		return
+	corpo.health = corpo.max_health
+	curas_ao_desistir += 1
 
 
 ## `MeleeAttackGoal` do Minecraft para quem, no mod, não tem procedure no `baseTick`: alcance = (2 × largura)² + largura
 ## do alvo (em blocos², no jogo em metros), uma tentativa por segundo, dano = o atributo de ataque da ficha.
 var _melee_espera := 0.0
+## Preparação do golpe (12/12/2026, "modo chefe"): o `MeleeAttackGoal` não acerta mais na hora — marca um disco vermelho de `alcance` em volta do corpo
+## (parado onde começou), espera o aviso da tabela (`AvisosDeTecnica.segundos_de_aviso`, carga `MELEE_CARGA` s) e só então acerta quem AINDA está
+## dentro do disco. O disco é o mesmo teste do dano (`AvisoVermelho.dentro_disco`). Contra quem não é jogador (aliado × inimigo) segue instantâneo.
+const MELEE_CARGA := 0.5
+var _melee_aviso: Node = null
+var _melee_acerta_em := INF
+var _melee_centro := Vector3.ZERO
+var _melee_raio := 0.0
+var _melee_dano := 0.0
+var _melee_dura := 0.1
 
 
 func _melee_vanilla() -> void:
+	if _melee_acerta_em < INF:
+		return                                            # golpe em preparação (resolvido por quadro em `_melee_resolver`)
 	var largura := float(corpo.ficha.get("largura", 0.6))
 	var alcance := sqrt(pow(largura * 2.0, 2.0) + 0.6) * MundoMinePiece.METROS_POR_BLOCO + 0.4
 	if corpo.global_position.distance_to(alvo.global_position) > alcance or _tempo < _melee_espera:
 		return
 	_melee_espera = _tempo + 1.0
-	var eu := McEntidade.de(corpo)
 	var dano := float(corpo.ficha.get("dano_corpo", 1.0))
+	if not alvo.is_in_group("player"):
+		_melee_acertar(dano)
+		return
+	_melee_dura = AvisosDeTecnica.segundos_de_aviso(MELEE_CARGA, dano)
+	_melee_acerta_em = _tempo + _melee_dura
+	_melee_centro = corpo.global_position
+	_melee_raio = alcance
+	_melee_dano = dano
+	_melee_aviso = AvisosDeTecnica.aviso_de_disco(corpo.get_tree(), _melee_centro, alcance, _melee_dura)
+
+
+## A cada quadro: enche o disco e, no fim do aviso, acerta só quem está dentro dele.
+func _melee_resolver() -> void:
+	if _melee_acerta_em == INF:
+		return
+	var falta := _melee_acerta_em - _tempo
+	if is_instance_valid(_melee_aviso):
+		_melee_aviso.call("preencher", clampf(1.0 - falta / _melee_dura, 0.0, 1.0))
+	if falta > 0.0 and corpo.vivo():
+		return
+	var dentro := alvo != null and is_instance_valid(alvo) and corpo.vivo() \
+		and AvisoVermelho.dentro_disco(alvo.global_position, _melee_centro, _melee_raio)
+	if is_instance_valid(_melee_aviso):
+		if dentro:
+			_melee_aviso.call("estourar")
+		AvisosDeTecnica.apagar_depois(_melee_aviso, 0.3 if dentro else 0.0)
+	_melee_aviso = null
+	_melee_acerta_em = INF
+	if dentro:
+		_melee_acertar(_melee_dano)
+
+
+func _melee_acertar(dano: float) -> void:
+	var eu := McEntidade.de(corpo)
 	McEntidade.de(alvo).hurt(McFonteDeDano.de(&"minecraft:mob_attack", eu), dano)
 	# `Mob.doHurtTarget`: além do 0,4 do `hurt`, o ATTACK_KNOCKBACK do mob × 0,5 na direção em que ele olha.
 	var extra := eu.getAttributeValue(Mc.atributo(&"minecraft:generic.attack_knockback")) * 0.5
