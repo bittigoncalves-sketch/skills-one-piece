@@ -118,6 +118,7 @@ func _exit_tree() -> void:
 	for sc: Vector3i in _tarefas.keys():
 		WorkerThreadPool.wait_for_task_completion((_tarefas[sc] as Dictionary).id)
 	_tarefas.clear()
+	GramaInterativa.garantir(self)
 
 
 func _process(dt: float) -> void:
@@ -489,7 +490,7 @@ static func _calcular(posicoes: Array[Vector3i], copias: Array, base: GeradorDeR
 			a = base.gerar(posicoes[q])
 		arrays.append(a)
 	var viz: Array[PackedInt32Array] = [arrays[1], arrays[2], arrays[3], arrays[4], arrays[5], arrays[6]]
-	return malhar(arrays[0], viz)
+	return malhar(arrays[0], viz, posicoes[0])
 
 
 func _despachar(sc: Vector3i) -> void:
@@ -627,7 +628,7 @@ static func _uv_do_ponto(p: Vector3, normal: Vector3) -> Vector2:
 ## Malha de UMA seção, em coordenadas LOCAIS (metros). `centro` = valores da seção (vazio = nada); `vizinhas` = as
 ## seções −x, +x, −y, +y, −z, +z (vazio = ar). Devolve superfícies opaca (`vertices`/`normais`/`cores`), translúcida
 ## (`*_t`) e a lista de triângulos de colisão (`colisao`: só o que colide — água e afins ficam de fora).
-static func malhar(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array]) -> Dictionary:
+static func malhar(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array], origem := Vector3i.ZERO) -> Dictionary:
 	var s := Saida.new()
 	if centro.is_empty():
 		return _resultado(s)
@@ -662,7 +663,7 @@ static func malhar(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array]) 
 
 static func _resultado(s: Saida) -> Dictionary:
 	return {"vertices": s.v, "normais": s.n, "cores": s.c, "vertices_t": s.vt, "normais_t": s.nt, "cores_t": s.ct,
-		"uv": s.uv, "uv2": s.uv2, "uv_t": s.uvt, "uv2_t": s.uv2t, "colisao": s.col}
+		"uv": s.uv, "uv2": s.uv2, "uv_t": s.uvt, "uv2_t": s.uv2t, "colisao": s.col, "grama": s.grama}
 
 
 ## Cubos, lajes, escadas e blocos de octantes: tudo é uma grade de OCTANTES (32³ por seção, meio bloco de lado).
@@ -701,6 +702,7 @@ static func _octantes(s: Saida, p: PackedInt32Array) -> void:
 				var mascara := TiposDeBloco.octantes(v)
 				# bit de nível do octante (oy) desta célula: 2·yp − 1 + oy
 				for oz in 2:
+	GramaInterativa.aplicar(mi, r.get("grama", PackedFloat32Array()))      # filha da malha: segue o liga/desliga do anel do jogador
 					var zi := 2 * zp - 1 + oz
 					if zi < 0 or zi >= largura:
 						continue
@@ -729,16 +731,18 @@ static func _octantes(s: Saida, p: PackedInt32Array) -> void:
 			cobre.resize(largura * largura)
 			for c in largura * largura:
 				cobre[c] = opaco[c] | cols[c]
-		_faces_do_material(s, cols, cobre, mat)
+		_faces_do_material(s, cols, cobre, mat, agua)
 
 
 ## As seis direções de um material: faces = ocupado & ~coberto-pelo-vizinho, por coluna; depois retângulos por fatia.
-static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedInt64Array, mat: int) -> void:
+static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedInt64Array, mat: int, agua := PackedInt64Array()) -> void:
 	var largura := OCT + 2
 	var miolo := ((1 << OCT) - 1) << 1                # bits 1..32 = os 32 níveis da seção
 	var cor := TiposDeBloco.cor[mat]
 	var transl := TiposDeBloco.translucido[mat] == 1
 	var colide := TiposDeBloco.colide[mat] == 1
+	var origem := Vector3i.ZERO                       # seção que está sendo malhada (a grama usa para o hash determinístico)
+	var grama := PackedFloat32Array()                 # tufos de grama interativa (`GramaInterativa.semear`)
 	var meio := BLOCO * 0.5
 	var linhas := PackedInt64Array()
 	linhas.resize(OCT)
@@ -787,6 +791,7 @@ static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedIn
 			var tem := false
 			if eixo == 1:
 				var bit := fatia + 1
+	s.origem = origem
 				for z in OCT:
 					var linha := 0
 					for x in OCT:
@@ -878,6 +883,15 @@ static func _caixas(s: Saida, p: PackedInt32Array, idx: int, t: int, v: int, ori
 	var cor := TiposDeBloco.cor[t]
 	var transl := TiposDeBloco.translucido[t] == 1
 	var colide := TiposDeBloco.colide[t] == 1
+	var agua := PackedInt64Array()                    # colunas ocupadas por materiais translúcidos (a grama não nasce debaixo d'água)
+	var com_grama := GramaInterativa.ligada and por_material.has(TiposDeBloco.material_do[GRAMA])
+	if com_grama:
+		agua.resize(largura * largura)
+		for mat: int in por_material:
+			if TiposDeBloco.translucido[mat] == 1:
+				var cs: PackedInt64Array = por_material[mat]
+				for c in largura * largura:
+					agua[c] |= cs[c]
 	var k := BLOCO / 16.0
 	for cx: Array in TiposDeBloco.caixas(v):
 		for d in 6:
@@ -909,3 +923,5 @@ static func _caixas(s: Saida, p: PackedInt32Array, idx: int, t: int, v: int, ori
 			q2[eixo] = plano; q2[eu] = u1; q2[ev] = v1
 			q3[eixo] = plano; q3[eu] = u0; q3[ev] = v1
 			s.quad(q0, q1, q2, q3, normal, cor, transl, colide, TexturasDeBloco.camada(t, d, v >> TiposDeBloco.BITS_TIPO))
+		if d == 3 and not agua.is_empty() and mat == TiposDeBloco.material_do[GRAMA]:
+			GramaInterativa.semear(s.grama, faces, agua, largura, OCT, s.origem, meio)      # topo exposto da grama: os tufos

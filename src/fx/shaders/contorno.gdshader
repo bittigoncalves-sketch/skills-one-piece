@@ -108,13 +108,22 @@ vec3 normal_em(vec2 uv) {
 	return normalize(texture(norm_tex, uv).rgb * 2.0 - 1.0);
 }
 
+// GRAMA INTERATIVA (12/12/2026, src/voxel/grama/grama.gdshader): milhares de lâminas finas fariam a profundidade saltar em todo pixel e o contorno viraria uma mancha preta.
+// A grama se marca na roughness do buffer de normais com este valor "assinatura" (nenhum material do jogo usa exatamente isto) e o contorno não desenha SOBRE ela.
+// O contorno de quem está em cima (personagem) continua do lado dele da silhueta.
+const float ROUGHNESS_DA_GRAMA = 0.37;
+
+bool e_grama(vec2 uv) {
+	return abs(texture(norm_tex, uv).a - ROUGHNESS_DA_GRAMA) < 0.012;
+}
+
 void fragment() {
 	vec2 px = espessura / VIEWPORT_SIZE;
 	float d0 = metros(SCREEN_UV, inv_proj);
 
 	// Céu: o buffer devolve distância enorme. Sem isto o horizonte inteiro
 	// ganharia uma linha, porque o salto céu-para-chão é o maior de todos.
-	if (d0 > alcance) {
+	if (d0 > alcance || e_grama(SCREEN_UV)) {          // céu, ou grama (ver ROUGHNESS_DA_GRAMA)
 		ALPHA = 0.0;
 	} else {
 		// Cruz de quatro amostras. Diagonal daria linha mais macia e custa o
