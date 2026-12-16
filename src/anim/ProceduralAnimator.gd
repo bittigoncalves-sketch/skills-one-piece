@@ -13,6 +13,8 @@ const OpePoses = preload("res://src/anim/OpePoses.gd")
 const BaraPoses = preload("res://src/anim/BaraPoses.gd")
 const GoroPoses = preload("res://src/anim/GoroPoses.gd")
 const GomuPoses = preload("res://src/anim/GomuPoses.gd")
+const AkumaPoses = preload("res://src/anim/AkumaPoses.gd")
+const KiroPoses = preload("res://src/anim/KiroPoses.gd")
 # Animação PROCEDURAL em tempo real do rig articulado (nós, não skinado).
 # Lê o estado do Player (velocidade, corrida/shift, no chão, escalando, pitch da mira) e gera
 # idle / walk / sprint-run / jump-fall / climb em runtime.
@@ -131,6 +133,7 @@ const CADENCIA_MAX_SPRINT := 7.5
 const OLHAR_MAX := deg_to_rad(6.0)
 
 var _n: Dictionary = {}     # papel -> Node3D
+var _yami_x_w := 0.0       # Yami X: braço à frente segurando a esfera negra
 var _magu_c_w := 0.0       # Magu C: braço de lava erguido
 var _suna_z_w := 0.0       # Suna Z/X/C/V (29/11/2026): spada, sables, girasole, ajoelhado
 var _suna_x_w := 0.0
@@ -186,6 +189,8 @@ var _kurouzu_w := 0.0       # pose de atração do Kurouzu (braço à frente)
 var _black_hole_w := 0.0    # pose do Barba Negra no Black Hole (pernas abertas, mão pro chão)
 var _gura_golpe_w := 0.0    # peso do golpe autoral da Gura (src/anim/GuraPoses.gd)
 var _gura_golpe_state := "" # QUAL golpe está tocando — nomes em GuraPoses.GOLPES
+var _kiro_pose_w := 0.0
+var _kiro_pose_state := ""
 var _gura_golpe_t := 0.0    # segundos desde a troca de estado = a FASE da animação
 var _mera_golpe_w := 0.0    # X/C/V autorais da Mera (src/anim/MeraPoses.gd)
 var _mera_golpe_state := ""
@@ -203,6 +208,10 @@ var _goro_golpe_w := 0.0
 var _goro_golpe_state := ""
 var _goro_golpe_t := 0.0
 var _gomu_golpe_w := 0.0
+var _akg_w := 0.0
+var _akg_state := ""
+var _akg_t := 0.0
+var _akg_pose_vez := -1
 var _ext_w := 0.0          # pose EXTERNA (meta `pose_externa`: Dictionary papel→Vector3 em rad, calculada por quem dirige o golpe — hoje a Ushi Ushi)
 var _gomu_golpe_state := ""
 var _gomu_golpe_t := 0.0
@@ -563,7 +572,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 		_baked = null
 		_baked_fim = -1.0
 		_melee_guarda = ""
-	if custom_pose == "hie_bola" or custom_pose == "hie_soco" or custom_pose == "mera_x_charge" or custom_pose == "mera_z_charge" or custom_pose.begins_with("bomu_") or custom_pose.begins_with("magu_") or OpePoses.e_golpe(custom_pose) or GomuPoses.e_golpe(custom_pose) or BaraPoses.e_golpe(custom_pose) or custom_pose.begins_with("rocket_"):
+	if custom_pose == "hie_bola" or custom_pose == "hie_soco" or custom_pose == "mera_x_charge" or custom_pose == "mera_z_charge" or custom_pose.begins_with("bomu_") or custom_pose.begins_with("magu_") or OpePoses.e_golpe(custom_pose) or GomuPoses.e_golpe(custom_pose) or AkumaPoses.e_golpe(custom_pose) or BaraPoses.e_golpe(custom_pose) or custom_pose.begins_with("rocket_"):
 		_baked = null
 		_baked_fim = -1.0
 		_melee_guarda = ""
@@ -623,6 +632,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	_suna_x_w = lerpf(_suna_x_w, 1.0 if custom_pose == "suna_x" else 0.0, 1.0 - exp(-16.0 * delta))
 	_suna_c_w = lerpf(_suna_c_w, 1.0 if custom_pose == "suna_c" else 0.0, 1.0 - exp(-16.0 * delta))
 	_suna_v_w = lerpf(_suna_v_w, 1.0 if custom_pose == "suna_v" else 0.0, 1.0 - exp(-16.0 * delta))
+	_yami_x_w = lerpf(_yami_x_w, 1.0 if custom_pose == "yami_x" else 0.0, 1.0 - exp(-16.0 * delta))
 	_magu_c_w = lerpf(_magu_c_w, 1.0 if custom_pose == "magu_braco_c" else 0.0, 1.0 - exp(-16.0 * delta))
 	_magu_xa_w = lerpf(_magu_xa_w, 1.0 if custom_pose == "magu_braco_x" else 0.0, 1.0 - exp(-16.0 * delta))
 	_hie_bola_w = lerpf(_hie_bola_w, 1.0 if custom_pose == "hie_bola" else 0.0, 1.0 - exp(-16.0 * delta))
@@ -716,9 +726,33 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 		_gomu_golpe_w = lerpf(_gomu_golpe_w, 1.0, 1.0 - exp(-30.0 * delta))
 	else:
 		_gomu_golpe_w = lerpf(_gomu_golpe_w, 0.0, 1.0 - exp(-18.0 * delta))
+	if AkumaPoses.e_golpe(custom_pose):
+		var no_pai := get_parent()
+		# Técnicas distintas podem usar a mesma pose. A versão é incrementada
+		# por AkumaGolpe.por_pose, inclusive ao soltar um golpe carregado.
+		var vez := int(no_pai.get_meta("akg_pose_vez", 0)) if no_pai != null else 0
+		if custom_pose != _akg_state or vez != _akg_pose_vez:
+			_akg_state = custom_pose
+			_akg_t = 0.0
+			_akg_pose_vez = vez
+		_akg_t += delta
+		if no_pai != null and no_pai.has_meta("akg_retido"):      # tecla presa: o corpo fica armado, tremendo de força
+			var armado := float(no_pai.get_meta("akg_pose_contato", 0.2)) * 0.6
+			_akg_t = minf(_akg_t, armado * (0.96 + 0.04 * sin(Time.get_ticks_msec() * 0.045)))
+		_akg_w = lerpf(_akg_w, 1.0, 1.0 - exp(-30.0 * delta))
+	else:
+		_akg_w = lerpf(_akg_w, 0.0, 1.0 - exp(-18.0 * delta))
 	
 	_ext_w = lerpf(_ext_w, 1.0 if get_parent() != null and get_parent().has_meta("pose_externa") else 0.0, 1.0 - exp(-30.0 * delta))
 	var parent = get_parent()
+	var kiro_fase := str(parent.get_meta("kiro_pose", "")) if parent != null else ""
+	if not KiroPoses.e_fase(kiro_fase):
+		kiro_fase = ""
+	_kiro_pose_w = lerpf(_kiro_pose_w, 1.0 if kiro_fase != "" else 0.0, 1.0 - exp(-36.0 * delta))
+	if kiro_fase != _kiro_pose_state:
+		_kiro_pose_state = kiro_fase
+	var kiro_inicio := int(parent.get_meta("kiro_pose_inicio", Time.get_ticks_msec())) if parent != null else Time.get_ticks_msec()
+	var kiro_t := maxf(0.0, float(Time.get_ticks_msec() - kiro_inicio) / 1000.0)
 	var weapon = parent.equipped_weapon if parent and "equipped_weapon" in parent else ""
 	_sword_w = lerpf(_sword_w, 1.0 if weapon == "sword" else 0.0, 1.0 - exp(-10.0 * delta))
 		
@@ -734,7 +768,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	var goro_corpo: float = _goro_golpe_w if GoroPoses.toma_o_corpo(_goro_golpe_state) else 0.0
 	# A mira de pistola domina também no ar. Sem retirar `_gun_w` daqui, a pose
 	# aérea ainda somava os braços abertos por baixo da mira.
-	var upper_free: float = (1.0 - parkour_w) * (1.0 - _gun_w) * (1.0 - _hibashira_w) * (1.0 - _kurouzu_w) * (1.0 - _black_hole_w) * (1.0 - _mera_z_charge_w) * (1.0 - _mera_x_charge_w) * (1.0 - _hie_bola_w) * (1.0 - _hie_soco_w) * (1.0 - _bomu_z_charge_w) * (1.0 - _bomu_x_charge_w) * (1.0 - _bomu_strike_w) * (1.0 - gura_corpo) * (1.0 - mera_corpo) * (1.0 - _pika_golpe_w) * (1.0 - _ope_golpe_w) * (1.0 - goro_corpo) * (1.0 - _gomu_golpe_w) * (1.0 - _bara_golpe_w) * (1.0 - _pose_skill_w) * (1.0 - _suna_z_w) * (1.0 - _suna_x_w) * (1.0 - _suna_c_w) * (1.0 - _suna_v_w) * (1.0 - _magu_z_w) * (1.0 - _magu_c_w) * (1.0 - _magu_xa_w) * (1.0 - _ext_w)
+	var upper_free: float = (1.0 - parkour_w) * (1.0 - _gun_w) * (1.0 - _hibashira_w) * (1.0 - _kurouzu_w) * (1.0 - _black_hole_w) * (1.0 - _mera_z_charge_w) * (1.0 - _mera_x_charge_w) * (1.0 - _hie_bola_w) * (1.0 - _hie_soco_w) * (1.0 - _bomu_z_charge_w) * (1.0 - _bomu_x_charge_w) * (1.0 - _bomu_strike_w) * (1.0 - gura_corpo) * (1.0 - mera_corpo) * (1.0 - _pika_golpe_w) * (1.0 - _ope_golpe_w) * (1.0 - goro_corpo) * (1.0 - _gomu_golpe_w) * (1.0 - _akg_w) * (1.0 - _bara_golpe_w) * (1.0 - _pose_skill_w) * (1.0 - _suna_z_w) * (1.0 - _suna_x_w) * (1.0 - _suna_c_w) * (1.0 - _suna_v_w) * (1.0 - _magu_z_w) * (1.0 - _magu_c_w) * (1.0 - _yami_x_w) * (1.0 - _magu_xa_w) * (1.0 - _ext_w) * (1.0 - _kiro_pose_w)
 
 	var ground_w := (1.0 - _air_w) * (1.0 - _climb_w) * (1.0 - _swim_w)
 	var loco_w: float = ground_w * smoothstep(0.05, 0.35, speed01) * upper_free
@@ -841,6 +875,7 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	SunaPoses.girasole(_add, off, _suna_c_w, _t)
 	SunaPoses.ajoelhado(_add, off, _suna_v_w, _t)
 	MaguPoses.braco_alto(_add, off, _magu_c_w, _t)
+	YamiPoses.braco_a_frente(_add, off, _yami_x_w, _t)
 	MaguPoses.braco_a_frente(_add, off, _magu_xa_w, _t)
 	HiePoses.bola_no_alto(_add, off, _hie_bola_w, _t)
 	HiePoses.soco_no_chao(_add, off, _hie_soco_w, _t)
@@ -859,7 +894,18 @@ func update(velocity: Vector3, on_floor: bool, climbing: bool, delta: float, pit
 	BaraPoses.golpe(_add, off, _bara_golpe_w, _t, _bara_golpe_t, _bara_golpe_state)
 	GoroPoses.golpe(_add, off, _goro_golpe_w, _t, _goro_golpe_t, _goro_golpe_state)
 	GomuPoses.golpe(_add, off, _gomu_golpe_w, _t, _gomu_golpe_t, _gomu_golpe_state)
+	AkumaPoses.golpe(_add, off, _akg_w, _akg_t, _akg_state, float(get_parent().get_meta("akg_pose_dur", 0.6)) if get_parent() else 0.6,
+		float(get_parent().get_meta("akg_pose_contato", 0.2)) if get_parent() else 0.2)
+	var com_gesto := get_parent()                              # gesto reserva (`gesto_de_golpe.gd`): somado, sem trocar a pose de ninguém
+	if com_gesto != null and com_gesto.has_meta("gesto_de_golpe"):
+		var gr: Array = com_gesto.get_meta("gesto_de_golpe")
+		var passado := (Time.get_ticks_msec() - int(gr[3])) / 1000.0
+		if passado > float(gr[1]):
+			com_gesto.remove_meta("gesto_de_golpe")
+		else:
+			AkumaPoses.golpe(_add, off, minf(1.0, passado / 0.06), passado, gr[0], gr[1], gr[2])
 	RocketPoses.aplicar(off, custom_pose, float(get_parent().get_meta("rocket_pose_t", 0.0)))
+	KiroPoses.aplicar(_add, off, _kiro_pose_w, kiro_fase, kiro_t)
 	if _ext_w > 0.001 and get_parent() != null and get_parent().has_meta("pose_externa"):
 		var ext: Dictionary = get_parent().get_meta("pose_externa")
 		for papel: String in ext:
