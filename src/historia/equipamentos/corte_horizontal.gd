@@ -61,12 +61,13 @@ func _ready() -> void:
 	_malha.mesh = _meia_lua()
 	_malha.material_override = _material
 	add_child(_malha)
-	if forte:
-		_vestir_de_forte.call_deferred()      # depois de `criar` posicionar o nó
+	_vestir_de_forte.call_deferred()      # adiado: quem cria liga `forte` DEPOIS do `_ready` (dentro de `criar` ele ainda é falso)
 
 
 ## As camadas ficam FILHAS da malha: crescem com ela; a inclinação não muda a caixa de acerto.
 func _vestir_de_forte() -> void:
+	if not forte:
+		return
 	_malha.rotation.z = deg_to_rad(inclinacao)
 	_malha.mesh = _meia_lua(1.5, 0.55)
 	_material.albedo_color = Color(cor_emissiva.r, cor_emissiva.g, cor_emissiva.b, 0.92)

@@ -13,7 +13,7 @@ Estados: [ ] a fazer · [~] em andamento · [x] feito e testado · [v] falta ver
 - [x] 25 Inimigos miram e ferem companheiros (Doll: 65 de vida em 7 s; antes 0). Falhas antigas sem relação: test_melee_trava, test_avisos_de_comum, 2 linhas de test_aliados_combate
 
 ## B — Combate, facções e companheiros
-- [ ] 6  Engrossar golpes de espada e katana (não virar linha em terceira pessoa)
+- [v] 6  Espada/katana: arco com volume e ondas com as camadas sólidas (antes NUNCA ligavam: `forte` era definido depois do _ready). Visto em captura 3ª pessoa; test_esgrima só com a falha antiga do save
 - [ ] 12 Golpe de espada/katana trava a ação do inimigo (menos chefe e mini-chefe)
 - [ ] 15 Ferir um marinheiro faz os marinheiros próximos atacarem quem feriu
 - [ ] 17 Piratas e marinheiros brigam entre si
