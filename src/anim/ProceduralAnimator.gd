@@ -356,7 +356,20 @@ func play_procedural_slash(type: int, speed: float = 1.0,
 # descartar a volta à guarda, na velocidade natural do clipe.
 ## `segurar` = ao chegar no fim da janela, o corpo FICA na última pose (a morte: o corpo não
 ## levanta de novo) até outro `play_baked` — `play_baked(null)` solta.
+## Empunhadura da arma na mão: clipes com faixa `Weapon_R` (esgrima) a giram; sem a faixa ela volta ao repouso.
+var encaixe_da_arma: Node3D
+var _encaixe_girado := false
+const REPOUSO_DO_ENCAIXE := Vector3(PI, 0.0, 0.0)
+
+
+func _soltar_encaixe() -> void:
+	if _encaixe_girado and is_instance_valid(encaixe_da_arma):
+		encaixe_da_arma.rotation = REPOUSO_DO_ENCAIXE
+	_encaixe_girado = false
+
+
 func play_baked(anim: Animation, speed: float = 1.0, start: float = 0.0, melee_guarda: String = "", fim: float = -1.0, segurar := false) -> void:
+	_soltar_encaixe()
 	movimento_do_clipe = false
 	limite_da_dobra_do_tronco = 0.0
 	limite_do_giro_do_quadril = 0.0
@@ -456,6 +469,11 @@ func _apply_baked(delta: float) -> void:
 			var euler = _baked.value_track_interpolate(i, _baked_t)
 			if euler is Vector3:
 				(_n[role] as Node3D).rotation = euler
+		elif role == "Weapon_R" and is_instance_valid(encaixe_da_arma):
+			encaixe_da_arma.rotation = _baked.value_track_interpolate(i, _baked_t)
+			_encaixe_girado = true
+		elif String(_baked.track_get_path(i)) == "Corpo:queda" and _n.has("Torso"):
+			(_n["Torso"] as Node3D).position = _rest_torso_pos + _baked.value_track_interpolate(i, _baked_t)
 	if limite_da_dobra_do_tronco > 0.0 and _n.has("Torso"):
 		_limitar_dobra_do_tronco()
 	if desvio_de_rumo_do_torso != 0.0 and _n.has("Torso"):
@@ -497,6 +515,7 @@ func _apply_baked(delta: float) -> void:
 			_baked_t = fim_da_janela      # segura a última pose
 		else:
 			_baked = null
+			_soltar_encaixe()
 
 ## Se o eixo "para cima" do tronco inclina além do limite, reduz SÓ a inclinação até o limite (o giro sobre o próprio eixo, a "torção", fica).
 func _limitar_dobra_do_tronco() -> void:

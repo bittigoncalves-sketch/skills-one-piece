@@ -21,11 +21,40 @@ const ITENS := {
 	"agua_potavel": {"nome": "Água potável", "tipo": "bebida", "fome": 0.0, "sede": 75.0, "preco": 1},
 	"leite": {"nome": "Leite", "tipo": "bebida", "fome": 10.0, "sede": 50.0, "preco": 2},
 	"suco_de_laranja": {"nome": "Suco de laranja", "tipo": "bebida", "fome": 5.0, "sede": 90.0, "preco": 3},
+	# Saquê (03/12/2026): só no Partys Bar da Makino (`loja_do_bar.gd`), não na banca do vendedor de provisões.
+	"saque": {"nome": "Saquê", "tipo": "bebida", "fome": 5.0, "sede": 60.0, "preco": 4},
+	# COLETÁVEIS DA DAWN (04/12/2026, docs/DAWN_VEGETACAO_PLANO.md §4). "venda" = moedas que o mercado paga por unidade; "cura" = fração da vida
+	# que volta ao terminar de comer. "material" não se come (fome e sede 0: `consumir` recusa) — serve a receitas e venda.
+	"coco": {"nome": "Coco", "tipo": "bebida", "fome": 10.0, "sede": 40.0, "preco": 2, "venda": 2},
+	"amora": {"nome": "Amora", "tipo": "comida", "fome": 8.0, "sede": 2.0, "preco": 1, "venda": 1},
+	"cogumelo_marrom": {"nome": "Cogumelo marrom", "tipo": "comida", "fome": 12.0, "sede": 0.0, "preco": 1, "venda": 1},
+	"mel": {"nome": "Mel", "tipo": "comida", "fome": 20.0, "sede": 0.0, "preco": 6, "venda": 6, "cura": 0.10},
+	"concha": {"nome": "Concha", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 1, "venda": 1},
+	"camomila": {"nome": "Camomila", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 1, "venda": 1},
+	"cogumelo_vermelho": {"nome": "Cogumelo vermelho", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 3, "venda": 3},
+	"erva_cura": {"nome": "Erva-cura", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 2, "venda": 2},
+	"samambaia": {"nome": "Samambaia", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 1, "venda": 1},
+	"junco": {"nome": "Junco", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 1, "venda": 1},
+	"ovo_raro": {"nome": "Ovo de ninho", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 25, "venda": 25},
+	"cogumelo_lume": {"nome": "Cogumelo-lume", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 15, "venda": 15},
+	"trevo_4": {"nome": "Trevo de 4 folhas", "tipo": "material", "fome": 0.0, "sede": 0.0, "preco": 40, "venda": 40},
+	# PRATOS DA FOGUEIRA (04/12/2026, `ReceitasDaIlha`, docs/DAWN_VEGETACAO_PLANO.md §5). Só se fazem cozinhando — "preco" é só referência.
+	# Tônicos são "bebida" com um pouco de sede: `consumir` só aceita item que devolve fome ou sede.
+	"torta_de_amora": {"nome": "Torta de amora", "tipo": "comida", "fome": 50.0, "sede": 0.0, "preco": 8, "venda": 8},
+	"ensopado_de_cogumelos": {"nome": "Ensopado de cogumelos", "tipo": "comida", "fome": 60.0, "sede": 10.0, "preco": 6, "venda": 6, "cura": 0.10},
+	"carne_com_ervas": {"nome": "Carne com ervas", "tipo": "comida", "fome": 100.0, "sede": 0.0, "preco": 10, "venda": 10, "cura": 0.20},
+	"cha_de_ervas": {"nome": "Chá de ervas", "tipo": "bebida", "fome": 0.0, "sede": 40.0, "preco": 5, "venda": 5, "cura": 0.30},
+	"tonico_da_mata": {"nome": "Tônico da mata", "tipo": "bebida", "fome": 0.0, "sede": 10.0, "preco": 12, "venda": 12, "cura": 0.60},
+	"tonico_do_lume": {"nome": "Tônico do lume", "tipo": "bebida", "fome": 0.0, "sede": 10.0, "preco": 30, "venda": 30, "cura": 1.0},
 }
-const COMIDAS_NA_BARRA := ["maca", "pao", "peixe_assado", "sopa_de_peixe", "refeicao", "carne_assada"]
-const BEBIDAS_NA_BARRA := ["agua_potavel", "leite", "suco_de_laranja"]
+const COMIDAS_NA_BARRA := ["amora", "cogumelo_marrom", "maca", "mel", "pao", "peixe_assado", "torta_de_amora", "sopa_de_peixe",
+	"ensopado_de_cogumelos", "refeicao", "carne_assada", "carne_com_ervas"]
+## Os tônicos ficam no FIM: a barra consome do mais fraco ao mais forte, e eles são cura cara (não se gastam matando a sede).
+const BEBIDAS_NA_BARRA := ["coco", "cha_de_ervas", "agua_potavel", "leite", "saque", "suco_de_laranja", "tonico_da_mata", "tonico_do_lume"]
 ## O que o Vendedor de provisões (`loja_de_comida.gd`) tem na banca. A refeição é a de sempre (estoque antigo, e agora também à venda).
 const VENDIDOS := ["pao", "maca", "peixe_assado", "sopa_de_peixe", "refeicao", "carne_assada", "agua_potavel", "leite", "suco_de_laranja"]
+## O que a Makino serve no Partys Bar (Dawn Island, 03/12/2026): o leite que o Luffy pedia, suco, água e o saquê.
+const BEBIDAS_DO_BAR := ["leite", "suco_de_laranja", "agua_potavel", "saque"]
 
 static func estado(prog: ProgressaoDoPersonagem) -> Dictionary:
 	if not prog.sistemas.has("sobrevivencia"):
@@ -60,6 +89,23 @@ static func estado(prog: ProgressaoDoPersonagem) -> Dictionary:
 		if not d.membros.has(id) or vistos.has(id): d.vagas[i] = ""
 		else: vistos[id] = true
 	return d
+
+## Fração da vida que a refeição cura ao terminar (0 = nada). Ver `HistoriaHud._comer_devagar`.
+static func cura_de(id: String) -> float:
+	return float(ITENS[id].get("cura", 0.0)) if ITENS.has(id) else 0.0
+
+
+## Vende do estoque o que o mercado compra (campo "venda"). Devolve quantas unidades saíram; o ouro entra na progressão.
+static func vender(prog: ProgressaoDoPersonagem, id: String, quantidade := 1) -> int:
+	if not ITENS.has(id) or int(ITENS[id].get("venda", 0)) <= 0: return 0
+	var d := estado(prog)
+	var n := mini(maxi(quantidade, 0), int(d.estoque.get(id, 0)))
+	if n <= 0: return 0
+	d.estoque[id] = int(d.estoque[id]) - n
+	prog.ouro += n * int(ITENS[id].venda)
+	prog.mudou.emit()
+	return n
+
 
 static func guardar(prog: ProgressaoDoPersonagem, id: String, quantidade: int) -> bool:
 	if not ITENS.has(id) or quantidade <= 0: return false

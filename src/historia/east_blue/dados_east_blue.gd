@@ -27,6 +27,13 @@ static var _anims := {}             # id da skill → {"punho": clipe, "espada":
 static var _lido := false
 
 
+## Personagens que não vêm do mod (o JSON é gerado dele): a Doll, mini-chefe de katana (18/12/2026). Os golpes são os de espada comuns.
+const FICHAS_PROPRIAS := [{"id": "doll", "nome": "Doll", "modelo": "pi_doll_ref", "modelos": [], "chefe": false, "mini_chefe": true,
+	"faccao": "marinha", "vida": 180.0, "armadura": 4.0, "velocidade": 0.32, "dano_corpo": 1.0, "resistencia_a_empurrao": 0.5,
+	"alcance_de_perseguicao": 20.0, "forca": -1.0, "resistencia": 0.0, "altura": 1.8, "largura": 0.6, "espada": true, "arma_de_fogo": false,
+	"escala_do_golpe": 0.65, "arma_do_remaster": "katana", "tecnicas": [], "comuns": ["mpeb_comum_corte", "mpeb_comum_forte"]}]
+
+
 static func _ler() -> void:
 	if _lido:
 		return
@@ -48,6 +55,8 @@ static func _ler() -> void:
 				_por_modelo[str(m)] = str(f.id)
 	else:
 		push_warning("[DadosEastBlue] sem dados em " + ARQUIVO)
+	for propria: Dictionary in FICHAS_PROPRIAS:
+		_fichas[str(propria.id)] = propria.duplicate(true)
 	var anims: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_ANIMACOES)) if FileAccess.file_exists(ARQUIVO_DE_ANIMACOES) else null
 	if anims is Dictionary and anims.get("skills") is Dictionary:
 		_anims = anims.skills

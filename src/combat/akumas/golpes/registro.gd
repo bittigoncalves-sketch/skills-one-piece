@@ -7,6 +7,8 @@ const PASTA := "res://src/combat/akumas/golpes/frutas/%s.gd"
 
 
 static func novo(fruta_id: String, tecla: String) -> AkumaGolpe:
+	if AkumaRegras.golpe(fruta_id, tecla).has("codex"):
+		return CodexGolpe.new()
 	var caminho := PASTA % fruta_id
 	if not ResourceLoader.exists(caminho):
 		return null

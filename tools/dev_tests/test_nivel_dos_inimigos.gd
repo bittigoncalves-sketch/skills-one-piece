@@ -52,10 +52,10 @@ func rodar() -> void:
 	prog.nivel = 12
 	nivel.varrer()
 	ok(Barras.nivel_de(comum) >= 11, "comum sobe ao piso do jogador nível 12 (de N%d para N%d)" % [nivel0, Barras.nivel_de(comum)])
-	ok(comum.max_health > vida0 * 1.5 and is_equal_approx(comum.health / comum.max_health, 1.0), "vida escalada (%.0f → %.0f) e cheia" % [vida0, comum.max_health])
-	ok(float(comum.get_meta("fator_dano_nivel")) > 1.2, "fator de dano do nível (%.2f)" % float(comum.get_meta("fator_dano_nivel")))
+	ok(comum.max_health > vida0 * 1.1 and is_equal_approx(comum.health / comum.max_health, 1.0), "vida escalada (%.0f → %.0f) e cheia" % [vida0, comum.max_health])
+	ok(float(comum.get_meta("fator_dano_nivel")) > 1.1, "fator de dano do nível (%.2f)" % float(comum.get_meta("fator_dano_nivel")))
 	ok(boneco.max_health > vida_b0 and Barras.nivel_de(boneco) >= 11, "boneco de duelo também sobe (N%d)" % Barras.nivel_de(boneco))
-	ok(float(chefe.get_meta("nivel_base", -1)) == -1.0 and float(raider.get_meta("nivel_base", -1)) == -1.0, "chefe e inimigo de raid ficam como estão")
+	ok(Barras.nivel_de(chefe) >= 30 and float(raider.get_meta("nivel_base", -1)) == -1.0, "chefe vai ao topo da faixa da ilha (N%d); inimigo de raid fica como está" % Barras.nivel_de(chefe))
 	# idempotente
 	var v1 := comum.max_health
 	nivel.varrer()

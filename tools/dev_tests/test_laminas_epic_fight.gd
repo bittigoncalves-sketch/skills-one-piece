@@ -16,7 +16,9 @@ func _prog_equipada(id: String) -> ProgressaoDoPersonagem:
 	return q
 func quadros(n: int) -> void:
 	for i in n: await physics_frame
-func _init() -> void: rodar.call_deferred()
+func _init() -> void:
+	Esgrima.ligada = false  # Epic Fight/giro: hoje trocados pela esgrima; este teste cobre o caminho antigo
+	rodar.call_deferred()
 func rodar() -> void:
 	await process_frame
 	# ---- progressão pura

@@ -11,6 +11,7 @@ extends Node
 ## Local da chegada, marcado pelo dono com o cubo "aqui" no editor (27/11/2026; cubo removido do mapa): x=246, z=141, na costa leste entre o porto (z≈40) e a ponta da ilha.
 ## `ChegadaDoBuggy` mede tudo em offsets desta âncora; ela fica 17,2 m a leste do ponto marcado, que é onde o Buggy (centro do acampamento) para: `ChegadaDoBuggy.PRAIA_BUGGY`.
 const MARCA_AQUI := Vector3(246.0, 0.0, 141.0)
+const RAIO_DA_CHEGADA := 40.0      # chegar perto do cais também traz o Buggy (17/12/2026: o treino não é obrigatório)
 const CAIS := Vector3(MARCA_AQUI.x - ChegadaDoBuggy.PRAIA_BUGGY.x, 0.0, MARCA_AQUI.z)
 const MarcadorDeMissao := preload("res://src/ui/marcador_de_missao.gd")
 const RAIO_DO_BUGGY := 6.0                          # m: perto assim dele a conversa começa
@@ -24,6 +25,7 @@ enum Etapa { OCIOSO, CENA, CORRIDA, FALANDO, JOGANDO, OFERTA, LUTA }
 
 var progressao: ProgressaoDoPersonagem
 var hud: HistoriaHud
+var plateia: Array[NpcDaIlha] = []                  # os moradores chamados à praia agora (voltam para casa ao fim de cada jogo)
 var npcs: NpcsDaIlha
 var jogador_de: Callable
 var biblioteca: BibliotecaDeModelos
@@ -116,7 +118,8 @@ func _restaurar() -> void:
 	_montar_cais()
 	chegada.colocar_na_praia()
 	_plateia_montada = false
-	_chamar_plateia(true)
+	if RegrasDoDesafioBuggy.fase(progressao) == RegrasDoDesafioBuggy.CHEGOU:      # 05/12/2026: plateia só enquanto falta jogar os copos
+		_chamar_plateia(true)
 	etapa = Etapa.CORRIDA
 
 
@@ -136,6 +139,14 @@ func _montar_cais() -> void:
 
 # ------------------------------------------------------------------ quadro a quadro
 func _process(delta: float) -> void:
+	if VilaDestruida.esta(progressao):       # a vila acabou: sem Buggy, sem plateia, sem copos
+		if chegada != null and is_instance_valid(chegada):
+			chegada.queue_free()
+		chegada = null
+		plateia = []
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	if progressao == null:
 		return
 	if etapa == Etapa.CENA and chegada != null:
@@ -160,7 +171,9 @@ func _process(delta: float) -> void:
 		return
 	match etapa:
 		Etapa.OCIOSO:
-			if RegrasDoDesafioBuggy.deve_chegar(progressao) and not _treino_ativo() and j.get("health") != null and float(j.health) > 0.0:
+			# 03/12/2026: espera a cutscene de entrega do treino (`CenasDeMissao`) — a recompensa vem antes da chegada do Buggy.
+			if (RegrasDoDesafioBuggy.deve_chegar(progressao) or (RegrasDoDesafioBuggy.fase(progressao) == RegrasDoDesafioBuggy.NADA and j.global_position.distance_to(CAIS) < RAIO_DA_CHEGADA)) and not _treino_ativo() and not CenasDeMissao.ocupado(get_tree()) \
+					and j.get("health") != null and float(j.health) > 0.0:
 				_iniciar_cena()
 		Etapa.CORRIDA:
 			if chegada != null and j.global_position.distance_to(chegada.buggy.global_position) <= RAIO_DO_BUGGY:
@@ -216,8 +229,7 @@ func _ao_fim_da_cena(_pulou: bool) -> void:
 	RegrasDoDesafioBuggy.marcar_chegada(progressao)
 	_plateia_montada = false
 	_chamar_plateia(true)                # os moradores também já estão em volta da mesa
-	etapa = Etapa.CORRIDA
-	_levar_o_jogador_ao_bando()
+	etapa = Etapa.CORRIDA      # sem teleporte (17/12/2026): o jogador vai até o Buggy se quiser (E)
 
 
 ## Põe o jogador a oeste da mesa, olhando para o Buggy, dentro do raio da conversa: a verificação periódica da etapa CORRIDA abre o desafio sozinha
@@ -247,6 +259,7 @@ func _chamar_plateia(ja_la: bool) -> void:
 				and not NpcDaIlha.ficha(n.tipo).has("rig"):          # Barba Negra e afins (rig próprio) não são moradores da vila
 			moradores.append(n)
 	moradores.sort_custom(func(a: NpcDaIlha, b: NpcDaIlha) -> bool: return a.global_position.z < b.global_position.z)
+	plateia = moradores
 	var lugares := chegada.posicoes_da_plateia(moradores.size())
 	for i in moradores.size():
 		var olhar := chegada.ponto_no_chao(ChegadaDoBuggy.POS_MESA) + Vector3.UP * 1.0          # todos olham para a mesa
@@ -257,12 +270,20 @@ func _chamar_plateia(ja_la: bool) -> void:
 			moradores[i].correr_para(lugares[i], olhar)
 
 
+## 05/12/2026 (pedido do dono): terminado um jogo do Buggy — copos (acerto ou erro) ou luta no ringue (vitória, derrota ou desistência) —
+## os moradores voltam aos seus lugares. Na revanche eles voltam a assistir (`_pre_luta`).
+func _dispensar_plateia() -> void:
+	for n in plateia:
+		if is_instance_valid(n):
+			n.voltar_para_casa()
+	plateia.clear()
+	_plateia_montada = false
+
+
 # ------------------------------------------------------------------ o jogador chegou
 func _ao_chegar_perto(j: Node3D) -> void:
 	var f := RegrasDoDesafioBuggy.fase(progressao)
-	if f == RegrasDoDesafioBuggy.CHEGOU:
-		_abrir_desafio()
-	elif RegrasDoDesafioBuggy.luta_disponivel(progressao):
+	if RegrasDoDesafioBuggy.luta_disponivel(progressao):
 		if Time.get_ticks_msec() / 1000.0 >= _oferta_livre_em:
 			_pre_luta()
 	elif f == RegrasDoDesafioBuggy.COPOS_ERRADO and Time.get_ticks_msec() / 1000.0 >= _oferta_livre_em:
@@ -321,10 +342,13 @@ func _ao_terminar_jogo() -> void:
 	var caixa := hud.caixa_de_fala()
 	etapa = Etapa.FALANDO
 	if acertou:
-		_fala_do_buggy("acerto", fala_padrao, func() -> void: etapa = Etapa.CORRIDA)
+		_fala_do_buggy("acerto", fala_padrao, func() -> void:
+			etapa = Etapa.CORRIDA
+			_dispensar_plateia())
 	else:
 		_fala_do_buggy("erro_n7", fala_padrao, func() -> void:
 			etapa = Etapa.CORRIDA
+			_dispensar_plateia()
 			if hud != null:
 				hud.avisar("Nova missão: Defender a vila  ·  treine com o instrutor até o nível %d (a bússola aponta) e desafie o Buggy no ringue." % RegrasDoDesafioBuggy.NIVEL_DA_LUTA))
 
@@ -375,7 +399,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if j == null or j.global_position.distance_to(chegada.buggy.global_position) > 5.0:
 		return
 	var f := RegrasDoDesafioBuggy.fase(progressao)
-	if RegrasDoDesafioBuggy.luta_disponivel(progressao):
+	if f == RegrasDoDesafioBuggy.CHEGOU:
+		get_viewport().set_input_as_handled()
+		_abrir_desafio()                 # os copos só começam quando o jogador pede
+	elif RegrasDoDesafioBuggy.luta_disponivel(progressao):
 		get_viewport().set_input_as_handled()
 		_pre_luta()
 	elif f == RegrasDoDesafioBuggy.ACEITOU or f == RegrasDoDesafioBuggy.RECUSOU or f == RegrasDoDesafioBuggy.COPOS_ERRADO:
@@ -395,6 +422,7 @@ func _pre_luta() -> void:
 		DialogosDeNpc.linha("Buggy", "Quem zerar o outro leva a vila. Gyahaha!"),
 	]
 	etapa = Etapa.FALANDO
+	_chamar_plateia(false)                 # os moradores correm para assistir enquanto o Buggy provoca
 	_fala_do_buggy("luta", padrao, _iniciar_luta)
 
 
@@ -406,6 +434,7 @@ func _iniciar_luta() -> void:
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 	if j == null or chegada == null or not RegrasDoDesafioBuggy.luta_disponivel(progressao):
 		etapa = Etapa.CORRIDA
+		_dispensar_plateia()
 		return
 	if luta == null:
 		luta = LutaDoBuggy.new()
@@ -420,6 +449,7 @@ func _iniciar_luta() -> void:
 	if not motivo.is_empty():
 		chegada.mesa.visible = true
 		etapa = Etapa.CORRIDA
+		_dispensar_plateia()
 		return
 	etapa = Etapa.LUTA
 
@@ -433,6 +463,7 @@ func _ao_fim_da_luta(resultado: Dictionary) -> void:
 	if anim != null:
 		anim.soltar()
 	_levar_o_jogador_ao_bando(PASSOS_FORA_DO_RINGUE)
+	_dispensar_plateia()
 	_oferta_livre_em = Time.get_ticks_msec() / 1000.0 + 8.0        # não reabre a luta no mesmo instante
 	etapa = Etapa.CORRIDA
 	var venceu := bool(resultado.get("venceu", false))

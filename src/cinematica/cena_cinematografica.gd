@@ -50,6 +50,12 @@ func rodando() -> bool:
 	return _rodando
 
 
+## Há alguma cutscene tocando agora (de qualquer dono)? Grupo, não contador: um nó liberado no meio sai do grupo sozinho.
+const GRUPO_RODANDO := "cena_cinematografica_rodando"
+static func alguma_rodando(arvore: SceneTree) -> bool:
+	return arvore != null and arvore.get_node_count_in_group(GRUPO_RODANDO) > 0
+
+
 ## Começa a cena. Devolve false (e não faz nada) se já há uma rodando ou a lista é inválida.
 func tocar(planos: Array[Dictionary], ao_fim: Callable = Callable()) -> bool:
 	if _rodando or planos.is_empty() or not validos(planos):
@@ -57,6 +63,7 @@ func tocar(planos: Array[Dictionary], ao_fim: Callable = Callable()) -> bool:
 	_planos = planos
 	_ao_fim = ao_fim
 	_rodando = true
+	add_to_group(GRUPO_RODANDO)
 	_i = -1
 	_camera_antes = get_viewport().get_camera_3d()
 	_camera = Camera3D.new()
@@ -107,6 +114,8 @@ func _proximo_plano() -> void:
 func _process(delta: float) -> void:
 	if not _rodando:
 		return
+	if caixa != null:
+		delta *= caixa.fator_de_tempo()        # mouse segurado acelera a cena (04/12/2026)
 	_t += delta
 	var dur := float(_planos[_i]["dur"])
 	var atualizar: Variant = _planos[_i].get("atualizar")
@@ -182,6 +191,8 @@ func _fim(pulou: bool) -> void:
 	if not _rodando:
 		return
 	_rodando = false
+	if is_in_group(GRUPO_RODANDO):
+		remove_from_group(GRUPO_RODANDO)
 	if caixa != null:
 		caixa.sair_de_cena()
 	if hud != null and hud.has_method("modo_cinema"):

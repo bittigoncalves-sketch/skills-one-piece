@@ -13,6 +13,7 @@ var tela := false
 
 
 func _init() -> void:
+	Esgrima.ligada = false  # Epic Fight/giro: hoje trocados pela esgrima; este teste cobre o caminho antigo
 	rodar.call_deferred()
 
 

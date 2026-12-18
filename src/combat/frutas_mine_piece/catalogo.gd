@@ -33,13 +33,13 @@ const FICHAS := {
 			{"numero": 25, "nome": "White Launcher", "custo_mod": 250.0, "recarga": 6.25},
 			{"numero": 30, "nome": "White Out", "custo_mod": 300.0, "recarga": 7.5}]},
 	# A10 (30/10/2026): as cinco técnicas (21, 22, 25, 28 e a passiva 29) estão traduzidas; substitui a Nikyu do Builder (`mp_nikyu_*`), como a Moku.
-	# A11 (30/10/2026): a Luta NATIVA, sem Builder. Z/X/C direto (`teclas_diretas`: tecla → número); recarga por técnica em segundos e custo simbólico
-	# de energia (o mod não cobra nos socos). Valores de dano/empurrão em `Balance.MINE_PIECE_LUTA`; o gesto em `luta.gd`.
+	# Luta nativa: clique para o soco simples, Z para o pesado e X para a sequência.
+	# O custo de energia é simbólico; dano e empurrão ficam em Balance.MINE_PIECE_LUTA.
 	LUTA: {"nome": "Estilo de Combate Base", "icone": "res://assets/ui/barra/luta.svg", "fora_da_loja": true,
 		"executor": "res://src/combat/frutas_mine_piece/luta.gd",
 		"poses": "res://assets/mine_piece/combate/poses.json",
-		"teclas_diretas": {"Z": 1, "X": 2, "C": 3},
-		"ciclo": [{"numero": 1, "nome": "Soco", "custo_mod": 2.0, "recarga": 0.65},
+		"teclas_diretas": {"CLIQUE": 1, "Z": 2, "X": 3},
+		"ciclo": [{"numero": 1, "nome": "Soco", "custo_mod": 2.0, "recarga": 0.3},
 			{"numero": 2, "nome": "Soco pesado", "custo_mod": 4.0, "recarga": 1.5},
 			{"numero": 3, "nome": "Sequência de socos", "custo_mod": 8.0, "recarga": 4.0}]},
 	NIKYU: {"nome": "Nikyu Nikyu (Mine Piece)", "icone": "res://assets/mine_piece/frutas/icones/nikyu_nikyu_mine_piece.png",

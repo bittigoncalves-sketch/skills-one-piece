@@ -196,6 +196,18 @@ func rodar() -> void:
 	await quadros(40)
 	conferir(not is_instance_valid(e_solo) and ME.impactos > imp1, "Z bate no terreno (parede) em vez de atravessar e treme (impactos +%d)" % (ME.impactos - imp1))
 	parede.queue_free()
+	# ---- Z em 3D (09/12, relatório do dono: "Z não mira para cima e para baixo") — o punho segue a mira vertical ----
+	var z_cima = ME.criar(jogador, "Z", true, (dz + Vector3.UP).normalized(), jogador.global_position + Vector3.UP * 1.1)
+	conferir(is_instance_valid(z_cima) and z_cima.dir.y > 0.6, "Z 3D: mirando para cima o punho guarda a direção inclinada (dir.y %.2f)" % (z_cima.dir.y if is_instance_valid(z_cima) else 0.0))
+	var z_baixo = ME.criar(jogador, "Z", true, (dz + Vector3.DOWN).normalized(), jogador.global_position + Vector3.UP * 1.1)
+	conferir(is_instance_valid(z_baixo) and z_baixo.dir.y < -0.6, "Z 3D: mirando para baixo o punho guarda a direção inclinada (dir.y %.2f)" % (z_baixo.dir.y if is_instance_valid(z_baixo) else 0.0))
+	var y_z0: float = z_cima.global_position.y if is_instance_valid(z_cima) else 0.0
+	await quadros(8)
+	conferir(is_instance_valid(z_cima) and z_cima.global_position.y > y_z0 + 1.0, "Z 3D: o punho SOBE de fato (+%.1f m)" % ((z_cima.global_position.y - y_z0) if is_instance_valid(z_cima) else 0.0))
+	for ez in [z_cima, z_baixo]:
+		if is_instance_valid(ez):
+			ez.queue_free()
+	await quadros(2)
 	# ---- C em 3D (02/12, pedido do dono: luta aérea) — segue a mira em qualquer direção, sem atravessar o chão ----
 	var vj := MokuRegras.velocidade_do_jato(Vector3.UP, false)
 	conferir(vj.y > MokuRegras.C_VELOCIDADE - 0.1, "C 3D: no ar, mirando para cima, o jato sobe com a velocidade cheia (%.1f)" % vj.y)

@@ -302,7 +302,8 @@ func _atingir(alvo: Node) -> void:
 	if vida == null:
 		return
 	_acertados[alvo.get_instance_id()] = true
-	CombatResolver.aplicar(alvo, config.dano_investida, _cast, config.dano_investida, corpo.global_position, Vector3.ZERO, .35, 0, false, null, corpo)
+	var d := float(config.dano_investida) / StatusDoJogador.ESCALA_DA_VIDA      # config em pontos da vida de 100
+	CombatResolver.aplicar(alvo, d, _cast, d, corpo.global_position, Vector3.ZERO, .35, 0, false, null, corpo)
 	if is_instance_valid(alvo) and float(alvo.get("health")) < float(vida):
 		_emitir_pulso(_centro_alvo(alvo), 0.85, true)
 	# Retorno do funil é o dano calculado, não confirmação; Player pode recusá-lo.

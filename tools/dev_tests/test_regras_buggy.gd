@@ -27,7 +27,7 @@ func _init() -> void:
 	# acerto
 	var xp0 := p.xp; var n0 := p.nivel
 	var r := R.resolver_copos(p, true)
-	ok("acerto: 4000 XP", int(r.get("xp", 0)) == 4000 and (p.nivel > n0 or p.xp != xp0))
+	ok("acerto: 3 níveis da ilha inicial", int(r.get("xp", 0)) == preload("res://src/historia/curva_de_xp.gd").de_missao(1, 3) and (p.nivel > n0 or p.xp != xp0))
 	ok("acerto: missão entregue e fase copos_certo", p.estado_da_missao(R.MISSAO_COPOS) == "entregue" and R.fase(p) == R.COPOS_CERTO)
 	var nivel_depois := p.nivel; var xp_depois := p.xp
 	ok("2ª tentativa não paga de novo", R.resolver_copos(p, true).is_empty() and p.nivel == nivel_depois and p.xp == xp_depois)

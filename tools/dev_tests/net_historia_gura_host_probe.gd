@@ -17,7 +17,27 @@ func rodar() -> void:
 	var modo = load("res://src/historia/ModoHistoria.gd")
 	modo.set("mapa_forcado", "res://tools/dev_tests/fixtures/mapa_baseplate.json")
 	modo.set("progresso_forcado", "user://coop_host_gura.json")
-	root.get_node("GameFlow").create_room_historia()
+	# Hospeda apenas a sonda: não ligar o farol que anuncia a sala para a LAN.
+	var fluxo = root.get_node("GameFlow")
+	fluxo.modo_da_sala = "historia"
+	fluxo.mode = fluxo.Mode.HOST
+	fluxo.is_dedicated = false
+	var servidor = root.get_node("ServerManager")
+	servidor.stop()
+	var peer := ENetMultiplayerPeer.new()
+	peer.set_bind_ip("127.0.0.1")
+	var porta := int(OS.get_environment("SOP_PORTA")) if OS.get_environment("SOP_PORTA").is_valid_int() else 24565
+	if peer.create_server(porta, 2) != OK:
+		ok(false, "HOST: não foi possível abrir a porta local")
+		quit(1)
+		return
+	root.multiplayer.multiplayer_peer = peer
+	root.multiplayer.peer_connected.connect(servidor._on_peer_connected)
+	root.multiplayer.peer_disconnected.connect(servidor._on_peer_disconnected)
+	servidor.is_running = true
+	servidor.started.emit()
+	print("[Server] hospedando na porta %d (somente loopback)" % porta)
+	change_scene_to_file(fluxo.STORY_SCENE)
 	var jogadores: Node = null
 	var convidado := ""
 	for i in 40000:
@@ -34,6 +54,7 @@ func rodar() -> void:
 	fonte.source_code = "extends StaticBody3D\nvar golpes := 0.0\nvar health := 100.0\nfunc take_damage(a, _o = Vector3.ZERO, _k = Vector3.ZERO, _h = 0.0):\n\tgolpes += a\n\thealth -= a\n"
 	fonte.reload()
 	var pc = jogadores.get_node_or_null(convidado)
+	print("HOST AUTORIDADE jogador=%d sync=%d" % [pc.get_multiplayer_authority(), pc.get_node("Sync").get_multiplayer_authority()])
 	var centro: Vector3 = (pc as Node3D).global_position
 	var anel: Array = []
 	var n := 0
@@ -86,13 +107,25 @@ func rodar() -> void:
 			quebrados = maxi(quebrados, q)
 		if tecla != "V" and dano > 0.0:
 			break
-		if tecla == "V" and i > 1500 and dano > 0.0:
+		if tecla == "V" and i > 500 and dano > 0.0 and quebrados > 0:
 			break
 	print("HOST: tecla %s, dano total no anel = %.1f, blocos quebrados = %d" % [tecla, dano, quebrados])
 	ok(efeito or dano > 0.0, "HOST: a Gura do convidado rodou no servidor")
 	ok(dano > 0.0, "HOST: a técnica %s do convidado causou DANO REAL no servidor (%.1f)" % [tecla, dano])
 	if tecla == "V":
 		ok(quebrados > 0 and quebrados <= 24, "HOST: o V do convidado quebrou blocos do mundo com teto de 24 (%d)" % quebrados)
+		ok(grade.blocos_de_fruta_pendentes() > 0, "HOST: o terreno atingido tem registros de reposição")
+		var local := jogadores.get_node_or_null("1") as Node3D
+		if local != null:
+			local.global_position = centro + Vector3(160, 30, 160)
+			local.set_physics_process(false)     # não cair/respawnar durante a medição de distância
+		for i in 1800:
+			await physics_frame
+			if i in [0, 300, 900, 1799]:
+				print("HOST REPOSIÇÃO i=%d pendentes=%d processa=%s jogadores=%s" % [i, grade.blocos_de_fruta_pendentes(), grade.is_processing(), str(get_nodes_in_group("player").map(func(p): return [str(p.name), p.global_position]))])
+			if grade.blocos_de_fruta_pendentes() == 0:
+				break
+		ok(grade.blocos_de_fruta_pendentes() == 0, "HOST: os blocos voltam após os dois jogadores se afastarem")
 	for i in 120:
 		await physics_frame
 	print("net_historia_gura_host_probe: %d falhas" % falhas)

@@ -26,6 +26,7 @@ static func perto(arvore: SceneTree, autor: Node, ponto: Vector3, raio: float) -
 static func ferir(autor: Node, alvo: Node3D, dano: float, gelo: float, de: Vector3, empurrao := Vector3.ZERO) -> void:
 	if not is_instance_valid(alvo):
 		return
+	dano *= FatorDeTecnica.de(autor)                       # técnica acompanha o nível (09/12/2026)
 	var spec := DamageSpec.avulso(dano).para_cast()
 	alvo.set_meta("hie_golpeando", true)                   # o golpe da própria Hie não quebra o gelo que ela põe
 	CombatResolver.aplicar(alvo, dano, spec.cast_id, 0.0, de, empurrao, HieRegras.ATORDOAMENTO, 0.0, false, null, autor)

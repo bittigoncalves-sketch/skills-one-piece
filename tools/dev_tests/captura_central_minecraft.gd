@@ -20,7 +20,7 @@ func _rodar() -> void:
 	root.get_node("GameFlow").start_story()
 	await quadros(500)
 	var hud: HistoriaHud = get_first_node_in_group("hud")
-	for aba in ["blocos", "bancada"]:
+	for aba in ["mochila", "conquistas"]:   # BLOCOS e BANCADA saíram da central em 16/12/2026
 		hud._central.abrir(aba)
 		await quadros(60)
 		if aba == "mochila":

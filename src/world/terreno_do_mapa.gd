@@ -44,14 +44,19 @@ const CELULAS_MAX := 128
 ## ⚠️ Cores CONTIDAS de propósito: o ambiente do jogo (`WorldEnv`) soma +18 % de
 ## saturação e +14 % de contraste em tudo; o verde "normal" virava neon ao lado dos
 ## modelos do kit (captura de 30/09/2026).
-const SOLOS: Array[String] = ["auto", "grama", "terra", "areia", "rocha", "mata", "leito"]
+## "estrada" e "calcada" (03/12/2026, estrada da Dawn Island): os únicos solos que o mundo em blocos desenha diferente no TOPO
+## (terra batida / pedregulho — `GeradorDeRelevo`); os outros continuam grama lá.
+const SOLOS: Array[String] = ["auto", "grama", "terra", "areia", "rocha", "mata", "deserto", "estrada", "calcada", "neve"]
 const COR_SOLO := {
 	"grama": Color("#71965a"),
 	"terra": Color("#8e7a60"),
 	"areia": Color("#d8c8a0"),
 	"rocha": Color("#8a877e"),
 	"mata": Color("#4c7444"),
-	"leito": Color("#857559"),
+	"deserto": Color("#d9b970"),                   # código 6 (era "leito", que nenhum dado usava): areia de duna, Alabasta 11/12/2026
+	"estrada": Color("#8f7350"),
+	"calcada": Color("#7a7872"),
+	"neve": Color("#e6ecef"),                      # Drum Island (11/12/2026)
 }
 ## Regras do automático: face mais inclinada que isso vira rocha; abaixo desta
 ## altura (metros acima da base), areia.

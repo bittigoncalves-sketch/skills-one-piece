@@ -14,7 +14,7 @@ func _init() -> void:
 	ok("11 vidas e o MESMO tempo do treino (1,2 s; decisão do dono em 22/11)", R.VIDA == 11 and absf(R.TEMPO_DO_PROMPT - RegrasDoTreino.TEMPO_DO_PROMPT) < 0.0001)
 	ok("Z rápido (1 golpe), X carregado (pausa e forte), C múltiplo (3 golpes)", R.GOLPES["Z"].golpes == 1 and R.GOLPES["Z"].carga == 0.0 and R.GOLPES["X"].carga > 0.0 and R.GOLPES["X"].forca > R.GOLPES["Z"].forca and R.GOLPES["C"].golpes == 3)
 	ok("os três golpes duram mais que o contato (o último soco do C cabe na duração)", R.GOLPES.values().all(func(g): return float(g.duracao) > float(g.carga) + R.INSTANTE_DO_CONTATO + R.INTERVALO_ENTRE_GOLPES * (int(g.golpes) - 1)))
-	ok("recompensa: 350 moedas e 6500 XP", R.OURO == 350 and R.XP == 6500)
+	ok("recompensa: 1200 moedas e 6500 XP", R.OURO == 1200 and R.XP == 6500)
 	var r := R.new()
 	ok("começa 11 x 11", r.vida_jogador == 11 and r.vida_buggy == 11 and not r.terminou())
 	var p := r.proxima(0.9, 0.0)
@@ -66,8 +66,8 @@ func _init() -> void:
 	var ouro0 := prog.ouro
 	var nivel0 := prog.nivel
 	var res := R.concluir(prog, true)
-	ok("vitória paga 350 moedas", int(res.get("ouro", 0)) == 350 and prog.ouro == ouro0 + 350)
-	ok("a tabela da missão paga 6500 de XP e o jogador ganhou XP (nível %d → %d)" % [nivel0, prog.nivel], int(preload("res://src/historia/missoes/missoes.gd").dados(D.MISSAO_LUTA).get("xp", 0)) == 6500 and (prog.nivel > nivel0 or prog.xp > xp0))
+	ok("vitória paga 1200 moedas", int(res.get("ouro", 0)) == 1200 and prog.ouro == ouro0 + 1200)
+	ok("a missão paga 3 níveis da ilha inicial e o jogador ganhou XP (nível %d → %d)" % [nivel0, prog.nivel], int(preload("res://src/historia/missoes/missoes.gd").dados(D.MISSAO_LUTA).get("xp", 0)) == preload("res://src/historia/curva_de_xp.gd").de_missao(1, 3) and (prog.nivel > nivel0 or prog.xp > xp0))
 	ok("a missão foi entregue", prog.estado_da_missao(D.MISSAO_LUTA) == "entregue" and bool(res.get("missao_entregue", false)))
 	ok("fase = luta_vencida", D.fase(prog) == D.LUTA_VENCIDA)
 	ok("vencer o Buggy na luta libera o barril da Alvida", A.venceu_o_buggy(prog))

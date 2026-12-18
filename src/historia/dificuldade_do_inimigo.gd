@@ -12,8 +12,7 @@ extends RefCounted
 ## Inimigo que não machuca (presa, doméstico) é sempre L1; imune ao golpe do jogador vai ao teto.
 ##
 ## Entradas (todas já existem no jogo, nada novo a manter):
-##   jogador: vida = `Atributos.hp_maximo(nível)`; golpe = punho (1) + Força do nível (`bonus_fisico`); recebe pelas contas do nível
-##     (`Atributos.dano_recebido`: armadura, tenacidade, Resistência). Atualiza sozinho com o nível.
+##   jogador: supõe os pontos do nível divididos igualmente entre os 4 status (`StatusDoJogador`); atualiza sozinho com o nível.
 ##   personagem do Mine Piece: golpe = `dano_corpo` + 3×(Força+1); defesa viva (`_defesa_viva`: armadura, tenacidade, Resistência); vida atual máxima.
 ##   bicho/besta: golpe = `ficha.dano` × `ESCALA_DE_DANO`; sem armadura; vida atual máxima.
 ##   ambos: × `fator_dano_nivel` do inimigo (`NivelDosInimigos`) e os fatores da campanha (`DanoDaHistoria`: o jogador causa 0,5 e recebe 1,0).
@@ -28,7 +27,7 @@ const MUITO := 1.0e9
 
 ## Golpe básico do jogador no nível `nivel`, ANTES da armadura do alvo (e do fator da campanha).
 static func golpe_do_jogador(nivel: int) -> float:
-	return PUNHO_BASE + Atributos.bonus_fisico(nivel)
+	return PUNHO_BASE * StatusDoJogador.fator_de_inimigo(nivel)
 
 
 ## {"vida", "golpe", "defesa": {armadura, tenacidade, resistencia}} do inimigo `no` (valores vivos).
@@ -50,13 +49,13 @@ static func status_do_inimigo(no: Node) -> Dictionary:
 
 ## Razão golpes-do-jogador / golpes-do-inimigo a partir dos números (testável sem nó). `defesa` do inimigo no formato de `DadosEastBlue.dano_recebido`.
 static func razao(vida_inimigo: float, golpe_inimigo: float, defesa_inimigo: Dictionary, nivel_do_jogador: int) -> float:
-	var ao_jogador := Atributos.dano_recebido(golpe_inimigo * DanoDaHistoria.fator_recebido, nivel_do_jogador)
+	var ao_jogador := Atributos.dano_recebido(golpe_inimigo * DanoDaHistoria.fator_recebido * StatusDoJogador.ESCALA_DA_VIDA, 1)
 	if ao_jogador <= 0.001:
 		return 0.0                                   # não machuca: nunca passa de L1
 	var ao_inimigo := DadosEastBlue.dano_recebido(defesa_inimigo, golpe_do_jogador(nivel_do_jogador) * DanoDaHistoria.fator)
 	if ao_inimigo <= 0.001:
 		return MUITO                                 # o golpe do jogador não o arranha
-	var golpes_para_matar_o_jogador := float(Atributos.hp_maximo(nivel_do_jogador)) / ao_jogador
+	var golpes_para_matar_o_jogador := StatusDoJogador.valor("vida", StatusDoJogador.pontos_do_nivel(nivel_do_jogador) / 4) / ao_jogador
 	var golpes_para_matar_o_inimigo := vida_inimigo / ao_inimigo
 	return golpes_para_matar_o_inimigo / golpes_para_matar_o_jogador
 

@@ -23,7 +23,7 @@ const PRIVADAS := ["skill", "cnt1", "cnt2", "cnt3", "cnt4", "cnt5", "cnt6", "cnt
 	"projectile_type", "old_x_position", "old_y_position", "old_z_position", "old_barrier", "old_block", "ignore", "size",
 	"delay_time", "KnockbackFix", "noEffect", "Stop", "ExtinctionBlock", "betrayal", "PASSIVE_POWERFIX"]
 ## As frutas que usam isto (as que rodam só pelas procedures do mod, sem controlador autoral).
-const FRUTAS := ["mera_mera", "yami_yami", "mori_mori"]      # a Magu e a Suna saíram (29/11/2026): têm controlador próprio (`MaguMagu`, `SunaSuna`)
+const FRUTAS := ["mera_mera"]      # Magu e Suna (29/11/2026) e Yami/Mori/Riki (06/12/2026) têm controlador próprio (`MaguMagu`, `SunaSuna`, `AkumaNativa`)
 const TICK := 0.05
 
 var c                          # ControladorFrutaDoMod

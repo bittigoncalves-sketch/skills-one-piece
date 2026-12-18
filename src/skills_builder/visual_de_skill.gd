@@ -65,6 +65,11 @@ static func vfx(pai: Node3D, p: Dictionary) -> Node3D:
 	if estilo == "Rachadura":
 		_montar_rachadura(fx, cor, float(p.escala))
 		return fx
+	if estilo == "Modelo":
+		var cena := load("res://assets/akumas_vfx/%s.glb" % str(p.get("modelo", "yami_disco"))) as PackedScene
+		if cena != null:
+			fx.add_child(cena.instantiate())
+		return fx
 	if estilo == "Impacto":
 		for i in 10:
 			var ponta := PrismMesh.new()
@@ -99,6 +104,11 @@ static func animar_vfx(fx: Node3D, p: Dictionary, local: float, u: float) -> voi
 		"Explosão": _animar_explosao(fx, p, u)
 		"Estrela": _animar_estrela(fx, p, local, u)
 		"Rachadura": _animar_rachadura(fx, u)
+		"Modelo":
+			# cresce nos primeiros 15 % do bloco, encolhe nos últimos 15 %
+			var cresce := clampf(minf(u / 0.15, (1.0 - u) / 0.15), 0.0, 1.0)
+			fx.scale = Vector3.ONE * float(p.escala) * cresce
+			fx.rotation.y = local * float(p.get("girar", 0.0))
 		_:
 			fx.rotation.y = local * 8
 			fx.scale = Vector3.ONE * float(p.escala) * (0.4 + sin(u * PI) * 0.7)

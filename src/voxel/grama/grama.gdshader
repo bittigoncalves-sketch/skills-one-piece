@@ -9,12 +9,11 @@ render_mode cull_disabled, specular_disabled, diffuse_lambert;
 uniform vec3 cor_base : source_color = vec3(0.24, 0.46, 0.12);
 uniform vec3 cor_ponta : source_color = vec3(0.60, 0.84, 0.30);
 uniform float dist_afinar = 12.0;       // a partir daqui só uma fração dos tufos fica
-uniform float dist_inicio = 26.0;       // a partir daqui os tufos encolhem
-uniform float dist_fim = 38.0;          // aqui já sumiram (a instância sai do desenho um pouco depois)
+uniform float dist_inicio = 28.0;       // a partir daqui os tufos encolhem
+uniform float dist_fim = 40.0;          // aqui já sumiram (a instância sai do desenho um pouco depois)
 uniform vec4 corpos[16];                // xyz = posição no mundo, w = raio de influência (0 = vazio)
 uniform float forca_pisada = 0.62;      // deslocamento da ponta (m) com o corpo em cima
-uniform vec4 vento = vec4(1.0, 0.0, 0.0, 0.0);   // xy = direção (unitária, plano xz), z = força (0..1), w = tempo de rajada
-uniform float escala_rajada = 0.22;
+#include "res://src/voxel/grama/grama_vento.gdshaderinc"
 
 varying float v_h;
 varying float v_tom;
@@ -53,8 +52,7 @@ void vertex() {
 	p.y *= 1.0 - 0.55 * min(achata, 1.0) * h;
 
 	// vento: inclinação constante + rajada que viaja na direção dele (zero com força 0)
-	float rajada = 0.5 + 0.5 * sin(dot(base.xz, vento.xy) * escala_rajada * 6.2831853 - vento.w + INSTANCE_CUSTOM.z * 1.7);
-	float inclina = vento.z * (0.35 + 0.65 * rajada);
+	float inclina = vento_inclinacao(base, INSTANCE_CUSTOM.z);
 	p.xz += vento.xy * inclina * 0.5 * curva / sx;
 	p.y *= 1.0 - 0.25 * inclina * h;
 

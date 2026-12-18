@@ -12,10 +12,12 @@ enum Estado { PRONTO, MIRANDO, RECARREGANDO }
 
 const ALCANCE := 42.0
 const DISTANCIA_IDEAL := Vector2(10.0, 26.0)
-const MIRAR_S := 0.6
+const MIRAR_S := 1.1                   # tempo para ler o laser e sair da frente
+const TRAVA_S := 0.3                   # no fim da mira o laser trava: dá para esquivar
+const BOCA_LOCAL := Vector3(0.0, 0.06, -1.05)      # a boca do cano no modelo do mosquete
 const RECARGA_S := AnimacaoDoMosquete.DURACAO_DA_RECARGA
 const INTERVALO := MIRAR_S + RECARGA_S
-const DANO := 12.0
+const DANO := 5.0      # 18/12/2026: ~20 dos 100 de vida com o tiro cheio (nível 60); ~7 no nível 1
 const VELOCIDADE_DA_BALA := 85.0
 const RAIO_DA_BALA := 0.2
 
@@ -25,12 +27,35 @@ var disparos := 0
 var ultimo_projetil: Node = null
 var _t := 0.0
 var _clipes_ok := false
+var _arma: Node3D
+var _mao: Node3D
+var _laser: MeshInstance3D
+var _mira := Vector3.ZERO             # o ponto em que o laser aponta (e para onde a bala vai)
 
 
 func _ready() -> void:
 	corpo = get_parent() as PersonagemMinePiece
 	if corpo != null:
 		_clipes_ok = AnimacaoDoMosquete.instalar(corpo.player_de_animacao())
+		_trocar_o_mosquete()
+
+
+## Remaster (17/12/2026): o mosquete de caixas do corpo dá lugar ao modelo novo, no mesmo osso (as animações de mira e recarga seguem valendo).
+func _trocar_o_mosquete() -> void:
+	var cena := ItensDoRemaster.cena("mosquete")
+	var mao := corpo.find_child("itemMainHand", true, false) as Node3D
+	if cena == null or mao == null:
+		return
+	if mao is MeshInstance3D:
+		(mao as MeshInstance3D).mesh = null
+	for filho in mao.find_children("*", "MeshInstance3D", true, false):
+		(filho as MeshInstance3D).visible = false
+	var novo := cena.instantiate() as Node3D
+	novo.name = "MosqueteDoRemaster"
+	mao.add_child(novo)
+	novo.top_level = true                  # a orientação é do código: o punho fica na mão e o cano aponta para a mira
+	_arma = novo
+	_mao = mao
 
 
 func pronto() -> bool:
@@ -80,6 +105,7 @@ func _physics_process(delta: float) -> void:
 			if alvo != null and is_instance_valid(alvo) and _distancia(alvo) <= ALCANCE and _linha_livre(alvo):
 				estado = Estado.MIRANDO
 				_t = 0.0
+				_mira = _peito(alvo)
 				if _clipes_ok:
 					corpo.tocar_clipe(AnimacaoDoMosquete.MIRAR, MIRAR_S + 0.2)
 		Estado.MIRANDO:
@@ -88,6 +114,8 @@ func _physics_process(delta: float) -> void:
 			if alvo == null or not is_instance_valid(alvo) or _distancia(alvo) > ALCANCE:
 				estado = Estado.PRONTO
 				return
+			if _t < MIRAR_S - TRAVA_S:
+				_mira = _peito(alvo)
 			if _t >= MIRAR_S:
 				if _linha_livre(alvo):
 					disparar(alvo)
@@ -100,6 +128,98 @@ func _physics_process(delta: float) -> void:
 			if _t >= RECARGA_S:
 				estado = Estado.PRONTO
 				_t = 0.0
+
+
+## A cada quadro (depois da animação): o rifle na mão, apontado; o laser enquanto mira.
+func _process(_delta: float) -> void:
+	_apontar_a_arma()
+	_desenhar_o_laser()
+
+
+func _direcao_do_cano() -> Vector3:
+	var frente := -corpo.global_transform.basis.z.normalized()
+	match estado:
+		Estado.MIRANDO:
+			return (_mira - _mao.global_position).normalized()
+		Estado.RECARREGANDO:
+			return (frente * 0.35 + Vector3.UP * 0.9).normalized()      # cano para cima, carregando pela boca
+		_:
+			return (frente * 0.85 - Vector3.UP * 0.4 - corpo.global_transform.basis.x.normalized() * 0.3).normalized()      # cruzado, para baixo
+
+
+func _apontar_a_arma() -> void:
+	if not is_instance_valid(_arma) or not is_instance_valid(_mao) or not _arma.is_inside_tree():
+		return
+	var dir := _direcao_do_cano()
+	var cima := Vector3.UP if absf(dir.y) < 0.98 else corpo.global_transform.basis.z
+	var tamanho := _mao.global_basis.get_scale()
+	_arma.global_transform = Transform3D(Basis.looking_at(dir, cima).scaled_local(tamanho), _mao.global_position)
+	if estado != Estado.RECARREGANDO:              # na recarga a mão esquerda faz o serviço (clipe)
+		_apoiar_a_mao_esquerda(dir)
+
+
+## Gira o braço esquerdo (depois da animação) até a mão encostar no cano: escolhe, ao longo dele, o ponto que o braço alcança.
+func _apoiar_a_mao_esquerda(dir: Vector3) -> void:
+	var braco := corpo.find_child("left_arm", true, false) as Node3D
+	var palma := corpo.find_child("itemOffHand", true, false) as Node3D
+	if braco == null or palma == null:
+		return
+	var ombro := braco.global_position
+	var atual := palma.global_position - ombro
+	var alcance := atual.length()
+	var apoio := _arma.global_position
+	var erro := INF
+	for i in 13:
+		var ponto := _arma.global_position + dir * (0.05 + 0.05 * i)
+		var e := absf(ombro.distance_to(ponto) - alcance)
+		if e < erro:
+			erro = e
+			apoio = ponto
+	var querer := apoio - ombro
+	if atual.length_squared() < 0.0001 or querer.length_squared() < 0.0001:
+		return
+	var giro := Quaternion(atual.normalized(), querer.normalized())
+	braco.global_basis = Basis(giro) * braco.global_basis
+
+
+## A boca do cano no mundo (sem a arma nova: um ponto à frente do peito).
+func ponta_do_cano() -> Vector3:
+	return _arma.global_transform * BOCA_LOCAL if is_instance_valid(_arma) and _arma.is_inside_tree() else boca()
+
+
+func _desenhar_o_laser() -> void:
+	var ligado := estado == Estado.MIRANDO and corpo != null and corpo.vivo() and corpo.is_inside_tree()
+	if not ligado:
+		if is_instance_valid(_laser):
+			_laser.visible = false
+		return
+	if _laser == null:
+		_laser = MeshInstance3D.new()
+		var caixa := BoxMesh.new()
+		caixa.size = Vector3(0.025, 0.025, 1.0)
+		_laser.mesh = caixa
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(1.0, 0.05, 0.05, 0.85)
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.0, 0.0)
+		mat.emission_energy_multiplier = 2.0
+		_laser.material_override = mat
+		_laser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_laser.top_level = true
+		add_child(_laser)
+	var de := ponta_do_cano()
+	var dir := (_mira - de).normalized()
+	var ate := de + dir * ALCANCE
+	var q := PhysicsRayQueryParameters3D.create(de, ate, 1, [corpo.get_rid()])
+	var r := corpo.get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty():
+		ate = r["position"]
+	var comprimento := maxf(de.distance_to(ate), 0.05)
+	var cima := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
+	_laser.global_transform = Transform3D(Basis.looking_at(dir, cima).scaled_local(Vector3(1.0, 1.0, comprimento)), (de + ate) * 0.5)
+	_laser.visible = true
 
 
 func _distancia(alvo: Node3D) -> float:
@@ -125,13 +245,13 @@ func _linha_livre(alvo: Node3D) -> bool:
 
 func disparar(alvo: Node3D) -> Node:
 	var origem := boca()
-	var dir := (_peito(alvo) - origem).normalized()
+	var dir := ((_mira if estado == Estado.MIRANDO else _peito(alvo)) - origem).normalized()
 	var mundo := corpo.get_parent()
 	var zona := DamageZone.new()
 	mundo.add_child(zona)
 	zona.global_position = origem
 	zona.look_at(origem + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
-	zona.setup(DANO, 5.0, dir * VELOCIDADE_DA_BALA, ALCANCE / VELOCIDADE_DA_BALA + 0.3, corpo, RAIO_DA_BALA)
+	zona.setup(DANO * preload("res://src/historia/status_do_jogador.gd").fator_de_tiro(preload("res://src/ui/barras_de_criaturas.gd").nivel_de(corpo)), 5.0, dir * VELOCIDADE_DA_BALA, ALCANCE / VELOCIDADE_DA_BALA + 0.3, corpo, RAIO_DA_BALA)
 	zona.is_projectile = true
 	zona.feedback_global = false
 	# Sem fogo amigo: o bando (todo o grupo "enemy") atravessa a bala.

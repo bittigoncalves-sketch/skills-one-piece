@@ -80,9 +80,13 @@ func _rodar() -> void:
 					forma = (f as CollisionShape3D).shape
 			_ok(forma != null and absf(forma.height - h) < 0.08, "%s: cápsula %.2f = altura visível %.2f" % [m, forma.height if forma else -1.0, h])
 			var tem_atirador := p.get_node_or_null("AtiradorDeMosquete") != null
-			_ok(tem_atirador == VariantesDeHumanoide.e_atirador(m), "%s: mosquete só nos atiradores" % m)
-		_ok(machos == 3 and femeas == 2, "%s: 3 masculinos e 2 femininos (%d/%d)" % [ficha_id, machos, femeas])
-		_ok(vistos.size() == 5, "%s: 5 corpos distintos" % ficha_id)
+			# pirata/marinheiro do remaster (17/12/2026): quem não é lutador atira; o bandido segue pela variante
+			var atira: bool = not p.lutador if m.ends_with("_ref") else VariantesDeHumanoide.e_atirador(m)
+			_ok(tem_atirador == atira, "%s: mosquete só nos atiradores" % m)
+		# pirata e marinheiro usam os corpos do REMASTER (1 masculino + 1 feminino, 16/12/2026); o bandido segue com 5 variantes
+		var com_remaster := VariantesDeHumanoide.REFERENCIAS.has(ficha_id) and VariantesDeHumanoide.ids(ficha_id).size() >= 2
+		_ok(machos >= 1 and femeas >= 1 and (com_remaster or (machos == 3 and femeas == 2)), "%s: masculinos e femininos (%d/%d)" % [ficha_id, machos, femeas])
+		_ok(vistos.size() > 2 if com_remaster else vistos.size() == 5, "%s: %d corpos distintos" % [ficha_id, vistos.size()])
 	_ok(VariantesDeHumanoide.escolher("pirate", "mp_pirate_pirate3", 7) == VariantesDeHumanoide.escolher("pirate", "mp_pirate", 7), "mesma semente, mesmo corpo")
 	# --- sem arma do mod duplicada por cima da arma própria (sorteio do nascimento do mod)
 	var d := PersonagemMinePiece.new()
@@ -92,7 +96,11 @@ func _rodar() -> void:
 	for k in 90:
 		await process_frame
 	var item := d.find_child("itemMainHand", true, false)
-	_ok(item != null and item.get_child_count() == 0, "variante: nenhuma arma do mod por cima da própria")
+	var armas_do_mod := 0
+	for c in (item.get_children() if item != null else []):
+		if c.name != "PirataRef_sabre" and c.name != "MosqueteDoRemaster":
+			armas_do_mod += 1
+	_ok(item != null and armas_do_mod == 0, "variante: nenhuma arma do mod por cima da própria")
 	# --- o bandido do mapa deixou de ser o boneco vestido
 	_ok(not NinhoDeInimigo.bandido_antigo_ativo, "bandido antigo (Base com roupa) desligado")
 	# --- mosquete: ciclo mira → tiro → recarga com intervalo

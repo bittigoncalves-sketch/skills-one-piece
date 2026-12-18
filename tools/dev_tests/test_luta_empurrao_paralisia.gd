@@ -61,20 +61,32 @@ func _limpar() -> void:
 func _cast(tecla: String) -> void:
 	# A Luta nativa usa as teclas diretas encaminhadas pela HUD, não a API de
 	# carga das antigas skills do Builder. Simula o mesmo input usado pelo jogo.
+	if tecla == "Z": # soco simples, agora no clique
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_LEFT
+		mouse.pressed = true
+		Input.parse_input_event(mouse)
+		await physics_frame
+		mouse = InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_LEFT
+		mouse.pressed = false
+		Input.parse_input_event(mouse)
+		return
 	var evento := InputEventKey.new()
-	evento.keycode = KEY_Z if tecla == "Z" else (KEY_X if tecla == "X" else KEY_C)
+	evento.keycode = KEY_Z if tecla == "X" else KEY_X
 	evento.physical_keycode = evento.keycode
 	evento.pressed = true
 	Input.parse_input_event(evento)
 	await physics_frame
 	evento = InputEventKey.new()
-	evento.keycode = KEY_Z if tecla == "Z" else (KEY_X if tecla == "X" else KEY_C)
+	evento.keycode = KEY_Z if tecla == "X" else KEY_X
 	evento.physical_keycode = evento.keycode
 	evento.pressed = false
 	Input.parse_input_event(evento)
 
 func _rodar() -> void:
 	await process_frame
+	load("res://src/ui/ToqueHud.gd").forcar = true
 	Imob = load("res://src/combat/frutas_mine_piece/imobilizacao_mine_piece.gd")
 	Bal = load("res://src/combat/Balance.gd")
 	var modo = load("res://src/historia/ModoHistoria.gd")

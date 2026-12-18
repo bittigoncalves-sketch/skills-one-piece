@@ -130,7 +130,7 @@ func _trocar(bib: BibliotecaDeModelos, id: String, rec: Array) -> String:
 	var alvo := destino
 	var malha: ArrayMesh
 	for passo in 14:
-		malha = ArvoreVoxel.construir(celulas, destino, ArvoreVoxel.TAMANHO, mi_raiz.affine_inverse())
+		malha = ArvoreVoxel.construir(celulas, destino, ArvoreVoxel.TAMANHO, mi_raiz.affine_inverse(), true)
 		var medida_: AABB = mi_raiz * malha.get_aabb()
 		if (medida_.size - alvo.size).length() <= alvo.size.length() * 0.002 \
 				and (medida_.position - alvo.position).length() <= alvo.size.length() * 0.002:
@@ -139,6 +139,7 @@ func _trocar(bib: BibliotecaDeModelos, id: String, rec: Array) -> String:
 		destino.position += alvo.get_center() - medida_.get_center()
 	var cores := {"tronco": Color(paleta[0]), "copa": Color(paleta[1]),
 		"copa_clara": Color(paleta[1]).lightened(0.14),
+		"copa_escura": Color(paleta[1]).darkened(0.16),
 		"corte": Color(paleta[2]) if paleta.size() > 2 else Color(paleta[0]),
 		"coco_verde": Color("7ac143"), "coco_seco": Color("4a2f1a")}
 	for i in malha.get_surface_count():

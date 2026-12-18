@@ -55,25 +55,29 @@ func rodar() -> void:
 	andar(a[1], 3.0)
 	ok(perto(a[1].fator_de_velocidade(), 1.0), "correndo no nível 1 não ganha Velocidade")
 
-	print("\n-- nível 21: Velocidade sobe um nível a cada ~0,2 s até o teto round(n × 0,5) = 10 --")
+	print("\n-- nível 21: Velocidade sobe um nível a cada ~0,2 s até o teto round(20 × 15/99) = 3 --")
 	var b := novo(21)
 	b[0].correndo = true
 	andar(b[1], 0.3)
 	var f0: float = b[1].fator_de_velocidade()
 	andar(b[1], 0.5)
 	var f1: float = b[1].fator_de_velocidade()
-	ok(f0 >= 1.2 - 0.0001 and f1 > f0, "começa em +20 %% e acelera (%.2f → %.2f)" % [f0, f1])
+	ok(f0 > 1.0 and f1 > f0, "começa a acelerar (%.2f → %.2f)" % [f0, f1])
 	andar(b[1], 3.0)
-	ok(perto(b[1].fator_de_velocidade(), 1.0 + 0.2 * 11), "chega ao teto: 11 níveis = ×%.2f" % b[1].fator_de_velocidade())
+	ok(perto(b[1].fator_de_velocidade(), 1.0 + 0.35 * 4 / 16), "chega ao teto: 4 degraus = ×%.2f" % b[1].fator_de_velocidade())
 	b[0].correndo = false
 	andar(b[1], 0.6)
 	ok(perto(b[1].fator_de_velocidade(), 1.0), "parou de correr: o ganho cai em ~0,4 s")
 
-	print("\n-- nível 2: teto round(0,5) = 1 --")
-	var c2 := novo(2)
+	print("\n-- nível 31 e 1500: o ganho não dispara (era ×4,2) --")
+	var c2 := novo(31)
 	c2[0].correndo = true
-	andar(c2[1], 3.0)
-	ok(perto(c2[1].fator_de_velocidade(), 1.0 + 0.2 * 2), "nível 2 chega a Velocidade II (×1,4)")
+	andar(c2[1], 4.0)
+	ok(c2[1].fator_de_velocidade() < 1.15, "nível 31: ×%.2f" % c2[1].fator_de_velocidade())
+	var c3 := novo(1500)
+	c3[0].correndo = true
+	andar(c3[1], 5.0)
+	ok(perto(c3[1].fator_de_velocidade(), 1.35), "nível 1500 para em ×%.2f" % c3[1].fator_de_velocidade())
 
 	print("\n-- Pulo: agachado carrega até round(n / 4) --")
 	var d := novo(21)

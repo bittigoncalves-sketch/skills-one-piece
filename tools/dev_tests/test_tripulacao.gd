@@ -109,12 +109,10 @@ func _executar() -> void:
 	area._drop_data(Vector2.ZERO, da_vaga)
 	_ok("soltar de volta na lista esvazia a vaga", jan.escolhidos().is_empty() and c0.modulate.a > 0.9)
 
-	# INSUFICIENTE: 2 aliados → costa.
-	jan.colocar(0, str(ids[0]))
-	jan.colocar(1, str(ids[1]))
+	# INSUFICIENTE: nenhum aliado → costa (o mínimo é 1 desde 17/12/2026).
 	jan.zarpar()
 	await physics_frame
-	_ok("com 2 aliados a tripulação é insuficiente: volta à costa e não pilota",
+	_ok("sem aliados a tripulação é insuficiente: volta à costa e não pilota",
 		not jan.visible and not nav.ativo() and p.global_position.distance_to(vendedor.global_position) < 12.0)
 
 	# CANCELAR na montagem = recusa.
@@ -306,6 +304,18 @@ func _executar() -> void:
 	_ok("a Nami chega: viagem encerra, tripulação desce e o barco para (x=%.0f)" % barco.global_position.x,
 		not nav.viagem_ativa and not faixa.visible and nav.tripulacao.is_empty() and not barco.is_physics_processing())
 
+	# O BOTE da frota zarpa sem ninguém (no fim: os quadros extras deslocam o relógio que reconvoca os pets livres).
+	barco.set_meta("frota", "boat")
+	await _ir_ao_barco()
+	await _tecla_toque(KEY_Y)
+	jan.responder_sim()
+	jan.zarpar()
+	for i in 5:
+		await physics_frame
+	_ok("o bote zarpa sem ninguém escolhido e o jogador assume o leme", nav.viagem_ativa and nav.ativo())     # quem está "seguindo" embarca sozinho (sobrevivencia.gd)
+	nav._terminar_viagem("")
+	barco.remove_meta("frota")
+
 	modo.set("mapa_forcado", "")
 	modo.set("progresso_forcado", "")
 	print("\nTRIPULACAO %d conferem | %d divergem" % [_ok_n, _falhas])
@@ -314,11 +324,12 @@ func _executar() -> void:
 
 func _regras() -> void:
 	_ok("gaivota é ave; caranguejo, terrestre", Tripulacao.categoria("gaivota") == Tripulacao.Categoria.AVE and Tripulacao.categoria("caranguejo") == Tripulacao.Categoria.TERRESTRE)
-	_ok("mínimo 3 e máximo 6", Tripulacao.MINIMO == 3 and Tripulacao.MAXIMO == 6)
+	_ok("mínimo 1 e máximo 6", Tripulacao.MINIMO == 1 and Tripulacao.MAXIMO == 6)
+	_ok("o bote zarpa com 0 aliados; navios pedem 1", Tripulacao.minimo("boat") == 0 and Tripulacao.minimo("ship") == 1 and Tripulacao.suficiente([], null, "boat") and not Tripulacao.suficiente([], null, "ship"))
 	var fake := ProgressaoDoPersonagem.new()
 	fake.pets = {"a": {"especie": "caranguejo", "nome": "A"}, "b": {"especie": "caranguejo", "nome": "B"}, "c": {"especie": "caranguejo", "nome": "C"}}
 	_ok("validos descarta repetido e id que não existe", Tripulacao.validos(["a", "a", "x", "b"], fake) == (["a", "b"] as Array[String]))
-	_ok("suficiente exige 3", not Tripulacao.suficiente(["a", "b"], fake) and Tripulacao.suficiente(["a", "b", "c"], fake))
+	_ok("suficiente exige 1", not Tripulacao.suficiente(["x"], fake) and Tripulacao.suficiente(["a"], fake))
 
 
 func _ir_ao_barco(so_posicionar := false) -> void:

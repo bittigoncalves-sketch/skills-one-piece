@@ -18,20 +18,22 @@ var _encerrado := false
 var _fase := 0.0
 var _altura := 2.0
 var _raio := 1.1
+var _incluir_ocultos := false
+var _rigido_congelado := false
 
 
 static func _meta(no: Node, chave: String) -> Variant:
 	return no.get_meta(chave) if no.has_meta(chave) else null
 
 
-static func vivo(no: Node) -> bool:
+static func vivo(no: Node, incluir_oculto := false) -> bool:
 	if not is_instance_valid(no) or not no is Node3D or not no.is_inside_tree() or no.is_queued_for_deletion():
 		return false
 	if not (no.is_in_group("player") or no.is_in_group("animais") or no.is_in_group("pets_historia") \
-		or no.is_in_group("enemy") or no.is_in_group("npc")):
+		or no.is_in_group("enemy") or no.is_in_group("npc") or no.is_in_group(AlvosDeGolpe.GRUPO)):
 		return false
 	var vida: Variant = no.get("health")
-	return (vida == null or float(vida) > 0.0) and bool(no.get("visible"))
+	return (vida == null or float(vida) > 0.0) and (incluir_oculto or bool(no.get("visible")))
 
 
 static func seres_vivos(arvore: SceneTree) -> Array[Node3D]:
@@ -53,14 +55,15 @@ static func centro(no: Node3D) -> Vector3:
 	return no.global_position + Vector3.UP * 0.8
 
 
-static func tomar(no: Node3D, dono: Node3D, indice := 0) -> Node:
-	if not vivo(no) or not no is PhysicsBody3D or no == dono:
+static func tomar(no: Node3D, dono: Node3D, indice := 0, incluir_oculto := false) -> Node:
+	if not vivo(no, incluir_oculto) or not no is PhysicsBody3D or no == dono:
 		return null
 	if is_instance_valid(_meta(no, "captura_vento")) or is_instance_valid(_meta(no, "arremesso_vento")):
 		return null
 	if no.get_multiplayer().has_multiplayer_peer() and not no.get_multiplayer().is_server():
 		return null
 	var captura: Node = load("res://src/historia/bosses/harpia/captura_vento.gd").new()
+	captura._incluir_ocultos = incluir_oculto
 	no.get_tree().root.add_child(captura)
 	captura._iniciar(no, dono, indice)
 	return captura
@@ -110,6 +113,9 @@ func _iniciar(no: Node3D, dono: Node3D, indice: int) -> void:
 	_modo_desabilitado = (alvo as PhysicsBody3D).disable_mode
 	_camada = (alvo as PhysicsBody3D).collision_layer
 	_mascara = (alvo as PhysicsBody3D).collision_mask
+	if alvo is RigidBody3D:
+		_rigido_congelado = (alvo as RigidBody3D).freeze
+		(alvo as RigidBody3D).freeze = true
 	_fase = float(indice) * 2.399963
 	_altura = 1.4 + fmod(float(indice) * 1.15, 3.2)
 	_raio = 0.9 + fmod(float(indice) * 0.37, 0.7)
@@ -177,6 +183,16 @@ func orbitar(centro_tornado: Vector3, tempo: float, delta: float) -> void:
 		(alvo as CharacterBody3D).velocity = Vector3.ZERO
 
 
+## Outro campo pode usar o mesmo dono temporário do movimento sem criar órbita.
+func puxar_para(ponto: Vector3, velocidade: float, delta: float) -> void:
+	if not em_orbita or _encerrado or not vivo(alvo, _incluir_ocultos):
+		return
+	var deslocamento := ponto - centro(alvo)
+	_mover(deslocamento.limit_length(maxf(0.0, velocidade) * delta))
+	if alvo is CharacterBody3D:
+		(alvo as CharacterBody3D).velocity = Vector3.ZERO
+
+
 func _mover(deslocamento: Vector3) -> void:
 	if not is_instance_valid(_corpo) or not deslocamento.is_finite():
 		return
@@ -218,7 +234,7 @@ func soltar(impulso: Vector3 = Vector3.ZERO) -> void:
 func _physics_process(delta: float) -> void:
 	if _encerrado:
 		return
-	if not vivo(alvo):
+	if not vivo(alvo, _incluir_ocultos):
 		cancelar()
 		return
 	if em_orbita:
@@ -268,6 +284,8 @@ func cancelar() -> void:
 		var vida: Variant = alvo.get("health")
 		(alvo as PhysicsBody3D).collision_layer = 0 if vida != null and float(vida) <= 0.0 and not alvo.has_method("receber_arremesso") else _camada
 		(alvo as PhysicsBody3D).collision_mask = _mascara
+		if alvo is RigidBody3D:
+			(alvo as RigidBody3D).freeze = _rigido_congelado
 		if alvo is CharacterBody3D:
 			(alvo as CharacterBody3D).velocity = Vector3.ZERO
 	set_physics_process(false)

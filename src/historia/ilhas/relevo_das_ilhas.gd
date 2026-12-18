@@ -11,6 +11,7 @@ extends RefCounted
 # ============================================================================
 
 const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
+const LodDasIlhas := preload("res://src/historia/ilhas/lod_das_ilhas.gd")
 ## Só para medir/comparar (o medidor de desempenho liga para ter o "antes", relevo liso).
 static var desligado := false
 ## Terreno em BLOCOS de verdade (11/11/2026, docs/MUNDO_VOXEL_PLANO.md, V2b): o relevo antigo fica só como malha DISTANTE (sem colisão)
@@ -53,6 +54,9 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 		var t_faixas := WorkerThreadPool.add_group_task(func(k: int) -> void: faixas_por_ilha[k] = _triangular_em_faixas(relevos[k]), ids.size())
 		WorkerThreadPool.wait_for_group_task_completion(t_faixas)
 		print("RELEVO_EM_BLOCOS colisão em faixas pronta em %d ms" % (Time.get_ticks_msec() - t0))
+	var sementes_das_ilhas := _sementes_das_arvores(mapa, ids, relevos)
+	var grades: Array = []
+	var todas_as_sementes: Array = []
 	for k in ids.size():
 		var ilha: String = ids[k]
 		var relevo := relevos[k]
@@ -84,7 +88,10 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 		if voxel:
 			var grade := GradeVoxel.new()
 			grade.name = "Grade"
-			grade.gerador = GeradorDeRelevo.new(relevo)
+			var gerador := GeradorDeRelevo.new(relevo)
+			gerador.definir_arvores(sementes_das_ilhas[k])           # árvores em blocos (16/12/2026)
+			todas_as_sementes.append_array(sementes_das_ilhas[k])
+			grade.gerador = gerador
 			# Com as texturas vanilla, o material é o do próprio bloco (`bloco_minecraft.gdshader`: sem contorno, sem banda de luz).
 			if not TexturasDeBloco.tem_textura():
 				grade.material = _material()
@@ -99,6 +106,7 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 				corpo.add_child(cs)
 				grade.tiles_colisao[par[0]] = cs
 			corpo.add_child(grade)
+			grades.append(grade)
 		raiz.add_child(corpo)
 		# A peça lisa fica (é a fonte, e a água do rio é filha dela), mas a malha e a
 		# forma dela são SOLTAS, não só escondidas: medido em 23/10/2026
@@ -109,8 +117,58 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 		corpos.append(corpo)
 		print("RELEVO_EM_BLOCOS %-26s %4d peças -> %6d faces%s" % [ilha, grupos[ilha].size(), relevo.faces,
 			" (cache)" if relevo.lido_do_cache else ""])
+	GramaInterativa.construcoes = _pegadas_das_construcoes(mapa)
+	if voxel and not todas_as_sementes.is_empty():
+		var esconde := ModelosDeArvoreNoAnel.new()
+		esconde.name = "ModelosDeArvoreNoAnel"
+		esconde.raiz = raiz
+		esconde.sementes = todas_as_sementes
+		esconde.grades = grades
+		raiz.add_child(esconde)
+		print("RELEVO_EM_BLOCOS %d árvores viraram blocos" % todas_as_sementes.size())
 	print("RELEVO_EM_BLOCOS total %d ms" % (Time.get_ticks_msec() - t0))
 	return corpos
+
+
+## A pegada de cada construção do mapa (posição = centro, tamanho e giro da peça): o chão dentro dela não recebe grama. Vem dos DADOS, não dos
+## nós: as peças são montadas depois, ilha a ilha. Na vertical vale de 1,5 m abaixo a 1,5 m acima da base (morro por cima ou por baixo mantém a grama).
+static func _pegadas_das_construcoes(mapa: Dictionary) -> Array:
+	var saida: Array = []
+	var bib := MapaMontador.biblioteca_em_uso()
+	for p: Dictionary in mapa.get("pecas", []):
+		if LodDasIlhas.classificar(p, bib) != "construcao":
+			continue
+		var centro: Vector3 = p.get("posicao", Vector3.ZERO)
+		var tam: Vector3 = p.get("tamanho", Vector3.ONE)
+		var giro: Vector3 = p.get("rotacao_graus", Vector3.ZERO)
+		var base := Vector3(centro.x, centro.y - tam.y * 0.5, centro.z)
+		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(giro.y)), base)
+		var caixa := AABB(Vector3(-tam.x * 0.5, -1.5, -tam.z * 0.5), Vector3(tam.x, 3.0, tam.z))
+		saida.append([t * caixa, t.affine_inverse(), caixa])      # [envelope no mundo, mundo → peça, caixa na peça]
+	return saida
+
+
+## Uma semente por peça-árvore do mapa, na ilha (relevo) cujo chão ela pisa: [Array de Semente] na ordem de `ids`.
+static func _sementes_das_arvores(mapa: Dictionary, ids: Array, relevos: Array[RelevoEmBlocos]) -> Array:
+	var saida: Array = []
+	for k in ids.size():
+		saida.append([])
+	if not voxel:
+		return saida
+	var bib := MapaMontador.biblioteca_em_uso()
+	for p: Dictionary in mapa.get("pecas", []):
+		if LodDasIlhas.classificar(p, bib) != "arvore" or not ArvoresEmBlocos.vira_blocos(String(p.get("modelo", ""))):
+			continue                                    # (a casa na árvore da missão dos copos de sakê segue como modelo: `ArvoresEmBlocos.DA_HISTORIA`)
+		var pos: Vector3 = p["posicao"]
+		for k in ids.size():
+			var h := relevos[k].altura(pos.x, pos.z)
+			if is_nan(h):
+				continue
+			var sm := ArvoresEmBlocos.semente_da_peca(p, h)
+			if sm != null:
+				saida[k].append(sm)
+			break
+	return saida
 
 
 ## Os triângulos do relevo em faixas de `GradeVoxel.TILE_SECOES`² seções (alinhadas à grade do mundo): [[Vector2i(faixa), vértices], …].

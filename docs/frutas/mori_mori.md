@@ -1,0 +1,4 @@
+# Mori Mori no Mi — código nativo (06/12/2026)
+Refeita SEM Skills Builder (pedido do dono, 06/12): `src/combat/akumas/` (`AkumaRegras` números · `AkumaNativa` controle · `AkumaEfeito` golpe · `AkumaAcerto` dano/puxão · `AkumaVisual` + `akuma_disco.gdshader`). Id do jogo: `mori_mori`.
+Z Investida de Raízes (10 m, lentidão) · X Estacas de Madeira (5 em leque de 10°) · C Floresta Viva (raízes PRENDEM e ferem em tiques, 6,5 m, 3 s) · V Bosque Colossal (14 m, 5 s, anel de árvores, estilhaça ao fim). Árvore: `assets/akumas_vfx/mori_arvore.glb` (Blender, `tools/blender/gerar_modelos_akumas.py`). Referência: `art_src/references/akuma_remake_codex/mori/`. Não achei fonte canônica de anime para a Mori (fruta do mod).
+Teste: `tools/dev_tests/test_akumas_nativas.gd`; rede: `net_historia_yami_{host,client}_probe.gd` (`SOP_FRUTA`, `SOP_TECLA`). Números PROVISÓRIOS até o playtest.

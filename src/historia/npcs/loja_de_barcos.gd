@@ -16,8 +16,19 @@ extends LojaDeNpc
 const Barco := preload("res://src/historia/navios/barco.gd")
 const Perfil := preload("res://src/historia/navios/perfil_barco.gd")
 ## Preço de TODO navio (22/11/2026, pedido do dono: "preço de todos os navios em 100 mil moedas"). Constante PRÓPRIA (não dá para sombrear `LojaDeNpc.PRECO`, que as outras lojas usam).
-## GATILHO: preço por navio → coluna `preco` na ficha de navio, não aqui.
-const PRECO_DO_NAVIO := 100000
+## GATILHO: se mais navios ganharem preço próprio (hoje 1), passar para uma coluna `preco` na ficha de navio.
+const PRECO_DO_NAVIO := 60000      # navio novo ≈ 300 milhões de berries (1 moeda = 5.000)
+## Exceções ao preço único (04/12/2026, pedido do dono: "reduz o barco pirata pequeno para mil moedas").
+const PRECOS_PROPRIOS := {"mpe_ship_pirate_mini_1": 3000, "navio_base": 20000}
+
+
+const DO_REMASTER := ["navio_base", "galeao_naval", "galeao_pirata", "navio_creme"]
+
+
+static func preco_de(id: String) -> int:
+	if id in DO_REMASTER:
+		return ItensDoRemaster.preco(int(PRECOS_PROPRIOS.get(id, PRECO_DO_NAVIO)))
+	return int(PRECOS_PROPRIOS.get(id, PRECO_DO_NAVIO))
 
 
 ## 5ª missão (22/11/2026): a missão da Alvida toma a conversa do vendedor quando é a vez dela (`MissaoDaAlvida.ao_conversar`). Devolve true = a loja NÃO abre agora.
@@ -29,17 +40,21 @@ func intercepta() -> bool:
 
 
 func fala() -> String:
-	return "Quer um barco? Qualquer um por %s. Fica atracado aqui no cais." % moedas(PRECO_DO_NAVIO)
+	return "Quer um barco? O pirata pequeno sai por %s; os outros, %s. Fica atracado aqui no cais." % [moedas(preco_de("mpe_ship_pirate_mini_1")), moedas(PRECO_DO_NAVIO)]
 
 
 ## [{id, nome, ficha}] dos barcos à venda, do menor para o maior.
+## Fora da vitrine (18/12/2026): o Merry é o presente da Kaya, e o Merry antigo do mod saiu para não haver dois. Quem já tem continua vendo o seu.
+const SO_DE_QUEM_TEM := ["navio_going_merry", "mpe_ship_going_merry"]
+
+
 static func barcos_a_venda(bib: BibliotecaDeModelos) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	if bib == null:
 		return saida
 	for id in bib.ids():
 		# Os 3 barcos antigos saíram da venda (18/10/2026); quem já tem um continua com ele.
-		if not bib.categorias_do_modelo(id).has("navios") or not Perfil.e_navegavel(id) or id in Perfil.LEGADO:
+		if not bib.categorias_do_modelo(id).has("navios") or not Perfil.e_navegavel(id) or id in Perfil.LEGADO or id in Perfil.RETIRADOS:
 			continue
 		var f := bib.ficha_de_navio(id)
 		if f.is_empty():
@@ -52,6 +67,8 @@ static func barcos_a_venda(bib: BibliotecaDeModelos) -> Array[Dictionary]:
 func linhas(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	for b in barcos_a_venda(bib):
+		if b["id"] in SO_DE_QUEM_TEM and not prog.barcos.has(b["id"]):
+			continue
 		var f: Dictionary = b["ficha"]
 		var detalhe := "%d m  ·  %.1f m/s  ·  tripulação %d" % [roundi(float(f.get("comprimento", 0))),
 			float(f.get("velocidade", 0)), int(f.get("tripulacao", 0))]
@@ -60,8 +77,8 @@ func linhas(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos) -> Array[Dic
 			detalhe += "  ·  é seu"
 			botoes = [botao("Trazer ao cais", "trazer")]
 		else:
-			detalhe += "  ·  " + moedas(PRECO_DO_NAVIO)
-			botoes = [botao("Comprar", "comprar", prog.ouro >= PRECO_DO_NAVIO)]
+			detalhe += "  ·  " + moedas(preco_de(b["id"]))
+			botoes = [botao("Comprar", "comprar", prog.ouro >= preco_de(b["id"]))]
 		saida.append(linha(b["id"], b["nome"], detalhe, botoes))
 	return saida
 
@@ -77,9 +94,11 @@ func executar(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos, acao: Stri
 	if acao == "comprar":
 		if prog.barcos.has(id):
 			return "%s já é seu." % nome
-		if prog.ouro < PRECO_DO_NAVIO:
+		if id in SO_DE_QUEM_TEM:
+			return ""
+		if prog.ouro < preco_de(id):
 			return "Sem moedas  ·  venda peixes ao pescador"
-		if not prog.comprar_barco(id, PRECO_DO_NAVIO):
+		if not prog.comprar_barco(id, preco_de(id)):
 			return ""
 		var motivo: String = nav.lancar(id) if nav != null else "O porto não está pronto."
 		if not motivo.is_empty():

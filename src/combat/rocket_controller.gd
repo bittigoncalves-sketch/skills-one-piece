@@ -179,7 +179,7 @@ func _nova_spec(slot: String) -> DamageSpec:
 	if _tecnica != null:
 		# Escala da história (inimigo 250 de vida), não a da arena (2.048); + o bônus das
 		# técnicas da história (`Balance.HISTORIA_TECNICAS`, 23/10/2026).
-		var dano := _tecnica.dano * Balance.HISTORIA_TECNICAS
+		var dano := _tecnica.dano * Balance.HISTORIA_TECNICAS * FatorDeTecnica.de(ator)      # técnica acompanha o nível (09/12/2026)
 		return DamageSpec.criar(DamageSpec.Tipo.UNICO, dano, dano).para_cast()
 	return Balance.novo(ID, slot)
 

@@ -14,9 +14,13 @@ signal linha_mudou(indice: int, linha: Dictionary)      # cada linha que começa
 signal pediu_pular          # só no modo cena: o jogador apertou ESC
 
 const CPS := 38.0                      # caracteres por segundo da máquina de escrever
+## ACELERAR (04/12/2026, pedido do dono: "aceleração nos diálogos com NPCs quando o mouse clicado"): com o botão esquerdo SEGURADO a máquina de
+## escrever (e, numa cutscene, o tempo dos planos — `CenaCinematografica` lê `fator_de_tempo`) corre ACELERACAO vezes mais rápido. Clique com a
+## linha já completa continua passando para a próxima; E/Enter/Espaço continuam completando na hora.
+const ACELERACAO := 5.0
 const ALTURA_TARJA := 0.085            # fração da altura da tela
 const ALTURA_FAIXA := 116.0      # altura FIXA (nome + 2 linhas de 20 px + dica): o conteúdo não pode esticar a faixa para cima do XP
-const MARGEM_SOBRE_XP := 14.0          # espaço entre a faixa e o número do nível
+const MARGEM_SOBRE_XP := 14.0          # espaço entre a faixa e o topo da hotbar
 const LARGURA_MAX := 880.0
 const COR_FAIXA := Color(0.02, 0.03, 0.05, 0.93)
 const COR_FIO := Color(0.95, 0.79, 0.40)           # o dourado da campanha (`EstiloDaHistoria.DOURADO`)
@@ -31,6 +35,7 @@ var _tocando := false
 var _entrada := 0.0                    # 0..1: animação de entrada/saída
 var _saindo := false
 var _modo_cena := false                # cutscene: tarjas fixas, legendas sem avanço do jogador (`entrar_em_cena`)
+var _mouse_segurado := false
 
 var _tarja_cima: ColorRect
 var _tarja_baixo: ColorRect
@@ -101,6 +106,15 @@ func _rotulo(tamanho: int, cor: Color) -> Label:
 
 func ativa() -> bool:
 	return _tocando
+
+
+## Segurando o mouse numa fala/cena: quanto o tempo corre (1 = normal).
+func fator_de_tempo() -> float:
+	return ACELERACAO if _tocando and acelerando() else 1.0
+
+
+func acelerando() -> bool:
+	return _mouse_segurado
 
 
 ## Começa a cena. Sem linhas válidas, `ao_fim` roda na hora (nada a mostrar não pode travar o fluxo).
@@ -216,6 +230,7 @@ func _encerrar() -> void:
 
 
 func _finalizar() -> void:
+	_mouse_segurado = false
 	_modo_cena = false
 	_tocando = false
 	_saindo = false
@@ -238,8 +253,10 @@ func _process(delta: float) -> void:
 			return
 	else:
 		_entrada = minf(_entrada + delta / ENTRADA, 1.0)
+		if _mouse_segurado and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and DisplayServer.get_name() != "headless":
+			_mouse_segurado = false                 # soltou fora da janela: o evento de soltar não chegou
 		if _revelado < float(_texto_atual().length()):
-			_revelado = minf(_revelado + CPS * delta, float(_texto_atual().length()))
+			_revelado = minf(_revelado + CPS * fator_de_tempo() * delta, float(_texto_atual().length()))
 			_atualizar_texto()
 	_posicionar()
 
@@ -263,13 +280,13 @@ func _posicionar() -> void:
 	_faixa.visible = not (_modo_cena and _texto_atual().is_empty())
 
 
-## Topo do número do nível (acima do XP): a hotbar sobe 22 px, mais 16 px vanilla (nível + XP) na escala do `HudMinecraft`.
+## Topo dos slots da hotbar (a barra de XP/nível saiu em 16/12/2026): a legenda para logo acima deles.
 func _topo_do_nivel() -> float:
 	var tela := get_viewport_rect().size
 	if barra == null or not is_instance_valid(barra):
 		return tela.y - 150.0
 	var r := barra.get_global_rect()
-	return r.position.y + 22.0 - 16.0 * HudMinecraft.ESCALA
+	return r.position.y + 22.0
 
 
 func _input(evento: InputEvent) -> void:
@@ -281,6 +298,9 @@ func _input(evento: InputEvent) -> void:
 			pediu_pular.emit()
 			get_viewport().set_input_as_handled()
 		elif evento is InputEventMouseButton or tecla != null:
+			var botao := evento as InputEventMouseButton
+			if botao != null and botao.button_index == MOUSE_BUTTON_LEFT:
+				_mouse_segurado = botao.pressed              # segurar acelera a cena (`fator_de_tempo`)
 			get_viewport().set_input_as_handled()          # a cena não deixa o jogador agir por baixo
 		return
 	if tecla != null and tecla.pressed and not tecla.echo:
@@ -292,6 +312,8 @@ func _input(evento: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	var clique := evento as InputEventMouseButton
-	if clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT:
-		avancar()
-		get_viewport().set_input_as_handled()
+	if clique != null and clique.button_index == MOUSE_BUTTON_LEFT:
+		_mouse_segurado = clique.pressed
+		if clique.pressed and completa():
+			avancar()                                      # linha inteira na tela: o clique passa para a próxima
+		get_viewport().set_input_as_handled()          # linha ainda escrevendo: segurar acelera (não pula)

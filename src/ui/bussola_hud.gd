@@ -25,6 +25,9 @@ var caixa := Rect2()                     # a placa da ilha-alvo
 ## Vila de comércio (02/12/2026, pedido do dono: "apontar com a bússola"): ao entregar as 5 missões da Ilha dos Macacos (`desbloqueios.ilha_comercio`)
 ## a agulha passa a apontar a vila, até o jogador chegar a ela; depois volta ao alvo de antes.
 var caixa_comercio := Rect2()
+## Destinos seguintes da jornada (04/12/2026): [desbloqueio, id da ilha, caixa], depois da Dawn. A 1ª da lista que estiver LIBERADA e ainda NÃO
+## VISITADA vira o alvo (a 4ª ilha: `ilha_quarta`, ganho ao vencer o Senhor dos Mares). Ilha nova na jornada = mais uma entrada aqui (ModoHistoria).
+var destinos: Array = []
 var abaixo_de: Control                   # as barras de vida e energia
 var _angulo := 0.0
 var _rotulo: Label
@@ -44,6 +47,15 @@ func _ready() -> void:
 	visible = false
 
 
+## [id da ilha, caixa] para onde a agulha aponta (sem ponto de missão): o 1º destino da jornada liberado e não visitado; senão o `alvo` de sempre.
+func destino_ativo() -> Array:
+	if progressao != null:
+		for d: Array in [["ilha_comercio", Ilhas.COMERCIO, caixa_comercio]] + destinos:
+			if bool(progressao.desbloqueios.get(d[0], false)) and (d[2] as Rect2).has_area() and not (str(d[1]) in progressao.ilhas_visitadas):
+				return [str(d[1]), d[2]]
+	return [alvo, caixa]
+
+
 func _process(_delta: float) -> void:
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 	var cam := get_viewport().get_camera_3d()
@@ -52,13 +64,10 @@ func _process(_delta: float) -> void:
 	if ponto is Vector3:
 		_processar_ponto(j, cam, hud, ponto as Vector3)
 		return
-	var alvo_ativo := alvo
-	var caixa_ativa := caixa
-	if progressao != null and bool(progressao.desbloqueios.get("ilha_comercio", false)) and caixa_comercio.has_area() \
-			and not (Ilhas.COMERCIO in progressao.ilhas_visitadas):
-		alvo_ativo = Ilhas.COMERCIO
-		caixa_ativa = caixa_comercio
-	visible = progressao != null and (bool(progressao.desbloqueios.get("bussola", false)) or alvo_ativo == Ilhas.COMERCIO) and progressao.ilha != alvo_ativo \
+	var destino := destino_ativo()
+	var alvo_ativo: String = destino[0]
+	var caixa_ativa: Rect2 = destino[1]
+	visible = progressao != null and (bool(progressao.desbloqueios.get("bussola", false)) or alvo_ativo != alvo or VilaDestruida.esta(progressao)) and progressao.ilha != alvo_ativo \
 		and j != null and cam != null and caixa_ativa.has_area() \
 		and not (hud != null and hud.has_method("is_menu_open") and hud.call("is_menu_open"))
 	if not visible:

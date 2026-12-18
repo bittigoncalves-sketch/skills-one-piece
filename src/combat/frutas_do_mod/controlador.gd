@@ -21,17 +21,22 @@ const KiraExplosao = preload("res://src/combat/kira/kira_explosao.gd")
 const KiraPedras = preload("res://src/combat/kira/kira_pedras.gd")
 const KiraPedra = preload("res://src/combat/kira/kira_pedra.gd")
 const KiraVfx = preload("res://src/combat/kira/kira_vfx.gd")
+const KiroKiro = preload("res://src/combat/kiro_kiro.gd")
+const KiroVFX = preload("res://src/effects/KiroImpactFX.gd")
 var flor_de_buda: Node
 var zushi_fujitora: Node         # Jigoku Tabi (K) e Abare Himatsuri (L) da Zushi Zushi
+var _flor_armada := false        # X do Buda apertado, esperando a soltura
 var ushi: Node                   # Ushi Ushi: 3 formas + Z/X/C autorais (src/combat/ushi)
 var hie: HieHie                  # Hie Hie: Z/X/C/V autorais (src/combat/hie) — a ÚNICA Hie do jogo (27/11/2026)
 var magu: MaguMagu               # Magu Magu: Z/X/C/V autorais (src/combat/magu) — a ÚNICA Magu do jogo (29/11/2026)
 var suna_nova: SunaSuna          # Suna Suna: Z/X/C/V autorais (src/combat/suna) — a Suna do jogo na história (29/11/2026)
+var akuma: AkumaNativa           # Yami Yami / Mori Mori / Riki Riki: Z/X/C/V autorais em código (src/combat/akumas) — sem Skills Builder (06/12/2026)
 var gura: GuraGura               # Gura do Unreal no Modo História
 var moku: MokuMoku               # Moku Moku: kit canônico do Unreal (src/combat/moku) — a ÚNICA Moku do jogo (02/12/2026)
 var mera: MeraMera               # Mera Mera: X/C/V autorais (src/combat/mera); o Z segue o Kagerō do mod (02/12/2026)
 var kira_investida: Node
 var kira_pedras: Node
+var kiro: Node
 var _kira_trilha: Node3D
 var _kira_movimento_remoto := 0.0
 var _kira_direcao_remota := Vector3.ZERO
@@ -90,6 +95,12 @@ func _ready() -> void:
 		suna_nova.name = "SunaSuna"
 		suna_nova.controlador = self
 		add_child(suna_nova)
+	elif AkumaRegras.contem(fruta_id):
+		akuma = AkumaNativa.new()
+		akuma.name = "AkumaNativa"
+		akuma.fruta_id = fruta_id
+		akuma.controlador = self
+		add_child(akuma)
 	elif fruta_id == "mera_mera":
 		mera = MeraMera.new()
 		mera.name = "MeraMera"
@@ -119,6 +130,11 @@ func _ready() -> void:
 		kira_pedras.name = "KiraPedras"
 		kira_pedras.controlador = self
 		add_child(kira_pedras)
+	elif fruta_id == "kiro_kiro":
+		kiro = KiroKiro.new()
+		kiro.name = "KiroKiro"
+		kiro.controlador = self
+		add_child(kiro)
 
 
 func _sincronizar_para_o_mod() -> void:
@@ -177,7 +193,23 @@ func usar_tecla(tecla: String, apertou: bool) -> void:
 	if (fruta_id in ["gura_gura", "moku_moku"] and tecla in ["Z", "X", "C", "V"]) or (fruta_id == "mera_mera" and tecla in ["X", "C", "V"]):
 		if not servidor():
 			pedir_mira_gura(olhar())
+	if fruta_id == "kiro_kiro" and tecla == "Z" and not servidor():
+		pedir_mira_kiro(olhar())
 	_pedir("tecla_" + tecla.to_lower(), apertou)
+
+
+## Z aéreo: a câmera do cliente define a direção 3D das ondas.
+func pedir_mira_kiro(direcao: Vector3) -> void:
+	if not servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_mira_kiro_pedida.rpc_id(1, direcao)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _mira_kiro_pedida(direcao: Vector3) -> void:
+	if not servidor() or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority() or not is_instance_valid(kiro):
+		return
+	if direcao.is_finite() and direcao.length_squared() > 0.0001:
+		kiro.mira_cliente = direcao.normalized()
 
 func pedir_mira_gura(direcao: Vector3) -> void:
 	if not servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
@@ -193,12 +225,28 @@ func _mira_gura_pedida(direcao: Vector3) -> void:
 
 
 func mapa_de_teclas() -> Dictionary:
+	var mapa := _mapa_da_fruta()
+	var alcateia := _alcateia()
+	if alcateia != null: mapa["V"] = alcateia.NUMERO
+	return mapa
+
+
+## Jabra pronto: o V chama a alcateia (o nó vive no jogador; sem ele a fruta segue como sempre).
+func _alcateia() -> Node:
+	return ator.get_node_or_null("AlcateiaDoJabra") if fruta_id == "inu_inu_wolf" and is_instance_valid(ator) else null
+
+
+func _mapa_da_fruta() -> Dictionary:
+	if is_instance_valid(kiro):
+		return KiroKiro.NUMEROS.duplicate()
 	if is_instance_valid(hie):
 		return HieRegras.NUMERO.duplicate()
 	if is_instance_valid(magu):
 		return MaguRegras.NUMERO.duplicate()
 	if is_instance_valid(suna_nova):
 		return SunaRegras.NUMERO.duplicate()
+	if is_instance_valid(akuma):
+		return (AkumaRegras.NUMERO[akuma.fruta_id] as Dictionary).duplicate()
 	if is_instance_valid(gura):
 		return GuraRegras.NUMERO.duplicate()
 	if is_instance_valid(moku):
@@ -259,6 +307,21 @@ func _passo_do_mod(sobe: bool) -> void:
 	_mc.setShiftKeyDown(not sobe)
 	Mc.proc(&"KeyTransformOnKeyPressedProcedure").execute(_mc.level(), _mc)
 	_mc.setShiftKeyDown(shift)
+
+
+## Braquiossauro: humano → híbrida → completa → humano (`para_tras` = Shift: o inverso). O mod só conhece 0↔1; a diferença entre
+## híbrida e completa é só de desenho, guardada no ator.
+func _ciclar_braquiossauro(para_tras: bool) -> void:
+	var transformado := forma_atual() > 0
+	var completa := bool(ator.get_meta(FormaBraquiossauro.META_COMPLETA, false))
+	if not transformado:
+		ator.set_meta(FormaBraquiossauro.META_COMPLETA, para_tras)
+		_passo_do_mod(true)
+	elif completa == para_tras:                       # ainda há a outra forma antes de voltar a humano
+		ator.set_meta(FormaBraquiossauro.META_COMPLETA, not para_tras)
+		_forma_desenhada = -1                         # o mod não mudou: redesenha mesmo assim
+	else:
+		_passo_do_mod(false)
 
 
 ## A transformação temporária é visual e não altera o atributo de forma do mod.
@@ -330,6 +393,81 @@ func _aplicar_pose_kira(pose: Dictionary) -> void:
 			ator.remove_meta("pose_externa")
 	else:
 		ator.set_meta("pose_externa", pose)
+
+
+## Os seis arcos do Z e o impacto do X são apresentação; o dano continua em KiroKiro.
+func mostrar_kiro_onda(posicao: Vector3, direcao: Vector3, aerea: bool, camada: int = 0, alcance_visual: float = 24.0) -> void:
+	_criar_kiro_onda(posicao, direcao, aerea, camada, alcance_visual)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_kiro_onda_remota.rpc(posicao, direcao, aerea, camada, alcance_visual)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _kiro_onda_remota(posicao: Vector3, direcao: Vector3, aerea: bool, camada: int, alcance_visual: float) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_criar_kiro_onda(posicao, direcao, aerea, camada, alcance_visual)
+
+
+func _criar_kiro_onda(posicao: Vector3, direcao: Vector3, aerea: bool, camada: int, alcance_visual: float) -> void:
+	var cena := get_tree().current_scene as Node3D
+	if cena == null:
+		return
+	var no := KiroVFX.new()
+	no.name = "KiroOndaDePressao" if aerea else "KiroPisãoMortal"
+	no.definir_criador(ator)
+	if aerea:
+		no.configurar_onda(posicao, direcao, camada, alcance_visual)
+	else:
+		no.configurar_pisao(posicao)
+	FxUtil.mundo_de_skills(ator, cena).add_child(no)
+
+
+func mostrar_kiro_acerto(posicao: Vector3, direcao: Vector3) -> void:
+	_criar_kiro_acerto(posicao, direcao)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_kiro_acerto_remoto.rpc(posicao, direcao)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _kiro_acerto_remoto(posicao: Vector3, direcao: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_criar_kiro_acerto(posicao, direcao)
+
+
+func _criar_kiro_acerto(posicao: Vector3, direcao: Vector3) -> void:
+	var cena := get_tree().current_scene as Node3D
+	if cena == null:
+		return
+	var no := KiroVFX.new()
+	no.name = "KiroImpactoNoAlvo"
+	no.definir_criador(ator)
+	no.configurar_acerto(posicao, direcao)
+	FxUtil.mundo_de_skills(ator, cena).add_child(no)
+
+
+## Pose específica do remaster, replicada aos clientes que observam este jogador.
+func mostrar_kiro_pose(tecla: String) -> void:
+	_aplicar_kiro_pose(tecla)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_kiro_pose_remota.rpc(tecla)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _kiro_pose_remota(tecla: String) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_aplicar_kiro_pose(tecla)
+
+
+func _aplicar_kiro_pose(tecla: String) -> void:
+	if not is_instance_valid(ator):
+		return
+	if tecla == "":
+		for meta in ["kiro_pose", "kiro_pose_inicio"]:
+			if ator.has_meta(meta):
+				ator.remove_meta(meta)
+	else:
+		ator.set_meta("kiro_pose", tecla)
+		ator.set_meta("kiro_pose_inicio", Time.get_ticks_msec())
 
 
 ## Uma pedra cúbica do X/C: o servidor cria com dano, os outros só desenham o mesmo voo.
@@ -426,6 +564,18 @@ func _suna_remota(evento: String, dados: Dictionary) -> void:
 		suna_nova.aplicar_remoto(evento, dados)
 
 
+## Efeitos de Yami/Mori/Riki nos OUTROS peers (só visual; o servidor roda a lógica e dá TODO o dano). O RPC só é aceito do servidor (id 1).
+func mostrar_akuma(evento: String, dados: Dictionary) -> void:
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_akuma_remota.rpc(evento, dados)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _akuma_remota(evento: String, dados: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor() and is_instance_valid(akuma):
+		akuma.aplicar_remoto(evento, dados)
+
+
 ## A mira ao vivo de quem segura (as cópias apontam para onde ele aponta). Perder um pacote não importa.
 func mostrar_suna_mira(dir: Vector3, ponto: Vector3) -> void:
 	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
@@ -470,9 +620,18 @@ func clique_magu(apertou: bool) -> void:
 
 
 func _executar(tipo: String, valor: bool) -> void:
+	if valor and tipo.begins_with("tecla_") and fruta_ativa() and fruta_id != "kiro_kiro":
+		var letra := tipo.substr(6).to_upper()
+		var mapa := mapa_de_teclas()
+		if mapa.has(letra) and recarga_da_tecnica(int(mapa[letra])) <= 0.0:
+			mostrar_gesto(letra)                              # todo golpe mexe o corpo (reserva; quem já anima não muda)
 	if tipo == "clique":
 		if is_instance_valid(magu):
 			magu.clique(valor)
+		return
+	if tipo == "tecla_v" and _alcateia() != null:
+		if valor and fruta_ativa() and not ativo:
+			_alcateia().chamar(self)
 		return
 	if is_instance_valid(hie) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
 		if valor: hie.iniciar(tipo.substr(6).to_upper())          # apertar: começa a SEGURAR (corpo paralisado)
@@ -485,6 +644,10 @@ func _executar(tipo: String, valor: bool) -> void:
 	if is_instance_valid(suna_nova) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
 		if valor: suna_nova.iniciar(tipo.substr(6).to_upper())     # apertar: começa a SEGURAR (corpo paralisado, o efeito aparece parado)
 		else: suna_nova.soltar(tipo.substr(6).to_upper())          # soltar: dispara
+		return
+	if is_instance_valid(akuma) and tipo in ["tecla_z", "tecla_x", "tecla_c", "tecla_v", "tecla_b", "tecla_n", "tecla_f"]:
+		if valor: akuma.iniciar(tipo.substr(6).to_upper())          # aperta e dispara; o X da Yami SEGURA (soltar dispara)
+		else: akuma.soltar(tipo.substr(6).to_upper())
 		return
 	if is_instance_valid(gura) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c" or tipo == "tecla_v"):
 		if valor: gura.iniciar(tipo.substr(6).to_upper())
@@ -507,22 +670,38 @@ func _executar(tipo: String, valor: bool) -> void:
 	if is_instance_valid(kira_investida) and tipo == "tecla_z":
 		if valor: kira_investida.iniciar()
 		return
+	if is_instance_valid(kiro) and tipo in ["tecla_z", "tecla_x"]:
+		if valor: kiro.iniciar(tipo.substr(6).to_upper())
+		return
 	if is_instance_valid(ushi) and (tipo == "tecla_z" or tipo == "tecla_x" or tipo == "tecla_c"):
-		if valor: ushi.iniciar(tipo.substr(6).to_upper())
+		if not valor:
+			ushi.soltar(tipo.substr(6).to_upper())
+		elif ushi.iniciar(tipo.substr(6).to_upper()):
+			ushi.segurada = true
 		return
 	if is_instance_valid(flor_de_buda) and tipo == "tecla_x":
-		if valor: flor_de_buda.iniciar()
+		if valor:                                                # segurar arma a flor (efeito de carga); soltar faz brotar
+			_flor_armada = true
+			_carga_vfx = PoderDaFruta.carga(ator, _id_da_fruta(), 300.0)
+		elif _flor_armada:
+			_flor_armada = false
+			if is_instance_valid(_carga_vfx):
+				PoderVfx.soltar_carga(_carga_vfx)
+			_carga_vfx = null
+			flor_de_buda.iniciar()
 		return
 	if is_instance_valid(zushi_fujitora) and (tipo == "tecla_k" or tipo == "tecla_l"):
 		if valor: zushi_fujitora.iniciar(tipo.substr(6).to_upper())
 		return
-	if (is_instance_valid(flor_de_buda) and flor_de_buda.ativo or is_instance_valid(zushi_fujitora) and zushi_fujitora.ativo or is_instance_valid(ushi) and ushi.ativo or is_instance_valid(kira_investida) and kira_investida.ativo) and tipo != "shift":
+	if (is_instance_valid(flor_de_buda) and flor_de_buda.ativo or is_instance_valid(zushi_fujitora) and zushi_fujitora.ativo or is_instance_valid(ushi) and ushi.ativo or is_instance_valid(kira_investida) and kira_investida.ativo or is_instance_valid(kiro) and kiro.ativo) and tipo != "shift":
 		return
 	if tipo.begins_with("tecla_"):
 		_tecla_do_mod(tipo.substr(6).to_upper(), valor)
 		return
 	if tipo == "usar":
 		segurando = valor
+		if fruta_id in ZOANS_DO_MOD and (not valor or (fruta_ativa() and ator.corpo_livre_para_golpe())):
+			mostrar_armado(valor)                          # tecla presa: o corpo fica armado e os anéis de carga aparecem
 		if not fruta_ativa() or not ator.corpo_livre_para_golpe():
 			return
 		_sincronizar_para_o_mod()
@@ -533,17 +712,19 @@ func _executar(tipo: String, valor: bool) -> void:
 			PoderDaFruta.rastro_da_mao(ator, _id_da_fruta())             # HTCS: rastro da mão que executa
 		else:
 			Mc.proc(&"KeyStartTechniqueOnKeyReleasedProcedure").execute(_mc)
-			PoderVfx.soltar_carga(_carga_vfx)
+			if is_instance_valid(_carga_vfx):                             # segurando mais que a vida do emissor, ele já se foi
+				PoderVfx.soltar_carga(_carga_vfx)
 			_carga_vfx = null
-			PoderDaFruta.assinatura(ator, _id_da_fruta(), selecao)        # a forma que identifica o golpe (Zushi C: o tigre)
 			var custo_t := _custo_da_tecnica()
-			PoderDaFruta.ativacao(ator, _id_da_fruta(), custo_t)          # anel de ativação da cor da fruta, tamanho pelo custo
+			mostrar_assinatura(selecao, custo_t)                           # assinatura + anel de ativação, também nos outros jogadores
 			var desde := Time.get_ticks_msec() - 700        # HTCS: sem acerto em ~0,5 s depois de soltar → clímax no ponto de mira
 			get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
 				if is_instance_valid(ator): PoderDaFruta.climax_sem_alvo(ator, _id_da_fruta(), desde, custo_t))
 		_sincronizar_para_o_jogo()
 	elif tipo == "transformar" and fruta_ativa() and not ativo and is_instance_valid(ushi):
 		ushi.ciclar(valor)                               # Ushi Ushi: humano → humanoide → girafa (Shift/para trás: o inverso)
+	elif tipo == "transformar" and fruta_ativa() and not ativo and fruta_id == FormaBraquiossauro.FRUTA and FormaBraquiossauro.disponivel():
+		_ciclar_braquiossauro(valor)
 	elif tipo == "transformar" and fruta_ativa() and not ativo:
 		_mc.setShiftKeyDown(valor)                       # Shift volta à forma anterior (como o mod)
 		Mc.proc(&"KeyTransformOnKeyPressedProcedure").execute(_mc.level(), _mc)
@@ -595,7 +776,7 @@ func _physics_process(_delta: float) -> void:                 # (usa `_delta` ab
 				_escolher(0)
 		_sincronizar_para_o_jogo()
 		# O efeito `minepiece:skill` ativo = a técnica em curso; sem ele o jogador está livre.
-		ativo = (is_instance_valid(flor_de_buda) and flor_de_buda.ativo) or (is_instance_valid(zushi_fujitora) and zushi_fujitora.ativo) or (is_instance_valid(ushi) and ushi.ativo) or (is_instance_valid(kira_investida) and kira_investida.ativo) or (is_instance_valid(kira_pedras) and kira_pedras.ativo) or (_mc.hasEffect(Mc.efeito("minepiece:skill")) and float(_mc.getPersistentData().getDouble("skill")) != 0.0) or (paralelas != null and paralelas.tem())
+		ativo = (is_instance_valid(flor_de_buda) and flor_de_buda.ativo) or (is_instance_valid(zushi_fujitora) and zushi_fujitora.ativo) or (is_instance_valid(ushi) and ushi.ativo) or (is_instance_valid(kira_investida) and kira_investida.ativo) or (is_instance_valid(kira_pedras) and kira_pedras.ativo) or (is_instance_valid(kiro) and kiro.ativo) or (_mc.hasEffect(Mc.efeito("minepiece:skill")) and float(_mc.getPersistentData().getDouble("skill")) != 0.0) or (paralelas != null and paralelas.tem())
 		_atualizar_recargas(_delta)
 		if paralelas != null:
 			paralelas.passo(_delta)
@@ -721,11 +902,13 @@ func cancelar() -> void:
 	if is_instance_valid(hie): hie.cancelar()
 	if is_instance_valid(magu): magu.cancelar()
 	if is_instance_valid(suna_nova): suna_nova.cancelar()
+	if is_instance_valid(akuma): akuma.cancelar()
 	if is_instance_valid(gura): gura.cancelar()
 	if is_instance_valid(moku): moku.cancelar()
 	if is_instance_valid(mera): mera.cancelar()
 	if is_instance_valid(kira_investida): kira_investida.cancelar()
 	if is_instance_valid(kira_pedras): kira_pedras.cancelar()
+	if is_instance_valid(kiro): kiro.cancelar()
 	terminar()
 
 
@@ -768,6 +951,7 @@ func controla_movimento() -> bool:
 	if is_instance_valid(hie) and hie.paralisa(): return true
 	if is_instance_valid(magu) and magu.controla_movimento(): return true
 	if is_instance_valid(suna_nova) and suna_nova.controla_movimento(): return true
+	if is_instance_valid(akuma) and akuma.controla_movimento(): return true
 	if is_instance_valid(gura) and gura.paralisa(): return true
 	if is_instance_valid(moku) and moku.controla_movimento(): return true
 	if is_instance_valid(mera) and mera.paralisa(): return true
@@ -781,6 +965,7 @@ func controla_movimento() -> bool:
 
 func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
 	if is_instance_valid(hie) and hie.paralisa(): return Vector3.ZERO      # Hie segurando uma técnica: corpo preso, também no AR (só a direção muda)
+	if is_instance_valid(akuma) and akuma.controla_movimento(): return akuma.velocidade(atual)      # Z de Yami/Mori/Riki: o corpo corre pela investida
 	if is_instance_valid(suna_nova) and suna_nova.controla_movimento(): return Vector3.ZERO      # Suna segurando uma técnica: corpo preso, também no ar (só a mira muda)
 	if is_instance_valid(gura) and gura.paralisa(): return Vector3(0.0, minf(atual.y, 0.0), 0.0) if gura.segurando == "V" else Vector3.ZERO      # V cola no solo: só a horizontal para
 	if is_instance_valid(moku) and moku.controla_movimento(): return moku.velocidade(atual, _delta, q)      # Moku: segurando = preso; White Launcher = o jato leva o corpo
@@ -796,12 +981,23 @@ func velocidade(_delta: float, atual: Vector3, q: MoveFrame) -> Vector3:
 
 
 func estado_das_tecnicas() -> Array:
+	var saida := _estados_da_fruta()
+	var alcateia := _alcateia()
+	if alcateia != null:                       # o chamado toma o lugar da técnica que a fruta tinha no V
+		saida = saida.filter(func(t: Dictionary) -> bool: return str(t.get("tecla", "")) != "V")
+		saida.append(alcateia.estado(self))
+	return saida
+
+
+func _estados_da_fruta() -> Array:
 	if is_instance_valid(hie):
 		return hie.estados()
 	if is_instance_valid(magu):
 		return magu.estados()
 	if is_instance_valid(suna_nova):
 		return suna_nova.estados()
+	if is_instance_valid(akuma):
+		return akuma.estados()
 	if is_instance_valid(gura):
 		return gura.estados()
 	if is_instance_valid(moku):
@@ -812,6 +1008,8 @@ func estado_das_tecnicas() -> Array:
 	for t: String in mapa:
 		teclas[int(mapa[t])] = t
 	for g: Dictionary in _lista:
+		if is_instance_valid(kiro) and int(g.numero) in [23, 26]:
+			continue                                     # Z/X do remaster substituem Kill-o-Press e Weight Manipulation do mod
 		if is_instance_valid(kira_investida) and not teclas.has(int(g.numero)):
 			continue
 		if is_instance_valid(mera) and int(g.numero) != MeraRegras.NUMERO["Z"]:
@@ -826,5 +1024,63 @@ func estado_das_tecnicas() -> Array:
 	if is_instance_valid(kira_investida): saida.push_front(kira_investida.estado())
 	if is_instance_valid(zushi_fujitora): saida.append_array(zushi_fujitora.estados())
 	if is_instance_valid(ushi): saida = ushi.estados() + saida
+	if is_instance_valid(kiro): saida = kiro.estados() + saida
 	if is_instance_valid(mera): saida.append_array(mera.estados())
 	return saida
+
+
+## Zoans que usam as técnicas do mod (apertar carrega, soltar dispara): a espera se vê (pose armada e anéis), sem prender o jogador.
+const ZOANS_DO_MOD := ["tori_tori_phoenix", "hito_hito_daibutsu"]
+var _armado: AkumaGolpe
+
+
+func _pes() -> Vector3:          # o golpe de espera pergunta os pés a quem o criou
+	return pe()
+
+
+## A forma que identifica o golpe (Zushi C: o tigre) e o anel da cor da fruta. Só visual; os clientes desenham a própria cópia.
+func mostrar_assinatura(numero: int, custo: float) -> void:
+	_assinar(numero, custo)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_assinatura_remota.rpc(numero, custo)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _assinatura_remota(numero: int, custo: float) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_assinar(numero, custo)
+
+
+func _assinar(numero: int, custo: float) -> void:
+	PoderDaFruta.assinatura(ator, _id_da_fruta(), numero)
+	PoderDaFruta.ativacao(ator, _id_da_fruta(), custo)
+
+
+func mostrar_armado(ligado: bool) -> void:
+	_armar(ligado)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_armado_remoto.rpc(ligado)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _armado_remoto(ligado: bool) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_armar(ligado)
+
+
+func _armar(ligado: bool) -> void:
+	if not ligado:
+		if is_instance_valid(_armado):
+			_armado.soltar()
+		return
+	if is_instance_valid(_armado) or not is_instance_valid(ator):
+		return
+	_armado = AkumaNativa.Espera.new()
+	_armado.dono = ator
+	_armado.nativa = self
+	_armado.fruta = fruta_id
+	_armado.tecla = "C"
+	_armado.com_dano = false
+	_armado.retencao = true
+	_armado.prende = false
+	ator.get_tree().current_scene.add_child(_armado)

@@ -105,7 +105,8 @@ func _suspender_e_soltar(centro: Vector3) -> void:
 		_soltar.append(no)
 
 
-func _liberar(no: Node) -> void:
+## `no` sem tipo (04/12/2026): a fila pode guardar um bicho de evento já liberado, e o parâmetro tipado recusava antes do `is_instance_valid`.
+func _liberar(no) -> void:
 	if is_instance_valid(no) and no.has_meta(META_SUSPENSA):
 		no.remove_meta(META_SUSPENSA)
 		Povoamento.latente(no, false)

@@ -73,26 +73,26 @@ func executar() -> void:
 		quit(1)
 		return
 	var u = c.ushi
-	var forca_original := float(j.get_meta("bonus_fisico_historia", 0.0))
+	var fator_original := float(j.get_meta("fator_tecnica", 1.0))
 	var luta := load("res://src/combat/frutas_mine_piece/luta.gd")
 	var golpes_luta := ceili(float(luta.MAXIMO_RAJADA - luta.INICIO_RAJADA) / float(luta.INTERVALO_RAJADA))
 	for nivel in [1, 10, 35, 100]:
-		var forca: float = prog.RegrasDosAtributos.bonus_fisico(nivel)
-		j.set_meta("bonus_fisico_historia", forca)
+		var fator: float = load("res://src/historia/status_do_jogador.gd").fator_de_inimigo(nivel)      # pontos divididos igualmente
+		j.set_meta("fator_tecnica", fator)
 		for forma in [0, 1, 2]:
 			u.forma = forma
 			var z: DamageSpec = u._spec_do_golpe("Z")
 			var x: DamageSpec = u._spec_do_golpe("X")
-			var comparavel := z.dano > float(Balance.MINE_PIECE_LUTA.soco.dano) * 0.1 + forca \
-				and x.dano > float(Balance.MINE_PIECE_LUTA.pesado.dano) * 0.1 * 1.5 + forca
+			var comparavel := z.dano > float(Balance.MINE_PIECE_LUTA.soco.dano) * 0.1 * fator \
+				and x.dano > float(Balance.MINE_PIECE_LUTA.pesado.dano) * 0.1 * fator * 1.5
 			if forma != 2:
 				var rajada: DamageSpec = u._spec_do_golpe("C")
-				var luta_total := float(golpes_luta) * (float(Balance.MINE_PIECE_LUTA.rajada.dano) * 0.1 + forca) + float(Balance.MINE_PIECE_LUTA["final"].dano) * 0.1 + forca
-				comparavel = comparavel and rajada.dano > float(Balance.MINE_PIECE_LUTA.rajada.dano) * 0.1 + forca and rajada.teto > luta_total
+				var luta_total := float(golpes_luta) * (float(Balance.MINE_PIECE_LUTA.rajada.dano) * 0.1 * fator) + float(Balance.MINE_PIECE_LUTA["final"].dano) * 0.1 * fator
+				comparavel = comparavel and rajada.dano > float(Balance.MINE_PIECE_LUTA.rajada.dano) * 0.1 * fator and rajada.teto > luta_total
 			var comparacao := "Z e X carregado" if forma == 2 else "Z, X carregado e C completo"
 			verificar(comparavel, "nível %d forma %d: %s da luta ficam abaixo da girafa" % [nivel, forma, comparacao])
 	u.forma = 0
-	j.set_meta("bonus_fisico_historia", forca_original)
+	j.set_meta("fator_tecnica", fator_original)
 	j.max_energy = 2000.0
 	j.energy = 2000.0
 	c._sincronizar_para_o_mod()
@@ -125,7 +125,7 @@ func executar() -> void:
 	await quadros(30)
 	verificar(a1.hits == 1, "Z fere o alvo a 3,5 m exatamente uma vez (hits=%d)" % a1.hits)
 	verificar(a1.dano_total > 0.0 and a1.empurrao.length() > 1.0, "Z causa dano e empurra")
-	verificar(absf(a1.dano_total - (11.71875 + forca_original * 0.5)) < 0.01, "Z humano na campanha aplica dano e bônus de força (%.3f)" % a1.dano_total)
+	verificar(absf(a1.dano_total - (11.71875)) < 0.01, "Z humano na campanha aplica o dano da ficha (%.3f)" % a1.dano_total)
 	await quadros(45)
 	verificar(not u.ativo and not c.controla_movimento(), "Z termina e libera o corpo")
 	verificar(not is_instance_valid(u._pescoco), "pescoço de investida removido ao fim")
@@ -140,7 +140,7 @@ func executar() -> void:
 	var vivos := get_nodes_in_group("nada").size()
 	await quadros(40)
 	verificar(a2.hits == 1 and a2.dano_total > 0.0, "X acerta o alvo a 9 m (hits=%d dano=%.0f)" % [a2.hits, a2.dano_total])
-	verificar(absf(a2.dano_total - (19.53125 + forca_original * 0.5)) < 0.01, "X humano na campanha aplica dano e bônus de força (%.3f)" % a2.dano_total)
+	verificar(absf(a2.dano_total - (19.53125)) < 0.01, "X humano na campanha aplica o dano da ficha (%.3f)" % a2.dano_total)
 	verificar(a_fora.hits == 0, "X não acerta quem está 6 m ao lado")
 	await quadros(50)
 	var cortes := 0
@@ -177,8 +177,8 @@ func executar() -> void:
 	verificar(u.cortes_lancados >= 10, "rajada lança 9 cortes (total contado %d)" % u.cortes_lancados)
 	verificar(pico <= UshiCorte.MAX_VIVOS, "no máximo %d cortes vivos (pico %d)" % [UshiCorte.MAX_VIVOS, pico])
 	verificar(a3.hits >= 4 and a3.dano_total <= 324.01 and a3.dano_total > 0.0, "C fere várias vezes sem passar do teto (hits=%d dano=%.0f)" % [a3.hits, a3.dano_total])
-	var dano_por_corte := 4.39453125 + forca_original * float(golpes_luta + 1) / 18.0
-	verificar(a3.hits > 0 and absf(a3.dano_total - float(a3.hits) * dano_por_corte) < 0.02 and a3.hits <= 9, "C na campanha aplica dano e bônus por corte (hits=%d dano=%.3f)" % [a3.hits, a3.dano_total])
+	var dano_por_corte := 4.39453125
+	verificar(a3.hits > 0 and absf(a3.dano_total - float(a3.hits) * dano_por_corte) < 0.02 and a3.hits <= 9, "C na campanha aplica o dano por corte (hits=%d dano=%.3f)" % [a3.hits, a3.dano_total])
 	print("INFO quadro mais lento durante a rajada: %.1f ms" % tmax)
 	# ---- parâmetros da bicuda: a ABDUÇÃO vai para a perna (Z da coxa) e a inclinação lateral para o tronco (não trocados)
 	var p30: Dictionary = UshiChute.pose_x(0.30)
@@ -333,7 +333,7 @@ func executar() -> void:
 			menor = minf(menor, Geometry3D.get_closest_point_to_segment(g1.global_position, u._raiz(), u._ponta()).distance_to(g1.global_position))
 	print("INFO pescoçada: menor distância alvo-pescoço %.2f; raiz %s ponta %s alvo %s dir %s" % [menor, u._raiz(), u._ponta(), g1.global_position, dir])
 	verificar(g1.hits == 1 and g1.dano_total > 0.0, "Pescoçada fere alvo a 6 m (hits=%d)" % g1.hits)
-	verificar(absf(g1.dano_total - (11.71875 + forca_original * 0.5)) < 0.01, "Pescoçada na campanha aplica dano e bônus de força (%.3f)" % g1.dano_total)
+	verificar(absf(g1.dano_total - (11.71875)) < 0.01, "Pescoçada na campanha aplica o dano da ficha (%.3f)" % g1.dano_total)
 	var neck: UshiPescoco = j.get_node("FormaGirafa").pescoco
 	await quadros(50)
 	verificar(not u.ativo and absf(neck.extensao - 1.0) < 0.2, "pescoço volta ao repouso (ext %.2f)" % neck.extensao)
@@ -351,7 +351,7 @@ func executar() -> void:
 			menor2 = minf(menor2, u._ponta().distance_to(g2.global_position))
 	print("INFO martelada: hits=%d dano=%.0f menor distância do nariz %.2f" % [g2.hits, g2.dano_total, menor2])
 	verificar(g2.hits == 1 and g2.dano_total > 0.0, "Martelada fere o alvo à frente, no chão, exatamente uma vez")
-	verificar(absf(g2.dano_total - (23.4375 + forca_original * 0.5)) < 0.01, "Martelada na campanha aplica dano e bônus de força (%.3f)" % g2.dano_total)
+	verificar(absf(g2.dano_total - (23.4375)) < 0.01, "Martelada na campanha aplica o dano da ficha (%.3f)" % g2.dano_total)
 	# ---- resistência de 1,5× transformado (duas pancadas separadas por >0,5 s: a janela de invulnerabilidade do Minecraft não pode mascarar)
 	var meta_ok: bool = float(j.get_meta("resistencia_de_forma", 1.0)) == 1.5
 	j.remove_meta("damage_immune")

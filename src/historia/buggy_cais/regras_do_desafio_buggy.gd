@@ -43,14 +43,13 @@ static func _gravar(prog: ProgressaoDoPersonagem, nova: String) -> void:
 
 ## A cena da chegada deve tocar? (treino entregue e ainda nada do desafio.)
 static func deve_chegar(prog: ProgressaoDoPersonagem) -> bool:
-	return fase(prog) == NADA and prog.estado_da_missao("treino") == "entregue"
+	return fase(prog) == NADA and prog.estado_da_missao("treino") == "entregue"      # sem treino, ele chega quando o jogador vai ao cais
 
 
 ## A cena passou: a missão dos copos entra na lista do jogador. Idempotente.
 static func marcar_chegada(prog: ProgressaoDoPersonagem) -> bool:
-	if not deve_chegar(prog):
+	if fase(prog) != NADA:
 		return false
-	prog.aceitar_missao(MISSAO_COPOS)
 	_gravar(prog, CHEGOU)
 	return true
 
@@ -65,6 +64,7 @@ static func pode_jogar_copos(prog: ProgressaoDoPersonagem) -> bool:
 static func resolver_copos(prog: ProgressaoDoPersonagem, acertou: bool) -> Dictionary:
 	if not pode_jogar_copos(prog):
 		return {}
+	prog.aceitar_missao(MISSAO_COPOS)      # aceita ao jogar: até aqui era opcional
 	var r := {"acertou": acertou, "xp": 0, "niveis": 0}
 	if acertou:
 		prog.contar_abate("copos")

@@ -119,6 +119,9 @@ func encarar_yaw(yaw: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if PresoNoCombo.preso(self):
+		velocity = Vector3.ZERO
+		return
 	var t := Cronometro.ini()
 	_physics_process_corpo(delta)
 	Cronometro.fim(&"Corpo.fisica", t)

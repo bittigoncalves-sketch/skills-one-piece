@@ -53,6 +53,11 @@ func _rodar() -> void:
 	ok("buffer múltiplo de %d floats" % f, g.size() % f == 0)
 	var esperado := 32.0 * 32.0 * GramaInterativa.DENSIDADE
 	ok("densidade perto de %.0f (±12%%): %d" % [esperado, n], absf(float(n) - esperado) < esperado * 0.12)
+	var longe: PackedFloat32Array = a["grama_longe"]
+	var nl := longe.size() / f
+	var esp_l := 32.0 * 32.0 * GramaInterativa.CARTOES
+	ok("cartões distantes: %d (esperado ~%.0f ±15%%), múltiplo de %d" % [nl, esp_l, f], longe.size() % f == 0 and absf(float(nl) - esp_l) < esp_l * 0.15)
+	ok("a grama distante usa bem menos memória que os tufos (%.0f%%)" % (100.0 * longe.size() / g.size()), longe.size() < g.size() / 2)
 	var topo := float(8) * GradeVoxel.BLOCO * 0.5
 	var dentro := true
 	var no_topo := true
@@ -117,6 +122,8 @@ func _rodar() -> void:
 	if gr != null:
 		var antes := gr.multimesh.instance_count
 		ok("instâncias = tufos do mesher (%d)" % antes, antes > 500 and antes == (GradeVoxel.malhar(grade._secoes[Vector3i(0, 0, 0)], _vizinhas(), Vector3i(0, 0, 0))["grama"] as PackedFloat32Array).size() / f)
+		var lg := no.get_node_or_null("Malha/GramaLonge") as MultiMeshInstance3D
+		ok("a seção tem o nó GramaLonge com mais alcance que os tufos", lg != null and lg.visibility_range_end > gr.visibility_range_end + 40.0)
 		ok("sem sombra projetada", gr.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		ok("sai do desenho a %.0f m" % gr.visibility_range_end, gr.visibility_range_end > 30.0)
 		grade.preencher(Vector3i(0, 4, 0), Vector3i(7, 4, 15), TiposDeBloco.PEDRA)       # cobre metade

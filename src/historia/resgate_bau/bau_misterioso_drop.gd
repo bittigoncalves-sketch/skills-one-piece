@@ -21,8 +21,8 @@ func _ready() -> void:
 	_corpo = Node3D.new()
 	add_child(_corpo)
 	# O baú é de MADEIRA (as mesmas texturas do mímico, como no conceito do Codex) com um brilho roxo DISCRETO; o ícone `bau_misterioso.png` (16×16, com alfa) flutua em cima como `Sprite3D`.
-	var madeira := _material_madeira("mimico_corpo", Color(0.52, 0.33, 0.14))
-	var tampa := _material_madeira("mimico_tampa", Color(0.6, 0.38, 0.17))
+	var madeira := material_madeira("mimico_corpo", Color(0.52, 0.33, 0.14))
+	var tampa := material_madeira("mimico_tampa", Color(0.6, 0.38, 0.17))
 	var corpo := MeshInstance3D.new()
 	var b := BoxMesh.new()
 	b.size = Vector3(0.62, 0.34, 0.44)
@@ -73,7 +73,7 @@ func _ready() -> void:
 	add_child(luz)
 
 
-func _material_madeira(textura: String, cor: Color) -> StandardMaterial3D:
+static func material_madeira(textura: String, cor: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = cor
 	var caminho := "res://assets/textures/resgate_bau/%s.png" % textura

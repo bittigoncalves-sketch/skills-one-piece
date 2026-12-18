@@ -48,6 +48,8 @@ var teto: float = 0.0
 var reserva: float = 0.0
 var reservado: bool = false
 var override_kb_dir: Vector3 = Vector3.ZERO
+## Sem origem do golpe (Builder, hitbox de gravidade): o dano não empurra para longe do centro (ver `GravidadeDeSkill`).
+var sem_origem: bool = false
 var _hit: Dictionary = {}
 var is_weapon_swing: bool = false
 ## Hitbox de M1 (clique do mouse). O alvo recebe o atacante pela meta do
@@ -123,7 +125,7 @@ var _vida_timer: SceneTreeTimer = null
 func _fator_de_tempo() -> float:
 	if TempoLocal.jogador == null:
 		return 1.0
-	return TempoLocal.fator_de_disparo(global_position, caster)
+	return TempoLocal.fator_de_disparo(global_position, caster if is_instance_valid(caster) else null)      # o dono pode sumir antes do golpe
 
 func _physics_process(delta: float) -> void:
 	var tempo := _fator_de_tempo()
@@ -349,7 +351,7 @@ func _on_body(body: Node3D) -> void:
 		# Autor que já saiu da árvore (inimigo da raid some ao morrer; a zona do golpe dele
 		# ainda vive): vai como null — passar o objeto liberado quebra a chamada tipada.
 		var autor: Node = caster if is_instance_valid(caster) else null
-		CombatResolver.aplicar(body, damage, cast_id, teto, global_position, kb, hitstun,
+		CombatResolver.aplicar(body, damage, cast_id, teto, Vector3.ZERO if sem_origem else global_position, kb, hitstun,
 			reserva, reservado, autor if corpo_a_corpo else null, autor, not sem_janela_de_acerto)
 		hit_landed.emit(body)
 		# Crédito de kill: registra quem bateu por último em quem. Se o alvo cair

@@ -5,30 +5,22 @@ extends RefCounted
 #  crateras das técnicas do mod (`BlockDestroyAllDirection`: meteoro, tornado, relâmpago, buraco negro… ~10 ataques)
 #  sobre o terreno das ilhas.
 #
-#  Decisão do dono: CRATERA QUE SE REFAZ. O buraco é real (visual e colisão) e a ilha volta ao normal depois de
-#  `TEMPO_PARA_REFAZER`. O mod original deixa o buraco para sempre; refazer protege as ilhas feitas à mão (cidade, loja,
-#  vendedores) — a regra do dono, não do mod.
+#  CRATERA QUE SE REFAZ: o buraco é real (visual e colisão) enquanto há jogador perto. A GradeVoxel repõe cada bloco quando
+#  todos se afastam, preservando edições posteriores e usando a mesma regra das frutas nativas.
 #
 #  COMO: o terreno de cada ilha é uma `GradeVoxel` (blocos em seções 16³; o relevo em blocos gera as seções sob demanda).
 #    1. `cavar(célula)` só ANOTA o bloco removido (o procedure chama uma vez por bloco, em qualquer ordem);
 #    2. no fim do quadro cada bloco anotado vira ar na grade da ilha — só as seções tocadas são refeitas (malha E colisão,
 #       numa thread; ~0,3 ms na thread principal numa cratera de 500 blocos, contra ~148 ms da colisão única de antes);
-#    3. o corte vira um registro; depois de `TEMPO_PARA_REFAZER` cada bloco volta a ser o que o terreno de base diz (se
-#       ainda for ar — o que alguém construiu ali no meio tempo fica) e quem estava no buraco sobe para a superfície.
+#    3. a grade registra o valor removido e gerencia a volta por distância, inclusive quem ficou dentro da cratera.
 #  Agora há CAVERNAS de verdade: tirar um bloco do subsolo abre um buraco no subsolo (o modelo de alturas não deixava).
 #
 #  Limite conhecido (gatilho): construções/árvores sobre o relevo NÃO descem com ele; `RelevoEmBlocos.altura()` (animais, pomar,
 #  spawn) continua lendo o terreno de BASE — numa cratera ainda aberta devolve a altura de antes.
 # ============================================================================
 
-const TEMPO_PARA_REFAZER := 20 * 180                # ticks (3 min)
-const B := GradeVoxel.BLOCO
-
-## Cada corte dura isto (ticks). Variável para o teste não esperar 3 minutos.
-var tempo_para_refazer := TEMPO_PARA_REFAZER
 var _mundo: McMundo
 var _pendentes := {}                                 # Vector3i (bloco removido) → true
-var _regras: Array = []                              # [{grade, celulas: Array[Vector3i], expira}]
 
 
 func _init(mundo: McMundo) -> void:
@@ -93,36 +85,7 @@ func _aplicar_medido() -> void:
 	for g: GradeVoxel in por_grade:
 		var celulas: Array[Vector3i] = por_grade[g]
 		for c in celulas:
-			g.definir(c, TiposDeBloco.AR)
-		_regras.append({"grade": g, "celulas": celulas, "expira": _mundo.tempo_de_jogo + tempo_para_refazer})
-
-
-## Um tick do mundo: cortes vencidos se desfazem.
-func tick(agora: int) -> void:
-	if _regras.is_empty():
-		return
-	var vencidas: Array = []
-	for reg: Dictionary in _regras:
-		if agora >= int(reg.expira):
-			vencidas.append(reg)
-	for reg: Dictionary in vencidas:
-		_regras.erase(reg)
-		var g := reg.grade as GradeVoxel
-		if not is_instance_valid(g) or g.gerador == null:
-			continue
-		var refeitas := {}
-		var secoes := {}
-		for c: Vector3i in reg.celulas:
-			if g.obter(c) == TiposDeBloco.AR:            # o que foi construído ali no meio tempo fica
-				var base := g.gerador.valor_em(c)
-				if base != TiposDeBloco.AR:
-					g.definir(c, base)
-					refeitas[c] = true
-					secoes[GradeVoxel.secao_de(c)] = true
-		if not refeitas.is_empty():
-			_subir_quem_ficou_dentro(g, refeitas)
-		for sc: Vector3i in secoes:
-			g.compactar(sc)                               # voltou ao terreno de base: a seção deixa de ser dado guardado
+			g.destruir_por_fruta(c)
 
 
 ## Refeitura em curso ou pedida? (para os testes esperarem).
@@ -134,22 +97,3 @@ func ocupado() -> bool:
 		if g != null and not g.pronto():
 			return true
 	return false
-
-
-## A cratera se refez com gente dentro: quem ficou numa célula que voltou a ser bloco sobe para a primeira célula livre acima.
-func _subir_quem_ficou_dentro(g: GradeVoxel, refeitas: Dictionary) -> void:
-	var arvore := _mundo.arvore
-	var candidatos: Array = arvore.get_nodes_in_group("player") + arvore.get_nodes_in_group(AlvosDeGolpe.GRUPO) \
-		+ arvore.get_nodes_in_group("npc")
-	for n in candidatos:
-		var corpo := n as CharacterBody3D
-		if corpo == null or not is_instance_valid(corpo):
-			continue
-		var p := corpo.global_position
-		var cel := GradeVoxel.celula_em(p + Vector3.UP * 0.05)
-		if not refeitas.has(cel) and not refeitas.has(cel + Vector3i.UP):
-			continue
-		while g.obter(cel) != TiposDeBloco.AR and cel.y < 4096:
-			cel += Vector3i.UP
-		corpo.global_position = Vector3(p.x, float(cel.y) * B + 0.05, p.z)
-		corpo.velocity.y = maxf(corpo.velocity.y, 0.0)

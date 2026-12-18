@@ -260,9 +260,9 @@ func comecar(numero: int) -> bool:
 		return false
 	if float(recargas.get(numero, 0.0)) > 0.0:
 		return false
-	if not numero in numeros_validos() or float(ator.energy) + 0.001 < energia_de(numero):
+	if not numero in numeros_validos() or float(ator.energy) + 0.001 < energia_de(numero) * StatusDoJogador.fator_de_custo_do_mod(ator):
 		return false
-	ator.gastar_energia(energia_de(numero))
+	ator.gastar_energia(energia_de(numero) * StatusDoJogador.fator_de_custo_do_mod(ator))
 	recarga_total = recarga_de(numero)
 	recargas[numero] = recarga_total
 	recarga = maxf(recarga, recarga_total)
@@ -726,7 +726,7 @@ func _aplicar_pose(delta: float) -> void:
 func estado_das_tecnicas() -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	for numero in numeros_validos():
-		var custo := energia_de(numero)
+		var custo := energia_de(numero) * StatusDoJogador.fator_de_custo_do_mod(ator)
 		saida.append({"numero": numero, "nome": ficha(numero).nome, "custo": custo, "tecla": TECLAS[mini(saida.size(), TECLAS.size() - 1)],
 			"selecionada": numero == selecao, "recarga": float(recargas.get(numero, 0.0)), "recarga_total": recarga_de(numero),
 			"sem_energia": float(ator.energy) + 0.001 < custo,

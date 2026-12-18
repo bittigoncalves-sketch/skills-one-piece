@@ -73,7 +73,7 @@ func rodar() -> void:
 	tecla(KEY_Z, true)
 	conferir("Z inicia", c.ativo)
 	# (a regeneração do mod, 8/s, rende ~0,1 por quadro: tolerância 0,5)
-	conferir("custo original 100 (sem conversão)", absf(antes - float(p.energy) - 100.0) < 0.5)
+	conferir("custo do mod 100, na barra de 100 (÷ 6)", absf(antes - float(p.energy) - 100.0 / 6.0) < 0.5)
 	conferir("recarga original 50 ticks=2,5s", is_equal_approx(c.recarga_total, 2.5))
 	await quadros(100)
 	conferir("segurar mantém cnt1=9", c.ativo and c.executor.cnt1 == 9)

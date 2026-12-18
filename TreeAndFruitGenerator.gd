@@ -241,6 +241,7 @@ static func create_tree_3d(def: Dictionary) -> Node3D:
 	mi.mesh = ArvoreVoxel.malha(forma)
 	var cores := {"tronco": def["trunk_color"], "copa": def["foliage_color"],
 		"copa_clara": (def["foliage_color"] as Color).lightened(0.14),
+		"copa_escura": (def["foliage_color"] as Color).darkened(0.16),
 		"corte": def["trunk_color"], "coco_verde": Color("7ac143"), "coco_seco": Color("4a2f1a")}
 	for i in mi.mesh.get_surface_count():
 		mi.set_surface_override_material(i, Materiais.superficie(cores[mi.mesh.surface_get_name(i)]))
@@ -535,10 +536,23 @@ static func _finalizar_pickup(fruit_root: Node3D, fruit_id: String) -> Node3D:
 	area.body_entered.connect(func(b): pickup_fruit(b, fruit_id))
 	register_fruit(fruit_id, fruit_root)
 	var anim_script := GDScript.new()
-	anim_script.source_code = "extends Node3D\nfunc _process(delta):\n\trotate_y(1.2 * delta)\n"
+	anim_script.source_code = "extends Node3D\nvar _t := 0.0\nvar _y0 := 0.0\nfunc _ready():\n\t_y0 = position.y\n\t_t = randf() * TAU\nfunc _process(delta):\n\t_t += delta\n\trotate_y(1.2 * delta)\n\tposition.y = _y0 + sin(_t * 2.0) * 0.06\n"
 	anim_script.reload()
 	fruit_root.set_script(anim_script)
+	_aura_de_raridade(fruit_root, fruit_id)
 	return fruit_root
+
+
+## Luz suave na cor da raridade em volta da fruta caída/na árvore (uma OmniLight, sem partículas: barato com muitas frutas no mapa).
+static func _aura_de_raridade(fruit_root: Node3D, fruit_id: String) -> void:
+	var luz := OmniLight3D.new()
+	luz.name = "AuraDaFruta"
+	luz.light_color = ItensDeFruta.cor_da_raridade(ItensDeFruta.tag_akuma(fruit_id))
+	luz.light_energy = 0.55
+	luz.omni_range = 2.6
+	luz.shadow_enabled = false
+	luz.position = Vector3(0, 0.3, 0)
+	fruit_root.add_child(luz)
 
 # O autoload pego por CAMINHO, não por identificador.
 #

@@ -1,5 +1,5 @@
 extends SceneTree
-## Pokébola (08/11/2026): a conta de captura dos jogos Pokémon (Ger. III/IV) e o estoque (3 a cada 5 min).
+## Captura (08/11/2026): a conta de captura dos jogos Pokémon (Ger. III/IV) e o estoque de cartas (04/12/2026: sem recarga, loja de cartas).
 ##   "$(./find_godot.sh)" --headless --path . --script tools/dev_tests/test_probabilidade_de_captura.gd
 var total := 0
 var falhas := 0
@@ -45,24 +45,54 @@ func rodar() -> void:
 	var chance_comum := P.chance(P.valor_a(0.5, 255.0))
 	var chance_lendario := P.chance(P.valor_a(0.5, 3.0))
 	ok(absf(chance_comum - 2.0 / 3.0) < 0.01 and chance_lendario < 0.02, "raridade pesa: comum a meia vida = %d %%, lendário = %.1f %%" % [roundi(chance_comum * 100.0), chance_lendario * 100.0])
-	print("\n-- estoque: 3 de início e +3 a cada 5 min --")
+	# 04/12/2026 (pedido do dono): a pokébola virou CARTA DE CAPTURA, sem recarga; mais cartas só na `LojaDeCartas`.
+	print("\n-- estoque: 3 de início, SEM recarga, compra na loja de cartas --")
 	var prog := ProgressaoDoPersonagem.new()
 	var c: Node = load("res://src/historia/captura/captura_de_inimigos.gd").new()
 	c.progressao = prog
 	root.add_child(c)
-	c._recarregar(0.1)
-	ok(c.quantidade() == 3, "começa com 3 pokébolas (%d)" % c.quantidade())
+	c._process(0.1)
+	ok(c.quantidade() == 3, "começa com 3 cartas (%d)" % c.quantidade())
 	ok(c.gastar() and c.quantidade() == 2, "gastar tira 1")
-	c._recarregar(299.0)
-	ok(c.quantidade() == 2, "aos 299 s ainda não recarregou")
-	c._recarregar(2.0)
-	ok(c.quantidade() == 5, "aos 300 s: +3 (%d)" % c.quantidade())
-	for i in 5:
+	for i in 40:
+		c._process(30.0)                 # 20 min de jogo
+	ok(c.quantidade() == 2, "20 min depois continua com 2: não há recarga (%d)" % c.quantidade())
+	ok(not c.has_method("segundos_para_recarga") and not c.has_method("_recarregar"), "a recarga saiu do código")
+	prog.gravar_dados("pokebolas", {"n": 2, "relogio": 299.0})          # save antigo, com o relógio da recarga
+	c._process(5.0)
+	ok(c.quantidade() == 2, "save antigo com relógio não recarrega")
+	for i in 2:
 		c.gastar()
 	ok(c.quantidade() == 0 and not c.gastar(), "zerou: não dá para atirar")
+	var loja = load("res://src/historia/npcs/loja_de_cartas.gd").new()
+	var linhas: Array = loja.linhas(prog, null)
+	ok(linhas.size() == 2 and linhas.all(func(l): return not l["botoes"][0]["ativo"]), "loja de cartas: 2 ofertas, apagadas sem moedas")
+	ok(loja.executar(prog, null, "comprar", "carta_1").begins_with("Sem moedas") and c.quantidade() == 0, "sem moedas não compra")
+	prog.ouro = 55
+	ok(loja.executar(prog, null, "comprar", "carta_1").contains("agora 1") and prog.ouro == 45 and c.quantidade() == 1, "1 carta por 10 (sobrou %d)" % prog.ouro)
+	ok(loja.executar(prog, null, "comprar", "carta_5").contains("agora 6") and prog.ouro == 0 and c.quantidade() == 6, "maço de 5 por 45 (tem %d)" % c.quantidade())
 	c.dar(500)
 	ok(c.quantidade() == CapturaDeInimigos.MAXIMO_DE_BOLAS, "teto de %d" % CapturaDeInimigos.MAXIMO_DE_BOLAS)
+	prog.ouro = 1000
+	ok(loja.executar(prog, null, "comprar", "carta_1").contains("máximo") and prog.ouro == 1000, "no teto a loja não cobra")
 	var salvo := prog.para_dict()
 	ok(int((salvo["sistemas"]["pokebolas"] as Dictionary)["n"]) == CapturaDeInimigos.MAXIMO_DE_BOLAS, "o estoque vai no save")
+	print("\n-- visual: carta na mão, em voo e na animação --")
+	var carta := CartaDeCapturaVisual.montar()
+	var malhas := carta.find_children("*", "MeshInstance3D", true, false)
+	ok(malhas.size() == 19 and carta.find_child("Casco", true, false) != null, "a bola é um cubo com 12 arestas e um núcleo em cada face (%d peças)" % malhas.size())
+	var mao: Node3D = c._montar_cubo()
+	ok(mao.name == "CartaNaMao" and mao.find_child("CartaDeCaptura", true, false) != null, "na mão é a carta")
+	var voo: Node3D = load("res://src/historia/captura/pokebola_arremessada.gd").new()
+	root.add_child(voo)
+	ok(voo.name == "CartaArremessada" and voo.find_child("CartaDeCaptura", true, false) != null, "em voo é a carta")
+	voo.queue_free()
+	var anim: Node3D = load("res://src/historia/captura/animacao_de_captura.gd").new()
+	root.add_child(anim)
+	ok(anim.find_child("CartaDeCaptura", true, false) != null, "na animação de captura é a carta")
+	anim.queue_free()
+	carta.free()
+	mao.free()
+	ok(ItensDoJogo.nome("pokebola").begins_with("Bola de captura") and str(ItensDoJogo.ICONES["pokebola"]).ends_with("bola_de_captura.svg"), "nome e ícone do item: carta de captura")
 	print("\nPROBABILIDADE_DE_CAPTURA %d/%d" % [total - falhas, total])
 	quit(1 if falhas > 0 else 0)

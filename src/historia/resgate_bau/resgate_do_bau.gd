@@ -8,7 +8,7 @@ extends Node
 const TEMPO_ENTRE_VERIFICACOES := 0.5
 
 var progressao: ProgressaoDoPersonagem
-var hud: HistoriaHud
+var hud: Node                      # HistoriaHud (sem citar o tipo: citar compila a HUD antes dos autoloads nos testes, como em MissaoDoHiguma)
 var jogador_de: Callable
 const MarcadorDeMissao := preload("res://src/ui/marcador_de_missao.gd")
 const MISSAO := "resgate_do_bau"
@@ -16,21 +16,24 @@ var mimico: BauMimico
 var drop: BauMisteriosoDrop
 var _verificar_em := 0.0
 var _bussola: Control
-## Cutscenes do Unity (27/11/2026, `CutsceneDeVideo`): a oferta toca quando a missão COMEÇA e a entrega quando ela é ENTREGUE. `tocador` é trocável (os testes não tocam vídeo).
+## Cutscenes (03/12/2026: no MOTOR, `CenaDoResgateDoBau` — eram vídeos do Unity): a OFERTA toca quando a missão COMEÇA e a ENTREGA quando ela é ENTREGUE.
+## `tocador(ato)` é trocável (os testes só gravam o pedido); devolve true se a cena começou.
 const Missoes := preload("res://src/historia/missoes/missoes.gd")
-const CUTSCENE_OFERTA := "res://assets/cutscenes/missao3_oferta.ogv"
-const CUTSCENE_ENTREGA := "res://assets/cutscenes/missao3_entrega.ogv"
 var cutscenes_ligadas := true
-var tocador: Callable = Callable(self, "_tocar_video")
+var tocador: Callable = Callable(self, "_tocar_cena")
+var cena: CenaDoResgateDoBau
 var _fase_vista := ""
 var _estado_visto := ""
 var _viu_a_primeira_vez := false
 var _fila_de_cutscenes: Array[String] = []
-var _cutscene_atual: CutsceneDeVideo
 
 
 func _ready() -> void:
 	name = "ResgateDoBau"
+	cena = CenaDoResgateDoBau.new()
+	cena.hud = hud
+	cena.jogador_de = jogador_de
+	add_child(cena)
 	if hud != null:
 		_bussola = hud.ligar_bussola_de_missao(progressao, Callable(self, "ponto_da_bussola"), jogador_de, "Baú")
 
@@ -70,21 +73,21 @@ func _observar_cutscenes() -> void:
 	var estado := progressao.estado_da_missao(MISSAO)
 	if _viu_a_primeira_vez and cutscenes_ligadas:
 		if fase == RegrasDoResgateDoBau.PROCURANDO and _fase_vista == RegrasDoResgateDoBau.NADA:
-			_fila_de_cutscenes.append(CUTSCENE_OFERTA)
+			_fila_de_cutscenes.append(CenaDoResgateDoBau.OFERTA)
 		if estado == Missoes.ENTREGUE and _estado_visto != Missoes.ENTREGUE:
-			_fila_de_cutscenes.append(CUTSCENE_ENTREGA)
+			_fila_de_cutscenes.append(CenaDoResgateDoBau.ENTREGA)
 	_viu_a_primeira_vez = true
 	_fase_vista = fase
 	_estado_visto = estado
 	# Espera o menu (a janela do Barba Negra) fechar e nenhuma outra cutscene estar tocando.
-	if not _fila_de_cutscenes.is_empty() and not is_instance_valid(_cutscene_atual) and not (hud != null and hud.is_menu_open()):
-		var arquivo: String = _fila_de_cutscenes.pop_front()
-		var r: Variant = tocador.call(arquivo)
-		_cutscene_atual = r as CutsceneDeVideo
+	# Sem Barba Negra por perto (outra ilha) a cena não começa: o pedido é descartado, a missão segue (a recompensa já foi paga pela tabela).
+	if not _fila_de_cutscenes.is_empty() and not (cena != null and cena.rodando()) and not CenaCinematografica.alguma_rodando(get_tree()) and not (hud != null and hud.is_menu_open()):
+		var ato: String = _fila_de_cutscenes.pop_front()
+		tocador.call(ato)
 
 
-func _tocar_video(arquivo: String) -> CutsceneDeVideo:
-	return CutsceneDeVideo.tocar(self, arquivo)
+func _tocar_cena(ato: String) -> bool:
+	return cena != null and cena.tocar(ato)
 
 
 func _ponto_no_chao(base: Vector3) -> Vector3:

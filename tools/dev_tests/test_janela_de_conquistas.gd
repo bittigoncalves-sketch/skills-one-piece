@@ -40,7 +40,7 @@ func rodar() -> void:
 		nos_por_id[no.id] = no
 	ok(visiveis.all(func(d): return nos_por_id.has(d.id)), "um nó na árvore por conquista (%d nós)" % janela.arvore.nos.size())
 	var feitas0: int = visiveis.filter(func(d): return JanelaDeConquistas.feita(hud._barra.progressao, d)).size()
-	ok(janela._cabecalho.text.contains("%d / %d" % [feitas0, visiveis.size()]), "cabeçalho mostra feitas/total (%s)" % janela._cabecalho.text)
+	ok(janela._total.text.contains("%d / %d" % [feitas0, visiveis.size()]), "cabeçalho mostra feitas/total (%s)" % janela._total.text)
 	# conceder uma conquista e ver a janela acompanhar
 	var ej := McEntidade.de(j)
 	var alvo = null
@@ -57,7 +57,7 @@ func rodar() -> void:
 	janela.atualizar()
 	var feitas1: int = visiveis.filter(func(d): return JanelaDeConquistas.feita(hud._barra.progressao, d)).size()
 	ok(feitas1 == feitas0 + 1, "conceder uma conquista sobe a contagem (%d → %d)" % [feitas0, feitas1])
-	ok(janela._cabecalho.text.contains("%d / %d" % [feitas1, visiveis.size()]), "o cabeçalho acompanha (%s)" % janela._cabecalho.text)
+	ok(janela._total.text.contains("%d / %d" % [feitas1, visiveis.size()]), "o cabeçalho acompanha (%s)" % janela._total.text)
 	ok(nos_por_id[alvo.id].feita, "o nó da conquista concedida acende na árvore")
 	print("\nconquistas: %d verificações, %d falhas" % [total, falhas])
 	quit(1 if falhas > 0 else 0)

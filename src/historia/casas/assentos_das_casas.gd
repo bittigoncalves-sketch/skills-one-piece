@@ -77,7 +77,7 @@ func candidato() -> Dictionary:
 	var melhor := {}
 	var distancia := ALCANCE
 	for m in marcadores:
-		var no := m["no"] as Node3D
+		var no := _no_vivo(m["no"])
 		if not is_instance_valid(no) or not no.is_inside_tree():
 			continue
 		var d := Vector2(j.global_position.x - no.global_position.x, j.global_position.z - no.global_position.z).length()
@@ -140,7 +140,9 @@ func usar(m: Dictionary) -> bool:
 ## Gira o rig, desenha a pose e põe o quadril no ponto certo. Chamado todo quadro.
 func _posicionar(delta: float) -> void:
 	var j := jogador
-	var no := _marcador["no"] as Node3D
+	var no := _no_vivo(_marcador["no"])
+	if no == null:
+		return                          # a casa sumiu (ilha descarregada): quem a limpa é o fluxo de levantar
 	var modelo: Node3D = j.get("_char_model")
 	var frente := -no.global_basis.z
 	frente.y = 0.0
@@ -204,7 +206,7 @@ func levantar(forcar := false) -> bool:
 	if not ativo():
 		return false
 	var j := jogador
-	var no := _marcador.get("no") as Node3D
+	var no := _no_vivo(_marcador.get("no"))
 	var tipo := str(_marcador.get("tipo", ""))
 	var ponto: Variant = _ponto_livre(j, no, tipo) if is_instance_valid(no) else null
 	if j.tree_exiting.is_connected(_jogador_saindo):
@@ -273,3 +275,8 @@ func _ponto_livre(j: CharacterBody3D, no: Node3D, tipo: String) -> Variant:
 		if espaco.intersect_shape(consulta, 1).is_empty():
 			return p
 	return null
+
+## Nó guardado numa lista que pode ter sido liberado (ilha descarregada): `as Node3D` num objeto liberado dá erro e ABORTA a função
+## (antes de 03/12/2026 isso travava portas/assentos/objetos depois de sair da Ilha Inicial). Confere a validade ANTES do cast.
+static func _no_vivo(v: Variant) -> Node3D:
+	return v as Node3D if is_instance_valid(v) else null

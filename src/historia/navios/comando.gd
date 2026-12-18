@@ -111,7 +111,7 @@ func ligar_frota(prog: ProgressaoDoPersonagem) -> void:
 		id = str(prog.barcos.keys()[0])
 	# O barco volta ao cais de onde saiu da última vez (o do pescador da Ilha dos Macacos, ou o do vendedor); sem esse NPC carregado, cai no vendedor.
 	var origem := str(prog.dados_de(SISTEMA_FROTA).get("origem", ""))
-	if not origem.is_empty() and npc_do_tipo(origem) == null:
+	if not origem.is_empty() and origem != VilaDestruida.CAIS_DESTRUIDO and npc_do_tipo(origem) == null:
 		origem = ""
 	if barco_do_jogador(id) == null and not lancar(id, origem).is_empty():
 		push_warning("[Frota] sem vaga no cais para %s" % id)
@@ -126,8 +126,19 @@ func barco_do_jogador(id: String) -> CharacterBody3D:
 
 
 ## O vendedor de barcos do mapa (a vaga é procurada em volta dele), ou null.
+## Com um vendedor por cais (16/12/2026, `NpcsDoCais`), vale o MAIS PERTO do jogador: o barco comprado atraca no cais onde se comprou, não no da 1ª ilha.
 func vendedor() -> Node3D:
-	return npc_do_tipo(VENDEDOR)
+	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
+	var melhor: Node3D = null
+	var dist := INF
+	for n in get_tree().get_nodes_in_group("npc"):
+		if str(n.get("tipo")) != VENDEDOR or not is_instance_valid(n):
+			continue
+		var d := (n as Node3D).global_position.distance_squared_to(j.global_position) if j != null else 0.0
+		if d < dist:
+			dist = d
+			melhor = n
+	return melhor
 
 
 func npc_do_tipo(tipo: String) -> Node3D:
@@ -143,13 +154,15 @@ func npc_do_tipo(tipo: String) -> Node3D:
 func lancar(id: String, npc := "") -> String:
 	if _raiz == null or _bib == null:
 		return "O porto não está pronto."
-	var v := npc_do_tipo(npc) if not npc.is_empty() else vendedor()
-	if v == null:
+	var arrasado := npc == VilaDestruida.CAIS_DESTRUIDO or (VilaDestruida.esta(progressao) and npc.is_empty() and vendedor() == null)
+	var v: Node3D = null if arrasado else (npc_do_tipo(npc) if not npc.is_empty() else vendedor())
+	if v == null and not arrasado:
 		return "Não há vendedor de barcos no mapa." if npc.is_empty() else "O cais de %s não está carregado." % npc
 	var b := barco_do_jogador(id)
 	if b != null and b.has_meta("piloto"):
 		return "Solte o leme antes de trazer o barco."
 	# Um barco do jogador na água por vez: o resto da frota fica guardado, só no progresso.
+	var retirados := _outros_da_frota(id)
 	var ocupado := _outro_em_uso(id)
 	if not ocupado.is_empty():
 		return ocupado
@@ -166,7 +179,12 @@ func lancar(id: String, npc := "") -> String:
 	var excluir: Array[RID] = []
 	if not novo:
 		excluir.append_array(b.call("rids_proprios"))
-	var t: Variant = Cais.vaga(v.get_world_3d().direct_space_state, v.global_position, b, outros, excluir)
+	# 04/12/2026: o barco recolhido acima só sai da física no fim do quadro (`queue_free`); sem isto a vaga desviava do casco
+	# dele e o barco trazido ia para uma vaga mais longe, diferente da que ocupa ao reabrir o jogo.
+	for o in retirados:
+		if is_instance_valid(o):
+			excluir.append_array(o.call("rids_proprios"))
+	var t: Variant = Cais.vaga(_raiz.get_world_3d().direct_space_state, VilaDestruida.CAIS_DO_BOTE if arrasado else v.global_position, b, outros, excluir)
 	if t == null:
 		if novo:
 			b.free()
@@ -263,7 +281,7 @@ func interagir() -> bool:
 	if janela != null:
 		# Navegar? → escolher a tripulação → só então o leme. A resposta chega nos sinais.
 		_pendente = b
-		janela.perguntar()
+		janela.perguntar(str(b.get_meta("frota", "")))
 		return true
 	assumir(b)
 	return true
@@ -317,6 +335,8 @@ func _ao_zarpar(ids: Array[String]) -> void:
 	_atualizar_faixa(true)
 	if nami_conduz:
 		aviso.emit("Nami no leme  ·  rumo a %s" % Ilhas.nome(destino))
+	elif tripulacao.is_empty():
+		aviso.emit("Boa viagem!")
 	else:
 		aviso.emit("Tripulação a bordo: %d  ·  boa viagem!" % tripulacao.size())
 
@@ -561,6 +581,14 @@ func _embarcar(ids: Array[String]) -> void:
 					pet.definir_modo(ModoDoPet.SEGUIR)
 
 	if sobrevivencia != null: sobrevivencia.concluir_embarque()
+	faina = preload("res://src/historia/navios/faina.gd").new()
+	faina.name = "Faina"
+	faina.barco = _barco_da_viagem
+	faina.progressao = progressao
+	faina.comando = self
+	faina.humanos = _humanos
+	add_child(faina)
+
 
 func _embarcar_humano(id: String, tripulante: String, vaga: int) -> void:
 	var h := TripulanteHumano.new()
@@ -653,7 +681,13 @@ func _fixar_no_convez(pet: CharacterBody3D, n: int) -> void:
 
 
 ## A viagem acabou: os aliados voltam ao inventário e os modos dos pets, ao que eram.
+var faina: Node      # a tripulação trabalhando no convés (velas, caixas, reparo, comida)
+
 func dispensar_tripulacao() -> void:
+	if is_instance_valid(faina):
+		remove_child(faina)
+		faina.queue_free()
+	faina = null
 	for id in tripulacao:
 		if _humanos.has(id):
 			continue

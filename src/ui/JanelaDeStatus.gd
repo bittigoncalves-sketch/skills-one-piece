@@ -42,28 +42,19 @@ const MARGEM_DA_TELA := 24.0
 const FRACAO_DA_PREVIA := 0.31
 const MARGEM_INTERNA := 28.0
 
-const DICAS := {
-	"forca": "Efeito Força do Minecraft: +3 de dano físico por nível, somado ao golpe ou arma. Vem do nível do personagem (PlayerPhysicalAbility do Mine Piece).",
-	"resistencia": "Efeito Resistência do Minecraft: −20 % do dano por nível (já com a armadura). Vem do nível do personagem.",
-	"vida": "Efeito Aumento de Vida do Minecraft: +4 HP por nível sobre os 20 base. Vem do nível do personagem.",
-	"armadura": "Armadura e tenacidade do Minecraft, até 30. Reduz o dano com a fórmula do jogo original. Vem do nível do personagem.",
-}
-## O que cada atributo faz, escrito NA linha. As DICAS acima seguem no tooltip, com o detalhe.
-const RESUMOS := {
-	"forca": "Aumenta o dano de socos, chutes e espadas (+3 por nível).",
-	"resistencia": "Reduz o dano recebido (−20 % por nível).",
-	"vida": "Vida máxima em pontos de vida (HP).",
-	"armadura": "Reduz o dano recebido, até 30.",
-}
-const NOMES := {"forca": "Força", "resistencia": "Resistência", "vida": "Vida", "armadura": "Armadura"}
-
+const Status := preload("res://src/historia/status_do_jogador.gd")
+const NOMES := Status.NOMES
+const RESUMOS := Status.RESUMOS
+const DICAS := Status.RESUMOS
 
 var progressao: ProgressaoDoPersonagem
+var _rotulo_pontos: Label
+var _botao_resetar_pontos: Button
 var _botao_fruta: Button = null
 ## O corpo, para vida e energia AO VIVO (o dano muda a vida sem mudar o status).
 var jogador: Node = null
 
-## Os atributos vêm do nível (A6, 26/10/2026): a janela só mostra, não há pontos a distribuir.
+## Status com pontos (17/12/2026): cada linha gasta na hora; "Resetar pontos" devolve tudo, de graça.
 var _rotulos := {}
 var _barra_xp: BarraHud
 var _barras := {}                   # "hp"/"energia" -> BarraHud
@@ -247,14 +238,15 @@ func alternar_fruta() -> void:
 
 # ------------------------------------------------------------------- internos
 func _atualizar_atributos() -> void:
-	for atributo in _linhas_atributo:
-		var valor := (_linhas_atributo[atributo] as Dictionary)["valor"] as Label
-		var v := progressao.valor_do_atributo(atributo)
-		match atributo:
-			"forca": valor.text = "%d (+%d)" % [v, roundi(progressao.RegrasDosAtributos.bonus_fisico(progressao.nivel))]
-			"resistencia": valor.text = "%d (−%d%%)" % [v, mini(v * 20, 100)]
-			"vida": valor.text = "%d HP" % v
-			_: valor.text = "%d" % v
+	var livres := progressao.pontos_livres()
+	_rotulo_pontos.text = "Pontos disponíveis: %d" % livres
+	_botao_resetar_pontos.disabled = progressao.pontos_gastos() == 0
+	for status in _linhas_atributo:
+		var linha := _linhas_atributo[status] as Dictionary
+		var pontos := progressao.pontos_em(status)
+		(linha["valor"] as Label).text = "%d  (%d/%d)" % [roundi(progressao.valor_do_status(status)), pontos, Status.TETO_DE_PONTOS]
+		for botao: Button in linha["botoes"]:
+			botao.disabled = livres <= 0 or pontos >= Status.TETO_DE_PONTOS
 
 
 func _atualizar_recursos() -> void:
@@ -461,12 +453,20 @@ func _recurso(pai: VBoxContainer, chave: String, nome: String, cor: Color) -> vo
 
 
 func _montar_atributos(pai: VBoxContainer) -> void:
-	pai.add_child(_secao("ATRIBUTOS · pelo nível"))
+	pai.add_child(_secao("STATUS · %d pontos por nível" % Status.PONTOS_POR_NIVEL))
+	var topo := HBoxContainer.new()
+	_rotulo_pontos = _rotulo("", DOURADO, 15)
+	_rotulo_pontos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topo.add_child(_rotulo_pontos)
+	_botao_resetar_pontos = _botao("Resetar pontos", func(): progressao.resetar_pontos())
+	_botao_resetar_pontos.name = "ResetarPontos"
+	topo.add_child(_botao_resetar_pontos)
+	pai.add_child(topo)
 	var lista := VBoxContainer.new()
 	lista.add_theme_constant_override("separation", 4)
 	pai.add_child(lista)
-	for atributo in ProgressaoDoPersonagem.ATRIBUTOS:
-		_linha_atributo(lista, atributo)
+	for status in Status.STATUS:
+		_linha_atributo(lista, status)
 
 
 func _linha_atributo(pai: VBoxContainer, atributo: String) -> void:
@@ -489,23 +489,24 @@ func _linha_atributo(pai: VBoxContainer, atributo: String) -> void:
 	linha.mouse_filter = Control.MOUSE_FILTER_PASS
 	faixa.add_child(linha)
 	var nome := _rotulo(NOMES[atributo], TEXTO, 16)
-	nome.custom_minimum_size = Vector2(170, 0)
+	nome.custom_minimum_size = Vector2(130, 0)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nome.mouse_filter = Control.MOUSE_FILTER_PASS
 	linha.add_child(nome)
-	var resumo := _rotulo(str(RESUMOS.get(atributo, "")), TEXTO_2, 13)
-	resumo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resumo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	resumo.custom_minimum_size = Vector2(120, 0)
-	resumo.mouse_filter = Control.MOUSE_FILTER_PASS
-	linha.add_child(resumo)
 	var valor := _rotulo("0", TEXTO, 17)
 	valor.custom_minimum_size = Vector2(110, 0)
 	valor.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	valor.mouse_filter = Control.MOUSE_FILTER_PASS
 	linha.add_child(valor)
-	_linhas_atributo[atributo] = {"valor": valor}
+	var botoes: Array[Button] = []
+	for opcao: Array in [["+1", 1], ["+10", 10], ["Máx", Status.TETO_DE_PONTOS]]:
+		var quantos: int = opcao[1]
+		var botao := _botao(str(opcao[0]), func(): progressao.gastar_pontos(atributo, quantos))
+		botao.name = "%s_%s" % [atributo, opcao[0]]
+		linha.add_child(botao)
+		botoes.append(botao)
+	_linhas_atributo[atributo] = {"valor": valor, "botoes": botoes}
 
 
 func _montar_skills(pai: VBoxContainer) -> void:

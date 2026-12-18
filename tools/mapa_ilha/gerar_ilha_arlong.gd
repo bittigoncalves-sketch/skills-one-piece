@@ -38,16 +38,63 @@ const MORROS := [
 	[Vector2(-50, -62), 34.0, 8.0], [Vector2(-40, 70), 30.0, 6.0], [Vector2(85, 80), 28.0, 5.0], [Vector2(95, -85), 26.0, 7.0],
 ]
 const HUB := "arlong_park"
+## Pátio de pedra dentro da muralha (coordenadas locais da ilha; folha A1 do Codex). 8 = "calcada" em `TerrenoDoMapa.SOLOS`.
+const PATIO := Rect2(0, -30, 58, 52)
 ## Zonas: centro local, raio da praça, construções [modelo, largura (m), deslocamento, giro],
 ## personagens [modelo da loja, quantidade]. Só homens-peixe COMUNS (os chefes do bando não nascem: regra do dono).
 const ZONAS := {
 	"arlong_park": {"centro": Vector2(28, -4), "raio": 40.0,
-		"construcoes": [["wooden_fortress", 34.0, Vector2(8, -22), 0.0], ["watch_tower", 5.0, Vector2(-14, 18), 0.0],
-			["watch_tower", 5.0, Vector2(40, 22), 0.0], ["hut", 7.0, Vector2(-8, -28), 0.0]],
+		"construcoes": [["al_portao", 0.0, Vector2(-28, 0), -90],
+			["al_torre", 0.0, Vector2(24, 0), -90],
+			["al_piscina", 0.0, Vector2(-3, 0), 0],
+			["al_muralha", 0.0, Vector2(-22, -26), 0],
+			["al_muralha", 0.0, Vector2(-22, 26), 0],
+			["al_muralha", 0.0, Vector2(-14, -26), 0],
+			["al_muralha", 0.0, Vector2(-14, 26), 0],
+			["al_muralha", 0.0, Vector2(-6, -26), 0],
+			["al_muralha", 0.0, Vector2(-6, 26), 0],
+			["al_muralha", 0.0, Vector2(2, -26), 0],
+			["al_muralha", 0.0, Vector2(2, 26), 0],
+			["al_muralha", 0.0, Vector2(10, -26), 0],
+			["al_muralha", 0.0, Vector2(10, 26), 0],
+			["al_muralha", 0.0, Vector2(18, -26), 0],
+			["al_muralha", 0.0, Vector2(18, 26), 0],
+			["al_muralha", 0.0, Vector2(24, -26), 0],
+			["al_muralha", 0.0, Vector2(24, 26), 0],
+			["al_muralha", 0.0, Vector2(-28, -20), 90],
+			["al_muralha", 0.0, Vector2(-28, -12), 90],
+			["al_muralha", 0.0, Vector2(-28, 11), 90],
+			["al_muralha", 0.0, Vector2(-28, 19), 90],
+			["al_muralha", 0.0, Vector2(30, -20), 90],
+			["al_muralha", 0.0, Vector2(30, -12), 90],
+			["al_muralha", 0.0, Vector2(30, -4), 90],
+			["al_muralha", 0.0, Vector2(30, 4), 90],
+			["al_muralha", 0.0, Vector2(30, 12), 90],
+			["al_muralha", 0.0, Vector2(30, 20), 90],
+			["al_torreao", 0.0, Vector2(-28, -26), 0],
+			["al_torreao", 0.0, Vector2(-28, 26), 0],
+			["al_torreao", 0.0, Vector2(30, -26), 0],
+			["al_torreao", 0.0, Vector2(30, 26), 0],
+			["al_quiosque", 0.0, Vector2(-18, -20), 0],
+			["al_quiosque", 0.0, Vector2(-6, -20), 0],
+			["al_quiosque", 0.0, Vector2(-18, 20), 0],
+			["al_quiosque", 0.0, Vector2(-6, 20), 0],
+			["al_palmeira", 0.0, Vector2(-20, -11), 0],
+			["al_palmeira", 0.0, Vector2(-12, -15), 0],
+			["al_palmeira", 0.0, Vector2(6, -16), 0],
+			["al_palmeira", 0.0, Vector2(-20, 12), 0],
+			["al_palmeira", 0.0, Vector2(6, 20), 0],
+			["al_palmeira", 0.0, Vector2(24, -18), 0],
+			["al_palmeira", 0.0, Vector2(24, 18), 0]],
 		"personagens": [["mp_pirate_fishman1", 3], ["mp_pirate_fishman2", 3], ["mp_pirate_fishman3", 3], ["mp_pirate_fishman4", 3]]},
+	# Vila Cocoyasi (10/12/2026): a casa da Bellemere com o laranjal e o moinho, dos dois lados do caminho
+	"casa": {"centro": Vector2(-66, -24), "raio": 14.0, "construcoes": [["al_casa_bellemere", 0.0, Vector2(0, 0), 0.0]], "personagens": []},
+	"laranjal": {"centro": Vector2(-90, -26), "raio": 14.0, "construcoes": [["al_laranjeira", 0.0, Vector2(-8.4, -4.2), 0.0], ["al_laranjeira", 0.0, Vector2(-8.4, 0), 0.0], ["al_laranjeira", 0.0, Vector2(-8.4, 4.2), 0.0], ["al_laranjeira", 0.0, Vector2(-4.2, -4.2), 0.0], ["al_laranjeira", 0.0, Vector2(-4.2, 0), 0.0], ["al_laranjeira", 0.0, Vector2(-4.2, 4.2), 0.0], ["al_laranjeira", 0.0, Vector2(0, -4.2), 0.0], ["al_laranjeira", 0.0, Vector2(0, 0), 0.0], ["al_laranjeira", 0.0, Vector2(0, 4.2), 0.0], ["al_laranjeira", 0.0, Vector2(4.2, -4.2), 0.0], ["al_laranjeira", 0.0, Vector2(4.2, 0), 0.0], ["al_laranjeira", 0.0, Vector2(4.2, 4.2), 0.0], ["al_laranjeira", 0.0, Vector2(8.4, -4.2), 0.0], ["al_laranjeira", 0.0, Vector2(8.4, 0), 0.0], ["al_laranjeira", 0.0, Vector2(8.4, 4.2), 0.0]], "personagens": []},
+	"moinho": {"centro": Vector2(-56, 26), "raio": 10.0, "construcoes": [["al_moinho", 0.0, Vector2(0, 0), 180.0]], "personagens": []},
 	"cais": {"centro": Vector2(-96, 0), "raio": 14.0,
 		"construcoes": [["hut", 6.0, Vector2(2, 14), 180.0]],
-		"personagens": [["mp_pirate_fishman1", 1], ["mp_pirate_fishman3", 1]]},
+		# moradores de Cocoyasi (10/12/2026): dão as missões do arco
+		"personagens": [["npc_nojiko", 1], ["npc_genzo", 1], ["npc_nami_arlong", 1]]},
 }
 
 var pontos := int(2.0 * MEIA / PASSO) + 1
@@ -136,7 +183,7 @@ func _executar() -> void:
 		grupos.append({"id": id, "pai": meus[id]})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(_cru(mapa))
+	var validado := MapaArquivo.validar(_cru(mapa), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)
@@ -226,7 +273,7 @@ func _altura_bruta(l: Vector2) -> float:
 func _pintar_solo() -> void:
 	var n := pontos - 1
 	S.resize(n * n)
-	var conta := {0: 0, 2: 0, 3: 0}
+	var conta := {0: 0, 2: 0, 3: 0, 8: 0}
 	for j in n:
 		for i in n:
 			var l := _local(i, j) + Vector2(PASSO, PASSO) * 0.5
@@ -238,11 +285,13 @@ func _pintar_solo() -> void:
 			var codigo := 0
 			if _borda(l) < 5.0 + 3.0 * (ruido_fino.get_noise_2dv(l) * 0.5 + 0.5):
 				codigo = 3
+			elif PATIO.has_point(l):
+				codigo = 8
 			elif d_trilha < LARGURA_TRILHA or na_praca:
 				codigo = 2
 			S[j * n + i] = codigo
 			conta[codigo] += 1
-	contagem["solo (células)"] = "grama %d · terra %d · areia %d" % [conta[0], conta[2], conta[3]]
+	contagem["solo (células)"] = "grama %d · terra %d · areia %d · calçada %d" % [conta[0], conta[2], conta[3], conta[8]]
 
 
 func _fracao(h: float) -> int:
@@ -360,7 +409,7 @@ func _construcoes(bib: BibliotecaDeModelos) -> Array[Dictionary]:
 		for k in z["construcoes"].size():
 			var c: Array = z["construcoes"][k]
 			var base := bib.tamanho_padrao(str(c[0]))
-			var escala := float(c[1]) / maxf(base.x, 0.01)
+			var escala := float(c[1]) / maxf(base.x, 0.01) if float(c[1]) > 0.0 else 1.0      # 0 = tamanho do modelo
 			var t := base * escala
 			var l: Vector2 = z["centro"] + (c[2] as Vector2)
 			var y := _chao_minimo(l, Vector2(t.x, t.z) * 0.4) - 0.15

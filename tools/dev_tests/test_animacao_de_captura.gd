@@ -74,7 +74,7 @@ func rodar() -> void:
 	var captura: CapturaDeInimigos = m.get_node("CapturaDeInimigos")
 	var hud = get_first_node_in_group("hud")
 	var alvo := PersonagemMinePiece.new()
-	alvo.montar(DadosEastBlue.ficha("bandit"), "mp_bandit")
+	alvo.montar(DadosEastBlue.ficha("pirate"), "mp_pirate")      # 26/11/2026: só pirata e marinheiro básicos podem ser aliados (o bandido é recusado)
 	alvo.position = j.global_position + Vector3(4, 0, 0)
 	alvo.ponto_de_origem = alvo.position
 	current_scene.add_child(alvo)
@@ -97,9 +97,12 @@ func rodar() -> void:
 	ok(estrelas_vistas == 3, "arremesso com sucesso solta 3 estrelas (%d)" % estrelas_vistas)
 	ok(not is_instance_valid(alvo) or alvo.get_meta("capturado", false) == true, "a criatura foi capturada")
 	ok(not str(hud.get("_aviso").text).contains("capturado"), "sem o texto 'capturado' (\"%s\")" % str(hud.get("_aviso").text))
-	# ---- escape na cena real
+	# ---- escape na cena real (sem companheiros por perto: o recém-capturado atacaria o segundo alvo antes da bola)
+	for membro in current_scene.progressao.sistemas.get("sobrevivencia", {}).get("membros", {}).values():
+		membro["segue"] = false
+	current_scene.progressao.mudou.emit()
 	var alvo2 := PersonagemMinePiece.new()
-	alvo2.montar(DadosEastBlue.ficha("bandit"), "mp_bandit")
+	alvo2.montar(DadosEastBlue.ficha("pirate"), "mp_pirate")      # capturável (o bandido é recusado antes da animação)
 	alvo2.position = j.global_position + Vector3(4, 0, 3)
 	alvo2.ponto_de_origem = alvo2.position
 	current_scene.add_child(alvo2)

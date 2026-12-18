@@ -65,3 +65,8 @@ func fecha_a_janela() -> bool:
 static func _treino() -> Node:
 	var arvore := Engine.get_main_loop() as SceneTree
 	return arvore.get_first_node_in_group("treino_de_soco") if arvore != null else null
+
+
+## Não vende nada: só inscreve (o `LocalizadorDeVendedores` não aponta para cá).
+func vende() -> bool:
+	return false

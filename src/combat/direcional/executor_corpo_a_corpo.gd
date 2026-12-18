@@ -670,6 +670,8 @@ func _seguir_efetor() -> void:
 
 
 func _varrer() -> void:
+	if golpe_atual != null and golpe_atual.sem_contato:
+		return
 	var golpe := golpe_atual
 	var agora := ator.posicao_do_no(golpe.efetor)
 	var espaco := ator.espaco()

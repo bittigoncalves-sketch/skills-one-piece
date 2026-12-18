@@ -47,12 +47,19 @@ float hie_congelado(vec3 p) {
 	return m;
 }
 
+// Caixa (x0, z0, x1, z1) onde os blocos já estão desenhados: a malha DISTANTE das árvores (`ModelosDeArvoreNoAnel`) não desenha ali,
+// senão as duas ocupam o mesmo lugar e a textura pisca. Zero (todo o resto do mundo) não recorta nada.
+uniform vec4 recorte = vec4(0.0);
+
 void vertex() {
 	camada = UV2.x;
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
+	if (recorte.z > recorte.x && mundo.x > recorte.x && mundo.x < recorte.z && mundo.z > recorte.y && mundo.z < recorte.w) {
+		discard;
+	}
 	vec3 cor = COLOR.rgb;
 	float alfa = COLOR.a;
 	if (camada >= -0.5) {

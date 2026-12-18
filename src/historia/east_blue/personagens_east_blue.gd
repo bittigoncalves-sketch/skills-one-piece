@@ -14,10 +14,14 @@ extends RefCounted
 # ============================================================================
 
 
+const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
+
+
 static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: BibliotecaDeModelos) -> Array[PersonagemMinePiece]:
 	var saida: Array[PersonagemMinePiece] = []
 	if raiz == null or biblioteca == null:
 		return saida
+	var caixas := Ilhas.caixas(mapa)
 	for p: Dictionary in mapa.get("pecas", []):
 		if p.get("tipo", "") != "modelo":
 			continue
@@ -34,6 +38,9 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 		var pers := PersonagemMinePiece.new()
 		pers.set_meta("semente_da_variante", absi(String(p["id"]).hash()))      # a mesma peça, sempre o mesmo corpo
 		# Ficha com arte própria (`pi_*`, 25/11/2026): a peça do mapa pode ainda citar o modelo do mod; o visual é o da ficha.
+		var onde := NinhoDeInimigo.pe_da_peca(p)
+		if TropaDoCapitao.sorteado(str(ficha.get("id", "")), Ilhas.ilha_em(caixas, onde, 0.0), String(p["id"]).hash()):
+			pers.set_meta("capitao", true)
 		pers.montar(ficha, str(ficha.get("modelo", modelo)) if ficha.has("modelo_do_mod") else modelo)
 		pers.name = "MP_" + String(p["id"])
 		# Posição e giro ANTES de entrar na árvore (docs/erros.md, 16/09).
@@ -47,4 +54,8 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 			peca.queue_free()
 		raiz.add_child(pers)
 		saida.append(pers)
+		if pers.has_meta("capitao"):
+			for soldado in TropaDoCapitao.comandados(ficha, pers):
+				raiz.add_child(soldado)
+				saida.append(soldado)
 	return saida

@@ -49,7 +49,7 @@ static func lancar(dono: Node3D, origem: Vector3, direcao: Vector3, orientacao: 
 
 
 func _init() -> void:
-	_visual = MODELO.instantiate() as Node3D
+	_visual = _cena().instantiate() as Node3D
 	_visual.name = "Visual"
 	add_child(_visual)
 
@@ -158,3 +158,9 @@ func _esperar(delta: float) -> void:
 
 func esta_parado() -> bool:
 	return estado == Estado.PARADO
+
+
+## Remaster de 17/12/2026: o machado é o de ferro; sem o arquivo, o de lenhador.
+static func _cena() -> PackedScene:
+	var nova := ItensDoRemaster.cena("machado_de_ferro")
+	return nova if nova != null else MODELO

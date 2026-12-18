@@ -1,7 +1,7 @@
 extends SceneTree
 ## Decoração das demais ilhas (18/11/2026): cada ilha tem peças `deco_<ilha>_*` dentro da própria placa, ids únicos, nenhuma sobre construção existente.
 ##   "$(./find_godot.sh)" --headless --path . --script tools/dev_tests/test_decoracao_ilhas.gd
-const MINIMO := {"east_blue": 200, "vila_foosha": 100, "vila_shimotsuki": 100, "marinha_153": 50, "acampamento_pirata": 40, "acampamento_bandido": 40, "water_seven": 90, "wano": 90, "shandora": 100}
+const MINIMO := {"east_blue": 200, "comercio": 250, "vila_shimotsuki": 100, "marinha_153": 50, "acampamento_pirata": 40, "acampamento_bandido": 40, "water_seven": 90, "wano": 90, "shandora": 100}
 func _init() -> void:
 	var lido := MapaArquivo.carregar("res://mapas/historia/baseplate.json")
 	var falhas := 0

@@ -81,3 +81,44 @@ static func icone(tag: String) -> Texture2D:
 	var tex: Texture2D = load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
 	_texturas[tag] = tex
 	return tex
+
+
+## Cores por raridade (poder 1–5): Comum, Incomum, Rara, Épica, Lendária. Usadas no brilho do slot e na borda da dica.
+const COR_DA_RARIDADE := [Color("b8c4c8"), Color("6fd36f"), Color("4aa8ff"), Color("c06bff"), Color("ffc233")]
+
+
+static func cor_da_raridade(tag: String) -> Color:
+	return COR_DA_RARIDADE[clampi(PerfilDeFrutas.poder_da_fruta(id_de(tag)), 1, 5) - 1]
+
+
+## Nomes dos golpes Z/X/C/V da fruta (vazio se a fruta não tem kit nativo catalogado).
+static func golpes(id: String) -> Dictionary:
+	if AkumaRegras.contem(id):
+		var d := {}
+		for t: String in AkumaRegras.GOLPES[id]:
+			d[t] = str(AkumaRegras.golpe(id, t).nome)
+		return d
+	match id:
+		"hie_hie": return HieRegras.NOME
+		"gura_gura": return GuraRegras.NOME
+		"moku_moku": return MokuRegras.NOME
+		"suna_suna": return SunaRegras.NOME
+		"magu_magu": return MaguRegras.NOME
+		"mera_mera": return MeraRegras.NOME
+	return {}
+
+
+## Texto da dica no inventário: nome, raridade e os 4 golpes (quando conhecidos).
+static func ficha(tag: String) -> String:
+	var id := id_de(tag)
+	var linhas: Array[String] = [nome(tag)]
+	if e_akuma(tag):
+		linhas.append("%s  ·  poder %d" % [PerfilDeFrutas.raridade_da_fruta(id), PerfilDeFrutas.poder_da_fruta(id)])
+		var g := golpes(id)
+		for t: String in ["Z", "X", "C", "V", "B", "N"]:
+			if g.has(t):
+				linhas.append("%s  %s" % [t, str(g[t])])
+		linhas.append("botão direito: comer")
+	else:
+		linhas.append("fruta do pomar")
+	return "\n".join(linhas)

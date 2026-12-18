@@ -16,6 +16,7 @@ func _ok(c: bool, msg: String) -> void:
 
 
 func _initialize() -> void:
+	ItensDoRemaster.preco_de_teste = 0          # o teste confere os preços normais
 	_rodar.call_deferred()
 
 

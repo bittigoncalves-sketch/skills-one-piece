@@ -29,3 +29,6 @@ Pedidos do dono jogando o Unreal, agora também aqui no Godot (modelos do Blende
 - Sons por técnica; poeira animada do Codex nos estouros.
 Testes: `test_suna_nova` (24), `test_suna_suna_jogo` (59, usa uma `GradeVoxel` de teste de 21×21 células; uma maior deixa o teste lento), regressão `test_magu_magu_jogo` (69) e `test_compila` (mesmos 11 de antes). Captura real: `captura_suna_nova.gd` (weston).
 Falta: playtest do dono no Godot (não abri janela), a bala só foi vista de longe, sons nunca ouvidos, rede com 2 processos.
+
+## Ajuste 06/12/2026
+X sugar e carregar (tornado leva o alvo ~3,2 m do chão). C sem knockback e sugando ao centro (`SunaAcerto.ferir_sem_empurrao`, `sugar_ao_centro`). `test_suna_suna_jogo` 62/0.

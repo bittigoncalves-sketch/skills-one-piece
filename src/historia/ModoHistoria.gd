@@ -70,6 +70,7 @@ const INTERVALO_DO_BONECO := 1.5
 
 ## O status do personagem (tecla M). Aplicado ao corpo a cada mudança e gravado.
 var progressao: ProgressaoDoPersonagem
+var itens_no_chao: ItensNoChao
 
 var _hud: HistoriaHud
 var _jogadores: Node3D
@@ -82,6 +83,9 @@ var _animais: PopulacaoDeAnimais
 ## Baús de chefe (18/11/2026): cada chefe derrotado solta um com uma fruta (`src/historia/baus/baus_de_chefe.gd`).
 const BausDeChefe := preload("res://src/historia/baus/baus_de_chefe.gd")
 var baus_de_chefe: Node3D
+## Baús espalhados pela ilha inicial: equipamento (uma vez) e moedas (voltam). `src/historia/baus/baus_da_ilha.gd`.
+const BausDaIlha := preload("res://src/historia/baus/baus_da_ilha.gd")
+var baus_da_ilha: Node3D
 var props_dos_macacos: Node3D
 const DetectorDeIlha := preload("res://src/historia/ilhas/detector_de_ilha.gd")
 var _ilhas: DetectorDeIlha
@@ -97,6 +101,7 @@ var _streaming: StreamingDeIlhas
 var _ia_inimigos: IaDosInimigos
 var _ia_animais: IaDosAnimais
 var _raiz_do_mapa: Node3D
+var vila: VilaDestruida
 var _destruicao: DestruicaoDeEstruturas
 var _relevo_marinho: RelevoMarinho
 var _coleta: Node
@@ -117,7 +122,41 @@ var desafio_buggy: DesafioDoBuggy
 ## Portas, janelas, cadeiras e camas das casas da vila.
 var casas: CasasInterativas
 var resgate_do_bau: ResgateDoBau
+## Cutscenes de TODAS as missões (03/12/2026): oferta ao aceitar, entrega ao entregar (o Baú tem a sua própria em `resgate_do_bau`).
+var cenas_de_missao: CenasDeMissao
 var missao_da_alvida: MissaoDaAlvida
+var missao_do_higuma: MissaoDoHiguma
+var cavalo_da_makino: CavaloDaMakino
+var senhor_dos_mares: SenhorDosMares
+var lugares_de_historia: LugaresDeHistoria
+var gray_terminal: GrayTerminal
+var treino_do_garp: TreinoDoGarp
+var arco_do_morgan: ArcoDoMorgan
+var arco_do_buggy: ArcoDoBuggy
+var arco_do_kuro: ArcoDoKuro
+var arco_do_krieg: ArcoDoKrieg
+var arco_do_arlong: ArcoDoArlong
+var arco_de_loguetown: ArcoDeLoguetown
+var arco_do_cabo_gemeo: ArcoDoCaboGemeo
+var arco_de_whiskey_peak: ArcoDeWhiskeyPeak
+var arco_de_little_garden: ArcoDeLittleGarden
+var arco_de_drum: ArcoDeDrum
+var arco_de_alabasta: ArcoDeAlabasta
+var arco_de_jaya: ArcoDeJaya
+var arco_de_skypiea: ArcoDeSkypiea
+var arco_de_water7: ArcoDeWater7
+var arco_de_enies_lobby: ArcoDeEniesLobby
+var arco_de_thriller_bark: ArcoDeThrillerBark
+var arco_de_sabaody: ArcoDeSabaody
+var arco_de_amazon_lily: ArcoDeAmazonLily
+var arco_de_marineford: ArcoDeMarineford
+var eventos_da_dawn: EventosDaDawn
+## Agendas de eventos da 1ª e da 2ª ilha (04/12/2026, docs/FAUNA_ILHAS_1_E_2_PLANO.md §4): ilha → EventosDaDawn configurado.
+var eventos_das_ilhas := {}
+var coleta_da_dawn: ColetaDaDawn
+var moradores_da_dawn: MoradoresDaDawn
+var cartazes_de_procurado: CartazesDeProcurado
+var ciclo_dia_noite: CicloDiaNoite
 ## Corrida de caranguejos (06/10/2026): o NPC da corrida e o F8 começam.
 var corrida: CorridaDeCaranguejos
 var _reiniciando_campanha := false
@@ -133,11 +172,17 @@ func _ready() -> void:
 	await MonitorDeCarga.etapa("Ambiente, luz e ciclo de dia e noite")
 	WorldEnv.apply(self)
 	# Dia e noite (10/10/2026): 24 min reais por dia, noite azul e legível.
+	var clima := VentoDoMar.new()
+	clima.name = "VentoDoMar"
+	add_child(clima)
+	add_child(DanoFlutuante.new())              # números de dano nos inimigos (17/12/2026)
 	var ciclo := CicloDiaNoite.new()
 	add_child(ciclo)
 	ciclo.ligar(self)
+	ciclo_dia_noite = ciclo
 
 	await MonitorDeCarga.etapa("Progresso do personagem", "lendo o save")
+	perfil_ativo = ""       # a escolha de personagem é refeita a cada entrada
 	progressao = ProgressaoDoPersonagem.carregar(caminho_do_progresso())
 	if not await _escolher_corpo():
 		return
@@ -150,6 +195,7 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.ligar_progressao(progressao)
 	_dar_frutas_de_teste()
+	_dar_espada_de_teste()
 	await MonitorDeCarga.etapa("Recrutamento, companhia e fruta na mão")
 	var recrutamento := preload("res://src/historia/tripulantes/recrutamento.gd").new()
 	recrutamento.name = "Recrutamento"
@@ -237,6 +283,12 @@ func _ready() -> void:
 	await MonitorDeCarga.etapa("Preparando o mapa", "%d peças reunidas por ilha; só a ilha do jogador é montada agora" % (mapa["pecas"] as Array).size())
 	var raiz_do_mapa := MapaMontador.criar_raiz(self)
 	_raiz_do_mapa = raiz_do_mapa
+	var selvagens := preload("res://src/historia/captura/personagens_selvagens.gd").new()      # Dadan, Rika, Zoro, Nami e Helmeppo soltos no mapa
+	selvagens.name = "PersonagensSelvagens"
+	selvagens.progressao = progressao
+	selvagens.jogador_de = jogador_local
+	selvagens.mapa = mapa
+	add_child(selvagens)
 	var caixas_das_ilhas: Dictionary = DetectorDeIlha.Ilhas.caixas(mapa)
 	_streaming = StreamingDeIlhas.new()
 	_streaming.name = "StreamingDeIlhas"
@@ -245,6 +297,12 @@ func _ready() -> void:
 	_streaming.jogador_de = jogador_local
 	_streaming.ao_ligar = _ligar_ilha
 	_streaming.ao_desligar = _desligar_ilha
+	vila = VilaDestruida.new()                       # sair sem vencer o Buggy destrói a vila inicial (17/12/2026)
+	vila.name = "VilaDestruida"
+	vila.progressao = progressao
+	vila.streaming = _streaming
+	add_child(vila)
+	vila.aplicar()
 	_streaming.descarrega = not _carregar_tudo()
 	# Relevo em blocos (22/10/2026, docs/RELEVO_EM_BLOCOS_PLANO.md): um corpo por ilha no
 	# lugar da malha lisa das peças `terreno`. Sempre carregado: de longe a ilha é terra.
@@ -292,6 +350,14 @@ func _ready() -> void:
 	_navegacao.jogador_de = jogador_local
 	add_child(_navegacao)
 	_hud.ligar_navegacao(_navegacao)
+	var porao := preload("res://src/historia/navios/porao_do_navio.gd").new()      # o navio é a base: itens e companheiros
+	porao.name = "PoraoDoNavio"
+	porao.progressao = progressao
+	porao.jogador_de = jogador_local
+	porao.navegacao = _navegacao
+	porao.hud = _hud
+	add_child(porao)
+	_hud.ligar_interagivel(porao)
 	# "Navegar?" e a tripulação (15/10/2026): o Y no barco pergunta antes de assumir o leme.
 	_navegacao.ilhas_de = func() -> Dictionary: return _ilhas.caixas if _ilhas != null else {}
 	_navegacao.ligar_tripulacao(_hud.ligar_tripulacao(progressao, bib), _companhia)
@@ -312,6 +378,23 @@ func _ready() -> void:
 	_npcs.progressao = progressao
 	_npcs.jogador_de = jogador_local
 	add_child(_npcs)
+	# Descarte de verdade (16/12/2026): o item largado cai no chão e quem passar perto pega (o mesmo no co-op).
+	itens_no_chao = ItensNoChao.new()
+	itens_no_chao.name = "ItensNoChao"
+	itens_no_chao.jogador_de = jogador_local
+	itens_no_chao.avisar = _hud.avisar
+	itens_no_chao.jogador_do_peer = func(peer: int) -> Node3D: return _jogadores.get_node_or_null(str(peer)) as Node3D if _jogadores != null else null
+	add_child(itens_no_chao)
+	itens_no_chao.ligar(progressao)
+	# Localizador (04/12/2026): bússola dos vendedores, item da mochila.
+	var localizador := LocalizadorDeVendedores.new()
+	localizador.progressao = progressao
+	localizador.npcs = _npcs
+	localizador.jogador_de = jogador_local
+	localizador.hud = _hud
+	localizador.ilha_de = Ilhas_ilha_em
+	add_child(localizador)
+	_hud.ligar_localizador(localizador)
 	_hud.ligar_npcs(_npcs, progressao, bib)
 	# Casas da vila (27/11/2026): portas e janelas abrem por proximidade; cadeiras e camas respondem ao E (`src/historia/casas/`).
 	casas = CasasInterativas.new()
@@ -345,6 +428,11 @@ func _ready() -> void:
 	resgate_do_bau.hud = _hud
 	resgate_do_bau.jogador_de = jogador_local
 	add_child(resgate_do_bau)
+	cenas_de_missao = CenasDeMissao.new()
+	cenas_de_missao.progressao = progressao
+	cenas_de_missao.hud = _hud
+	cenas_de_missao.jogador_de = jogador_local
+	add_child(cenas_de_missao)
 	missao_da_alvida = MissaoDaAlvida.new()       # 5ª missão (22/11/2026): barril do vendedor de navios + duelo com a Alvida
 	missao_da_alvida.progressao = progressao
 	missao_da_alvida.hud = _hud
@@ -352,7 +440,247 @@ func _ready() -> void:
 	missao_da_alvida.jogador_de = jogador_local
 	missao_da_alvida.biblioteca = bib
 	missao_da_alvida.ir_a_ilha = ir_a_ilha
+	missao_da_alvida.vila = vila
+	missao_da_alvida.navegacao = _navegacao
+	missao_da_alvida.garantir_ilha = _streaming.garantir
+	missao_da_alvida.ilha_de = Ilhas_ilha_em
 	add_child(missao_da_alvida)
+	missao_do_higuma = MissaoDoHiguma.new()       # Dawn Island (03/12/2026): o Higuma invade o Partys Bar; duelo de velho oeste
+	missao_do_higuma.progressao = progressao
+	missao_do_higuma.hud = _hud
+	missao_do_higuma.npcs = _npcs
+	missao_do_higuma.jogador_de = jogador_local
+	missao_do_higuma.biblioteca = bib
+	add_child(missao_do_higuma)
+	cavalo_da_makino = CavaloDaMakino.new()       # Dawn Island (03/12/2026): prêmio do Higuma; cavalo enquanto estiver na ilha
+	cavalo_da_makino.name = "CavaloDaMakino"
+	cavalo_da_makino.progressao = progressao
+	cavalo_da_makino.hud = _hud
+	cavalo_da_makino.jogador_de = jogador_local
+	cavalo_da_makino.ilha_de = Ilhas_ilha_em
+	cavalo_da_makino.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(cavalo_da_makino)
+	senhor_dos_mares = SenhorDosMares.new()        # Dawn Island (04/12/2026): a partida — a fera da costa no píer da Foosha
+	senhor_dos_mares.progressao = progressao
+	senhor_dos_mares.hud = _hud
+	senhor_dos_mares.jogador_de = jogador_local
+	senhor_dos_mares.ao_abater = _ao_abater_besta
+	senhor_dos_mares.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(senhor_dos_mares)
+	lugares_de_historia = LugaresDeHistoria.new()    # Dawn (04/12/2026): tesouro, copos de sakê, bandeira do Sabo, mesa do Ruivo (E → cena)
+	lugares_de_historia.progressao = progressao
+	lugares_de_historia.hud = _hud
+	lugares_de_historia.jogador_de = jogador_local
+	lugares_de_historia.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(lugares_de_historia)
+	_hud.ligar_interagivel(lugares_de_historia)
+	gray_terminal = GrayTerminal.new()                # Dawn (04/12/2026): o bando do Bluejam e o incêndio
+	gray_terminal.progressao = progressao
+	gray_terminal.hud = _hud
+	gray_terminal.jogador_de = jogador_local
+	gray_terminal.ao_derrotar = _ao_derrotar_personagem_east_blue
+	add_child(gray_terminal)
+	_hud.ligar_interagivel(gray_terminal)
+	treino_do_garp = TreinoDoGarp.new()               # Dawn (04/12/2026): corrida até o topo do Colubo
+	treino_do_garp.progressao = progressao
+	treino_do_garp.hud = _hud
+	treino_do_garp.jogador_de = jogador_local
+	treino_do_garp.npcs = _npcs
+	add_child(treino_do_garp)
+	arco_do_morgan = ArcoDoMorgan.new()               # Shells Town (04/12/2026): Zoro na cruz, Rika, Helmeppo, Morgan, despedida do Coby
+	arco_do_morgan.progressao = progressao
+	arco_do_morgan.hud = _hud
+	arco_do_morgan.jogador_de = jogador_local
+	arco_do_morgan.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_morgan.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_morgan)
+	_hud.ligar_interagivel(arco_do_morgan)
+	arco_do_buggy = ArcoDoBuggy.new()                   # Orange Town (10/12/2026): Nami, Chouchou, o canhão e o Buggy
+	arco_do_buggy.progressao = progressao
+	arco_do_buggy.hud = _hud
+	arco_do_buggy.jogador_de = jogador_local
+	arco_do_buggy.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_buggy.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_buggy)
+	_hud.ligar_interagivel(arco_do_buggy)
+	arco_do_kuro = ArcoDoKuro.new()                     # Vila Syrup (10/12/2026): o plano do mordomo, a ladeira e o Kuro
+	arco_do_kuro.progressao = progressao
+	arco_do_kuro.hud = _hud
+	arco_do_kuro.jogador_de = jogador_local
+	arco_do_kuro.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_kuro.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_kuro)
+	_hud.ligar_interagivel(arco_do_kuro)
+	arco_do_krieg = ArcoDoKrieg.new()                   # Baratie (10/12/2026): o prato do Gin, os homens do Krieg, o Sanji
+	arco_do_krieg.progressao = progressao
+	arco_do_krieg.hud = _hud
+	arco_do_krieg.jogador_de = jogador_local
+	arco_do_krieg.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_krieg.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_krieg)
+	_hud.ligar_interagivel(arco_do_krieg)
+	arco_do_arlong = ArcoDoArlong.new()                 # Arlong Park (10/12/2026): Cocoyasi, os oficiais, o Arlong, a Nami
+	arco_do_arlong.progressao = progressao
+	arco_do_arlong.hud = _hud
+	arco_do_arlong.jogador_de = jogador_local
+	arco_do_arlong.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_arlong.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_arlong)
+	_hud.ligar_interagivel(arco_do_arlong)
+	arco_de_loguetown = ArcoDeLoguetown.new()           # Loguetown (11/12/2026): as espadas, o cadafalso, Buggy, Tashigi, Smoker
+	arco_de_loguetown.progressao = progressao
+	arco_de_loguetown.hud = _hud
+	arco_de_loguetown.jogador_de = jogador_local
+	arco_de_loguetown.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_loguetown.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_loguetown)
+	_hud.ligar_interagivel(arco_de_loguetown)
+	arco_do_cabo_gemeo = ArcoDoCaboGemeo.new()          # Cabo Gêmeo (11/12/2026): Crocus, Mr. 9, a Laboon
+	arco_do_cabo_gemeo.progressao = progressao
+	arco_do_cabo_gemeo.hud = _hud
+	arco_do_cabo_gemeo.jogador_de = jogador_local
+	arco_do_cabo_gemeo.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_do_cabo_gemeo.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_do_cabo_gemeo)
+	_hud.ligar_interagivel(arco_do_cabo_gemeo)
+	arco_de_whiskey_peak = ArcoDeWhiskeyPeak.new()      # Whiskey Peak (11/12/2026): a festa, os caçadores, Mr. 5, Vivi
+	arco_de_whiskey_peak.progressao = progressao
+	arco_de_whiskey_peak.hud = _hud
+	arco_de_whiskey_peak.jogador_de = jogador_local
+	arco_de_whiskey_peak.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_whiskey_peak.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_whiskey_peak)
+	_hud.ligar_interagivel(arco_de_whiskey_peak)
+	arco_de_little_garden = ArcoDeLittleGarden.new()      # Little Garden (11/12/2026): gigantes, Mr. 3
+	arco_de_little_garden.progressao = progressao
+	arco_de_little_garden.hud = _hud
+	arco_de_little_garden.jogador_de = jogador_local
+	arco_de_little_garden.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_little_garden.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_little_garden)
+	_hud.ligar_interagivel(arco_de_little_garden)
+	arco_de_drum = ArcoDeDrum.new()      # Drum Island (11/12/2026): Wapol, castelo, cerejeira
+	arco_de_drum.progressao = progressao
+	arco_de_drum.hud = _hud
+	arco_de_drum.jogador_de = jogador_local
+	arco_de_drum.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_drum.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_drum)
+	_hud.ligar_interagivel(arco_de_drum)
+	arco_de_alabasta = ArcoDeAlabasta.new()      # Alabasta (11/12/2026): Bon Clay, Mr. 1, Crocodile
+	arco_de_alabasta.progressao = progressao
+	arco_de_alabasta.hud = _hud
+	arco_de_alabasta.jogador_de = jogador_local
+	arco_de_alabasta.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_alabasta.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_alabasta)
+	_hud.ligar_interagivel(arco_de_alabasta)
+	arco_de_jaya = ArcoDeJaya.new()      # Jaya (11/12/2026): Mock Town, Bellamy, sino de Noland
+	arco_de_jaya.progressao = progressao
+	arco_de_jaya.hud = _hud
+	arco_de_jaya.jogador_de = jogador_local
+	arco_de_jaya.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_jaya.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_jaya)
+	_hud.ligar_interagivel(arco_de_jaya)
+	arco_de_skypiea = ArcoDeSkypiea.new()      # Skypiea (11/12/2026): ilha de nuvem, feijoeiro, sino de Shandora
+	arco_de_skypiea.progressao = progressao
+	arco_de_skypiea.hud = _hud
+	arco_de_skypiea.jogador_de = jogador_local
+	arco_de_skypiea.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_skypiea.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_skypiea)
+	_hud.ligar_interagivel(arco_de_skypiea)
+	arco_de_water7 = ArcoDeWater7.new()      # Water 7 (11/12/2026): cidade dos canais, estaleiro, trem do mar
+	arco_de_water7.progressao = progressao
+	arco_de_water7.hud = _hud
+	arco_de_water7.jogador_de = jogador_local
+	arco_de_water7.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_water7.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_water7)
+	_hud.ligar_interagivel(arco_de_water7)
+	arco_de_enies_lobby = ArcoDeEniesLobby.new()      # Enies Lobby (11/12/2026): ilha-fortaleza, ponte, tribunal, torre
+	arco_de_enies_lobby.progressao = progressao
+	arco_de_enies_lobby.hud = _hud
+	arco_de_enies_lobby.jogador_de = jogador_local
+	arco_de_enies_lobby.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_enies_lobby.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_enies_lobby)
+	_hud.ligar_interagivel(arco_de_enies_lobby)
+	arco_de_thriller_bark = ArcoDeThrillerBark.new()      # Thriller Bark (11/12/2026): ilha-navio nublada, cemitério, mansão
+	arco_de_thriller_bark.progressao = progressao
+	arco_de_thriller_bark.hud = _hud
+	arco_de_thriller_bark.jogador_de = jogador_local
+	arco_de_thriller_bark.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_thriller_bark.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_thriller_bark)
+	_hud.ligar_interagivel(arco_de_thriller_bark)
+	arco_de_sabaody = ArcoDeSabaody.new()      # Arquipélago Sabaody (11/12/2026): manguezais, casas-bolha, leilão
+	arco_de_sabaody.progressao = progressao
+	arco_de_sabaody.hud = _hud
+	arco_de_sabaody.jogador_de = jogador_local
+	arco_de_sabaody.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_sabaody.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_sabaody)
+	_hud.ligar_interagivel(arco_de_sabaody)
+	arco_de_amazon_lily = ArcoDeAmazonLily.new()      # Amazon Lily (11/12/2026): ilha-selva, palácio, vila nas árvores, arena
+	arco_de_amazon_lily.progressao = progressao
+	arco_de_amazon_lily.hud = _hud
+	arco_de_amazon_lily.jogador_de = jogador_local
+	arco_de_amazon_lily.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_amazon_lily.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_amazon_lily)
+	_hud.ligar_interagivel(arco_de_amazon_lily)
+	arco_de_marineford = ArcoDeMarineford.new()      # Marineford (11/12/2026): base naval, praça, quartel-general
+	arco_de_marineford.progressao = progressao
+	arco_de_marineford.hud = _hud
+	arco_de_marineford.jogador_de = jogador_local
+	arco_de_marineford.ao_derrotar = _ao_derrotar_personagem_east_blue
+	arco_de_marineford.ligar_no_mapa(mapa["pecas"], bib)
+	add_child(arco_de_marineford)
+	_hud.ligar_interagivel(arco_de_marineford)
+	eventos_da_dawn = EventosDaDawn.new()         # Dawn Island (04/12/2026): Javali-Rei, Estouro da Fazenda, Matilha da Lua
+	eventos_da_dawn.name = "EventosDaDawn"
+	# `populacao` chega logo depois, quando `_animais` é criado (abaixo)
+	eventos_da_dawn.biblioteca = bib
+	eventos_da_dawn.hud = _hud
+	eventos_da_dawn.progressao = progressao
+	eventos_da_dawn.ciclo = ciclo_dia_noite
+	eventos_da_dawn.jogador_de = jogador_local
+	eventos_da_dawn.ilha_de = Ilhas_ilha_em
+	add_child(eventos_da_dawn)
+	_hud.ligar_interagivel(eventos_da_dawn)
+	for ilha_ev: String in [EventosDasIlhas.ILHA_INICIAL, EventosDasIlhas.ILHA_MACACOS]:    # Debandada/Harpia; Ladrão/Tambores
+		var ag := EventosDasIlhas.nova_agenda(ilha_ev)
+		ag.biblioteca = bib
+		ag.hud = _hud
+		ag.progressao = progressao
+		ag.ciclo = ciclo_dia_noite
+		ag.jogador_de = jogador_local
+		ag.ilha_de = Ilhas_ilha_em
+		add_child(ag)
+		_hud.ligar_interagivel(ag)
+		eventos_das_ilhas[ilha_ev] = ag
+	moradores_da_dawn = MoradoresDaDawn.new()       # 26 civis da Vila Foosha: passeiam, conversam, podem ser roubados/capturados (04/12/2026)
+	moradores_da_dawn.name = "MoradoresDaDawn"
+	moradores_da_dawn.biblioteca = bib
+	moradores_da_dawn.hud = _hud
+	moradores_da_dawn.progressao = progressao
+	moradores_da_dawn.jogador_de = jogador_local
+	moradores_da_dawn.ilha_de = Ilhas_ilha_em
+	moradores_da_dawn.ao_ato = registrar_ato
+	add_child(moradores_da_dawn)
+	_hud.ligar_interagivel(moradores_da_dawn)
+	coleta_da_dawn = ColetaDaDawn.new()           # Dawn Island (04/12/2026): coletáveis da vegetação (docs/DAWN_VEGETACAO_PLANO.md)
+	coleta_da_dawn.name = "ColetaDaDawn"
+	coleta_da_dawn.biblioteca = bib
+	coleta_da_dawn.hud = _hud
+	coleta_da_dawn.progressao = progressao
+	coleta_da_dawn.ciclo = ciclo_dia_noite
+	coleta_da_dawn.jogador_de = jogador_local
+	coleta_da_dawn.ilha_de = Ilhas_ilha_em
+	add_child(coleta_da_dawn)
+	_hud.ligar_interagivel(coleta_da_dawn)
 	# Spawn natural (23/10/2026, pedido do dono: "permitir spawn em todas as ilhas"): os
 	# personagens do mod nascem pelas regras do próprio mod em qualquer ilha.
 	spawn_natural = SpawnNaturalMinePiece.new()
@@ -364,6 +692,10 @@ func _ready() -> void:
 	_animais.name = "Animais"
 	add_child(_animais)
 	_animais.animal_abatido.connect(_ao_abater_animal)
+	_animais.chefe_avistado.connect(_ao_avistar_chefe)          # o Gorila-rei é OPCIONAL: a missão dele aparece no encontro (05/12/2026)
+	eventos_da_dawn.populacao = _animais
+	for ag: EventosDaDawn in eventos_das_ilhas.values():
+		ag.populacao = _animais
 	_ia_inimigos = IaDosInimigos.new()
 	_ia_inimigos.name = "IaDosInimigos"
 	add_child(_ia_inimigos)
@@ -399,8 +731,8 @@ func _ready() -> void:
 	_ilhas.chegou.connect(_ao_chegar_na_ilha)
 	_ilhas.ilha_atual.connect(trocar_povoada)
 	_ilhas.ilha_atual.connect(_atualizar_renascimento)
-	_ilhas.ilha_atual.connect(_garantir_missao_da_ilha)      # a missão principal da ilha começa ao chegar (inclusive ao carregar um save lá)
-	# Raid do Mine Piece (18/10/2026): bandeira na mão + segurar Z (src/historia/raid/raid.gd).
+	_ilhas.ilha_atual.connect(vila.ao_chegar)
+	# Raid do Mine Piece (18/10/2026; desde 04/12/2026 começa só pelos cartazes de procurado, `CartazesDeProcurado`).
 	raid = preload("res://src/historia/raid/raid.gd").new()
 	raid.name = "Raid"
 	raid.progressao = progressao
@@ -410,10 +742,23 @@ func _ready() -> void:
 	raid.caixas = _ilhas.caixas
 	raid.ao_derrotar = _ao_derrotar_personagem_east_blue
 	add_child(raid)
+	cartazes_de_procurado = CartazesDeProcurado.new()      # a única porta das raids: 1000 de honra/recompensa, E no cartaz (04/12/2026)
+	cartazes_de_procurado.name = "CartazesDeProcurado"
+	cartazes_de_procurado.progressao = progressao
+	cartazes_de_procurado.raid = raid
+	cartazes_de_procurado.hud = _hud
+	cartazes_de_procurado.biblioteca = bib
+	cartazes_de_procurado.jogador_de = jogador_local
+	cartazes_de_procurado.ilha_de = Ilhas_ilha_em
+	cartazes_de_procurado.caixas = _ilhas.caixas
+	cartazes_de_procurado.raiz = raiz_do_mapa
+	add_child(cartazes_de_procurado)
+	_hud.ligar_interagivel(cartazes_de_procurado)
 	baus_de_chefe = BausDeChefe.new()
 	baus_de_chefe.name = "BausDeChefe"
 	add_child(baus_de_chefe)
 	baus_de_chefe.ligar(progressao, _hud, jogador_local)
+	_espalhar_baus_da_ilha(mapa)
 	# Baú do topo das plataformas do Geppo (Ilha dos Macacos, 18/11/2026): fixo, uma vez por personagem, com a força de um chefe forte.
 	for peca: Dictionary in mapa.get("pecas", []):
 		if String(peca.get("id", "")) == "macacos_floresta_marca_do_bau_topo":
@@ -427,6 +772,45 @@ func _ready() -> void:
 		var bussola: Control = _hud.ligar_bussola(progressao, _ilhas.caixas[DetectorDeIlha.Ilhas.MACACOS], jogador_local)
 		if _ilhas.caixas.has(DetectorDeIlha.Ilhas.COMERCIO):
 			bussola.set("caixa_comercio", _ilhas.caixas[DetectorDeIlha.Ilhas.COMERCIO])
+		if _ilhas.caixas.has(DetectorDeIlha.Ilhas.QUARTA):
+			var destinos: Array = [["ilha_quarta", DetectorDeIlha.Ilhas.QUARTA, _ilhas.caixas[DetectorDeIlha.Ilhas.QUARTA]]]
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.QUINTA):
+				destinos.append(["ilha_quinta", DetectorDeIlha.Ilhas.QUINTA, _ilhas.caixas[DetectorDeIlha.Ilhas.QUINTA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.SEXTA):
+				destinos.append(["ilha_sexta", DetectorDeIlha.Ilhas.SEXTA, _ilhas.caixas[DetectorDeIlha.Ilhas.SEXTA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.SETIMA):
+				destinos.append(["ilha_setima", DetectorDeIlha.Ilhas.SETIMA, _ilhas.caixas[DetectorDeIlha.Ilhas.SETIMA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.OITAVA):
+				destinos.append(["ilha_oitava", DetectorDeIlha.Ilhas.OITAVA, _ilhas.caixas[DetectorDeIlha.Ilhas.OITAVA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.NONA):
+				destinos.append(["ilha_nona", DetectorDeIlha.Ilhas.NONA, _ilhas.caixas[DetectorDeIlha.Ilhas.NONA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA):
+				destinos.append(["ilha_decima", DetectorDeIlha.Ilhas.DECIMA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_PRIMEIRA):
+				destinos.append(["ilha_decima_primeira", DetectorDeIlha.Ilhas.DECIMA_PRIMEIRA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_PRIMEIRA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_SEGUNDA):
+				destinos.append(["ilha_decima_segunda", DetectorDeIlha.Ilhas.DECIMA_SEGUNDA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_SEGUNDA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_TERCEIRA):
+				destinos.append(["ilha_decima_terceira", DetectorDeIlha.Ilhas.DECIMA_TERCEIRA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_TERCEIRA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_QUARTA):
+				destinos.append(["ilha_decima_quarta", DetectorDeIlha.Ilhas.DECIMA_QUARTA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_QUARTA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_QUINTA):
+				destinos.append(["ilha_decima_quinta", DetectorDeIlha.Ilhas.DECIMA_QUINTA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_QUINTA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_SEXTA):
+				destinos.append(["ilha_decima_sexta", DetectorDeIlha.Ilhas.DECIMA_SEXTA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_SEXTA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_SETIMA):
+				destinos.append(["ilha_decima_setima", DetectorDeIlha.Ilhas.DECIMA_SETIMA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_SETIMA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_OITAVA):
+				destinos.append(["ilha_decima_oitava", DetectorDeIlha.Ilhas.DECIMA_OITAVA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_OITAVA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.DECIMA_NONA):
+				destinos.append(["ilha_decima_nona", DetectorDeIlha.Ilhas.DECIMA_NONA, _ilhas.caixas[DetectorDeIlha.Ilhas.DECIMA_NONA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.VIGESIMA):
+				destinos.append(["ilha_vigesima", DetectorDeIlha.Ilhas.VIGESIMA, _ilhas.caixas[DetectorDeIlha.Ilhas.VIGESIMA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.VIGESIMA_PRIMEIRA):
+				destinos.append(["ilha_vigesima_primeira", DetectorDeIlha.Ilhas.VIGESIMA_PRIMEIRA, _ilhas.caixas[DetectorDeIlha.Ilhas.VIGESIMA_PRIMEIRA]])
+			if _ilhas.caixas.has(DetectorDeIlha.Ilhas.VIGESIMA_SEGUNDA):
+				destinos.append(["ilha_vigesima_segunda", DetectorDeIlha.Ilhas.VIGESIMA_SEGUNDA, _ilhas.caixas[DetectorDeIlha.Ilhas.VIGESIMA_SEGUNDA]])
+			bussola.set("destinos", destinos)
 	# Desenho por distância das ilhas JÁ montadas: longe = blocos + copas; fora de vista, nada. O chão (relevo, fundo) é de todas.
 	_lod = LodDasIlhas.new()
 	_lod.name = "LodDasIlhas"
@@ -443,7 +827,7 @@ func _ready() -> void:
 	_nivel_dos_inimigos = NivelDosInimigos.new()      # inimigos comuns do mapa nunca ficam abaixo do jogador (10/11/2026)
 	_nivel_dos_inimigos.name = "NivelDosInimigos"
 	add_child(_nivel_dos_inimigos)
-	_nivel_dos_inimigos.ligar(progressao)
+	_nivel_dos_inimigos.ligar(progressao, _ilhas.caixas)
 	_perfil = PerfilGrafico.new()
 	_perfil.name = "PerfilGrafico"
 	_perfil.raiz_do_mapa = raiz_do_mapa
@@ -494,7 +878,34 @@ static func frutas_refatoradas_de_teste() -> Dictionary:
 	var saida := {}
 	for id: String in CatalogoFrutasMinePiece.REFATORADAS:
 		saida[id] = 3
+	for id: String in FRUTAS_DA_IDENTIDADE_VISUAL:
+		saida[id] = 3
 	return saida
+
+
+## Frutas do Mine Piece que ganharam identidade visual própria (missão de 12/12/2026: kits nativos Z/X/C/V e pele visual) e ficam no inventário
+## de teste do dono para playtest. Só entram as que a loja vende (`dar_fruta_de_teste` ignora o resto).
+const FRUTAS_DA_IDENTIDADE_VISUAL: Array[String] = [
+	"neko_neko_leopard", "neko_neko_sabertiger", "uo_uo_seiryu", "ryu_ryu_brachiosaurus", "ryu_ryu_pachycephalosaurus", "ryu_ryu_pteranodon",
+	"aro_aro", "supa_supa", "batto_batto", "imu", "kiro_kiro", "horo_horo", "soru_soru", "hito_hito_daibutsu", "bisu_bisu", "kage_kage", "uta_uta", "zushi_zushi"]
+
+
+## A espada da esgrima no inventário do dono para testar (17/12/2026). Só em build de desenvolvimento com janela; dada uma vez por save.
+## GATILHO: antes de publicar o jogo ou quando a espada ganhar um jeito de ser obtida, tirar esta entrega.
+func _dar_espada_de_teste() -> void:
+	if OS.is_debug_build() and DisplayServer.get_name() != "headless":
+		dar_espada_de_teste(progressao)
+
+
+static func dar_espada_de_teste(prog: ProgressaoDoPersonagem) -> void:
+	var id := ItensDoRemaster.ESPADA_DE_TESTE
+	if prog.espadas_compradas.has(id):
+		return
+	prog.espadas_compradas.append(id)
+	prog.equipamentos["espada"] = true
+	prog.espada_modelo = id
+	prog.equipar_espada(true)
+	prog.mudou.emit()
 
 
 func _dar_frutas_de_teste() -> void:
@@ -716,6 +1127,17 @@ func _escolher_corpo() -> bool:
 			MonitorDeCarga.terminar()
 			GameFlow.back_to_menu.call_deferred()
 			return false
+		if Prontos.por_id(tipo) != null:
+			perfil_ativo = tipo
+			progressao = ProgressaoDoPersonagem.carregar(caminho_do_progresso())
+			Prontos.por_id(tipo).preparar(progressao)
+			if progressao.salvar(caminho_do_progresso()) == OK:
+				tela.queue_free()
+				return true
+			perfil_ativo = ""
+			progressao = ProgressaoDoPersonagem.carregar(caminho_do_progresso())
+			tela.mostrar_erro()
+			continue
 		var corpo_anterior := progressao.corpo
 		var tom_anterior := progressao.tom_de_pele
 		var aparencia_anterior := progressao.aparencia.duplicate()
@@ -819,6 +1241,8 @@ func _nascer_jogador(posicao: Vector3) -> void:
 	else:
 		jogador = colocar_civil(_jogadores, multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)
 	aplicar_progressao(jogador, progressao, true)
+	if Prontos.por_id(perfil_ativo) != null:
+		Prontos.por_id(perfil_ativo).vestir(jogador)
 	if _animais != null:
 		_animais.definir_jogador(jogador)
 	if not ilha_de_teste.is_empty():
@@ -886,6 +1310,12 @@ var _golpes_coop := {}                                         # id → msec do 
 
 
 ## O convidado `id` bateu na entidade `chave`. O servidor NÃO confia no cliente: o jogador precisa existir, estar perto e respeitar o ritmo.
+## Conversa de convidado com NPC (04/12/2026): imortal só com NPC a ≤ `ConversaComNpc.ALCANCE_DO_SERVIDOR` da cópia DO SERVIDOR, por prazo curto.
+func conversa_de_convidado(id: int, conversando: bool) -> bool:
+	var jogador := _jogadores.get_node_or_null(str(id)) as Node3D if _jogadores != null else null
+	return ConversaComNpc.pedido_do_convidado(jogador, conversando)
+
+
 func golpe_de_convidado(id: int, chave: String) -> bool:
 	var jogador := _jogadores.get_node_or_null(str(id)) as Node3D if _jogadores != null else null
 	var no: Node3D = null
@@ -926,8 +1356,16 @@ func _terminar_carga() -> void:
 	MonitorDeCarga.terminar()
 
 
+const Prontos := preload("res://src/historia/prontos/prontos.gd")
+## "" = o personagem criado pelo jogador; senão o ID de um personagem pronto (save próprio).
+static var perfil_ativo := ""
+
+
 static func caminho_do_progresso() -> String:
-	return progresso_forcado if not progresso_forcado.is_empty() else PROGRESSO_PADRAO
+	if not progresso_forcado.is_empty():
+		return progresso_forcado
+	var pronto: GDScript = Prontos.por_id(perfil_ativo)
+	return pronto.PROGRESSO if pronto != null else PROGRESSO_PADRAO
 
 
 func jogador_local() -> Player:
@@ -946,14 +1384,31 @@ static func aplicar_progressao(jogador: Player, prog: ProgressaoDoPersonagem, ch
 	jogador.capacidades = prog.capacidades()
 	# O nível do personagem no corpo: a condição "Nível mínimo" das skills do Builder.
 	jogador.set_meta("nivel", prog.nivel)
-	jogador.set_meta("bonus_fisico_historia", prog.RegrasDosAtributos.bonus_fisico(prog.nivel))
+	# Status (17/12/2026): combate multiplica soco/arma/espada (`CombatResolver`); as técnicas usam `fator_tecnica` (`FatorDeTecnica`), que no
+	# estilo de luta e na espada é o de combate.
+	jogador.set_meta("fator_combate", prog.fator_do_status("combate"))
+	jogador.set_meta("fator_tecnica", prog.fator_do_status("combate" if prog.item_em_uso() in ["luta", "espada"] else "fruta"))
 	jogador.set_meta("nivel_historia", prog.nivel)
+	jogador.set_meta("armadura_veste", prog.pontos_de_armadura())      # ferro ou couro vestido (`Vestes`)
 	var modelo := jogador.modelo_visual()
 	if is_instance_valid(modelo) and modelo.get_meta("raca_id", "") != prog.raca:
 		preload("res://src/historia/agua/visual_sharkman.gd").aplicar(modelo, prog.raca)
 	equipar_fruta(jogador, prog.fruta_a_equipar())
+	var ferramenta := jogador.get_node_or_null("FerramentaNaMao")
+	if ferramenta == null:
+		ferramenta = preload("res://src/historia/equipamentos/ferramenta_na_mao.gd").new()
+		ferramenta.name = "FerramentaNaMao"
+		jogador.add_child(ferramenta)
+	ferramenta.progressao = prog
+	var mosquete := jogador.get_node_or_null("MosqueteDoJogador")
+	if mosquete == null:
+		mosquete = preload("res://src/historia/equipamentos/mosquete_do_jogador.gd").new()
+		mosquete.name = "MosqueteDoJogador"
+		jogador.add_child(mosquete)
+	mosquete.progressao = prog
 	var arma := jogador.get_node_or_null("EspadaDaHistoria")
 	if arma != null:
+		arma.definir_escolha(prog.espada_modelo)
 		if not arma.has_meta("ef_durabilidade"):
 			arma.set_meta("ef_durabilidade", true)
 			arma.acertou_com_lamina.connect(_ao_acertar_com_lamina.bind(prog, arma))
@@ -1012,8 +1467,7 @@ static func equipar_fruta(jogador: Player, id: String) -> void:
 	# manda o número da história; 0 devolve a regra da arena.
 	# Sem fruta ou com fruta do Mine Piece: a regeneração do mod, pelo nível (A9); as da arena e do Builder têm a sua.
 	if perfil == null or perfil.fiel_ao_mod:
-		jogador._vida.regen_energia_do_modo = preload("res://src/historia/atributos_mine_piece.gd").energia_por_segundo(
-			int(jogador.get_meta("nivel_historia", 1)))
+		jogador._vida.regen_energia_do_modo = float(jogador.max_energy) * preload("res://src/historia/status_do_jogador.gd").REGEN_DE_ENERGIA_PCT
 		jogador._vida.regen_energia_mod_dobra_com_vida_cheia = true
 	else:
 		jogador._vida.regen_energia_do_modo = perfil.regen_de_energia
@@ -1038,11 +1492,30 @@ static func equipar_fruta(jogador: Player, id: String) -> void:
 		fruta_mp.name = "FrutaMinePiece"
 		fruta_mp.fruta_id = id
 		jogador.add_child(fruta_mp)
+	_aplicar_passiva_do_builder(jogador, id)
 	if jogador.current_fruit_id != id:
 		# Adiado como no nascimento: equipar mexe no modelo montado no `_ready`.
 		jogador.call_deferred("equip_fruit", id)
 	if not id.is_empty():
 		jogador.combat_mode = "fruit"
+
+
+## Passiva da fruta do Builder (06/12/2026, Riki Riki): corpo maior, mais dano causado, menos dano recebido. Só mexe no que ela mesma pôs: a escala de forma
+## (Zoan) e a resistência de forma ficam como estavam em quem não tem passiva.
+static func _aplicar_passiva_do_builder(jogador: Player, id: String) -> void:
+	var nativa := AkumaRegras.passiva(id)         # Riki Riki (código nativo, 06/12/2026): corpo ×1,3, dano ×1,25, defesa 0,8
+	var tem := not nativa.is_empty() or (not id.is_empty() and KitDoBuilder.e_do_builder(id) and SkillsPublicadas.fruta(id).has("passiva"))
+	if tem:
+		var pas: Dictionary = nativa if not nativa.is_empty() else SkillsPublicadas.passiva(id)
+		jogador.set_meta("passiva_do_builder", true)
+		jogador.set_meta("passiva_dano", float(pas.dano))
+		jogador.set_meta("resistencia_de_forma", 1.0 / maxf(0.2, float(pas.defesa)))
+		jogador.definir_escala_de_forma(float(pas.escala), float(pas.escala))
+	elif jogador.has_meta("passiva_do_builder"):
+		jogador.remove_meta("passiva_do_builder")
+		jogador.remove_meta("passiva_dano")
+		jogador.remove_meta("resistencia_de_forma")
+		jogador.definir_escala_de_forma(1.0, 1.0)
 
 
 ## F8 › Corrida: o mesmo caminho do organizador (requisito, trava, prêmio).
@@ -1074,6 +1547,10 @@ func ir_a_ilha(id: String, renascer_la := false) -> bool:
 func _ponto_de_chegada(id: String) -> Vector3:
 	var caixa: Rect2 = _ilhas.caixas.get(id, Rect2())
 	var onde := Vector3(caixa.position.x + 6.0, 80.0, caixa.get_center().y)
+	var ficha: Dictionary = DetectorDeIlha.Ilhas.TABELA.get(id, {})
+	if ficha.has("chegada"):                      # navio-ilha: a borda da placa é mar
+		var c: Vector2 = caixa.get_center() + (ficha["chegada"] as Vector2)
+		onde = Vector3(c.x, 80.0, c.y)
 	var hit := jogador_local().get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(onde, onde + Vector3.DOWN * 120.0, 1))
 	return (hit["position"] if not hit.is_empty() else Vector3(onde.x, 0.0, onde.z)) + Vector3.UP * 1.2
@@ -1087,7 +1564,7 @@ func _atualizar_renascimento(id: String) -> void:
 		return
 	if id == DetectorDeIlha.Ilhas.INICIAL:
 		if _spawn_do_mapa != Vector3.INF:
-			j.ponto_de_renascimento = _spawn_do_mapa
+			j.ponto_de_renascimento = VilaDestruida.RENASCER if VilaDestruida.esta(progressao) else _spawn_do_mapa
 		return
 	j.ponto_de_renascimento = _ponto_de_chegada(id)
 
@@ -1113,51 +1590,25 @@ static func _moedas_txt(moedas: int) -> String:
 const Recompensa := preload("res://src/historia/recompensa_mine_piece.gd")
 
 
-## DROP DE PROVISÕES. 12/11/2026 (pedido do dono): inimigo derrotado solta pão (então 1–2 pães com 60 % de chance). 22/11/2026 (pedido do dono): TODO inimigo derrotado
-## solta de 1 a 2 PÃES **e** de 1 a 2 ÁGUAS (potável), sempre — as chances viraram 100 %. Inimigo = bandido, inimigo do mapa, personagem do East Blue, capanga inclusive.
-## Vai direto às provisões (Comida e Água da barra, botão direito). Boneco de duelo e animais não soltam. Devolve o trecho do aviso ("  ·  +2 pães  ·  +1 água") ou "".
-## GATILHO: se virar farm de comida, voltar `CHANCE_DE_PAO`/`CHANCE_DE_AGUA` abaixo de 1,0.
-const CHANCE_DE_PAO := 1.0
-const PAES_POR_DROP := Vector2i(1, 2)
-const CHANCE_DE_AGUA := 1.0
-const AGUAS_POR_DROP := Vector2i(1, 2)
-const ID_DA_AGUA := "agua_potavel"
-
-
-func _sortear_provisoes() -> String:
-	if progressao == null:
-		return ""
-	var Prov := preload("res://src/historia/tripulantes/provisoes.gd")
-	var texto := ""
-	if randf() < CHANCE_DE_PAO:
-		var n := randi_range(PAES_POR_DROP.x, PAES_POR_DROP.y)
-		if Prov.guardar(progressao, "pao", n):
-			texto += "  ·  +%d pão" % n if n == 1 else "  ·  +%d pães" % n
-	if randf() < CHANCE_DE_AGUA:
-		var n := randi_range(AGUAS_POR_DROP.x, AGUAS_POR_DROP.y)
-		if Prov.guardar(progressao, ID_DA_AGUA, n):
-			texto += "  ·  +%d água" % n if n == 1 else "  ·  +%d águas" % n
-	if not texto.is_empty():
-		progressao.mudou.emit()
-	return texto
-
-
 func _ao_derrotar_lutador(ninho: NinhoDeInimigo) -> void:
 	if ninho.comportamento != NinhoDeInimigo.BANDIDO:
 		_hud.avisar("Boneco de duelo derrotado  ·  volta em %d s" % roundi(InimigoDoMapa.tempo_de_renascer))
 		return
 	var fama := Recompensa.xp_de_abate(float(NinhoDeInimigo.VIDA_DO_BANDIDO))
-	var xp := progressao.previa_do_abate(fama)
-	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
+	var nivel_dele := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(ninho.boneco) if is_instance_valid(ninho.boneco) else 1
+	var tipo := ProgressaoDoPersonagem.CurvaDeXp.COMUM
+	var xp := progressao.previa_do_abate(nivel_dele, tipo)
+	var moedas := progressao.ganhar_ouro_de_abate(nivel_dele, tipo)
 	if is_instance_valid(ninho.boneco):
 		XpFlutuante.sobre(ninho.boneco, "Bandido", xp)       # o XP no lugar do nome, no mundo
-	var texto := "Bandido derrotado  ·  +%d XP" % xp + _moedas_txt(moedas) + _sortear_provisoes()
+	var texto := "Bandido derrotado  ·  +%d XP" % xp + _moedas_txt(moedas)
 	for id in progressao.contar_abate(NinhoDeInimigo.BANDIDO):
 		var d := preload("res://src/historia/missoes/missoes.gd").dados(id)
 		texto += "  ·  %s %d / %d" % [d["nome"], progressao.abates_da_missao(id), int(d["meta"])]
 	# O aviso ANTES de somar o XP: se subir de nível, o "Level Up!" ganha da notificação.
 	_hud.avisar(texto)
-	progressao.ganhar_xp_de_abate(fama)
+	registrar_ato("derrotar_bandido")
+	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
 
 
 ## Missão do Guarda "Vencer a corrida dos caranguejos": vale o 1º lugar (o prêmio de
@@ -1172,28 +1623,38 @@ func _ao_chegar_na_ilha(ilha: String, primeira_vez: bool) -> void:
 	_hud.avisar(texto)
 
 
-## Ilha dos Macacos: pisar nela (ou nascer/carregar nela) aceita sozinha "O Rei da Selva" (a luta contra o Gorila-rei). Só uma vez: com a missão já aceita, pronta
-## ou entregue, não faz nada.
-func _garantir_missao_da_ilha(ilha: String) -> void:
-	if ilha != DetectorDeIlha.Ilhas.MACACOS or progressao == null:
+## Ilha dos Macacos (05/12/2026, pedido do dono: "o boss da ilha dos macacos deve ser opcional e a história da ilha pode ser finalizada sem ele"):
+## "O Rei da Selva" NÃO começa mais ao pisar na ilha (era a primeira missão dada). Aparece como OPCIONAL quando o Gorila-rei vê o jogador de perto
+## (`GorilaReiDaIlha.DISTANCIA_DO_ENCONTRO`); a história da ilha são as 5 missões da vila (`ProgressaoDoPersonagem.MISSOES_DOS_MACACOS`).
+func _ao_avistar_chefe(animal: AnimalDaIlha) -> void:
+	if progressao == null or animal.especie != "gorila_rei":
 		return
 	if progressao.aceitar_missao("rei_da_selva"):
-		_hud.avisar("Nova missão: O Rei da Selva  ·  derrote o Gorila-rei no Trono (estrada a nordeste da vila)")
+		_hud.avisar("Missão opcional: O Rei da Selva  ·  derrote o Gorila-rei (os golpes dele avisam em vermelho no chão)")
 
 
 ## XP pela dificuldade de cada espécie (ficha `xp`, 08/10/2026; era 1 para todos) e o
 ## item "none" (= nada, por enquanto — quando houver itens, é aqui que o drop entra).
+## As feras da Dawn que valem na missão da Dadan (`trabalho_da_dadan`): as hostis do Colubo e da Floresta do Meio (`gerar_ilha_dawn.gd` AREAS_DE_ANIMAIS).
+const FERAS_DO_COLUBO := ["dawn_animal_urso", "dawn_animal_tigre", "dawn_animal_javali", "dawn_animal_lobo", "dawn_animal_crocodilo"]
+
 func _ao_abater_animal(animal: AnimalDaIlha) -> void:
 	var fama := Recompensa.xp_de_abate(animal.max_health, -1.0, -1.0, float(animal.ficha.get("armadura", 0.0)))
-	var xp := progressao.previa_do_abate(fama)
-	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
+	var nivel_dele := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(animal)
+	var tipo := ProgressaoDoPersonagem.CurvaDeXp.CHEFE if animal.boss() else ProgressaoDoPersonagem.CurvaDeXp.COMUM
+	var xp := progressao.previa_do_abate(nivel_dele, tipo)
+	var moedas := progressao.ganhar_ouro_de_abate(nivel_dele, tipo)
 	XpFlutuante.sobre(animal, animal.nome_de_exibicao(), xp)
 	_hud.avisar("%s abatido  ·  +%d XP%s" % [animal.nome_de_exibicao(), xp, _moedas_txt(moedas)])
-	progressao.ganhar_xp_de_abate(fama)
+	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
 	if animal.boss() and baus_de_chefe != null:
 		baus_de_chefe.soltar(animal.global_position, float(fama), animal.nome_de_exibicao())
+	if animal.especie in FERAS_DO_COLUBO:
+		progressao.contar_abate("fera_do_colubo")     # "Ninguém come de graça" (a Dadan, Dawn, 04/12/2026)
 	if animal.especie == "gorila_rei":
-		# Missão principal da ilha: conta e se ENTREGA sozinha (o prêmio chega na hora, sem NPC).
+		# Missão opcional da ilha: conta e se ENTREGA sozinha (o prêmio chega na hora, sem NPC). Quem o derruba sem tê-la aceitado (golpe de longe,
+		# antes do encontro) também recebe: aceita agora e entrega.
+		progressao.aceitar_missao("rei_da_selva")
 		progressao.contar_abate("gorila_rei")
 		if progressao.entregar_missao("rei_da_selva"):
 			var d := preload("res://src/historia/missoes/missoes.gd").dados("rei_da_selva")
@@ -1206,11 +1667,13 @@ func _ao_abater_animal(animal: AnimalDaIlha) -> void:
 func _ao_abater_besta(besta: Node3D) -> void:
 	var ficha: Dictionary = besta.get("ficha")
 	var fama := Recompensa.xp_de_abate(float(ficha.get("vida", 1.0)))
-	var xp := progressao.previa_do_abate(fama)
-	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
+	var nivel_dele := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(besta)
+	var tipo := ProgressaoDoPersonagem.CurvaDeXp.FORTE
+	var xp := progressao.previa_do_abate(nivel_dele, tipo)
+	var moedas := progressao.ganhar_ouro_de_abate(nivel_dele, tipo)
 	XpFlutuante.sobre(besta, str(ficha.get("nome", "Besta do mar")), xp)
 	_hud.avisar("%s abatida  ·  +%d XP%s" % [str(ficha.get("nome", "Besta do mar")), xp, _moedas_txt(moedas)])
-	progressao.ganhar_xp_de_abate(fama)
+	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
 
 
 ## DOMA (decisões do dono, 01/10/2026): fruta do pomar na mão + Y perto de um herbívoro
@@ -1276,12 +1739,26 @@ func _ao_nascer_personagem_natural(p: PersonagemMinePiece) -> void:
 		_lod.registrar([p])
 
 
+## REPUTAÇÃO (04/12/2026): soma o ato e mostra "+N honra" / "+฿N de recompensa" (e a troca de lado, se houver). "" ou ato desconhecido: nada.
+func registrar_ato(ato: String) -> Dictionary:
+	if ato.is_empty():
+		return {}
+	var r := Reputacao.registrar(progressao, ato)
+	if r.is_empty():
+		return r
+	if _hud != null and _hud.has_method("mostrar_ato"):
+		_hud.mostrar_ato(r)
+	return r
+
+
 func _ao_derrotar_personagem_east_blue(p: PersonagemMinePiece) -> void:
 	# 19/11/2026, bug do dono: marinheiros e piratas (capangas de raid e de bando) NÃO davam XP (regra de 08/11). Agora dão, como qualquer
-	# personagem; o anti-farm segue no teto de `previa_do_abate`. Só o baú é exclusivo de chefe. GATILHO: se virar farm, limitar por ninho/raid.
+	# personagem. Só o baú é exclusivo de chefe. GATILHO: se virar farm, limitar por ninho/raid.
 	var fama := Recompensa.xp_do_personagem(p)
-	var xp := progressao.previa_do_abate(fama)
-	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
+	var nivel_dele := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(p)
+	var tipo := ProgressaoDoPersonagem.CurvaDeXp.CHEFE if bool(p.ficha.get("chefe", false)) else (ProgressaoDoPersonagem.CurvaDeXp.FORTE if p.is_in_group(BarrasDeChefes.GRUPO) else ProgressaoDoPersonagem.CurvaDeXp.COMUM)
+	var xp := progressao.previa_do_abate(nivel_dele, tipo)
+	var moedas := progressao.ganhar_ouro_de_abate(nivel_dele, tipo)
 	XpFlutuante.sobre(p, p.nome_de_exibicao(), xp)
 	var extra := ""
 	if str(p.ficha.get("id", "")) == "bandit":
@@ -1292,21 +1769,24 @@ func _ao_derrotar_personagem_east_blue(p: PersonagemMinePiece) -> void:
 		for id in progressao.contar_abate("macaco"):       # missão "Os saqueadores" (Ilha dos Macacos v2)
 			var d := preload("res://src/historia/missoes/missoes.gd").dados(id)
 			extra += "  ·  %s %d / %d" % [d["nome"], progressao.abates_da_missao(id), int(d["meta"])]
-	_hud.avisar("%s derrotado  ·  +%d XP%s%s%s" % [p.nome_de_exibicao(), xp, _moedas_txt(moedas), _sortear_provisoes(), extra])
-	progressao.ganhar_xp_de_abate(fama)
+	_hud.avisar("%s derrotado  ·  +%d XP%s%s" % [p.nome_de_exibicao(), xp, _moedas_txt(moedas), extra])
+	registrar_ato(Reputacao.ato_de_derrota(p.ficha))
+	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
 	if bool(p.ficha.get("chefe", false)) and baus_de_chefe != null:
 		baus_de_chefe.soltar(p.global_position, float(fama), p.nome_de_exibicao())      # o chefe solta um baú com uma fruta
 
 
 func _ao_derrotar_inimigo(inimigo: InimigoDoMapa) -> void:
 	var fama := Recompensa.xp_de_abate(inimigo.max_health)
-	var xp := progressao.previa_do_abate(fama)
-	var moedas := progressao.ganhar_ouro_de_abate(xp)      # 1 moeda a cada 50 de XP (pedido do dono, 20/11/2026)
+	var nivel_dele := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(inimigo)
+	var tipo := ProgressaoDoPersonagem.CurvaDeXp.COMUM
+	var xp := progressao.previa_do_abate(nivel_dele, tipo)
+	var moedas := progressao.ganhar_ouro_de_abate(nivel_dele, tipo)
 	# O aviso de XP vem ANTES de somar: se subir de nível, o "Level Up!" (emitido
 	# dentro de `ganhar_xp`) toma o lugar dele — o marco raro ganha da notificação.
 	XpFlutuante.sobre(inimigo, "Inimigo", xp)
-	_hud.avisar("Inimigo derrotado  ·  +%d XP%s%s" % [xp, _moedas_txt(moedas), _sortear_provisoes()])
-	progressao.ganhar_xp_de_abate(fama)
+	_hud.avisar("Inimigo derrotado  ·  +%d XP%s" % [xp, _moedas_txt(moedas)])
+	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
 
 
 ## TESTE (painel F8): um parceiro de treino com o MESMO corpo e o MESMO executor do
@@ -1471,6 +1951,9 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 	var p: Array = dados.get("pos", [0.0, 4.0, 0.0])
 	var jogador := criar_civil(id, Vector3(p[0], p[1], p[2]), str(dados.get("corpo", "masculino")), dados.get("tom", ProgressaoDoPersonagem.TonsDePele.PADRAO), dados.get("aparencia", {}))
 	var sync := sync_do_jogador()
+	# O Sync é criado depois de `criar_civil` definir a autoridade do corpo;
+	# sem isto ele fica no peer 1 e sobrescreve a posição do convidado.
+	sync.set_multiplayer_authority(id)
 	var arvore := Engine.get_main_loop() as SceneTree
 	if arvore != null and arvore.get_multiplayer().has_multiplayer_peer() and arvore.get_multiplayer().is_server():
 		sync.public_visibility = false          # NO SERVIDOR o jogador só aparece (spawn) para quem já avisou que a cena está pronta: ver `nascer_convidado`
@@ -1566,6 +2049,8 @@ static func instalar_clique_de_blocos(jogador: Player, entrada: EntradaCorpoACor
 	var hud: Object = modo.get("_hud")
 	if hud != null and hud.has_method("avisar"):
 		clique.avisou.connect(hud.avisar)
+	if hud != null and hud.has_method("abrir_estacao"):
+		clique.usou_objeto.connect(hud.abrir_estacao)            # botão direito na bancada, fornalha ou baú
 	entrada.cedida = clique.assume_as_maos
 	ItensEpicFight.limpar_concedidos(prog, frutas_de_teste())    # 18/11/2026: tira as lâminas e frutas que saves antigos receberam de graça (uma vez)
 
@@ -1622,3 +2107,12 @@ static func instalar_combate_direcional(jogador: Player) -> ExecutorCorpoACorpo:
 		painel.montar(executor)
 		executor.add_child(painel)
 	return executor
+
+
+func _espalhar_baus_da_ilha(mapa: Dictionary) -> void:
+	if not _ilhas.caixas.has(DetectorDeIlha.Ilhas.INICIAL):
+		return
+	baus_da_ilha = BausDaIlha.new()
+	baus_da_ilha.name = "BausDaIlha"
+	add_child(baus_da_ilha)
+	baus_da_ilha.ligar(progressao, _hud, jogador_local, _ilhas.caixas[DetectorDeIlha.Ilhas.INICIAL], mapa)

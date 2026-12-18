@@ -24,16 +24,20 @@ const RECARGA := {"Z": 5.0, "X": 12.0, "C": 14.0, "V": 20.0}
 ## Preparo MÍNIMO (s): soltar antes dele dispara só quando acabar. É também o tempo de crescer do efeito que aparece parado.
 const PREPARO := {"Z": 0.25, "X": 0.8, "C": 0.5, "V": 0.2}
 
+## 06/12/2026 (dono: "magu magu, aumentar o dano que está baixo"): todos os números subiram ~2× sobre os de 29/11 (Z 48,83→98, X 68,36→140, C teto 87,89→180, V aura 14,65→28), com os tetos junto.
 ## Dano na escala da história. `*_TETO` = o máximo que UM alvo pode levar da técnica inteira.
-const Z_DANO_PERFURAR := 30.0
-const Z_DANO_DETONAR := 18.83
-const X_DANO := 68.36
-const C_DANO_METEORO := 8.0            # por meteoro; o teto de 87,89 vale por alvo na chuva inteira (12 × 8 = 96 > 87,89: o teto limita quem toma vários)
-const C_TETO := 87.89
-const V_DANO_AURA := 14.65
-const V_TETO_AURA := 117.19
-const V_DANO_GOTA := 7.0
-const V_TETO_GOTAS := 58.6
+const Z_DANO_PERFURAR := 60.0
+const Z_DANO_DETONAR := 38.0
+const X_DANO := 140.0
+## PROJÉTEIS MAIS FORTES (05/12/2026, bug dos jogadores de teste: "dano muito baixo, principalmente nos projéteis individuais do C"): um
+## meteoro dava 8. Agora 18 — cada meteoro que acerta dói mais de 2× — e o TETO por alvo segue o 87,89 que o dono mandou manter (a chuva
+## espalhada raramente acerta o mesmo alvo muitas vezes; antes eram precisos 11 acertos para chegar ao teto, agora 5).
+const C_DANO_METEORO := 30.0           # por meteoro; o teto de 87,89 vale por alvo na chuva inteira
+const C_TETO := 180.0
+const V_DANO_AURA := 28.0
+const V_TETO_AURA := 230.0
+const V_DANO_GOTA := 20.0             # gota de lava do clique na forma de monstro (era 7, 05/12/2026)
+const V_TETO_GOTAS := 150.0
 
 # ---- Z: Inugami Guren
 const Z_DISTANCIA_DO_AVANCO := 6.0     # m: o jogador avança junto com a cabeça
@@ -64,6 +68,16 @@ const C_ESCALA := 1.6
 const C_BRACO_MULTIPLO := 4.0          # braço de lava do C = 4× o 1º segmento do braço do jogador (0,30 m) = 1,2 m
 
 # ---- V: Corpo de Magma
+# DOMÍNIO DE LAVA (09/12/2026, relatório de teste: "V precisa ser refeito: ao invés de se transformar, criar um domínio de lava — uma área que transforma o ambiente em pura lava").
+# Substitui o corpo de monstro: a técnica abre uma onda de lava a partir dos pés; o chão do raio vira blocos de LAVA e quem está nele queima e fica lento.
+const DOMINIO_RAIO := 18.0
+const DOMINIO_ONDA := 1.4              # s para a onda de lava chegar ao raio
+const DOMINIO_DURACAO := 12.0
+const DOMINIO_VOLTA := 5.0             # s depois do fim até a lava voltar a ser chão (o chão esfria)
+const DOMINIO_DPS := 26.0              # dano por segundo de quem está na lava
+const DOMINIO_TETO := 420.0            # teto por alvo no domínio inteiro
+const DOMINIO_LENTO := 0.65
+const DOMINIO_TIQUE := 0.4
 const V_DURACAO := 6.0
 const V_VELOCIDADE := 1.35             # ×
 const V_RAIO_DA_AURA := 2.2
@@ -145,5 +159,5 @@ static func dano_total(t: String) -> float:
 		"Z": return Z_DANO_PERFURAR + Z_DANO_DETONAR
 		"X": return X_DANO
 		"C": return C_TETO
-		"V": return V_TETO_AURA + V_TETO_GOTAS
+		"V": return DOMINIO_TETO
 	return 0.0

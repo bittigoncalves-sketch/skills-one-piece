@@ -72,7 +72,7 @@ func _rodar() -> void:
 	await _frames(2)
 	_ok(avaliados["pirate"] == recrutamento.Resultado.CAPTURADO, "captura aceita o pirata básico (%s)" % str(avaliados["pirate"]))
 	_ok(avaliados["marine"] == recrutamento.Resultado.CAPTURADO, "captura aceita o marinheiro básico (%s)" % str(avaliados["marine"]))
-	_ok(avaliados["bandit"] == recrutamento.Resultado.NAO_CAPTURAVEL, "captura recusa o bandido")
+	_ok(avaliados["bandit"] == recrutamento.Resultado.CAPTURADO, "captura aceita o bandido (qualquer ser que não seja boss, 17/12/2026)")
 	_ok(avaliados["alvida"] == recrutamento.Resultado.NAO_CAPTURAVEL, "captura recusa o chefe")
 	# ---- C. perfis
 	var pp := Combate.perfil_de_ficha("pirate")

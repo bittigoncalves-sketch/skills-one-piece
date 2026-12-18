@@ -61,7 +61,7 @@ func rodar() -> void:
 		for i in 3: await process_frame
 		var r := status.get_global_rect()
 		var canvas_x := status.get_viewport_rect().size.x     # o esticamento do projeto ("expand") faz o canvas ser MAIS LARGO que a janela abaixo de 16:9 (1024 px → canvas 1280): o canto é do canvas
-		ok(absf(r.end.x - (canvas_x - Sobrevivencia.MARGEM)) < 1 and absf(r.position.y - (Sobrevivencia.MARGEM + VidaEnergiaHud.FAIXA_DO_NIVEL)) < 1 and absf(r.size.x - VidaEnergiaHud.LARGURA) < 1 and absf(r.size.y - (2.0 * VidaEnergiaHud.ALTURA + VidaEnergiaHud.ESPACO)) < 1, "fome/sede do tamanho de vida/energia, no canto superior direito em %d px (canvas %.0f)" % [largura, canvas_x])
+		ok(absf(r.end.x - (canvas_x - Sobrevivencia.MARGEM)) < 1 and absf(r.position.y - (Sobrevivencia.MARGEM + VidaEnergiaHud.FAIXA_DO_NIVEL)) < 1 and absf(r.size.x - VidaEnergiaHud.LARGURA) < 1 and absf(r.size.y - (Sobrevivencia.Y_DA_ARMADURA + Sobrevivencia.ALTURA_DA_ARMADURA)) < 1, "fome/sede do tamanho de vida/energia, no canto superior direito em %d px (canvas %.0f)" % [largura, canvas_x])
 	root.size = Vector2i(1280, 720)
 	var janela := JanelaDeLoja.new()
 	hud.add_child(janela)

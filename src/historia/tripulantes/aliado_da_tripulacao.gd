@@ -2,6 +2,9 @@ extends CharacterBody3D
 ## Corpo de campo dos humanos; o visual é o mesmo dos tripulantes de bordo.
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
 const Combate := preload("res://src/historia/tripulantes/combate_do_aliado.gd")
+const C := preload("res://src/historia/tripulantes/companheiros.gd")
+var _recargas := {}              # nome do golpe → s que faltam
+var _golpe: Array = []           # golpe em curso (`Companheiros.CLASSES[...].golpes`)
 var alvo_de: Callable
 var sistema: Node
 var id := ""
@@ -35,8 +38,11 @@ func montar(personagem: String, bib: BibliotecaDeModelos) -> void:
 	add_child(visual)
 	var recrutado := Tripulacao.ficha_recrutada(sistema.progressao, personagem)
 	visual.montar(personagem, bib, recrutado)
+	var modelo_coop := str(recrutado.get("modelo", "")) if not recrutado.is_empty() else CatalogoDeTripulantes.modelo_da_biblioteca(personagem)
+	set_meta("visual_coop", "%s|%s" % [modelo_coop, str(recrutado.get("nome", CatalogoDeTripulantes.nome(personagem)))])
 	if not recrutado.is_empty():
-		perfil = Combate.perfil_do_modelo(str(recrutado["modelo"]))
+		# perfil próprio gravado no recruta (o Zoro) vence o deduzido do modelo
+		perfil = Combate.perfil_de_ficha(str(recrutado["perfil"])) if recrutado.has("perfil") else Combate.perfil_do_modelo(str(recrutado["modelo"]))
 		max_health = maxf(1, float(recrutado.get("vida", 100)))
 		health = max_health
 	HurtboxDeCombate.instalar(self, Vector3(0.7, 1.8, 0.7))
@@ -54,19 +60,41 @@ func _physics_process(delta: float) -> void:
 				if global_position.distance_to(_golpe_alvo.global_position) < 2.6:
 					_crime(_golpe_alvo, d)
 			else:
-				Combate.acertar(self, _golpe_alvo, perfil)
+				Combate.acertar(self, _golpe_alvo, _perfil_do_golpe())
+				if not _golpe.is_empty() and str(_golpe[0]) == "Tiro de mosquete":
+					_mostrar_tiro(_golpe_alvo)
 	_ataque = maxf(0, _ataque - delta)
 	var hostil: bool = P.tem_cargo(sistema.progressao, 4) and d.alinhamento == "maligno"
 	var defender: bool = not P.tem_cargo(sistema.progressao, 4) or d.alinhamento != "amigavel"
-	_alvo = Combate.escolher_alvo(get_tree(), dono.global_position, _alvo, perfil) if defender else null
+	if (C.CLASSES.get(str(C.dados(sistema.progressao, id).get("classe", "")), {}).get("golpes", [0]) as Array).is_empty():
+		defender = false          # quem não luta (Rika) não persegue ninguém
+	_alvo = Combate.escolher_alvo(get_tree(), dono.global_position, _alvo if is_instance_valid(_alvo) else null, perfil) if defender else null
+	# Com a bola de captura na mão, o grupo poupa quem já está fraco: a captura é sua.
+	if _alvo != null and sistema.progressao.item_em_uso() == "pokebola" and _alvo.get("max_health") != null \
+			and float(_alvo.get("health")) <= float(_alvo.get("max_health")) * 0.35:
+		_alvo = null
 	if hostil and _alvo == null:
 		for n in get_tree().get_nodes_in_group("npc"):
 			if n is Node3D and not bool(n.get_meta("capturado", false)) and not bool(n.get_meta("morto", false)) and global_position.distance_to(n.global_position) < 10:
 				_alvo = n
 				break
-	var vaga: int = d.vagas.find(id)
-	var destino := dono.global_position + Vector3((vaga % 3 - 1) * 2, 0, 2 + vaga / 3 * 2)
-	if is_instance_valid(_alvo): destino = _alvo.global_position
+	var m := C.dados(sistema.progressao, id)
+	var classe := str(m.get("classe", "guerreiro"))
+	for k in _recargas: _recargas[k] = maxf(0.0, float(_recargas[k]) - delta)
+	# Acompanha de longe, cada um no seu canto do leque atrás do jogador (não gruda nos calcanhares).
+	var grupo := C.seguindo(sistema.progressao)
+	var vaga := maxi(0, grupo.find(id))
+	var raio := float(C.CLASSES[classe].distancia)
+	var angulo := dono.global_rotation.y + (float(vaga) - (grupo.size() - 1) * 0.5) * 0.55
+	var destino := dono.global_position + Vector3(sin(angulo), 0, cos(angulo)) * raio
+	var arma := str(m.get("arma", ""))
+	if visual != null:
+		visual.mostrar_arma(arma)
+	var alcance := C.alcance_de_briga(classe, arma)
+	if is_instance_valid(_alvo):
+		var para := global_position - _alvo.global_position
+		para.y = 0
+		destino = _alvo.global_position + para.limit_length(alcance * 0.8)
 	var dir := destino - global_position
 	dir.y = 0
 	var distancia := dir.length()
@@ -78,9 +106,10 @@ func _physics_process(delta: float) -> void:
 	if _alvo == null:
 		var v_dono := Vector2(dono.velocity.x, dono.velocity.z).length() if "velocity" in dono else 0.0
 		vmax = maxf(5.5, v_dono * 1.15)
-	var desejada := vmax if _alvo != null and distancia > 1.8 else 0.0
+	var desejada := vmax if _alvo != null and distancia > 0.6 else 0.0
 	if _alvo == null:
-		desejada = clampf((distancia - ZONA_PARADA) * GANHO_DE_SEGUIR, 0.0, vmax)
+		# folga larga: só sai do lugar quando o jogador se afasta de verdade
+		desejada = clampf((distancia - (ZONA_PARADA if _andando else 2.5)) * GANHO_DE_SEGUIR, 0.0, vmax)
 	var d_n := dir.normalized()
 	var atual := Vector2(velocity.x, velocity.z)
 	atual = atual.move_toward(Vector2(d_n.x, d_n.z) * desejada, ACELERACAO * delta)
@@ -96,11 +125,49 @@ func _physics_process(delta: float) -> void:
 		_andando = vel > (0.3 if _andando else 0.6)
 		visual.definir_velocidade(vel if _andando else 0.0)
 		visual.virar_para(dir, minf(1, delta * 8))
-	if _alvo != null and Combate.pode_golpear(global_position, _alvo, _ataque, perfil):
-		_ataque = float(perfil["recarga"])
-		_golpe_em = float(perfil["aviso"])
-		_golpe_alvo = _alvo
-		if visual != null: visual.golpear()
+	if _alvo != null and _ataque <= 0.0:
+		var g := C.escolher_golpe(classe, global_position.distance_to(_alvo.global_position), _recargas, arma)
+		if not g.is_empty():
+			_golpe = g
+			_recargas[g[0]] = float(g[3])
+			_ataque = float(g[4]) + 0.5
+			_golpe_em = float(g[4])
+			_golpe_alvo = _alvo
+			if visual != null:
+				visual.golpear(str(g[5]))
+				visual.virar_para(_alvo.global_position - global_position, 1.0)
+
+
+## Rastro e clarão do tiro (o dano já foi aplicado: é só o que se vê e ouve).
+func _mostrar_tiro(alvo: Node3D) -> void:
+	var de := global_position + Vector3.UP * 1.3
+	var ate := alvo.global_position + Vector3.UP
+	var comprimento := de.distance_to(ate)
+	if comprimento < 0.5:
+		return
+	var m := MeshInstance3D.new()
+	var caixa := BoxMesh.new()
+	caixa.size = Vector3(0.05, 0.05, comprimento)
+	m.mesh = caixa
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.8, 0.4)
+	m.material_override = mat
+	get_parent().add_child(m)
+	m.look_at_from_position((de + ate) * 0.5, ate, Vector3.UP)
+	get_tree().create_timer(0.08).timeout.connect(m.queue_free)
+	var som := get_node_or_null("/root/AudioFX")
+	if som != null and som.has_method("pistol"):
+		som.call("pistol", get_parent(), de, 1.0)
+
+
+## O perfil do golpe em curso: dano = base do tipo × golpe × (lealdade, arma, apoio do grupo); alcance do golpe.
+func _perfil_do_golpe() -> Dictionary:
+	if _golpe.is_empty(): return perfil
+	var p := perfil.duplicate()
+	p["dano"] = float(perfil["dano"]) * float(_golpe[1]) * C.fator_de_dano(sistema.progressao, id)
+	p["alcance"] = float(_golpe[2])
+	return p
 
 func _crime(npc: Node3D, d: Dictionary) -> void:
 	if not d.get("vitimas") is Dictionary: d["vitimas"] = {}
@@ -122,6 +189,8 @@ func _crime(npc: Node3D, d: Dictionary) -> void:
 		npc.set("_fala_ate", 0)
 		npc.call("falar", "Capturado pela tripulação")
 	sistema.aviso.emit("Comandante maligno: %s — %s." % [politica, npc.call("nome")])
+	# O crime da tripulação é do capitão (04/12/2026): a recompensa sobe como se fosse o jogador.
+	Reputacao.registrar(sistema.progressao, "matar_morador" if politica == "matar" else ("roubar_morador" if politica == "roubar" else "capturar_morador"))
 	sistema.progressao.mudou.emit()
 
 func take_damage(amount: float, _from := Vector3.ZERO, _kb := Vector3.ZERO, _hitstun := 0.0) -> void:

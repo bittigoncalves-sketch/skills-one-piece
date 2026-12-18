@@ -4,17 +4,20 @@ extends Node3D
 ## canalizada em volta do jogador: círculo telegrafado no chão onde se mira; após o aviso, a nuvem solta raios por 5 s dentro do círculo
 ## (metade deles cai sobre quem está lá). Sem canalizar, sem prender o conjurador; logia sem intangibilidade.
 ## Paleta da fruta (GoroFX): nuvem AZUL-ESCURA opaca, raio amarelo-branco aditivo.
-const RAIO := 8.0
+## ÁREA MAIOR (05/12/2026, bug dos jogadores de teste: "Mamaragan ruim, pouca área comparada ao Sango"): o Sango cobre ~13 m em volta do
+## ponto (raios a ±10 blocos, cada um com cubo de 10 blocos); o V tinha 8 m e descarga de 2,6 m. Agora 14 m e 3,6 m, com raios mais
+## frequentes para a densidade por m² ficar parecida (0,2 s em 8 m ≈ 0,065 s em 14 m; usamos 0,08 s).
+const RAIO := 14.0
 const AVISO := 1.0
 const DURACAO := 5.0
-const A_CADA := 0.2
-const RAIO_DO_RAIO := 2.6
+const A_CADA := 0.08
+const RAIO_DO_RAIO := 3.6
 const DANO := 60.0                 # escala do mod, como Vari/El Thor/Sango (16 era a escala do Unreal: o V dava 64 por 800 de energia — 0,08/energia contra 0,6 do El Thor; ciclo 15, 02/12/2026)
-const TETO := 300.0                # por alvo: ~1 El Thor e pouco; a área é onde o V compensa (5 alvos ≈ 1500)
+const TETO := 360.0                # por alvo: ~1 El Thor e pouco; a área é onde o V compensa (5 alvos ≈ 1500)
 const ELEVA := 3.0
 const CHANCE_NO_ALVO := 0.5
 const ALTURA_DA_NUVEM := 14.0
-const MIRA_MAX := 22.0
+const MIRA_MAX := 30.0
 const MIRA_MIN := 4.0
 
 var dono: Node3D                 # o Player

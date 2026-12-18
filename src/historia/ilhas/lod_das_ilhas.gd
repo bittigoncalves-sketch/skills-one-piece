@@ -41,7 +41,6 @@ const CATEGORIAS_DE_ENTIDADE := ["inimigos", "npcs", "pets", "montarias", "besta
 const PALAVRAS_DE_ARVORE := ["tree", "palm", "pine", "arvore", "pinheiro", "cerejeira", "coqueiro"]
 const PALAVRAS_DE_MIUDO := ["dock", "pier", "ponte", "bridge"]
 ## Cor de parte com textura (ver `_cor_do_modelo`).
-const COR_COPA := Color("#4f7040")
 const COR_PEDRA := Color("#7d786c")
 
 var jogador_de: Callable
@@ -116,7 +115,7 @@ func _ligar_pecas(raiz: Node3D, pecas: Array, bib: BibliotecaDeModelos, caixas: 
 				dados_grandes[ilha].append([p, _cor_do_modelo(no, String(p["modelo"]), COR_PEDRA)])
 			"arvore":
 				_ilhas[ilha]["arvores"].append(no)
-				dados_arvores[ilha].append([p, _cor_do_modelo(no, String(p["modelo"]), COR_COPA)])
+				dados_arvores[ilha].append([p, ModelosDeArvoreNoAnel.COR_FOLHAS])
 			"miudo":
 				_ilhas[ilha]["miudos"].append(no)
 	for id in quais:
@@ -226,7 +225,7 @@ func _aplicar(ilha: Dictionary, estado: int) -> void:
 	for grupo in ["grandes", "arvores", "miudos"]:
 		for no in ilha[grupo]:
 			if is_instance_valid(no):
-				no.visible = perto
+				no.visible = perto and not bool(no.get_meta(&"arvore_em_blocos_oculta", false))   # árvore em blocos no lugar (`ModelosDeArvoreNoAnel`)
 	for sub in [ilha["blocos"], ilha["copas"]]:
 		if sub != null:
 			sub.visible = estado == Estado.LONGE
@@ -260,13 +259,7 @@ func _substituto(nome: String, dados: Array, copa: bool) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	if copa:
-		var esfera := SphereMesh.new()
-		esfera.radial_segments = 6
-		esfera.rings = 3
-		mm.mesh = esfera
-	else:
-		mm.mesh = BoxMesh.new()
+	mm.mesh = BoxMesh.new()      # copas também em bloco (18/12/2026): as bolas pareciam as árvores antigas vistas de longe
 	mm.instance_count = dados.size()
 	for i in dados.size():
 		var p: Dictionary = dados[i][0]

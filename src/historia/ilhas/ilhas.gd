@@ -15,30 +15,95 @@ extends RefCounted
 
 const INICIAL := "ilha_inicial"
 const MACACOS := "ilha_dos_macacos"
-## 3ª ilha (02/12/2026): a vila de comércio (docs/ILHA_VILA_DE_COMERCIO_PLANO.md; tools/mapa_ilha/gerar_ilha_vila_comercio.gd).
+## 3ª ilha: a Dawn Island do Luffy (03/12/2026, docs/DAWN_ISLAND_PLANO.md; tools/mapa_ilha/gerar_ilha_dawn.gd). O id antigo
+## (era a Vila de Comércio de 02/12) fica para não quebrar saves nem o desbloqueio `ilha_comercio`.
 const COMERCIO := "ilha_vila_comercio"
 ## Ilha do East Blue (17/10/2026): os personagens do Mine Piece, uma zona por bando
 ## (docs/EAST_BLUE_PLANO.md; gerada por tools/mapa_ilha/gerar_ilha_east_blue.gd).
 const EAST_BLUE := "ilha_east_blue"
+## A 4ª ilha da jornada: para onde a bússola aponta depois da PARTIDA da Dawn (missão `a_partida`, desbloqueio `ilha_quarta`; 04/12/2026).
+## Decisão do dono (04/12/2026): SHELLS TOWN, na ordem do mangá (cap. 2–7). Ela será construída no lugar da ilha da Marinha 153 do Mine Piece, mantendo o id
+## (como a Dawn manteve `ilha_vila_comercio`). Plano em docs/SHELLS_TOWN_PLANO.md. A Arlong fica para mais adiante na jornada.
+const QUARTA := "ilha_marinha_153"
+## 5ª ilha (10/12/2026, docs/ORANGE_TOWN_PLANO.md): Orange Town, o arco do Buggy (mangá cap. 8–21). Desbloqueio `ilha_quinta`, dado
+## pela despedida do Coby. Gerada por tools/mapa_ilha/gerar_ilha_orange_town.gd, num anexo do mapa (`orange_town.json`).
+const QUINTA := "ilha_orange_town"
+## 6ª ilha (10/12/2026, docs/SYRUP_VILLAGE_PLANO.md): a Vila Syrup, arco do Kuro (mangá cap. 23–41). Desbloqueio `ilha_sexta` (fase B).
+const SEXTA := "ilha_syrup"
+## 7ª parada (10/12/2026, docs/BARATIE_PLANO.md): o restaurante-navio; `chegada` = onde o jogador aparece, em metros do centro da placa.
+const SETIMA := "ilha_baratie"
+## 8ª parada (10/12/2026, docs/ARLONG_PARK_PLANO.md): o arco do Arlong sobre a Arlong Island construída em 02/12.
+const OITAVA := "ilha_arlong"
+## 9ª parada (11/12/2026, docs/LOGUETOWN_PLANO.md).
+const NONA := "ilha_loguetown"
+## 10ª parada, a primeira da Grand Line (11/12/2026, docs/CABO_GEMEO_PLANO.md).
+const DECIMA := "ilha_cabo_gemeo"
+## 11ª parada (11/12/2026, docs/WHISKEY_PEAK_PLANO.md).
+const DECIMA_PRIMEIRA := "ilha_whiskey_peak"
+## 12ª parada (11/12/2026, docs/LITTLE_GARDEN_PLANO.md).
+const DECIMA_SEGUNDA := "ilha_little_garden"
+## 13ª parada (11/12/2026, docs/DRUM_PLANO.md).
+const DECIMA_TERCEIRA := "ilha_drum"
+## 14ª parada (11/12/2026, docs/ALABASTA_PLANO.md).
+const DECIMA_QUARTA := "ilha_alabasta"
+## 15ª parada (11/12/2026, docs/JAYA_PLANO.md).
+const DECIMA_QUINTA := "ilha_jaya"
+## 16ª parada (11/12/2026, docs/SKYPIEA_PLANO.md).
+const DECIMA_SEXTA := "ilha_skypiea"
+## 17ª parada (11/12/2026, docs/WATER7_PLANO.md).
+const DECIMA_SETIMA := "ilha_water7"
+## 18ª parada (11/12/2026, docs/ENIES_LOBBY_PLANO.md).
+const DECIMA_OITAVA := "ilha_enies_lobby"
+## 19ª parada (11/12/2026, docs/THRILLER_BARK_PLANO.md).
+const DECIMA_NONA := "ilha_thriller_bark"
+## 20ª parada (11/12/2026, docs/SABAODY_PLANO.md).
+const VIGESIMA := "ilha_sabaody"
+## 21ª parada (11/12/2026, docs/AMAZON_LILY_PLANO.md).
+const VIGESIMA_PRIMEIRA := "ilha_amazon_lily"
+## 22ª parada (11/12/2026, docs/MARINEFORD_PLANO.md).
+const VIGESIMA_SEGUNDA := "ilha_marineford"
 ## Ilhas das estruturas do Mine Piece (18/10/2026, docs/ESTRUTURAS_MINE_PIECE_PLANO.md; geradas
 ## por tools/mapa_ilha/gerar_ilhas_mine_piece.gd): uma por facção em volta do East Blue
 ## (teto 30) e as da Grand Line a leste, com teto maior.
 const TABELA := {
-	INICIAL: {"nome": "Ilha Inicial", "base": "baseplate", "mar": "east_blue", "elenco_mp": ["pirate", "suzume", "chouchou"]},
-	MACACOS: {"nome": "Ilha dos Macacos", "base": "baseplate_macacos", "mar": "east_blue"},
-	COMERCIO: {"nome": "Vila de Comércio", "base": "baseplate_comercio", "mar": "east_blue"},
-	EAST_BLUE: {"nome": "Ilha do East Blue", "base": "baseplate_east_blue", "mar": "east_blue"},
-	"ilha_marinha_153": {"nome": "Base da Marinha 153", "base": "baseplate_marinha_153", "mar": "east_blue"},
-	"ilha_acampamento_pirata": {"nome": "Acampamento Pirata", "base": "baseplate_acampamento_pirata", "mar": "east_blue"},
-	"ilha_acampamento_bandido": {"nome": "Acampamento Bandido", "base": "baseplate_acampamento_bandido", "mar": "east_blue"},
-	"ilha_vila_foosha": {"nome": "Vila Foosha", "base": "baseplate_vila_foosha", "mar": "east_blue"},
-	"ilha_vila_shimotsuki": {"nome": "Vila Shimotsuki", "base": "baseplate_vila_shimotsuki", "mar": "east_blue"},
-	"ilha_water_seven": {"nome": "Water Seven", "base": "baseplate_water_seven", "mar": "grand_line"},
-	"ilha_wano": {"nome": "Wano", "base": "baseplate_wano", "mar": "grand_line"},
-	"ilha_shandora": {"nome": "Shandora", "base": "baseplate_shandora", "mar": "grand_line"},
+	INICIAL: {"niveis": Vector2i(1, 30), "nome": "Ilha Inicial", "base": "baseplate", "mar": "east_blue", "elenco_mp": ["pirate", "suzume", "chouchou"]},
+	# 05/12/2026 (pedido do dono): nos Macacos o mod só põe marinheiros e piratas comuns — antes vinham Buggy, Cabaji, Zoro, Arlong… (regra east_blue).
+	MACACOS: {"niveis": Vector2i(30, 60), "nome": "Ilha dos Macacos", "base": "baseplate_macacos", "mar": "east_blue", "elenco_mp": ["marine", "pirate"]},
+	COMERCIO: {"niveis": Vector2i(60, 100), "nome": "Dawn Island", "base": "baseplate_comercio", "mar": "east_blue"},
+	QUINTA: {"niveis": Vector2i(140, 180), "nome": "Orange Town", "base": "baseplate_orange_town", "mar": "east_blue", "elenco_mp": ["pirate"]},
+	SEXTA: {"niveis": Vector2i(180, 230), "nome": "Vila Syrup", "base": "baseplate_syrup", "mar": "east_blue", "elenco_mp": ["pirate"]},
+	SETIMA: {"niveis": Vector2i(230, 280), "nome": "Baratie", "base": "baseplate_baratie", "mar": "east_blue", "elenco_mp": ["pirate"], "chegada": Vector2(0, 25)},
+	EAST_BLUE: {"niveis": Vector2i(100, 340), "nome": "Ilha do East Blue", "base": "baseplate_east_blue", "mar": "east_blue"},
+	"ilha_marinha_153": {"niveis": Vector2i(100, 140), "nome": "Shells Town", "base": "baseplate_marinha_153", "mar": "east_blue"},
+	"ilha_acampamento_pirata": {"niveis": Vector2i(30, 60), "nome": "Acampamento Pirata", "base": "baseplate_acampamento_pirata", "mar": "east_blue"},
+	"ilha_acampamento_bandido": {"niveis": Vector2i(30, 60), "nome": "Acampamento Bandido", "base": "baseplate_acampamento_bandido", "mar": "east_blue"},
+	"ilha_vila_shimotsuki": {"niveis": Vector2i(100, 180), "nome": "Vila Shimotsuki", "base": "baseplate_vila_shimotsuki", "mar": "east_blue"},
+	"ilha_water_seven": {"niveis": Vector2i(900, 990), "nome": "Water Seven", "base": "baseplate_water_seven", "mar": "grand_line"},
+	"ilha_wano": {"niveis": Vector2i(1350, 1500), "nome": "Wano", "base": "baseplate_wano", "mar": "grand_line"},
+	"ilha_shandora": {"niveis": Vector2i(820, 900), "nome": "Shandora", "base": "baseplate_shandora", "mar": "grand_line"},
 	# Arlong Island (02/12/2026): a 4ª ilha da campanha; Arlong Park com homens-peixe comuns (tools/mapa_ilha/gerar_ilha_arlong.gd).
-	"ilha_arlong": {"nome": "Arlong Island", "base": "baseplate_arlong", "mar": "east_blue"},
+	OITAVA: {"niveis": Vector2i(280, 340), "nome": "Arlong Island", "base": "baseplate_arlong", "mar": "east_blue"},
+	DECIMA: {"niveis": Vector2i(400, 460), "nome": "Cabo Gêmeo", "base": "baseplate_cabo_gemeo", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	VIGESIMA_SEGUNDA: {"niveis": Vector2i(1350, 1500), "nome": "Marineford", "base": "baseplate_marineford", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	VIGESIMA_PRIMEIRA: {"niveis": Vector2i(1270, 1350), "nome": "Amazon Lily", "base": "baseplate_amazon_lily", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	VIGESIMA: {"niveis": Vector2i(1180, 1270), "nome": "Arquipélago Sabaody", "base": "baseplate_sabaody", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_NONA: {"niveis": Vector2i(1080, 1180), "nome": "Thriller Bark", "base": "baseplate_thriller_bark", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_OITAVA: {"niveis": Vector2i(990, 1080), "nome": "Enies Lobby", "base": "baseplate_enies_lobby", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_SETIMA: {"niveis": Vector2i(900, 990), "nome": "Water 7", "base": "baseplate_water7", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_SEXTA: {"niveis": Vector2i(820, 900), "nome": "Skypiea", "base": "baseplate_skypiea", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_QUINTA: {"niveis": Vector2i(740, 820), "nome": "Jaya", "base": "baseplate_jaya", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_QUARTA: {"niveis": Vector2i(660, 740), "nome": "Alabasta", "base": "baseplate_alabasta", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_TERCEIRA: {"niveis": Vector2i(590, 660), "nome": "Drum Island", "base": "baseplate_drum", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_SEGUNDA: {"niveis": Vector2i(520, 590), "nome": "Little Garden", "base": "baseplate_little_garden", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	DECIMA_PRIMEIRA: {"niveis": Vector2i(460, 520), "nome": "Whiskey Peak", "base": "baseplate_whiskey_peak", "mar": "grand_line", "elenco_mp": ["pirate"]},
+	NONA: {"niveis": Vector2i(340, 400), "nome": "Loguetown", "base": "baseplate_loguetown", "mar": "east_blue", "elenco_mp": ["pirate", "marine"]},
 }
+## Faixa de nível dos inimigos da ilha (17/12/2026): os comuns ficam entre `x` e `y`; os chefes, em `y`. Não bloqueia a viagem.
+## Ilha desconhecida ("" = no mar): Vector2i.ZERO.
+static func niveis(id: String) -> Vector2i:
+	return TABELA.get(id, {}).get("niveis", Vector2i.ZERO)
+
+
 ## Além da placa ainda é "na ilha": o anel de praia (24 m) e o raso da costa.
 const MARGEM := 40.0
 

@@ -93,7 +93,7 @@ func rodar() -> void:
 	var antes: float = p.energy
 	tecla_sel(c, true)
 	await quadros(1)
-	conferir("Laser custa 150 de energia (o custo do mod, sem conversão) e recarrega 3,75 s (gastou %.2f)" % (antes - float(p.energy)), c.ativo and absf(antes - float(p.energy) - 150.0) < 0.5 and is_equal_approx(c.recarga_total, 3.75))
+	conferir("Laser custa o custo do mod ÷ 6 (25) e recarrega 3,75 s (gastou %.2f)" % (antes - float(p.energy)), c.ativo and absf(antes - float(p.energy) - 25.0) < 0.5 and is_equal_approx(c.recarga_total, 3.75))
 	tecla_sel(c, false)
 	await quadros(45)
 	conferir("o feixe fere 17 × CNT6 (%.2f)" % (1000.0 - alvo.health), (1000.0 - alvo.health) >= 17.0 * 10.0 * ESCALA - 0.05)
@@ -110,7 +110,7 @@ func rodar() -> void:
 	await quadros(1)
 	var custo_ai := antes - float(p.energy)
 	await quadros(4)
-	conferir("Amano-Iwato custa 600 de energia e prende o corpo", absf(custo_ai - 600.0) < 0.5 and c.lentidao >= 9)
+	conferir("Amano-Iwato custa 100 de energia (600 do mod ÷ 6) e prende o corpo", absf(custo_ai - 100.0) < 0.5 and c.lentidao >= 9)
 	tecla_sel(c, false)
 	await quadros(80)
 	conferir("o laser do pé fere 24 × CNT6 (%.2f)" % (1000.0 - alvo.health), (1000.0 - alvo.health) >= 24.0 * 10.0 * ESCALA - 0.05)

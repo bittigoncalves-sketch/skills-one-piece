@@ -11,6 +11,9 @@ const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 const PERFIS := {
 	"pirate": {"dano": 12.0, "alcance": 2.2, "recarga": 1.1, "aviso": 0.25, "empurrao": 3.0, "atordoa": 0.25, "guarda": 15.0, "coleira": 26.0},
 	"marine": {"dano": 14.0, "alcance": 2.4, "recarga": 1.3, "aviso": 0.28, "empurrao": 3.5, "atordoa": 0.3, "guarda": 15.0, "coleira": 26.0},
+	# Zoro (05/12/2026, recrutado no arco do Morgan): três espadas = golpe mais forte, mais rápido e de alcance um pouco maior que o
+	# marinheiro, e guarda maior. Valores iniciais para o playtest (o jogador chega a Shells Town no nível 8–10).
+	"zoro": {"dano": 24.0, "alcance": 2.8, "recarga": 0.9, "aviso": 0.2, "empurrao": 4.5, "atordoa": 0.35, "guarda": 18.0, "coleira": 28.0},
 }
 ## Tripulantes fixos da roleta antiga (Nami, Sanji…) e qualquer ficha sem perfil: o golpe de antes (10, 1,2 s).
 const PADRAO := {"dano": 10.0, "alcance": 2.2, "recarga": 1.2, "aviso": 0.22, "empurrao": 0.0, "atordoa": 0.2, "guarda": 15.0, "coleira": 26.0}

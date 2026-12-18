@@ -12,6 +12,7 @@ class Alvo extends CharacterBody3D:
 	var hits := 0
 	var recebido := 0.0
 	var maior_y := -999.0
+	var origem_do_ultimo := Vector3.INF
 	func _ready() -> void:
 		add_to_group(AlvosDeGolpe.GRUPO)
 		collision_layer = 4
@@ -34,10 +35,36 @@ class Alvo extends CharacterBody3D:
 		velocity.z *= 0.92
 		move_and_slide()
 		maior_y = maxf(maior_y, global_position.y)
-	func take_damage(valor: float, _origem: Vector3, _rec: Vector3, _stun: float) -> void:
+	func take_damage(valor: float, origem: Vector3, _rec: Vector3, _stun: float) -> void:
+		origem_do_ultimo = origem
 		hits += 1
 		recebido += valor
 		health -= valor
+
+## INIMIGO FORTE (09/12/2026): corpo LARGO (cápsula r=1,2) e uma "IA" que REESCREVE a velocidade X/Z todo quadro, fugindo do jogador — o que desfazia a sucção do X/C.
+class Chefe extends Alvo:
+	var fugir_de := Vector3.ZERO
+	func _ready() -> void:
+		super._ready()
+		var grande := CapsuleShape3D.new()
+		grande.radius = 1.2
+		grande.height = 3.2
+		for filho in get_children():
+			if filho is CollisionShape3D:
+				(filho as CollisionShape3D).shape = grande
+			elif filho.name == "Hurtbox":
+				for f2 in filho.get_children():
+					if f2 is CollisionShape3D:
+						(f2 as CollisionShape3D).shape = grande
+	func _physics_process(dt: float) -> void:
+		var fuga := global_position - fugir_de
+		fuga.y = 0.0
+		fuga = fuga.normalized() if fuga.length_squared() > 0.01 else Vector3.RIGHT
+		velocity.x = fuga.x * 4.0                          # a IA manda: sobrescreve qualquer empurrão/sucção feito pela velocidade
+		velocity.z = fuga.z * 4.0
+		velocity.y -= 25.0 * dt
+		move_and_slide()
+		maior_y = maxf(maior_y, global_position.y)
 
 func _init() -> void:
 	rodar.call_deferred()
@@ -202,6 +229,8 @@ func rodar() -> void:
 	ok(alvo_x.hits >= 2 and alvo_x.recebido <= SunaRegras.X_TETO * fator + 0.01, "dá dano em tiques, até o teto (%d acertos, %.2f ≤ %.2f)" % [alvo_x.hits, alvo_x.recebido, SunaRegras.X_TETO * fator])
 	ok(alvo_x.maior_y > y_antes + 1.0, "o tornado LEVANTOU o alvo (%.2f m acima)" % (alvo_x.maior_y - y_antes))
 	ok(tor.size() == 1 and is_instance_valid(tor[0]) and tor[0].presos.has(alvo_x), "e o mantém preso na sucção")
+	ok(tor.size() == 1 and is_instance_valid(tor[0]) and Vector2(alvo_x.global_position.x - tor[0].global_position.x, alvo_x.global_position.z - tor[0].global_position.z).length() < 2.2, "o preso é CARREGADO junto: segue o tornado que andou (%.1f m do eixo)" % (Vector2(alvo_x.global_position.x - tor[0].global_position.x, alvo_x.global_position.z - tor[0].global_position.z).length() if tor.size() == 1 and is_instance_valid(tor[0]) else -1.0))
+	ok(alvo_x.origem_do_ultimo == Vector3.ZERO, "o dano de tique do X chega SEM origem")
 	await quadros(190)
 	ok(filhos_de("SunaTornado").is_empty(), "o tornado acaba")
 	var d_x := alvo_x.global_position - ponto
@@ -223,8 +252,11 @@ func rodar() -> void:
 	ok(s.soltar("C"), "C: soltar abre a areia movediça")
 	await quadros(110)
 	ok(alvo_c.has_meta("suna_afundado"), "quem está dentro AFUNDA (preso na areia)")
-	var d_c := Vector2(alvo_c.global_position.x - xz_c.x, alvo_c.global_position.z - xz_c.y)
-	ok(d_c.length() < 0.3, "sem andar para os lados enquanto afundado (%.2f m)" % d_c.length())
+	var girasole := filhos_de("SunaGirasole")
+	var centro_c: Vector3 = girasole[0].global_position if girasole.size() == 1 else ponto
+	var d_c := Vector2(alvo_c.global_position.x - centro_c.x, alvo_c.global_position.z - centro_c.z)
+	ok(d_c.length() < 0.9, "o C SUGOU o alvo para o centro (começou a 2,2 m; agora %.2f m) e o dano de tique não o empurrou para fora" % d_c.length())
+	ok(alvo_c.origem_do_ultimo == Vector3.ZERO, "o dano de tique do C chega SEM origem (nada de empurrão do Minecraft para fora)")
 	ok(alvo_c.hits >= 1 and alvo_c.recebido <= SunaRegras.C_TETO * fator + 0.01, "dano em tiques até o teto (%d acertos, %.2f)" % [alvo_c.hits, alvo_c.recebido])
 	await quadros(int(SunaRegras.C_DURACAO * 60.0) + 60)
 	ok(filhos_de("SunaGirasole").is_empty(), "a areia movediça acaba")
@@ -276,9 +308,75 @@ func rodar() -> void:
 	s.aplicar_remoto("secco_soltar", {})
 	await quadros(200)
 	ok(vitima.hits == 0 and not vitima.has_meta("suna_seco") and not vitima.has_meta(Lentidao.META), "remoto: as quatro cópias passam por cima do alvo SEM ferir, secar nem retardar")
+	# ------------------------------------------------ INIMIGO FORTE (09/12/2026): Z acerta o corpo largo; C e X puxam mesmo com a IA fugindo
+	await limpar_alvos()
+	jogador.global_position = p0
+	jogador.velocity = Vector3.ZERO
+	jogador.energy = 3000.0
+	await quadros(420)                                               # recargas
+	var direita := h.cross(Vector3.UP).normalized()
+	var chefe_z := Chefe.new()
+	current_scene.add_child(chefe_z)
+	chefe_z.global_position = p0 + h * 9.0 + direita * 1.9              # 1,9 m ao lado: fora do raio da lâmina pela ORIGEM (1,25), dentro pelo CORPO (1,9 − 1,2)
+	chefe_z.fugir_de = p0 - h * 20.0
+	alvos_criados.append(chefe_z)
+	await quadros(20)
+	ok(s.iniciar("Z"), "forte: Z começa")
+	await quadros(30)
+	ok(s.soltar("Z"), "forte: Z dispara")
+	await quadros(100)
+	ok(chefe_z.hits >= 1, "o Z ACERTA o inimigo largo que passa rente à lâmina (acertos %d; antes media a origem e errava)" % chefe_z.hits)
+	await limpar_alvos()
+	jogador.global_position = p0
+	jogador.velocity = Vector3.ZERO
+	await quadros(420)
+	jogador.energy = 3000.0
+	ponto = s.ponto_mirado()
+	var chefe_c := Chefe.new()
+	current_scene.add_child(chefe_c)
+	chefe_c.global_position = ponto + Vector3(4.0, 0.9, 0.0)
+	chefe_c.fugir_de = ponto
+	alvos_criados.append(chefe_c)
+	await quadros(20)
+	ok(s.iniciar("C"), "forte: C começa")
+	await quadros(40)
+	ok(s.soltar("C"), "forte: C abre a areia")
+	await quadros(30)
+	var gc := filhos_de("SunaGirasole")
+	var centro_forte: Vector3 = gc[0].global_position if gc.size() == 1 else ponto
+	var d0 := Vector2(chefe_c.global_position.x - centro_forte.x, chefe_c.global_position.z - centro_forte.z).length()
+	await quadros(150)
+	var d1 := Vector2(chefe_c.global_position.x - centro_forte.x, chefe_c.global_position.z - centro_forte.z).length()
+	ok(d1 < 1.6 and d1 < d0 + 0.01, "o C PUXA o inimigo que foge (a IA reescreve a velocidade): distância %.2f → %.2f m" % [d0, d1])
+	await quadros(int(SunaRegras.C_DURACAO * 60.0) + 60)
+	await limpar_alvos()
+	jogador.global_position = p0
+	jogador.velocity = Vector3.ZERO
+	await quadros(780)                                               # recarga do X (12 s)
+	jogador.energy = 3000.0
+	ponto = s.ponto_mirado()
+	var chefe_x := Chefe.new()
+	current_scene.add_child(chefe_x)
+	chefe_x.global_position = p0 + h * 4.0
+	chefe_x.fugir_de = p0
+	alvos_criados.append(chefe_x)
+	await quadros(20)
+	ok(s.iniciar("X"), "forte: X começa")
+	await quadros(60)
+	ok(s.soltar("X"), "forte: X solta o tornado")
+	await quadros(120)
+	var tor_f = filhos_de("SunaTornado")
+	var d_x_f := 99.0
+	if tor_f.size() == 1:
+		d_x_f = Vector2(chefe_x.global_position.x - tor_f[0].global_position.x, chefe_x.global_position.z - tor_f[0].global_position.z).length()
+	ok(chefe_x.maior_y > p0.y + 1.2, "o X LEVANTA o inimigo forte (altura máxima %.2f m acima do chão)" % (chefe_x.maior_y - p0.y))
+	ok(tor_f.size() == 1 and d_x_f < 4.0, "e o CARREGA junto do tornado, mesmo com a IA fugindo (a %.2f m do eixo)" % d_x_f)
+	await limpar_alvos()
+
 	s.aplicar_remoto("cancelar", {})
 	await quadros(400)
 	ok(filhos_de("SunaLamina").is_empty() and filhos_de("SunaTornado").is_empty() and filhos_de("SunaGirasole").is_empty() and filhos_de("SunaSecco").is_empty(), "remoto: as cópias acabam sozinhas")
+	await quadros(780)                                               # recarga do X usado no bloco do inimigo forte
 	jogador.energy = 3000.0
 	ok(s.iniciar("X"), "(segurança) X de novo")
 	await quadros(int((SunaRegras.SEGURAR_MAXIMO + 1.0) * 60.0))

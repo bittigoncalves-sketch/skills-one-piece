@@ -165,6 +165,7 @@ func _rodar() -> void:
 	var novo_prog = ProgressaoDoPersonagem.new()
 	ok("save abaixo do limite não migra (a missão continua disponível)", not R.migrar_save_acima_do_limite(novo_prog) and novo_prog.estado_da_missao("treino") == "disponivel")
 	await frames(200)
+	await esperar_cena_de_missao()
 	ok("terminou: fase parado, câmera de volta, jogador solto", treino.fase == 0 and root.get_viewport().get_camera_3d() != null and root.get_viewport().get_camera_3d().name != "CameraDeTreino" and not bool(p.get_meta("is_frozen", false)))
 	ok("pose do soco removida e boneco de volta ao lugar", not p.has_meta("pose_de_skill") and boneco.transform.is_equal_approx(treino._boneco_base))
 	ok("contou 1 treino", R.treinos_feitos(prog) == 1)
@@ -217,3 +218,14 @@ func _rodar() -> void:
 	modo.set("progresso_forcado", "")
 	print("TREINO %d passaram / %d falhas" % [passou, falhas])
 	quit(1 if falhas else 0)
+
+
+## 03/12/2026: ao entregar a missão do treino toca a cutscene de entrega (`CenasDeMissao`, jogador travado de propósito). Espera ela (e a fila) acabarem.
+## Por grupo, sem citar classes do jogo (o cabeçalho explica por quê).
+func esperar_cena_de_missao() -> void:
+	for i in 6000:
+		var cdm := get_first_node_in_group("cenas_de_missao")
+		var na_fila: bool = cdm != null and not (cdm.get("_fila") as Array).is_empty()
+		if get_node_count_in_group("cena_cinematografica_rodando") == 0 and not na_fila:
+			return
+		await process_frame

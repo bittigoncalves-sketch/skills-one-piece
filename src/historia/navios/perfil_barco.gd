@@ -6,6 +6,8 @@ const CASAS := ["house", "house-2kytqgs4rh", "house-g7esjlfi4v"]
 ## Os 3 barcos medidos à mão: saíram da venda em 18/10/2026 (os 12 do Mine Piece entraram);
 ## o modelo e o perfil ficam para quem já comprou um.
 const LEGADO := ["boat", "small_ship", "ship"]
+## Saíram da venda por terem substituto no remaster (17/12/2026: `galeao_naval`); quem já comprou continua com ele.
+const RETIRADOS := ["mpe_ship_marine_large_1"]
 
 static func e_navegavel(id: String) -> bool:
 	return not id in CASAS

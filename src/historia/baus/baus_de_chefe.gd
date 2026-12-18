@@ -26,6 +26,9 @@ const LIMITES_DE_FAMA := [1000, 10000, 150000, 250000]
 const CHANCE_DE_DESCER := 0.20
 const CHANCE_DE_SUBIR := 0.05
 const CHANCE_DE_ARMA := 0.25
+## Akuma no Mi é rara (17/12/2026): sem arma, só 3 % dos chefes soltam uma. Sem nenhum dos dois não há baú (o chefe já paga XP e moedas ×25).
+## `static var` para os testes forçarem o sorteio.
+static var chance_de_fruta := 0.03
 const PODER_DO_MATERIAL := {"wooden": 1, "golden": 1, "stone": 2, "iron": 3, "diamond": 4, "netherite": 5}
 ## Raridade no masculino, para "baú" (`PerfilDeFrutas.NOMES_DO_PODER` é feminino, de "fruta").
 const NOMES_DO_BAU := ["comum", "incomum", "raro", "épico", "lendário"]
@@ -121,10 +124,10 @@ func _ja_tem(id: String) -> bool:
 
 # ------------------------------------------------------------------ soltar e abrir
 ## Solta o baú de um chefe de `fama` em `onde` (no chão abaixo). Devolve o registro, ou {} sem fruta para dar.
-func soltar(onde: Vector3, fama: float, de_quem := "", no_chao := true) -> Dictionary:
+func soltar(onde: Vector3, fama: float, de_quem := "", no_chao := true, fruta_garantida := false) -> Dictionary:
 	var poder := sortear_poder(poder_do_chefe(fama))
 	var arma := sortear_arma(poder) if rng.randf() < CHANCE_DE_ARMA else ""
-	var fruta := "" if not arma.is_empty() else sortear_fruta(poder)
+	var fruta := sortear_fruta(poder) if arma.is_empty() and (fruta_garantida or rng.randf() < chance_de_fruta) else ""
 	if fruta.is_empty() and arma.is_empty():
 		return {}
 	poder = poder_da_arma(arma) if not arma.is_empty() else PerfilDeFrutas.poder_da_fruta(fruta)    # se o poder sorteado estava vazio, vale o do item que saiu
@@ -144,7 +147,7 @@ func garantir_fixo(chave: String, onde: Vector3, fama: float) -> bool:
 	if _fixos.has(chave):
 		return false
 	_fixos.append(chave)
-	var b := soltar(onde, fama, "", false)
+	var b := soltar(onde, fama, "", false, true)
 	if b.is_empty():
 		_fixos.erase(chave)
 		return false

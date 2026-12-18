@@ -166,7 +166,41 @@ static func _modelo(id: String) -> Node3D:
 	no.name = "Desenho"
 	no.set_meta(META_FIXO, true)                    # a textura vem do .glb; `texturizar_modelo` troca por `setTexture`
 	no.set_meta(&"mc_modelo", true)
+	for m: Node in no.find_children("*", "MeshInstance3D", true, false):
+		var malha := (m as MeshInstance3D).mesh
+		for i in malha.get_surface_count():
+			var base := malha.surface_get_material(i) as StandardMaterial3D
+			if base != null and _e_tira(base.albedo_texture):
+				var mat := base.duplicate() as StandardMaterial3D
+				_animar_tira(m as MeshInstance3D, mat)
+				(m as MeshInstance3D).set_surface_override_material(i, mat)
 	return no
+
+
+## Textura do mod animada em tira vertical (quadros quadrados empilhados; hoje só o Prometeu, 64×640).
+static func _e_tira(tex: Texture2D) -> bool:
+	return tex != null and tex.get_height() >= 2 * tex.get_width() and tex.get_height() % tex.get_width() == 0
+
+
+## As UVs do modelo valem para UM quadro: sem o recorte cada face mostrava vários quadros empilhados (um emaranhado). Troca de quadro a cada 100 ms.
+static func _animar_tira(malha: MeshInstance3D, mat: StandardMaterial3D) -> void:
+	var quadros := mat.albedo_texture.get_height() / mat.albedo_texture.get_width()
+	mat.uv1_scale = Vector3(1.0, 1.0 / quadros, 1.0)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED      # é fogo: com sombra as faces de trás ficavam quase pretas
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mat.albedo_color.a = 0.75                                      # translúcido: a bola grande não esconde jogador nem alvo
+	var antigo := malha.get_node_or_null("Quadros")
+	if antigo != null:
+		malha.remove_child(antigo)
+		antigo.queue_free()
+	var relogio := Timer.new()
+	relogio.name = "Quadros"
+	relogio.wait_time = 0.1
+	relogio.autostart = true
+	malha.add_child(relogio)
+	relogio.timeout.connect(func() -> void:
+		mat.uv1_offset.y = fmod(mat.uv1_offset.y + 1.0 / quadros, 1.0))
 
 
 ## `setTexture(nome)` num modelo: troca o albedo de todas as malhas pela `entidades/<nome>.png`. Nome sem arquivo: fica como está.
@@ -184,6 +218,14 @@ static func texturizar_modelo(no: Node, nome: String) -> void:
 			var mat := base.duplicate() as StandardMaterial3D
 			mat.albedo_texture = tex
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			mat.uv1_scale = Vector3.ONE
+			mat.uv1_offset = Vector3.ZERO
+			var relogio := (m as MeshInstance3D).get_node_or_null("Quadros")
+			if relogio != null and not _e_tira(tex):                 # trocou a tira por textura parada: o relógio não tem mais o que fazer
+				(m as MeshInstance3D).remove_child(relogio)
+				relogio.queue_free()
+			if _e_tira(tex):
+				_animar_tira(m as MeshInstance3D, mat)
 			(m as MeshInstance3D).set_surface_override_material(i, mat)
 
 

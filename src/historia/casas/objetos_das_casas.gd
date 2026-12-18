@@ -71,7 +71,7 @@ func candidato() -> Dictionary:
 	var melhor := {}
 	var distancia := ALCANCE
 	for o in objetos:
-		var no := o["no"] as Node3D
+		var no := _no_vivo(o["no"])
 		if not is_instance_valid(no) or not no.is_inside_tree():
 			continue
 		var d := Vector2(j.global_position.x - no.global_position.x, j.global_position.z - no.global_position.z).length()
@@ -114,7 +114,7 @@ func usar(o: Dictionary) -> void:
 	match o["tipo"]:
 		"Bau":
 			o["aberto"] = not o["aberto"]
-			var tampa := o["tampa"] as Node3D
+			var tampa := _no_vivo(o["tampa"])
 			if tampa != null:
 				var alvo: Basis = (o["base"] as Basis) * Basis(Vector3.RIGHT, -ABERTURA_TAMPA if o["aberto"] else 0.0)
 				var t := create_tween()
@@ -127,10 +127,10 @@ func usar(o: Dictionary) -> void:
 			var nome: String = NOMES[o["tipo"]].capitalize()
 			aviso.emit("%s %s" % [nome, ("acesa" if feminino else "aceso") if luz.visible else ("apagada" if feminino else "apagado")])
 		"Escada":
-			var destino := o["destino"] as Node3D
+			var destino := _no_vivo(o["destino"])
 			var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 			if destino != null and is_instance_valid(j):
-				var altura := clampf(j.global_position.y - (o["no"] as Node3D).global_position.y, 0.0, 1.4)
+				var altura := clampf(j.global_position.y - (_no_vivo(o["no"])).global_position.y, 0.0, 1.4)
 				j.global_position = destino.global_position + Vector3(0, altura + 0.05, 0)
 				j.velocity = Vector3.ZERO
 				aviso.emit("Andar de cima" if o["sobe"] else "Andar de baixo")
@@ -146,3 +146,8 @@ func usar(o: Dictionary) -> void:
 			aviso.emit("Bigorna de ferro, marcada por marteladas")
 		"Balcao":
 			aviso.emit("Balcão da estalagem")
+
+## Nó guardado numa lista que pode ter sido liberado (ilha descarregada): `as Node3D` num objeto liberado dá erro e ABORTA a função
+## (antes de 03/12/2026 isso travava portas/assentos/objetos depois de sair da Ilha Inicial). Confere a validade ANTES do cast.
+static func _no_vivo(v: Variant) -> Node3D:
+	return v as Node3D if is_instance_valid(v) else null

@@ -33,7 +33,7 @@ func rodar() -> void:
 	ok(bib.tamanho_padrao("cow").distance_to(Vector3(0.537783801, 1.3, 1.982774751)) < 0.01 and bib.tamanho_padrao("horse").y > 1.5 and bib.tamanho_padrao("horse").y < 1.6, "vaca e cavalo NÃO mudaram de tamanho")
 	# ---- escalas de dano
 	ok(is_equal_approx(BonecoDeDuelo.new().multiplicador_de_dano, 0.5), "bandido/boneco: multiplicador 0,5")
-	ok(AnimalDaIlha.ESCALA_DE_DANO == 2.0 and JogadorDoMod.ESCALA_DO_GOLPE_DE_MOB == 3.0, "animais ×2 e mobs do mod ×3")
+	ok(AnimalDaIlha.ESCALA_DE_DANO == 0.3 and JogadorDoMod.ESCALA_DO_GOLPE_DE_CHEFE == 1.5, "animais ×0,3 da ficha e chefes do mod ×1,5 (18/12/2026)")
 	# ---- área ilha-toda, unidade
 	var area := {"centro": Vector3(120, 5, 30), "meio": Vector3(25, 3, 25), "base": Basis.IDENTITY, "quantidade": 2}
 	PopulacaoDeAnimais.expandir_para_a_ilha(area, Rect2(-300, -300, 600, 600))
@@ -85,6 +85,6 @@ func rodar() -> void:
 	# 27/11/2026 (pedido do dono): estas espécies foram RETIRADAS do mapa (`FaunaRemovida`); antes espalhavam-se pela ilha toda (>90 m da vila)
 	for e in ["beagle", "cat", "bird_2", "chicken", "duck", "cow", "horse"]:
 		ok(int(total.get(e, 0)) == 0, "%s retirado do mapa: %d bichos" % [e, int(total.get(e, 0))])
-	ok(int(total.get("pelican_-_animated_low_poly", 0)) >= 1, "o pelicano continua no mapa")
+	ok(int(total.get("fauna_pelicano", 0)) >= 1, "o pelicano (voxel do lote H desde 04/12/2026) continua no mapa")
 	print("test_animais_ilha_toda_e_dano: %d ok, %d falhas" % [_ok, _f])
 	quit(1 if _f > 0 else 0)

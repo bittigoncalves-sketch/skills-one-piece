@@ -12,6 +12,7 @@ const RelevoDasIlhas := preload("res://src/historia/ilhas/relevo_das_ilhas.gd")
 
 var _jogadores: Node3D
 var raiz_do_mapa: Node3D
+var itens_no_chao: ItensNoChao
 var pronto := false                                            # as peças carregaram e o pedido de nascer foi mandado (as sondas esperam isto)
 var _streaming: StreamingDeIlhas
 
@@ -20,6 +21,9 @@ func _ready() -> void:
 	add_to_group("modo_historia_convidado")
 	WorldEnv.apply(self)
 	_ligar_hud_local()
+	var clima := VentoDoMar.new()                        # vento e chuva vêm do anfitrião, pelo espelho
+	clima.automatico = false
+	add_child(clima)
 	var ciclo := CicloDiaNoite.new()                     # céu, sol e névoa por hora do dia, como na história; sem `ligar` o ciclo não acha o ambiente e a névoa sai esverdeada
 	add_child(ciclo)
 	ciclo.ligar(self)
@@ -41,7 +45,7 @@ func _ready() -> void:
 	_streaming.configurar(raiz, mapa, bib, caixas)
 	_streaming.jogador_de = jogador_local
 	_streaming.ao_ligar = _ligar_ilha_do_convidado                                  # as peças + os personagens como FANTOCHES (sem IA); a vida deles é do anfitrião
-	_streaming.ao_desligar = func(_id: String) -> void: pass
+	_streaming.ao_desligar = func(_id: String, _ids: Array, _nos: Array) -> void: pass      # mesma assinatura do `ao_desligar.call(id, ids, nos)` (04/12: com 1 argumento a descarga parava no meio)
 	RelevoDasIlhas.montar(raiz, mapa)
 	MapaMontador.marcar_cenario(raiz)
 	var oceano := preload("res://src/world/oceano_historia.gd").new()
@@ -57,6 +61,12 @@ func _ready() -> void:
 	espelho.name = "EspelhoDeEntidades"
 	espelho.raiz = raiz
 	add_child(espelho)
+	# Itens largados no chão (16/12/2026): o convidado os vê (e, quando tiver mochila, pega: `capacidade`/`receptor`). O servidor manda o que já existe.
+	itens_no_chao = ItensNoChao.new()
+	itens_no_chao.name = "ItensNoChao"
+	itens_no_chao.jogador_de = jogador_local
+	add_child(itens_no_chao)
+	GameFlow.rpc_id(1, "_item_chao_pedir_tudo")
 	var onde: Vector3 = mapa["spawn"]["posicao"]
 	var tudo := OS.get_environment("SOP_COOP_CARREGAR_TUDO") == "1"          # só em teste: carrega todas as ilhas (como o anfitrião de teste faz)
 	_streaming.descarrega = not tudo

@@ -10,7 +10,8 @@ const FRUTAS := ["aro_aro", "batto_batto", "bisu_bisu", "bomu_bomu", "gomu_gomu"
 	"kiro_kiro", "magu_magu", "mera_mera", "mero_mero", "mochi_mochi", "moku_moku", "mori_mori", "neko_neko_leopard",
 	"neko_neko_sabertiger", "nikyu_nikyu", "ope_ope", "pika_pika", "riki_riki", "ryu_ryu_brachiosaurus",
 	"ryu_ryu_pachycephalosaurus", "ryu_ryu_pteranodon", "soru_soru", "suna_suna", "supa_supa", "tori_tori_phoenix",
-	"uo_uo_seiryu", "ushi_ushi_giraffe", "uta_uta", "yami_yami", "zushi_zushi"]
+	"uo_uo_seiryu", "ushi_ushi_giraffe", "uta_uta", "yami_yami", "zushi_zushi",
+	"atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki"]          # Codex, lote 1 (18/12): não são do mod, só usam o mesmo controlador
 
 
 ## Hitbox dos golpes do Aro Aro (08/11/2026, pedido do dono: "aumenta a hitbox dos ataques da arrow"): o cubo do `RangeAttack` (chave

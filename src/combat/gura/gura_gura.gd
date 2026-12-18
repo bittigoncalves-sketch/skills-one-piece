@@ -171,7 +171,7 @@ func aplicar_remoto(evento: String, dados: Dictionary) -> void:
 			if grade != null:
 				var cel: Vector3i = dados.get("celula", Vector3i.ZERO)
 				var cor := GuraVisual.cor_do_bloco(grade.obter(cel))
-				grade.definir(cel, GradeVoxel.AR)
+				grade.destruir_por_fruta(cel)
 				GuraVisual.pedras(get_tree(), GuraVisual.centro_da_celula(cel), cor)
 		"vitima":
 			var alvo := get_node_or_null(dados.get("caminho", NodePath()))

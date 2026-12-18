@@ -126,6 +126,7 @@ func _impacto() -> void:
 func _ferir(alvo: Node3D, dano: float, impulso: Vector3) -> void:
 	if not is_instance_valid(alvo) or dano <= 0.0:
 		return
+	dano *= FatorDeTecnica.de(dono)                        # técnica acompanha o nível (09/12/2026)
 	var spec := DamageSpec.avulso(dano).para_cast()
 	var aplicado := CombatResolver.aplicar(alvo, dano, spec.cast_id, 0.0, global_position, impulso, GuraRegras.PASSIVA, 0.0, false, null, dono, false)
 	CombatResolver.encerrar(spec.cast_id)
@@ -230,7 +231,7 @@ func _quebrar_blocos() -> void:
 		var cel := SunaAcerto.topo(grade, p)
 		if cel.y != SunaAcerto.SEM_BLOCO and grade.obter(cel) != GradeVoxel.AR:
 			var cor := GuraVisual.cor_do_bloco(grade.obter(cel))
-			grade.definir(cel, GradeVoxel.AR)
+			grade.destruir_por_fruta(cel)
 			blocos += 1
 			GuraVisual.pedras(get_tree(), GuraVisual.centro_da_celula(cel), cor)
 			if is_instance_valid(componente):

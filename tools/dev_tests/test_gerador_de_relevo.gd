@@ -131,5 +131,94 @@ func rodar() -> void:
 	gv.carregar(GradeVoxel.secao_de(Vector3i(8, topo_y, 8)))
 	gv.esperar_tudo()
 	confere(gv.obter(Vector3i(8, topo_y, 8)) == TiposDeBloco.AR, "a edição sobrevive a descarregar/carregar")
+
+	# 6. ilha funda: pedra grossa e minério de ferro (16/12/2026) + caminho rápido do mesher
+	var alto := relevo_de(func(_i, _j): return 40.0, 64, 64)            # 40 meios = 20 blocos de terreno
+	var ga6 := GeradorDeRelevo.new(alto)
+	var id_ferro := BlocosExtras.id_de("minerio_de_ferro")
+	confere(id_ferro > 0, "o minério de ferro existe no registro (id %d)" % id_ferro)
+	confere(alto.fundo <= int(-14.0 / RelevoEmBlocos.MEIO) + 1, "o fundo da ilha vai até ~−14 m (fundo = %d meios)" % alto.fundo)
+	var pedras := 0
+	var minerios := 0
+	var raso_com_minerio := 0
+	var diverge6 := 0
+	for cz in range(8, 40):
+		for cx in range(8, 40):
+			for cy in range(-10, 18):
+				var c := Vector3i(cx, cy, cz)
+				var v := ga6.valor_em(c)
+				var sc := GradeVoxel.secao_de(c)
+				var arr := ga6.gerar(sc)
+				var l := c - sc * GradeVoxel.LADO
+				if (arr.is_empty() and v != TiposDeBloco.AR) or (not arr.is_empty() and arr[l.x + GradeVoxel.LADO * (l.y + GradeVoxel.LADO * l.z)] != v):
+					diverge6 += 1
+				if v == TiposDeBloco.PEDRA:
+					pedras += 1
+				elif v == id_ferro:
+					minerios += 1
+					if (alto.f[0] / 2) - cy < GeradorDeRelevo.PROFUNDIDADE_DO_MINERIO:
+						raso_com_minerio += 1
+	confere(pedras > 1000, "a camada de pedra é grossa (%d blocos de pedra)" % pedras)
+	confere(minerios > 20, "há veios de minério de ferro (%d)" % minerios)
+	confere(minerios < pedras / 4, "o minério é raro (%d de %d)" % [minerios, pedras])
+	confere(raso_com_minerio == 0, "nenhum minério perto da superfície (%d)" % raso_com_minerio)
+	confere(diverge6 == 0, "gerar(seção) e valor_em(célula) concordam com o minério (%d divergências)" % diverge6)
+	# caminho rápido: seção macica cercada por macicas não tem malha; com uma vizinha de ar, tem
+	var macica := PackedInt32Array()
+	macica.resize(GradeVoxel.VOLUME)
+	macica.fill(TiposDeBloco.PEDRA)
+	var cheias: Array[PackedInt32Array] = [macica, macica, macica, macica, macica, macica]
+	var m1 := GradeVoxel.malhar(macica, cheias)
+	confere((m1["vertices"] as PackedVector3Array).is_empty() and (m1["colisao"] as PackedVector3Array).is_empty(), "seção macica cercada: malha vazia")
+	var com_ar: Array[PackedInt32Array] = [macica, macica, macica, PackedInt32Array(), macica, macica]
+	var m2 := GradeVoxel.malhar(macica, com_ar)
+	confere(not (m2["vertices"] as PackedVector3Array).is_empty(), "seção macica com vizinha de ar: tem a face de contato")
+
+	# 7. árvores em blocos (16/12/2026)
+	var chao := relevo_de(func(_i, _j): return 10.0, 96, 96)            # 10 meios = 5 blocos, plano
+	var gt := GeradorDeRelevo.new(chao)
+	var pecas_arv := [
+		{"id": "a1", "modelo": "floresta_tree_oak_large_green", "posicao": Vector3(16.0, 4.4, 16.0), "tamanho": Vector3(5.0, 8.0, 5.0)},
+		{"id": "a2", "modelo": "pine_tree_01", "posicao": Vector3(30.0, 4.4, 16.0), "tamanho": Vector3(4.0, 9.0, 4.0)},
+		{"id": "a3", "modelo": "palm_tree_02", "posicao": Vector3(16.0, 4.4, 30.0), "tamanho": Vector3(5.0, 9.0, 5.0)},
+	]
+	var sems: Array = []
+	for pa in pecas_arv:
+		var sm := ArvoresEmBlocos.semente_da_peca(pa, chao.altura(pa["posicao"].x, pa["posicao"].z))
+		confere(sm != null, "semente criada para %s" % pa["id"])
+		if sm != null:
+			sems.append(sm)
+	confere(sems.size() == 3 and sems[0].forma == ArvoresEmBlocos.Forma.CARVALHO and sems[1].forma == ArvoresEmBlocos.Forma.PINHEIRO and sems[2].forma == ArvoresEmBlocos.Forma.PALMEIRA,
+		"a forma sai do nome do modelo (carvalho, pinheiro, palmeira)")
+	gt.definir_arvores(sems)
+	for sm: ArvoresEmBlocos.Semente in sems:
+		var base := Vector3i(sm.cx, sm.cy0, sm.cz)
+		confere(gt.valor_em(base) == TiposDeBloco.TRONCO, "%s: o tronco começa na célula da base (%s)" % [sm.id, str(base)])
+		confere(gt.valor_em(base + Vector3i(0, -1, 0)) != TiposDeBloco.AR and gt.valor_em(base + Vector3i(0, -1, 0)) != TiposDeBloco.TRONCO, "%s: a base está EM CIMA do terreno (a célula de baixo é chão)" % sm.id)
+		var troncos := 0
+		var folhas := 0
+		var cx: Array[Vector3i] = ArvoresEmBlocos.caixa(sm)
+		for z in range(cx[0].z, cx[1].z + 1):
+			for y in range(cx[0].y, cx[1].y + 1):
+				for x in range(cx[0].x, cx[1].x + 1):
+					var t := gt.valor_em(Vector3i(x, y, z))
+					if t == TiposDeBloco.TRONCO:
+						troncos += 1
+					elif t == TiposDeBloco.FOLHAS:
+						folhas += 1
+		confere(troncos >= 3 and folhas >= 5, "%s: tem tronco (%d) e folhas (%d)" % [sm.id, troncos, folhas])
+	var div7 := 0
+	for z in range(8, 40):
+		for x in range(8, 40):
+			for y in range(0, 16):
+				var c := Vector3i(x, y, z)
+				var sc7 := GradeVoxel.secao_de(c)
+				var arr7 := gt.gerar(sc7)
+				var l7 := c - sc7 * GradeVoxel.LADO
+				var v7 := gt.valor_em(c)
+				if (arr7.is_empty() and v7 != TiposDeBloco.AR) or (not arr7.is_empty() and arr7[l7.x + GradeVoxel.LADO * (l7.y + GradeVoxel.LADO * l7.z)] != v7):
+					div7 += 1
+	confere(div7 == 0, "com árvores, gerar(seção) e valor_em(célula) concordam (%d divergências)" % div7)
+	confere(gt.valor_em(Vector3i(sems[0].cx, sems[0].cy0 - 3, sems[0].cz)) != TiposDeBloco.TRONCO, "a árvore não escreve dentro do terreno")
 	print("GERADOR_DE_RELEVO ok=%d falhas=%d" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)

@@ -10,6 +10,7 @@ var j: CharacterBody3D
 var bib: BibliotecaDeModelos
 var modo: GDScript
 const Aviso := preload("res://src/historia/bosses/gorila_rei/aviso_vermelho.gd")
+const Combate := preload("res://src/historia/bosses/gorila_rei/combate_gorila.gd")
 var boss: AnimalDaIlha
 
 
@@ -62,8 +63,64 @@ func rodar() -> void:
 	await golpe("arremesso", func() -> Vector3: return j.global_position, func() -> Vector3: return j.global_position + Vector3(-10, 0, 0), true)
 	await golpe("pulo_esmagar", func() -> Vector3: return j.global_position, func() -> Vector3: return j.global_position + Vector3(-9, 0, 0), true)
 	await golpe("investida", func() -> Vector3: return boss.global_position + boss.combate._frente() * 8.0, func() -> Vector3: return boss.global_position + boss.combate._frente() * 8.0 + Vector3(9.0, 0, 0))
+	await no_alto()
+	await cura_fora_de_combate()
 	await fase_2_e_morte()
 	terminar()
+
+
+## B1 (05/12/2026): golpe de chão não pega quem está 6 m acima dele (galho/telhado); no chão, sim (o mesmo golpe, a mesma área).
+func no_alto() -> void:
+	print("— golpe do chão × jogador no alto")
+	for alto in [6.0, 0.0]:
+		await criar_boss()
+		boss.combate._intervalo = 0.0
+		await preparar_jogador(boss.global_position + Vector3(3.0, 0, 0))
+		var ponto := Vector3(boss.global_position.x + 3.0, 0.9 + alto, boss.global_position.z)
+		boss.combate.iniciar("giro", j)
+		var dano := 0.0
+		for i in 600:
+			j.global_position = ponto                       # preso no ar: a área do giro fica sob os pés dele
+			j.velocity = Vector3.ZERO
+			await physics_frame
+			if float(j.get("max_health")) == 1000.0:
+				dano += maxf(1000.0 - vida(), 0.0)
+			j.max_health = 1000.0
+			j.health = 1000.0
+			if boss.combate.etapa == "recuperacao" or boss.combate.golpe != "giro":
+				break
+		if alto > 0.0:
+			ok(dano <= 0.0, "giro: o jogador %.0f m acima da área NÃO apanha (dano %.1f)" % [alto, dano])
+		else:
+			ok(dano > 0.0, "giro: no chão, na mesma área, apanha (dano %.1f)" % dano)
+	ok(Combate.na_altura_do_golpe(0.5, 0.0) and not Combate.na_altura_do_golpe(3.0, 0.0) and not Combate.na_altura_do_golpe(-3.0, 0.0),
+		"regra da altura: até 2,5 m acima e 2 m abaixo do chão do golpe")
+
+
+## B2 (05/12/2026): fora de combate o Gorila se cura (o jogador morria, renascia e voltava batendo); lutando, não.
+func cura_fora_de_combate() -> void:
+	print("— cura fora de combate")
+	await criar_boss()
+	await preparar_jogador(boss.global_position + Vector3(0, 0, 40.0))
+	boss.health = boss.max_health * 0.4
+	boss.estado = AnimalDaIlha.Estado.PERSEGUINDO
+	boss.oponente = j
+	var t0 := boss.health
+	for i in 150:
+		boss.oponente = j
+		boss.estado = AnimalDaIlha.Estado.PERSEGUINDO
+		boss.global_position = Vector3(0, 1.0, -22)
+		j.health = 1000.0
+		await physics_frame
+	ok(boss.health <= t0 + 0.01, "lutando (jogador vivo como oponente): não se cura (%.0f → %.0f)" % [t0, boss.health])
+	j.health = 0.0                                           # o jogador "morre": o oponente deixa de valer
+	boss.estado = AnimalDaIlha.Estado.VOLTANDO
+	boss.oponente = null
+	await quadros(int((boss.CURA_ESPERA + 1.0) * 60.0))
+	j.health = 1000.0
+	ok(boss.health > t0 + boss.max_health * 0.1, "sem lutar, depois de 3 s cura (%.0f → %.0f de %.0f)" % [t0, boss.health, boss.max_health])
+	await quadros(300)
+	ok(is_equal_approx(boss.health, boss.max_health), "e chega à vida cheia (%.0f/%.0f)" % [boss.health, boss.max_health])
 
 
 func terminar() -> void:

@@ -46,6 +46,7 @@ var _vel_mc := Vector3.ZERO    # o deltaMovement do Minecraft enquanto o corpo s
 var _feixe: MeshInstance3D
 var _inicio_feixe := Vector3.ZERO
 var _cena_espada: PackedScene
+var _guia: Node3D = null        # alvo que as flechas do Yasakani perseguem (mira assistida)
 
 func iniciar(numero: int) -> void:
 	tecnica = numero
@@ -151,9 +152,34 @@ func _rastro_de_luz(de: Vector3, ate: Vector3) -> void:
 func _solido(pe: Vector3) -> bool:
 	return B.solido(c.ator.get_world_3d(), pe, B.ALTURA_JOGADOR, B.LARGURA_JOGADOR)
 
+## MIRA ASSISTIDA (06/12/2026, dono: "Pika: os demais precisam ser consertados na questão de acerto de inimigos"). O Yata, a Aceleração e o Yasakani
+## acertavam só o ponto exato da mira; inimigo que se mexe um passo fugia. O inimigo atacável mais perto do RETÍCULO (até `graus` do centro da
+## tela e `dist` m) vira o alvo guia: Yata chega ao lado dele, Aceleração mergulha nele, as flechas do Yasakani o perseguem.
+func _alvo_guia(dist: float, graus: float) -> Node3D:
+	var olhos: Vector3 = c.pe() + Vector3.UP * B.m(B.OLHOS_JOGADOR)
+	var olhar: Vector3 = c.olhar().normalized()
+	var melhor: Node3D = null
+	var melhor_ang := deg_to_rad(graus)
+	for alvo in AlvosDeGolpe.todos(c.ator.get_tree()):
+		if alvo == c.ator or alvo.has_meta(B.DONO) or not B.atacavel(c.ator, alvo):
+			continue
+		var d: Vector3 = AlvosDeGolpe.centro(alvo) - olhos
+		var l := d.length()
+		if l > dist or l < 0.5:
+			continue
+		var ang := olhar.angle_to(d / l)
+		if ang < melhor_ang:
+			melhor_ang = ang
+			melhor = alvo
+	return melhor
+
+
 ## O alvo da mira para os golpes que vão até ele: `passos` trechos de `passo_b` blocos, cubo
 ## de `lado_b`; o ponto é o alto do corpo (y + altura). Sem alvo, o ponto do raio.
 func _mirar_topo(passos: int, passo_b: float, lado_b: float) -> Vector3:
+	var guia := _alvo_guia(45.0, 28.0)
+	if guia != null:
+		return B.pe_de(guia) + Vector3.UP * B.m(B.dimensoes_b(guia).x)
 	var olhos: Vector3 = c.pe() + Vector3.UP * B.m(B.OLHOS_JOGADOR)
 	var rumo: Vector3 = c.olhar()
 	var ponto := olhos
@@ -308,16 +334,28 @@ func _espelho() -> void:
 			# 128 passos de 0,5 bloco na mira, do pé, até um alvo (cubo de 3) ou parede.
 			var pe: Vector3 = c.pe()
 			var p: Vector3 = c.olhar() * B.m(0.5)
-			for i in 128:
-				if B.primeiro_no_cubo(c.ator, pe, 3.0 * tam) != null:
-					break
-				var preso := true
-				for eixo in [Vector3(p.x, 0, 0), Vector3(0, p.y, 0), Vector3(0, 0, p.z)]:
-					if not _solido(pe + eixo):
-						pe += eixo
-						preso = false
-				if preso:
-					break
+			var guia := _alvo_guia(45.0, 28.0)
+			if guia != null:
+				# Mira assistida: chega a ~1,6 m do alvo, do lado de quem salta (o chute sai nele); o resto é o caminho do mod.
+				var ate: Vector3 = B.pe_de(guia)
+				var plano: Vector3 = Vector3(pe.x - ate.x, 0.0, pe.z - ate.z)
+				plano = plano.normalized() if plano.length_squared() > 0.01 else -Vector3(p.x, 0.0, p.z).normalized()
+				pe = ate + plano * 1.6
+				if _solido(pe):
+					pe = _subir_ate_teto(pe, 8)
+				if _solido(pe):
+					pe = ate
+			else:
+				for i in 128:
+					if B.primeiro_no_cubo(c.ator, pe, 3.0 * tam) != null:
+						break
+					var preso := true
+					for eixo in [Vector3(p.x, 0, 0), Vector3(0, p.y, 0), Vector3(0, 0, p.z)]:
+						if not _solido(pe + eixo):
+							pe += eixo
+							preso = false
+					if preso:
+						break
 			_ponto = pe
 			c.pose("both_arm_front")
 		return
@@ -482,6 +520,8 @@ func _yasakani() -> void:
 		cnt4 += 1
 		var dano := ceilf(8.0 * float(Balance.MINE_PIECE_PIKA.flecha) * DAMAGE_FIX * YASAKANI_DANO_DA_FLECHA)
 		var olhos: Vector3 = c.pe() + Vector3.UP * B.m(B.OLHOS_JOGADOR - 0.1)
+		if cnt4 % 5 == 1 or not is_instance_valid(_guia):
+			_guia = _alvo_guia(48.0, 30.0)                 # reescolhe a cada 5 ticks (o inimigo anda; o retículo também)
 		for i in YASAKANI_FLECHAS_POR_TICK:
 			var rumo: Vector3 = c.olhar()
 			# Projectile.shoot: direção + gaussiana × 0,0075 × imprecisão (35).
@@ -491,6 +531,8 @@ func _yasakani() -> void:
 			luz.rumo = rumo * 8.0
 			luz.dano = dano
 			luz.cnt6 = cnt6
+			luz.guia = _guia
+			luz.guia_deslocamento = Vector3(randfn(0.0, 0.25), randf_range(-0.5, 0.5), randfn(0.0, 0.25))
 			VfxGoroMinePiece._raiz(c.ator).add_child(luz)
 			luz.global_position = olhos
 		_luz(frente, 3, 0.1)

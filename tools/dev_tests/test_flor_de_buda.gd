@@ -64,6 +64,7 @@ func executar() -> void:
 	c._sincronizar_para_o_mod()
 	var energia: float = j.energy
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	verificar(not flor.ativo and j.energy == energia, "sem transformação recusa sem gastar energia")
 	verificar(c.mapa_de_teclas().X == 1001, "X aponta para Flor de Buda")
 	verificar(c.mapa_de_teclas().C == int(c._lista[1].numero), "antiga X preservada em C")
@@ -80,6 +81,7 @@ func executar() -> void:
 	j.energy = 1.0
 	c._sincronizar_para_o_mod()
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	verificar(not flor.ativo and j.energy == 1.0, "energia insuficiente não inicia")
 	j.energy = 500.0
 	c._sincronizar_para_o_mod()
@@ -95,9 +97,13 @@ func executar() -> void:
 	tecla.physical_keycode = KEY_X
 	tecla.pressed = true
 	Input.parse_input_event(tecla)
+	var soltura := tecla.duplicate() as InputEventKey            # toque: aperta e solta (segurar só adia)
+	soltura.pressed = false
+	Input.parse_input_event(soltura)
 	verificar(flor.ativo, "tecla X real inicia")
 	verificar(is_equal_approx(j.energy,460.0), "cobra 40 de energia uma vez")
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	verificar(is_equal_approx(j.energy,460.0), "repetição de X não duplica custo")
 	tecla = InputEventKey.new()
 	tecla.keycode = KEY_X
@@ -133,9 +139,11 @@ func executar() -> void:
 	verificar(flor.recarga > 0, "recarga continua depois da animação")
 	energia = j.energy
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	verificar(not flor.ativo and j.energy == energia, "recarga impede novo uso sem gastar energia")
 	flor.recarga = 0.0
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	await quadros(6)
 	j.morrendo = true
 	await quadros(3)
@@ -144,6 +152,7 @@ func executar() -> void:
 	j.morrendo = false
 	flor.recarga = 0.0
 	c.usar_tecla("X",true)
+	c.usar_tecla("X",false)
 	await quadros(6)
 	modo.equipar_fruta(j,"gomu_gomu")
 	await quadros(8)

@@ -33,7 +33,12 @@ Arquivo único de verdade: `tools/mapa_ilha/layout_macacos.gd` (usado pelos trê
 - **Removido:** lojas de armas e de roupas e seus 3 vendedores, o píer `dock_long` e o Macaco-rei.
   **Ficam** (decisão 22/11, construção temática): as 8 plataformas de madeira do Geppo em espiral e o baú fixo do topo, que é o prêmio do "fruto dourado" (missão 5); sem elas não há como subir à copa.
 
-## Missão principal — "O Rei da Selva" (começa ao chegar)
+## 05/12/2026 — chefe OPCIONAL e só macacos, marinheiros e piratas (pedido do dono)
+- "O Rei da Selva" deixou de ser a principal: NÃO começa ao chegar. Aparece como opcional quando o Gorila-rei vê o jogador a 35 m (`GorilaReiDaIlha.DISTANCIA_DO_ENCONTRO` → `PopulacaoDeAnimais.chefe_avistado` → `ModoHistoria._ao_avistar_chefe`). Derrubá-lo sem a missão também paga. A história da ilha são as 5 missões da vila (`MISSOES_DOS_MACACOS`), que liberam a vila de comércio.
+- Inimigos: só macacos (bandos e eventos), `marine` e `pirate` do mod (`Ilhas.TABELA[MACACOS].elenco_mp`) e o Gorila-rei. Saíram serpente, javali e caranguejo; ficam as presas (sapo, papagaio, gaivota).
+- Testes: `test_missoes_macacos` 41/41, `test_inimigos_ilha_macacos`, `test_ilha_dos_macacos`.
+
+## (até 04/12) Missão principal — "O Rei da Selva" (começava ao chegar)
 
 - **Gatilho:** `DetectorDeIlha.chegou(MACACOS, primeira_vez)`: ao pisar na ilha pela 1ª vez a missão é aceita sozinha (aviso na tela, marcador/bússola
   no Mestre do Geppo). É **paralela**: não bloqueia a cadeia "uma por vez" das demais.

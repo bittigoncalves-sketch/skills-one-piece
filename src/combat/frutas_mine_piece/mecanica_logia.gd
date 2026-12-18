@@ -228,4 +228,4 @@ static func _eco(ator: Node3D, alvo: Node3D, dano: float) -> void:
 	_aplicar(ator, alvo, dano, alvo.global_position, Vector3.ZERO)
 
 static func _aplicar(ator: Node3D, alvo: Node, dano: float, de: Vector3, empurrao: Vector3) -> void:
-	CombatResolver.aplicar(alvo, dano, 0, 0.0, de, empurrao, 0.1, 0.0, false, null, ator)
+	CombatResolver.aplicar(alvo, dano * FatorDeTecnica.de(ator), 0, 0.0, de, empurrao, 0.1, 0.0, false, null, ator)      # técnica acompanha o nível (09/12/2026)

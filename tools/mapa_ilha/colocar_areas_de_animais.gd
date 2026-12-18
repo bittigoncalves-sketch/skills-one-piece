@@ -94,6 +94,8 @@ func _executar() -> void:
 			"posicao": Vector3(c.x, y, c.y), "rotacao_graus": Vector3.ZERO,
 			"tamanho": Vector3(t.x, altura, t.y), "cor": Color("#40f0a8"), "material": "liso",
 			"grade_celula": 4.0, "colisao": false, "especie": esp, "quantidade": int(a["quantidade"])})
+		if a.has("forca"):
+			pecas.back()["forca"] = float(a["forca"])        # 04/12/2026: força da ficha nesta área (opcional)
 		total += int(a["quantidade"])
 		print("AREA %-22s %-28s ×%d  chão %.1f..%.1f m" % [a["id"], esp, a["quantidade"], faixa.x, faixa.y])
 	if erros:

@@ -18,7 +18,7 @@ extends PanelContainer
 signal recusou
 ## Zarpar com menos que `Tripulacao.MINIMO`: tripulação insuficiente.
 signal insuficiente
-## Zarpar com 3 a 6 aliados; `ids` são as chaves do progresso.
+## Zarpar com 1 a 6 aliados; `ids` são as chaves do progresso.
 signal zarpou(ids: Array[String])
 
 const LARGURA := 820.0
@@ -27,6 +27,7 @@ const ID_DA_VITRINE := "tripulante"
 
 var progressao: ProgressaoDoPersonagem
 var biblioteca: BibliotecaDeModelos
+var minimo := Tripulacao.MINIMO             # do barco em que se vai zarpar (`perguntar`)
 
 var _pergunta: Control
 var _montagem: Control
@@ -175,8 +176,9 @@ func _titulo(texto: String, proporcao: float) -> Label:
 
 # ------------------------------------------------------------------ uso
 
-## Mostra a pergunta "Deseja navegar?".
-func perguntar() -> void:
+## Mostra a pergunta "Deseja navegar?". `barco_id` (id da frota) define o mínimo de aliados.
+func perguntar(barco_id := "") -> void:
+	minimo = Tripulacao.minimo(barco_id)
 	_pergunta.visible = true
 	_montagem.visible = false
 	visible = true
@@ -214,7 +216,7 @@ func cancelar() -> void:
 func zarpar() -> void:
 	var ids := escolhidos()
 	fechar()
-	if ids.size() < Tripulacao.MINIMO:
+	if ids.size() < minimo:
 		insuficiente.emit()
 	else:
 		zarpou.emit(ids)
@@ -290,11 +292,11 @@ func _atualizar() -> void:
 	for id in _cartoes:
 		(_cartoes[id] as Cartao).modulate = Color(1, 1, 1, 0.35) if em_uso(str(id)) else Color.WHITE
 	var n := escolhidos().size()
-	_contador.text = "Tripulação %d / %d  ·  mínimo %d" % [n, Tripulacao.MAXIMO, Tripulacao.MINIMO]
+	_contador.text = "Tripulação %d / %d  ·  mínimo %d" % [n, Tripulacao.MAXIMO, minimo]
 	var total := _cartoes.size()
-	_aviso.text = "" if total >= Tripulacao.MINIMO else \
+	_aviso.text = "" if total >= minimo else \
 		"Você só tem %d aliado(s): não há tripulação suficiente para zarpar." % total
-	_zarpar.tooltip_text = "" if n >= Tripulacao.MINIMO else "Com menos de %d a tripulação é insuficiente." % Tripulacao.MINIMO
+	_zarpar.tooltip_text = "" if n >= minimo else "Com menos de %d a tripulação é insuficiente." % minimo
 
 
 func nome_do_aliado(id: String) -> String:

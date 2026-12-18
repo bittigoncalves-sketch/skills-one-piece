@@ -292,6 +292,10 @@ func _bloco(e: Dictionary, delta: float) -> void:
 				st.zona = _zona(Visual.forma_da_hitbox(p), Vector3.ZERO, float(e.duracao) + 0.1)
 				st.unico = bool(p.unicos)
 				st.proximo = INTERVALO_REACERTO
+				st.absorvidos = 0
+				st.proxima_absorcao = 0.0
+				if bool(p.get("sem_empurrao_do_golpe", false)):
+					(st.zona as DamageZone).sem_origem = true
 			if is_instance_valid(st.zona):
 				var zona: DamageZone = st.zona
 				if bool(p.get("mirar", false)) and str(p.forma) == "Caixa":
@@ -310,6 +314,7 @@ func _bloco(e: Dictionary, delta: float) -> void:
 				if not st.unico and local >= float(st.proximo):
 					st.proximo = float(st.proximo) + INTERVALO_REACERTO
 					_reacertar(zona)
+				_gravidade(st, p, zona, local)
 		"projetil":
 			if novo:
 				_bloco_disparando = id
@@ -344,6 +349,22 @@ func _bloco(e: Dictionary, delta: float) -> void:
 			if str(p.get("pose", "")).is_empty() and ator.has_method("tocar_animacao_de_skill"):
 				# O TEMPO do clipe (07/10/2026): o mesmo que a prévia mostra no bloco.
 				ator.tocar_animacao_de_skill(str(p.clipe), local * float(p.velocidade), float(p.velocidade), float(p.intensidade))
+
+
+## Puxar e absorver (só o servidor mexe nos corpos e no mundo). O raio é o da hitbox; a caixa usa a maior meia-aresta.
+func _gravidade(st: Dictionary, p: Dictionary, zona: DamageZone, local: float) -> void:
+	var forca := float(p.get("puxar", 0.0))
+	var absorver := int(p.get("absorver_blocos", 0))
+	if forca <= 0.0 and absorver <= 0:
+		return
+	var raio := float(p.raio) if str(p.forma) != "Caixa" else maxf(float(p.largura), maxf(float(p.altura), float(p.profundidade))) * 0.5
+	# O puxão mexe nos inimigos, que vivem no SERVIDOR (o conjurador pode ser um convidado, autoridade só do corpo dele): roda no servidor.
+	if forca > 0.0 and (not multiplayer.has_multiplayer_peer() or multiplayer.is_server()):
+		GravidadeDeSkill.puxar(get_tree(), ator, zona.global_position, raio, forca)
+	# Blocos: em todos os peers, com o `_rng` semeado igual (cada cópia da grade perde os mesmos blocos).
+	if absorver > 0 and int(st.absorvidos) < absorver and local >= float(st.proxima_absorcao):
+		st.proxima_absorcao = local + 0.12
+		st.absorvidos = int(st.absorvidos) + GravidadeDeSkill.absorver_blocos(get_tree(), zona.global_position, raio, mini(6, absorver - int(st.absorvidos)), _rng)
 
 
 ## Fim de um bloco: o movimento chega ao destino, a hitbox sai, o som para.

@@ -11,13 +11,14 @@ var ator: Player
 var executor: Node
 var selecao := 0
 var segurando := false
+var _clique_local := false
 ## Rotação extra (graus, por papel do osso) somada à pose do clipe — a Luta inclina o braço com a mira no ar.
 var pose_extra := {}
 var shift := false   # isShiftKeyDown, lido no dono e enviado ao servidor
 var tras := false    # PRESS_S (S segurado), idem
 var recarga := 0.0
 var recarga_total := 0.0
-## ESTILO com teclas diretas (a Luta: Z/X/C = técnicas 1/2/3, sem o R): cada técnica tem a própria recarga (`recargas`, número → s, contada
+## ESTILO com comandos diretos: cada técnica tem a própria recarga (`recargas`, número → s, contada
 ## do início do golpe). As frutas do mod seguem com a recarga GLOBAL de sempre.
 var recargas := {}
 var tick := 0
@@ -117,6 +118,11 @@ func usar_tecla(tecla: String, apertou: bool) -> void:
 	_pedir("tecla_" + tecla.to_lower(), apertou)
 
 
+func usar_clique(apertou: bool) -> void:
+	_clique_local = apertou
+	usar_tecla("CLIQUE", apertou)
+
+
 func tem_teclas_diretas() -> bool:
 	return CatalogoFrutasMinePiece.FICHAS.has(fruta_id)
 
@@ -170,6 +176,11 @@ func _pedido(tipo: String, valor: bool) -> void:
 		_executar(tipo, valor)
 
 func _executar(tipo: String, valor: bool) -> void:
+	if valor and tipo.begins_with("tecla_") and fruta_ativa():
+		var letra := tipo.substr(6).to_upper()
+		var mapa := mapa_de_teclas()
+		if mapa.has(letra) and (not has_method("recarga_da_tecnica") or float(call("recarga_da_tecnica", int(mapa[letra]))) <= 0.0):
+			mostrar_gesto(letra)                              # todo golpe mexe o corpo (reserva; quem já anima não muda)
 	if tipo == "shift":
 		shift = valor
 	elif tipo == "tras":
@@ -284,7 +295,7 @@ func comecar_paralela(numero: int, tecla := "") -> bool:
 			f = ficha_t
 	if f.is_empty() or float(recargas.get(numero, 0.0)) > 0.0:
 		return false
-	var custo := float(f.custo_mod) * ENERGIA_POR_CUSTO
+	var custo := float(f.custo_mod) * ENERGIA_POR_CUSTO * StatusDoJogador.fator_de_custo_do_mod(ator)
 	if ator.energy + 0.001 < custo:
 		return false
 	ator.gastar_energia(custo)
@@ -350,9 +361,9 @@ func comecar() -> bool:
 			return false
 	elif recarga > 0.0:
 		return false
-	if ator.energy + 0.001 < float(f.custo_mod) * ENERGIA_POR_CUSTO:
+	if ator.energy + 0.001 < float(f.custo_mod) * ENERGIA_POR_CUSTO * StatusDoJogador.fator_de_custo_do_mod(ator):
 		return false
-	ator.gastar_energia(float(f.custo_mod) * ENERGIA_POR_CUSTO)
+	ator.gastar_energia(float(f.custo_mod) * ENERGIA_POR_CUSTO * StatusDoJogador.fator_de_custo_do_mod(ator))
 	if corpo != null:
 		corpo.desfazer()   # regra do dono: disparar uma técnica desfaz a transformação
 	if direta:
@@ -370,6 +381,9 @@ func comecar() -> bool:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(ator):
 		return
+	# Uma UI pode consumir a soltura do botão; não deixar o soco repetindo ao abrir um menu.
+	if ator._is_authority and _clique_local and (ator._menu_de_tela_aberto() or not fruta_ativa()):
+		usar_clique(false)
 	if ator._is_authority and fruta_ativa():
 		var com_shift := Input.is_key_pressed(KEY_SHIFT)
 		if com_shift != shift:
@@ -489,7 +503,7 @@ func pose_fim() -> void:
 	_limpar_pose()
 
 
-## Clipe de um quadro só, criado em código (graus por papel do osso). A Luta usa para a pose de carga do X.
+## Clipe de um quadro só, criado em código (graus por papel do osso). A Luta usa para a pose de carga do Z.
 func registrar_pose(nome: String, rotacoes: Dictionary) -> void:
 	var quadro := {}
 	for papel: String in rotacoes:
@@ -547,7 +561,7 @@ func estado_das_tecnicas() -> Array:
 	for t: String in mapa:
 		teclas[int(mapa[t])] = t
 	for f: Dictionary in CatalogoFrutasMinePiece.FICHAS[fruta_id].ciclo:
-		var custo := float(f.custo_mod) * ENERGIA_POR_CUSTO
+		var custo := float(f.custo_mod) * ENERGIA_POR_CUSTO * StatusDoJogador.fator_de_custo_do_mod(ator)
 		var espera := float(recargas.get(int(f.numero), 0.0)) if direta else recarga
 		saida.append({"nome": f.nome, "selecionada": int(f.numero) == selecao, "custo": custo, "tecla": str(teclas.get(int(f.numero), "")),
 			"recarga": espera, "recarga_total": float(f.get("recarga", 1.0)) if direta else maxf(float(f.custo_mod) * 0.5, 5.0) * B.TICK,
@@ -556,3 +570,34 @@ func estado_das_tecnicas() -> Array:
 
 func avisos() -> String:
 	return ""
+
+
+const GestoDeGolpe = preload("res://src/combat/gesto_de_golpe.gd")
+
+
+## O gesto reserva em todos os peers (cada um confere se o seu boneco já está animando).
+func mostrar_gesto(tecla: String) -> void:
+	if not servidor():
+		return
+	GestoDeGolpe.comecar(ator, tecla)
+	if is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_gesto_remoto.rpc(tecla)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _gesto_remoto(tecla: String) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		GestoDeGolpe.comecar(ator, tecla)
+
+
+## Impacto do golpe (camada de cinema). Perder um pacote não importa.
+func mostrar_acerto(pos: Vector3, forte: bool) -> void:
+	GestoDeGolpe.Apresentacao.acerto(ator, pos, forte)
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer():
+		_acerto_remoto.rpc(pos, forte)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _acerto_remoto(pos: Vector3, forte: bool) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		GestoDeGolpe.Apresentacao.acerto(ator, pos, forte)

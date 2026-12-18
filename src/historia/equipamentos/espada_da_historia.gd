@@ -6,9 +6,11 @@ const BOXE := preload("res://src/combat/direcional/estilos/boxe.tres")
 # Modelo importado em metros, pega na origem; lâmina +Y (catalogo.json).
 const BASE := Vector3(0, 0.16, 0)
 const PONTA := Vector3(0.032, 1.08, 0)
+const PONTA_DA_ESGRIMA := Vector3(0, 0.79, 0)     # a `espada_01` da esgrima é mais curta (medida no modelo)
 
 var giro: Node
 var habilidades_da_lamina: HabilidadesDaLamina
+var tecnicas: TecnicasDeEsgrima
 var ativa := false
 ## Espada que uma fruta põe na mão no lugar desta (Ama no Murakumo da Pika Mine Piece):
 ## outro modelo, outros pontos de base/ponta e o dano escalado no executor.
@@ -18,6 +20,22 @@ var _ponta_alt := Vector3.ZERO
 var _mult_antes := 1.0
 var _visual: Node3D
 var _jogador: Node3D
+## Espada escolhida no progresso ("" = a de ferro). Remaster de 17/12/2026: substitui o `sword.glb`.
+var escolha := ""
+
+
+func definir_escolha(nova: String) -> void:
+	if nova == escolha:
+		return
+	escolha = nova
+	if ativa and _cena_alt == null:
+		_tirar_visual()
+		_montar_visual()
+
+
+func _cena_padrao() -> PackedScene:
+	var cena := ItensDoRemaster.cena(ItensDoRemaster.da_espada(escolha))
+	return cena if cena != null else MODELO
 
 
 func _ready() -> void:
@@ -30,6 +48,12 @@ func _ready() -> void:
 	habilidades_da_lamina = HabilidadesDaLamina.new()
 	habilidades_da_lamina.name = "HabilidadesDaLamina"
 	add_child(habilidades_da_lamina)
+	tecnicas = TecnicasDeEsgrima.new()
+	tecnicas.name = "TecnicasDeEsgrima"
+	add_child(tecnicas)
+	var efeitos := EfeitosDeEsgrima.new()
+	efeitos.name = "EfeitosDeEsgrima"
+	add_child(efeitos)
 
 
 func aplicar(sim: bool) -> void:
@@ -108,6 +132,8 @@ signal acertou_com_lamina(id: String)
 
 ## Estilo da espada em uso: a cadeia de golpes do Epic Fight para a categoria da lâmina (se o mod local está extraído) ou a espada da história.
 func _estilo_da_espada() -> EstiloCorpoACorpo:
+	if Esgrima.ligada and not espada_de_pura_fruta():
+		return Esgrima.estilo()
 	if lamina_ef != "":
 		var dl := LaminasEpicFight.dados_dual(lamina_ef, lamina_ef_sec)
 		var variante: String = str(habilidade.get("variante", "")) if _modo_ate_ms > 0 else ("sheath" if embainhada else "")
@@ -177,7 +203,7 @@ func definir_secundaria(id: String) -> void:
 
 func _passiva_da_bainha(delta: float) -> void:
 	var ex: ExecutorCorpoACorpo = _jogador.get("combate_direcional")
-	if lamina_ef == "" or ex == null or str(LaminasEpicFight.dados(lamina_ef).get("tipo", "")) != "uchigatana":
+	if Esgrima.ligada or lamina_ef == "" or ex == null or str(LaminasEpicFight.dados(lamina_ef).get("tipo", "")) != "uchigatana":
 		if embainhada:
 			_definir_bainha(false)
 		_ocioso = 0.0
@@ -205,7 +231,7 @@ func _definir_bainha(sim: bool) -> void:
 
 
 func _atualizar_habilidade(tipo: String, dual: bool) -> void:
-	var nova := HabilidadesDeArma.para(tipo, dual)
+	var nova: Dictionary = {} if Esgrima.ligada else HabilidadesDeArma.para(tipo, dual)   # a esgrima troca o R pelas técnicas Z/X/C/V
 	if str(nova.get("id", "")) != str(habilidade.get("id", "")):
 		carga = 0.0                              # outra habilidade = barra nova
 	habilidade = nova
@@ -399,6 +425,11 @@ func espada_de_fruta() -> bool:
 	return _cena_alt != null
 
 
+## Espada que a FRUTA pôs na mão (Pika). As lâminas Epic Fight usam o mesmo encaixe, mas são equipamento.
+func espada_de_pura_fruta() -> bool:
+	return _cena_alt != null and lamina_ef == ""
+
+
 func visual() -> Node3D:
 	return _visual if is_instance_valid(_visual) else null
 
@@ -426,11 +457,14 @@ func _montar_visual() -> void:
 	var mao: Node3D = _jogador.get("_rig").item_handle
 	if mao == null:
 		return
+	var animador = _jogador.get("_proc_anim")
+	if animador != null:
+		animador.encaixe_da_arma = mao          # os clipes da esgrima giram a empunhadura (`Weapon_R`)
 	if is_instance_valid(_visual) and _visual.get_parent() == mao:
 		_montar_visual_esquerdo()                # a direita já está; a esquerda pode ter mudado
 		return
 	_tirar_visual()
-	_visual = (_cena_alt if _cena_alt != null else MODELO).instantiate() as Node3D
+	_visual = (_cena_alt if _cena_alt != null else _cena_padrao()).instantiate() as Node3D
 	_visual.name = "EspadaInicial"
 	mao.add_child(_visual)
 	# Escala uniforme em metros, mesmo em personagens com escala de rig diferente.
@@ -464,7 +498,8 @@ func ponto(nome: StringName) -> Vector3:
 		return Vector3.INF
 	if _cena_alt != null:
 		return _visual.to_global(_base_alt if nome == &"EspadaBase" else _ponta_alt)
-	return _visual.to_global(BASE if nome == &"EspadaBase" else PONTA)
+	var ponta_do_modelo := PONTA_DA_ESGRIMA if escolha == ItensDoRemaster.ESPADA_DE_TESTE else PONTA
+	return _visual.to_global(BASE if nome == &"EspadaBase" else ponta_do_modelo)
 
 
 func _tirar_visual() -> void:

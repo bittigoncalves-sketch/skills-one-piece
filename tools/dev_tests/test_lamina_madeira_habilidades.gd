@@ -7,7 +7,9 @@ var prog: ProgressaoDoPersonagem
 var passou := 0
 var falhas := 0
 
-func _init() -> void: _rodar.call_deferred()
+func _init() -> void:
+	Esgrima.ligada = false  # Epic Fight/giro: hoje trocados pela esgrima; este teste cobre o caminho antigo
+	_rodar.call_deferred()
 
 func frames(n: int) -> void:
 	for i in n: await physics_frame

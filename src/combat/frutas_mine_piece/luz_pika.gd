@@ -19,6 +19,14 @@ var _ticks := 0
 var _tempo := 0.0
 var _visual: MeshInstance3D
 var _tremeu := false
+## Mira assistida (06/12/2026): a flecha curva até `GIRO_POR_TICK` rad por tick em direção ao alvo guia (com um deslocamento próprio para a rajada
+## espalhar pelo corpo) enquanto estiver a mais de 1,2 m dele.
+var guia: Node3D = null
+var guia_deslocamento := Vector3.ZERO
+const GIRO_POR_TICK := 0.42           # ~24°: em 3–4 ticks (0,2 s) a flecha já aponta para o alvo
+## Cache dos alvos atacáveis por quadro de física e por atirador: antes cada flecha rodava `ataque_em_area` (varredura de todos os alvos +
+## `DestruicaoDeEstruturas.golpe`) a CADA 0,88 m de cada passo, e cada flecha de uma rajada de ~90 fazia isso; era +43 ms de física por quadro.
+static var _cache := {}
 
 
 func _ready() -> void:
@@ -50,16 +58,28 @@ func _physics_process(delta: float) -> void:
 
 func _passo() -> void:
 	_ticks += 1
+	if is_instance_valid(guia):
+		var para := AlvosDeGolpe.centro(guia) + guia_deslocamento - global_position
+		if para.length() > 1.2:
+			var atual := rumo.normalized()
+			var quer := para.normalized()
+			var ang := atual.angle_to(quer)
+			if ang > 0.001:
+				rumo = atual.slerp(quer, minf(1.0, GIRO_POR_TICK / ang)) * rumo.length()
 	var de := global_position
 	var ate := de + rumo * B.METROS_POR_BLOCO
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(de, ate, B.MASCARA_MUNDO, [c.ator.get_rid()]))
 	var fim: Vector3 = hit.position if not hit.is_empty() else ate
-	# Corpos no caminho (perfura até 50): cada um leva o dano da flecha, com a imunidade.
-	var passos := maxi(int(ceil(de.distance_to(fim) / B.METROS_POR_BLOCO)), 1)
-	for i in passos:
-		var ponto := de.lerp(fim, float(i + 1) / passos)
-		if not _tremeu and _corpo_em(ponto):
+	# Corpos no caminho (perfura até 50): UMA varredura do segmento contra os alvos do quadro (cache); só quem está no caminho paga o golpe completo.
+	for alvo in _alvos_do_quadro():
+		if not is_instance_valid(alvo):
+			continue
+		var centro := AlvosDeGolpe.centro(alvo)
+		var ponto := Geometry3D.get_closest_point_to_segment(centro, de, fim)
+		if centro.distance_to(ponto) > 3.0 or not B.no_cubo(alvo, ponto, 1.0):
+			continue
+		if not _tremeu:
 			_tremeu = true                       # 1ª vez que esta flecha atravessa alguém: tremor leve (a rajada soma, com teto)
 			TremorDeImpacto.em(get_tree(), ponto, 0.2)
 		if c.servidor():
@@ -76,12 +96,18 @@ func _passo() -> void:
 		queue_free()
 
 
-## Em todos os peers (o dano é só do servidor): esta flecha está dentro de algum corpo atacável?
-func _corpo_em(ponto: Vector3) -> bool:
-	for alvo in AlvosDeGolpe.todos(get_tree()):
-		if alvo != c.ator and B.atacavel(c.ator, alvo) and B.no_cubo(alvo, ponto, 1.0):
-			return true
-	return false
+func _alvos_do_quadro() -> Array:
+	var chave: int = c.ator.get_instance_id()
+	var quadro := Engine.get_physics_frames()
+	var e: Array = _cache.get(chave, [-1, []])
+	if int(e[0]) != quadro:
+		var lista := []
+		for alvo in AlvosDeGolpe.todos(get_tree()):
+			if alvo != c.ator and B.atacavel(c.ator, alvo):
+				lista.append(alvo)
+		e = [quadro, lista]
+		_cache[chave] = e
+	return e[1]
 
 
 func _explodir(onde: Vector3) -> void:

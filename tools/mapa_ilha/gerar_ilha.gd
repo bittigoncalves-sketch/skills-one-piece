@@ -102,7 +102,7 @@ func _initialize() -> void:
 	_coqueiros()
 	var spawn := _spawn()
 	var mapa := {"nome": "Ilha Inicial", "spawn": {"posicao": spawn}, "pecas": _com_baseplate(), "grupos": grupos}
-	var validado := MapaArquivo.validar(_cru(mapa))
+	var validado := MapaArquivo.validar(_cru(mapa), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)

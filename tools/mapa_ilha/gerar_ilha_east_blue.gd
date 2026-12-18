@@ -175,7 +175,7 @@ func _executar() -> void:
 		grupos.append({"id": id, "pai": meus[id]})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(_cru(mapa))
+	var validado := MapaArquivo.validar(_cru(mapa), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)

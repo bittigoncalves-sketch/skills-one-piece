@@ -10,11 +10,11 @@ const PASTA_SONS := "res://assets/audio/alimentacao/"
 const PREFIXO_AKUMA := "akuma:"
 ## Tamanho final do maior lado do item na mão (m) — a Akuma é maior que um pão, a garrafa maior que uma maçã.
 const TAMANHO_NA_MAO := {"pao": 0.20, "maca": 0.14, "peixe_assado": 0.26, "sopa_de_peixe": 0.17, "refeicao": 0.22, "carne_assada": 0.22,
-	"agua_potavel": 0.24, "leite": 0.22, "suco_de_laranja": 0.22}
+	"agua_potavel": 0.24, "leite": 0.22, "suco_de_laranja": 0.22, "saque": 0.22}
 const TAMANHO_AKUMA := 0.20
 ## Perfil de som: o que se ouve em cada mordida/mastigada/engolida (famílias de `gerar_sons.py`).
 const PERFIL := {"pao": "macio", "refeicao": "macio", "maca": "crocante", "peixe_assado": "rasgar", "carne_assada": "rasgar",
-	"sopa_de_peixe": "sorver", "agua_potavel": "gole", "leite": "gole", "suco_de_laranja": "gole"}
+	"sopa_de_peixe": "sorver", "agua_potavel": "gole", "leite": "gole", "suco_de_laranja": "gole", "saque": "gole"}
 ## Volume por família em dB (os arquivos nascem em níveis diferentes: mastigar é baixo, engolir é alto).
 const VOLUME_DB := {"morder_crocante": 0.0, "mastigar_macio": 8.0, "rasgar": 2.0, "sorver": -2.0, "gole": -6.0, "engolir": -7.0,
 	"akuma_mordida": 0.0, "akuma_arrepio": -3.0}

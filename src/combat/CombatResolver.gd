@@ -100,11 +100,13 @@ static func aplicar(alvo: Node, dano: float, cast_id: int, teto: float,
 		return 0.0
 	if e_fogo_amigo(alvo, autor if autor != null else corpo_a_corpo_de):
 		return 0.0
+	if alvo.has_meta("em_captura"):
+		return 0.0                     # dentro da bola de captura ninguém o fere (17/12/2026: o companheiro matava a criatura durante a animação)
 
 	var final := maxf(dano, 0.0)
-	# Força soma ao dano da arma/golpe físico; frutas não recebem esse bônus.
-	if final > 0 and is_instance_valid(corpo_a_corpo_de):
-		final += maxf(0, float(corpo_a_corpo_de.get_meta("bonus_fisico_historia", 0.0)))
+	# Status "combate" multiplica soco, chute, arma e espada; frutas usam o delas (`FatorDeTecnica`).
+	if is_instance_valid(corpo_a_corpo_de):
+		final *= float(corpo_a_corpo_de.get_meta("fator_combate", 1.0))
 	if cast_id != 0 and teto > 0.0:
 		# RESERVA: quem não é o clímax enxerga um teto menor, e é isso que deixa
 		# sobrar orçamento para o acerto que chega por último. Ver `DamageSpec.reserva`.
@@ -137,10 +139,24 @@ static func aplicar(alvo: Node, dano: float, cast_id: int, teto: float,
 		if alvo is Node3D:
 			HieAguaGelo.golpe_perto((alvo as Node3D).global_position)   # e as placas de gelo da água sob o golpe
 	alvo.take_damage(final, origem, knockback, hitstun)
+	_apresentar_acerto(autor if autor != null else corpo_a_corpo_de, alvo, final)
 	socorro.limpar(alvo)
 	if marcar and is_instance_valid(alvo):
 		alvo.remove_meta(META_CORPO_A_CORPO)
 	return final
+
+## Camada de cinema: o golpe de um jogador que acertou aparece (em todos os peers, via controlador da fruta).
+static func _apresentar_acerto(autor: Node, alvo: Node, final: float) -> void:
+	if final <= 0.0 or not is_instance_valid(autor) or not autor.is_in_group("player") or not (alvo is Node3D) or not (alvo as Node3D).is_inside_tree():
+		return
+	var pos := AlvosDeGolpe.centro(alvo as Node3D)
+	var forte := final >= 60.0
+	var ctrl := autor.get_node_or_null("FrutaMinePiece")
+	if ctrl != null and ctrl.has_method("mostrar_acerto"):
+		ctrl.call("mostrar_acerto", pos, forte)
+	else:
+		preload("res://src/combat/apresentacao/apresentacao_de_golpe.gd").acerto(autor as Node3D, pos, forte)
+
 
 ## Só o M1 de PUNHO do jogador, e só em alvo que não tem o filtro próprio (`KnockbackMinecraft`
 ## já cobre o jogador da história — filtrar duas vezes quebraria a regra da diferença).

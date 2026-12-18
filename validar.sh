@@ -119,7 +119,7 @@ roda() {
 	# (medido em 15/11/2026: fruta_moku 45/0, transformacao_historia 20/20). Só eles recebem a chave.
 	local ambiente=()
 	case "$nome" in
-		test_fruta_moku|test_transformacao_historia|test_fruta_reconstruida|test_kit_do_builder_historia|test_frutas_do_builder|test_*builder*) ambiente=(env SOP_BUILDER=1) ;;
+		test_fruta_moku|test_transformacao_historia|test_fruta_reconstruida|test_kit_do_builder_historia|test_frutas_do_builder|test_*builder*) ambiente=(env SOP_BUILDER=1 SOP_BUILDER_LEGADO=1) ;;
 	esac
 	timeout "$limite" "${ambiente[@]}" "$@" >"$log" 2>&1
 	local cod=$?
@@ -321,6 +321,32 @@ if quer "mp"; then
 		cp "$TMP/kit_host.log" /tmp/validar_kit_host.log
 		cp "$TMP/kit_cli.log" /tmp/validar_kit_cli.log
 		FALHOU=$((FALHOU+1)); FALHAS+=("net_kit_probe")
+	else
+		echo "$(verde ok) (${dt}s)"
+		PASSOU=$((PASSOU+1))
+	fi
+fi
+
+# ----------------------- 3e. Yami, Mori e Riki nativas em rede: dois processos (06/12/2026)
+# O convidado solta o C (Buraco Negro): no servidor fere e PUXA o inimigo e tira blocos; a grade do convidado perde os mesmos blocos (semente igual).
+if quer "mp"; then
+	echo
+	echo "-- Yami, Mori e Riki nativas em rede (host juiz + convidado ator) --"
+	printf '  %-24s ' "net_historia_yami"
+	timeout 200 "$GODOT" --headless --path "$PROJ" \
+		--script tools/dev_tests/net_historia_yami_host_probe.gd >"$TMP/yami_host.log" 2>&1 &
+	YAMI_PID=$!
+	sleep 8
+	t0=$SECONDS
+	timeout 200 "$GODOT" --headless --path "$PROJ" \
+		--script tools/dev_tests/net_historia_yami_client_probe.gd >"$TMP/yami_cli.log" 2>&1
+	cod=$?
+	wait "$YAMI_PID" 2>/dev/null; cod_host=$?
+	dt=$((SECONDS - t0))
+	if [ "$cod" -ne 0 ] || [ "$cod_host" -ne 0 ]; then
+		echo "$(vermelho FALHOU) (${dt}s)"
+		grep -E 'FALHA' "$TMP/yami_host.log" "$TMP/yami_cli.log" | head -4 | sed 's/^/        /'
+		FALHOU=$((FALHOU+1)); FALHAS+=("net_historia_yami")
 	else
 		echo "$(verde ok) (${dt}s)"
 		PASSOU=$((PASSOU+1))

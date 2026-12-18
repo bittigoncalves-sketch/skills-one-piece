@@ -14,15 +14,20 @@ const TRILHA_VIDA := 1.4                 # s para a grama voltar de pé depois q
 const TRILHA_PASSO := 0.45               # m andados entre dois pontos da trilha
 const RAIO_PADRAO := 0.9
 const DIST_BUSCA := 40.0
-const DIST_FIM := 38.0                   # igual a `dist_fim` do shader; a instância sai do desenho um pouco depois
-const DENSIDADE := 0.8                   # tufos por octante de topo (meio bloco = 0,44 m de lado): ≈ 4 tufos/m²
+const DIST_FIM := 40.0                   # igual a `dist_fim` do shader; a instância sai do desenho um pouco depois
+const DENSIDADE := 1.4                   # tufos por octante de topo (meio bloco = 0,44 m de lado): ≈ 7 tufos/m² (parte inteira + sorteio da fração)
+const CARTOES := 0.3                     # cartões da grama distante por octante de topo (≈ 1,5/m²); só aparecem de ~24 m a ~114 m
+const DIST_FIM_LONGE := 114.0            # igual a `dist_fim` de grama_longe.gdshader
 const ARQUIVO_SHADER := "res://src/voxel/grama/grama.gdshader"
+const ARQUIVO_SHADER_LONGE := "res://src/voxel/grama/grama_longe.gdshader"
 const FLOATS_POR_TUFO := 16              # transform 3D (12) + custom data (4)
 const LAMINAS := 5
 
 static var ligada := OS.get_environment("GRAMA") != "0"      # GRAMA=0 desliga (comparar/depurar)
 static var _material: ShaderMaterial
+static var _material_longe: ShaderMaterial
 static var _malha: ArrayMesh
+static var _malha_longe: ArrayMesh
 static var _instancia: GramaInterativa
 
 var _corpos := PackedVector4Array()
@@ -31,6 +36,7 @@ var _ultima_trilha := {}                                     # instance_id → V
 var _relogio := 0.0
 var _fase_vento := 0.0
 var _vento := Vector4(1.0, 0.0, 0.0, 0.0)
+var _onda := Vector2(1.0, 0.0)
 
 
 # =================================================================== COMPARTILHADOS
@@ -42,10 +48,55 @@ static func material() -> ShaderMaterial:
 		vazio.resize(N_CORPOS)
 		_material.set_shader_parameter("corpos", vazio)
 		_material.set_shader_parameter("vento", Vector4(1.0, 0.0, 0.0, 0.0))
+		_material.set_shader_parameter("onda", VentoDaGrama.onda())
 		var m := _cor_media_do_chao()
 		_material.set_shader_parameter("cor_base", m * 0.72)
 		_material.set_shader_parameter("cor_ponta", m.lerp(Color(0.80, 0.95, 0.45), 0.35))
 	return _material
+
+
+## Material dos cartões distantes: mesmas cores e mesmo vento (o `_process` atualiza os dois).
+static func material_longe() -> ShaderMaterial:
+	if _material_longe == null:
+		var perto := material()
+		_material_longe = ShaderMaterial.new()
+		_material_longe.shader = load(ARQUIVO_SHADER_LONGE) as Shader
+		_material_longe.set_shader_parameter("vento", Vector4(1.0, 0.0, 0.0, 0.0))
+		_material_longe.set_shader_parameter("onda", VentoDaGrama.onda())
+		_material_longe.set_shader_parameter("cor_base", perto.get_shader_parameter("cor_base"))
+		_material_longe.set_shader_parameter("cor_ponta", perto.get_shader_parameter("cor_ponta"))
+	return _material_longe
+
+
+## Cartão cruzado: dois planos verticais de 1 m × 0,6 m com 3 fileiras (a de cima dobra com o vento). UV.y = altura relativa.
+static func malha_longe() -> ArrayMesh:
+	if _malha_longe != null:
+		return _malha_longe
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for plano in 2:
+		var dir := Vector3(1.0, 0.0, 0.0) if plano == 0 else Vector3(0.0, 0.0, 1.0)
+		var b := v.size()
+		for k in 3:
+			var t := float(k) * 0.5
+			v.append(-dir * 0.5 + Vector3(0.0, 0.6 * t, 0.0))
+			v.append(dir * 0.5 + Vector3(0.0, 0.6 * t, 0.0))
+			uv.append(Vector2(0.0, t))
+			uv.append(Vector2(1.0, t))
+		for k in 2:
+			var i := b + k * 2
+			idx.append_array(PackedInt32Array([i, i + 1, i + 3, i, i + 3, i + 2]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.custom_aabb = AABB(Vector3(-1.2, 0.0, -1.2), Vector3(2.4, 1.2, 2.4))
+	_malha_longe = m
+	return m
 
 
 ## Média da textura do topo da grama (a arte autoral): a lâmina nasce na cor do chão e clareia até a ponta.
@@ -121,7 +172,9 @@ static func _hash(a: int, b: int, c: int) -> int:
 
 ## Planta os tufos nas faces de topo (`faces`: bit = nível+1 por coluna de octantes) que não têm água em cima. Coordenadas locais da seção (m).
 ## Devolve nada: acrescenta `FLOATS_POR_TUFO` floats por tufo a `saida`.
-static func semear(saida: PackedFloat32Array, faces: PackedInt64Array, agua: PackedInt64Array, largura: int, oct: int, origem: Vector3i, meio: float) -> void:
+static func semear(saida: PackedFloat32Array, longe: PackedFloat32Array, faces: PackedInt64Array, agua: PackedInt64Array, largura: int, oct: int, origem: Vector3i, meio: float) -> void:
+	var inteiros := int(DENSIDADE)
+	var fracao := DENSIDADE - float(inteiros)
 	for z in oct:
 		for x in oct:
 			var c := (x + 1) + largura * (z + 1)
@@ -137,26 +190,63 @@ static func semear(saida: PackedFloat32Array, faces: PackedInt64Array, agua: Pac
 				var wx := origem.x * oct + x
 				var wy := origem.y * oct + nivel
 				var wz := origem.z * oct + z
-				var h := _hash(wx, wy, wz)
-				if float(h & 0xFFFF) / 65535.0 >= DENSIDADE:
-					continue
-				var h2 := _hash(wz, wx, wy + 17)
-				var jx := float(h2 & 0xFF) / 255.0
-				var jz := float((h2 >> 8) & 0xFF) / 255.0
-				var esc := 0.85 + 0.45 * float((h2 >> 16) & 0xFF) / 255.0
-				var escy := 0.8 + 0.65 * float((h >> 16) & 0x7FFF) / 32767.0
-				var ox := (float(x) + 0.12 + 0.76 * jx) * meio
-				var oz := (float(z) + 0.12 + 0.76 * jz) * meio
 				var oy := float(nivel + 1) * meio
-				saida.append_array(PackedFloat32Array([esc, 0.0, 0.0, ox, 0.0, escy, 0.0, oy, 0.0, 0.0, esc, oz,
-					float((h2 >> 4) & 0xFFF) / 4095.0,          # custom.x: giro do tufo
-					float(h & 0xFFFF) / 65535.0 / DENSIDADE,    # custom.y: ordem de afinamento por distância (0..1, uniforme)
-					float((h >> 5) & 0xFFF) / 4095.0, 0.0]))    # custom.z: tom e fase da rajada
+				var h := _hash(wx, wy, wz)
+				var total := inteiros + (1 if float(h & 0xFFFF) / 65535.0 < fracao else 0)
+				for k in total:
+					var hk := h if k == 0 else _hash(wx + k * 131, wy, wz + k * 7)
+					var h2 := _hash(wz + k * 13, wx, wy + 17)
+					var jx := float(h2 & 0xFF) / 255.0
+					var jz := float((h2 >> 8) & 0xFF) / 255.0
+					var esc := 0.85 + 0.45 * float((h2 >> 16) & 0xFF) / 255.0
+					var escy := 0.8 + 0.65 * float((hk >> 16) & 0x7FFF) / 32767.0
+					var ox := (float(x) + 0.12 + 0.76 * jx) * meio
+					var oz := (float(z) + 0.12 + 0.76 * jz) * meio
+					saida.append_array(PackedFloat32Array([esc, 0.0, 0.0, ox, 0.0, escy, 0.0, oy, 0.0, 0.0, esc, oz,
+						float((h2 >> 4) & 0xFFF) / 4095.0,          # custom.x: giro do tufo
+						float((h2 >> 12) & 0xFFFF) / 65535.0 if k > 0 else float(_hash(wx, wz, wy + 29) & 0xFFFF) / 65535.0,        # custom.y: ordem de afinamento por distância (0..1, uniforme)
+						float((_hash(wz, wy, wx + k) >> 5) & 0xFFF) / 4095.0, 0.0]))   # custom.z: tom e fase da rajada
+				var h3 := _hash(wx + 91, wz, wy + 5)
+				if float(h3 & 0xFFFF) / 65535.0 < CARTOES:
+					var h4 := _hash(wz + 47, wx, wy + 3)               # bits independentes do sorteio acima (h3 filtrado ficaria enviesado)
+					var cx := (float(x) + 0.1 + 0.8 * float((h4 >> 16) & 0xFF) / 255.0) * meio
+					var cz := (float(z) + 0.1 + 0.8 * float((h4 >> 8) & 0xFF) / 255.0) * meio
+					var ce := 1.3 + 0.9 * float((h4 >> 20) & 0xFF) / 255.0     # largura: cobre ~2 octantes (o cartão tem 1 m)
+					var cy := 0.8 + 0.6 * float((h4 >> 4) & 0xFF) / 255.0
+					longe.append_array(PackedFloat32Array([ce, 0.0, 0.0, cx, 0.0, cy, 0.0, oy, 0.0, 0.0, ce, cz,
+						float((h4 >> 12) & 0xFFF) / 4095.0, 0.0, float((h4 >> 2) & 0xFFF) / 4095.0, 0.0]))
 
 
 ## `MultiMeshInstance3D` de UMA seção. Reaproveita o existente quando a seção é refeita.
-static func aplicar(pai: Node3D, buffer: PackedFloat32Array) -> void:
-	var existente := pai.get_node_or_null("Grama") as MultiMeshInstance3D
+## Pegadas das construções do mapa ([envelope no mundo, mundo → peça, caixa na peça]), preenchidas pelo `RelevoDasIlhas`: ali não nasce grama.
+static var construcoes: Array = []
+
+
+static func _fora_das_casas(pai: Node3D, buffer: PackedFloat32Array) -> PackedFloat32Array:
+	if construcoes.is_empty() or buffer.is_empty() or not pai.is_inside_tree():
+		return buffer
+	var origem := pai.global_position
+	var secao := AABB(origem - Vector3.ONE, Vector3.ONE * (GradeVoxel.LADO * GradeVoxel.BLOCO + 2.0))
+	var perto := construcoes.filter(func(c: Array) -> bool: return (c[0] as AABB).intersects(secao))
+	if perto.is_empty():
+		return buffer
+	var saida := PackedFloat32Array()
+	for i in range(0, buffer.size(), FLOATS_POR_TUFO):
+		var p := origem + Vector3(buffer[i + 3], buffer[i + 7], buffer[i + 11])
+		if not perto.any(func(c: Array) -> bool: return (c[2] as AABB).has_point((c[1] as Transform3D) * p)):
+			saida.append_array(buffer.slice(i, i + FLOATS_POR_TUFO))
+	return saida
+
+
+static func aplicar(pai: Node3D, buffer: PackedFloat32Array, buffer_longe: PackedFloat32Array) -> void:
+	buffer = _fora_das_casas(pai, buffer)
+	buffer_longe = _fora_das_casas(pai, buffer_longe)
+	_aplicar_um(pai, "Grama", buffer, malha(), material(), DIST_FIM + 6.0)
+	_aplicar_um(pai, "GramaLonge", buffer_longe, malha_longe(), material_longe(), DIST_FIM_LONGE + 14.0)
+
+
+static func _aplicar_um(pai: Node3D, nome: String, buffer: PackedFloat32Array, forma: ArrayMesh, mat: ShaderMaterial, alcance: float) -> void:
+	var existente := pai.get_node_or_null(nome) as MultiMeshInstance3D
 	if buffer.is_empty():
 		if existente != null:
 			existente.queue_free()
@@ -166,16 +256,16 @@ static func aplicar(pai: Node3D, buffer: PackedFloat32Array) -> void:
 	var mmi := existente
 	if mmi == null:
 		mmi = MultiMeshInstance3D.new()
-		mmi.name = "Grama"
+		mmi.name = nome
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
-		mm.mesh = malha()
+		mm.mesh = forma
 		mmi.multimesh = mm
-		mmi.material_override = material()
+		mmi.material_override = mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		mmi.visibility_range_end = DIST_FIM + 6.0
+		mmi.visibility_range_end = alcance
 		pai.add_child(mmi)
 	mmi.multimesh.instance_count = n
 	mmi.multimesh.buffer = buffer
@@ -196,6 +286,10 @@ func _exit_tree() -> void:
 func _process(dt: float) -> void:
 	_fase_vento += dt * VentoDaGrama.velocidade()
 	_vento = VentoDaGrama.vetor(_fase_vento)
+	if _onda != VentoDaGrama.onda():
+		_onda = VentoDaGrama.onda()
+		material().set_shader_parameter("onda", _onda)
+		material_longe().set_shader_parameter("onda", _onda)
 	_relogio -= dt
 	if _relogio > 0.0:
 		_material_vento()
@@ -249,3 +343,4 @@ func _process(dt: float) -> void:
 
 func _material_vento() -> void:
 	material().set_shader_parameter("vento", _vento)
+	material_longe().set_shader_parameter("vento", _vento)

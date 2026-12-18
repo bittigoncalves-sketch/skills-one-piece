@@ -27,7 +27,7 @@ extends Node
 const Bola := preload("res://src/historia/captura/pokebola_arremessada.gd")
 const META_MAO := &"pokebola_na_mao"
 const META_LENTIDAO := &"arco_fator_velocidade"
-const GRUPOS_DE_ALVO: Array[String] = ["enemy", "animais", "bestas_do_mar"]
+const GRUPOS_DE_ALVO: Array[String] = ["enemy", "animais", "bestas_do_mar", "moradores"]      # moradores da Dawn (04/12/2026)
 const TICK := 0.05                      # um tick do Minecraft
 const BLOCO := 0.88                     # metros por bloco do mod
 const TICKS_DE_CARGA_CHEIA := 20.0
@@ -39,20 +39,31 @@ const ZOOM_MAXIMO := 0.15
 const LADO_DO_CUBO := 0.2
 const ALCANCE_DA_MIRA := 64.0
 const ARQUIVO_DE_POSES := "res://assets/mine_piece/captura/poses.json"
-const POSE_PUXAR := "right_arm_up"
-const POSE_LANCAR := "right_arm_front"
+## 04/12/2026 (pedido do dono): o lançamento da CARTA é de revés — puxando, a mão direita vai ao ombro esquerdo (tronco torcido);
+## soltando, o braço varre para fora e a carta sai em LINHA RETA, girando deitada. As duas poses são geradas aqui (`_poses_da_carta`),
+## no formato das poses do mod (graus por papel; convenção em `poses_basicas.gd`). As do mod (`right_arm_up/front`) ficam no JSON, sem uso.
+const POSE_PUXAR := "carta_puxar"
+const POSE_LANCAR := "carta_lancar"
+const POSE_REPOUSO := {}
+const POSE_PREPARO := {"Torso": [0, 28, 0], "Head": [0, -24, 0], "UpperArm_R": [30, 78, 0], "ForeArm_R": [115, 0, 0], "UpperArm_L": [10, 0, -6]}
+const POSE_SOLTURA := {"Torso": [0, -22, 0], "Head": [0, 18, 0], "UpperArm_R": [88, -10, 28], "ForeArm_R": [4, 0, 0], "UpperArm_L": [-10, 0, -10]}
+const PAPEIS_DA_POSE: Array[String] = ["Head", "Torso", "UpperArm_R", "ForeArm_R", "UpperArm_L", "ForeArm_L"]
+const TEMPO_DO_PREPARO := 0.2
+const TEMPO_DA_SOLTURA := 0.07
+## Voo da carta: reta, sem gravidade nem atrito, até `ALCANCE_DA_CARTA`; a velocidade cresce com o tempo puxado (`velocidade_da_carta`).
+const ALCANCE_DA_CARTA := 48.0
+const VELOCIDADE_MINIMA := 20.0
+const VELOCIDADE_CHEIA := 42.0
 const DURACAO_DO_LANCAMENTO := 0.35
 const MARCA_DA_POSE := &"pose_da_captura"
-## ESTOQUE (08/11/2026, pedido do dono): cada arremesso gasta 1 pokébola; o jogador começa com 3 e ganha mais 3 a cada 5 minutos de jogo
-## (até `MAXIMO_DE_BOLAS`). Mora em `progressao.sistemas["pokebolas"]` ({n, relogio}), então vai no save sem mexer no formato dele.
+## ESTOQUE (08/11/2026, pedido do dono): cada arremesso gasta 1 carta; o jogador começa com 3 (até `MAXIMO_DE_BOLAS`). Mora em
+## `progressao.sistemas["pokebolas"]` ({n}), então vai no save sem mexer no formato dele.
+## 04/12/2026 (pedido do dono): SEM recarga — a pokébola virou CARTA DE CAPTURA e mais cartas só se COMPRAM (`LojaDeCartas`, na vila).
 ## A chance de capturar sai de `ProbabilidadeDeCaptura` (raridade × vida), não mais de "vida vermelha".
 const SISTEMA := "pokebolas"
 const INICIAIS := 3
-const BOLAS_POR_RECARGA := 3
-const INTERVALO_DE_RECARGA := 300.0
 const MAXIMO_DE_BOLAS := 99
 static var _poses: Dictionary = {}
-var _relogio := -1.0
 
 var progressao: ProgressaoDoPersonagem
 var jogador_de: Callable
@@ -86,25 +97,34 @@ func potencia_atual() -> float:
 	return potencia_para(_t) if _puxando else 0.0
 
 
-## Pokébolas no inventário.
+## Cartas de captura no inventário.
 func quantidade() -> int:
-	if progressao == null:
+	return quantidade_em(progressao)
+
+
+## O estoque visto de fora (a `LojaDeCartas` vende sem precisar deste nó).
+static func quantidade_em(prog: ProgressaoDoPersonagem) -> int:
+	if prog == null:
 		return 0
-	var d := progressao.dados_de(SISTEMA)
-	return int(d.get("n", INICIAIS))
+	return int(prog.dados_de(SISTEMA).get("n", INICIAIS))
 
 
-func segundos_para_recarga() -> float:
-	return maxf(INTERVALO_DE_RECARGA - maxf(_relogio, 0.0), 0.0)
+## Soma `n` cartas (até `MAXIMO_DE_BOLAS`); devolve quantas couberam.
+static func dar_em(prog: ProgressaoDoPersonagem, n: int) -> int:
+	if prog == null or n <= 0:
+		return 0
+	var antes := quantidade_em(prog)
+	var depois := mini(antes + n, MAXIMO_DE_BOLAS)
+	prog.gravar_dados(SISTEMA, {"n": depois})
+	return depois - antes
 
 
 func _gravar(n: int) -> void:
-	progressao.gravar_dados(SISTEMA, {"n": clampi(n, 0, MAXIMO_DE_BOLAS), "relogio": maxf(_relogio, 0.0)})
+	progressao.gravar_dados(SISTEMA, {"n": clampi(n, 0, MAXIMO_DE_BOLAS)})
 
 
 func dar(n: int) -> void:
-	if progressao != null and n > 0:
-		_gravar(quantidade() + n)
+	dar_em(progressao, n)
 
 
 ## Gasta uma pokébola; false se não há.
@@ -115,24 +135,16 @@ func gastar() -> bool:
 	return true
 
 
-func _recarregar(delta: float) -> void:
-	if _relogio < 0.0:       # primeiro quadro: retoma o relógio do save
-		_relogio = float(progressao.dados_de(SISTEMA).get("relogio", 0.0))
-		if not progressao.sistemas.has(SISTEMA):
-			_gravar(INICIAIS)
-	_relogio += delta
-	if _relogio >= INTERVALO_DE_RECARGA:
-		_relogio -= INTERVALO_DE_RECARGA
-		var antes := quantidade()
-		dar(BOLAS_POR_RECARGA)
-		if hud != null:
-			hud.call("avisar", "+%d pokébolas (%d no total)" % [quantidade() - antes, quantidade()])
+## Save novo: grava as `INICIAIS` uma vez (sem recarga desde 04/12/2026).
+func _garantir_estoque() -> void:
+	if not progressao.sistemas.has(SISTEMA):
+		_gravar(INICIAIS)
 
 
 func _process(delta: float) -> void:
 	if progressao == null:
 		return
-	_recarregar(delta)
+	_garantir_estoque()
 	if progressao.item_em_uso() == "pokebola":
 		_segurar()
 	else:
@@ -159,8 +171,7 @@ func comecar_a_puxar() -> bool:
 		return false
 	if quantidade() <= 0:
 		if hud != null:
-			var falta := segundos_para_recarga()
-			hud.call("avisar", "Sem pokébolas · +%d em %d:%02d" % [BOLAS_POR_RECARGA, int(falta) / 60, int(falta) % 60])
+			hud.call("avisar", "Sem bolas de captura · compre na vila, com o Vendedor de bolas")
 		return false
 	_puxando = true
 	_t = 0.0
@@ -185,7 +196,7 @@ func soltar() -> bool:
 		return false
 	_atirar(jogador, p)
 	if hud != null:
-		hud.call("avisar", "Pokébolas: %d" % quantidade())
+		hud.call("avisar", "Bolas de captura: %d" % quantidade())
 	_lancando = DURACAO_DO_LANCAMENTO
 	_pose(POSE_LANCAR)
 	return true
@@ -208,17 +219,14 @@ func _atirar(jogador: Node3D, p: float) -> void:
 		var ponto := AlvosDeGolpe.ponto_mirado(jogador.get_world_3d(), camera.global_position, -camera.global_basis.z,
 			ALCANCE_DA_MIRA, [(jogador as CollisionObject3D).get_rid()])
 		rumo = (ponto - origem).normalized()
-	# Projectile.shoot: direção unitária + ruído gaussiano por eixo, depois × velocidade.
-	var direcao := (rumo + Vector3(randfn(0.0, IMPRECISAO), randfn(0.0, IMPRECISAO), randfn(0.0, IMPRECISAO))).normalized()
-	var velocidade := direcao * velocidade_para(p)
-	# shootFromRotation soma a velocidade de quem atira; a vertical só se estiver no ar.
-	var dele: Vector3 = jogador.get("velocity") if jogador.get("velocity") != null else Vector3.ZERO
-	var no_chao: bool = jogador.has_method("is_on_floor") and jogador.is_on_floor()
-	velocidade += Vector3(dele.x, 0.0 if no_chao else dele.y, dele.z)
+	# A carta (04/12/2026) vai RETA para a mira: sem ruído, sem somar a velocidade de quem atira, sem gravidade (`reta` na bola).
+	var velocidade := rumo.normalized() * velocidade_da_carta(p)
 	var bola := Bola.new()
 	bola.captura = self
 	bola.dono = jogador
 	bola.velocidade = velocidade
+	bola.reta = false          # 17/12/2026: bola lançada em ARCO (gravidade), não carta reta
+	bola.alcance = ALCANCE_DA_CARTA
 	bola.critica = p >= 1.0
 	jogador.get_tree().current_scene.add_child(bola)
 	bola.global_position = origem
@@ -273,6 +281,13 @@ func _animar_captura(alvo: Node3D, t: Dictionary) -> void:
 			alvo.visible = true
 			if hud != null:
 				hud.call("avisar", texto_falha)
+	# A animação saiu da árvore sem terminar (troca de ilha, cena, fim de jogo): o alvo NÃO pode ficar escondido e parado para sempre
+	# (05/12/2026, bug dos jogadores de teste: "piratas capturados ficando invisíveis").
+	anim.tree_exited.connect(func() -> void:
+		if is_instance_valid(alvo) and alvo.has_meta("em_captura"):
+			alvo.remove_meta("em_captura")
+			alvo.process_mode = modo_antes
+			alvo.visible = true)
 	var cena := alvo.get_tree().current_scene
 	cena.add_child(anim)
 	anim.global_position = chao
@@ -317,6 +332,32 @@ static func _carregar_poses() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_POSES))
 		if d is Dictionary:
 			_poses = d
+	if not _poses.has(POSE_PUXAR):
+		_poses[POSE_PUXAR] = _clipe_entre(POSE_REPOUSO, POSE_PREPARO, TEMPO_DO_PREPARO)
+		_poses[POSE_LANCAR] = _clipe_entre(POSE_PREPARO, POSE_SOLTURA, TEMPO_DA_SOLTURA, DURACAO_DO_LANCAMENTO)
+
+
+## Clipe no formato das poses do mod: de `de` a `para` em `dur` s (suave), segurando `para` até `total`.
+static func _clipe_entre(de: Dictionary, para: Dictionary, dur: float, total := 0.0) -> Dictionary:
+	var fps := 60
+	var n := maxi(int(ceil(maxf(dur, total) * fps)) + 1, 2)         # +1: o último quadro chega a `para` exato
+	var quadros: Array = []
+	var posicoes: Array = []
+	for i in n:
+		var k := smoothstep(0.0, 1.0, clampf(float(i) / (dur * fps), 0.0, 1.0))
+		var q := {}
+		for papel in PAPEIS_DA_POSE:
+			var a: Array = de.get(papel, [0, 0, 0])
+			var b: Array = para.get(papel, [0, 0, 0])
+			q[papel] = [lerpf(a[0], b[0], k), lerpf(a[1], b[1], k), lerpf(a[2], b[2], k)]
+		quadros.append(q)
+		posicoes.append({})
+	return {"duracao": float(n) / fps, "fps": fps, "quadros": quadros, "posicoes": posicoes}
+
+
+## Velocidade da carta (m/s) para a potência `p` 0..1: sempre rápida o bastante para voar reta.
+static func velocidade_da_carta(p: float) -> float:
+	return lerpf(VELOCIDADE_MINIMA, VELOCIDADE_CHEIA, clampf(p, 0.0, 1.0))
 
 
 func _pose(nome: String) -> void:
@@ -342,7 +383,7 @@ func _animar(delta: float) -> void:
 	_clipe_t += delta
 	var clipe: Dictionary = _poses[_clipe]
 	var quadro := mini(int(_clipe_t * float(clipe.fps)), (clipe.quadros as Array).size() - 1)
-	var peso := smoothstep(0.0, 0.08, _clipe_t)
+	var peso := 1.0 if _clipe == POSE_LANCAR else smoothstep(0.0, 0.08, _clipe_t)       # o lançamento parte do preparo, sem voltar ao repouso
 	var rotacoes := {}
 	for papel: String in clipe.quadros[quadro]:
 		var a: Array = clipe.quadros[quadro][papel]
@@ -415,28 +456,12 @@ func _soltar_cubo() -> void:
 		jogador.remove_meta(META_MAO)
 
 
-## Um cubo vermelho em cima, branco embaixo, com a faixa preta e o botão: a "pokébola" quadrada.
+## A carta de captura na palma (04/12/2026: a pokébola virou carta — `CartaDeCapturaVisual`), um pouco inclinada, como quem vai lançar.
 func _montar_cubo() -> Node3D:
 	var raiz := Node3D.new()
-	raiz.name = "PokebolaNaMao"
-	raiz.position = Vector3(0, 0.1, 0.06)    # na palma, como a fruta na mão
-	_caixa(raiz, "Topo", Vector3(LADO_DO_CUBO, LADO_DO_CUBO * 0.45, LADO_DO_CUBO), Vector3(0, LADO_DO_CUBO * 0.275, 0), Color(0.88, 0.26, 0.22))
-	_caixa(raiz, "Base", Vector3(LADO_DO_CUBO, LADO_DO_CUBO * 0.45, LADO_DO_CUBO), Vector3(0, -LADO_DO_CUBO * 0.275, 0), Color(0.96, 0.96, 0.97))
-	_caixa(raiz, "Faixa", Vector3(LADO_DO_CUBO * 1.02, LADO_DO_CUBO * 0.1, LADO_DO_CUBO * 1.02), Vector3.ZERO, Color(0.08, 0.09, 0.11))
-	_caixa(raiz, "Botao", Vector3(LADO_DO_CUBO * 0.26, LADO_DO_CUBO * 0.26, LADO_DO_CUBO * 0.06), Vector3(0, 0, LADO_DO_CUBO * 0.5), Color(0.96, 0.96, 0.97))
+	raiz.name = "CartaNaMao"
+	raiz.position = Vector3(0, 0.1, 0.06)
+	var carta := CartaDeCapturaVisual.montar()
+	carta.rotation = Vector3(-0.35, 0.0, 0.2 + PI)          # a mão segura de cabeça para baixo: gira para o selo ficar acima da linha
+	raiz.add_child(carta)
 	return raiz
-
-
-func _caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vector3, cor: Color) -> void:
-	var m := MeshInstance3D.new()
-	m.name = nome
-	var caixa := BoxMesh.new()
-	caixa.size = tamanho
-	m.mesh = caixa
-	var material := StandardMaterial3D.new()
-	material.albedo_color = cor
-	material.roughness = 0.55
-	m.material_override = material
-	m.position = posicao
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pai.add_child(m)

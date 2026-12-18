@@ -5,6 +5,13 @@ extends Node3D
 const SHADER := preload("res://src/world/oceano_historia.gdshader")
 const MAX_BASES := 64
 const SEGMENTOS := 256
+## MAR POR HORÁRIO (17/12/2026, pedido do dono): [hora, fator da altura, fator da rapidez]. Entre duas linhas, transição suave.
+## Amanhecer calmo, vento à tarde, noite agitada. Calibrar aqui (altura 1 = as ondas de antes; acima de ~2,3 a arrebentação sobe na praia).
+const ONDAS_POR_HORA := [
+	[0.0, 1.8, 1.2], [4.0, 1.4, 1.1], [6.0, 0.55, 0.8], [9.0, 0.8, 0.9], [12.0, 1.0, 1.0],
+	[16.0, 1.45, 1.12], [18.0, 1.15, 1.05], [21.0, 1.9, 1.25], [24.0, 1.8, 1.2],
+]
+const MUDANCA_POR_SEG := 0.2      # a hora pode saltar (dormir, F8): o mar acompanha em poucos segundos, sem estalo
 
 @export var nivel_relativo := -0.65
 @export var largura_agua_clara := 85.0
@@ -14,10 +21,15 @@ const SEGMENTOS := 256
 var material: ShaderMaterial
 var superficie: MeshInstance3D
 var bases: Array[Dictionary] = []
+## As bases que EMERGEM: só elas são costa e definem o nível do mar. Placa afundada (o navio-ilha Baratie, 10/12/2026) tem
+## fundo e conta como ilha, mas não é terra — entrando na conta ela baixaria o mar do mundo inteiro.
+var terras: Array[Dictionary] = []
+const TOPO_MINIMO_DE_TERRA := -1.0
 var nivel := -0.65
 var _documento: DocumentoMapa
 var _atualizacao_pendente := false
 var _tempo_simulado := 0.0
+var _mar_da_hora := Vector2.ZERO      # fatores em uso; zero = sem ciclo de dia e noite (arena, editor)
 
 
 func configurar(mapa: Dictionary) -> void:
@@ -33,23 +45,27 @@ func configurar(mapa: Dictionary) -> void:
 		bases.resize(MAX_BASES)
 	if material == null:
 		_criar_superficie()
+	terras = bases.filter(func(p: Dictionary) -> bool:
+		return (p["posicao"] as Vector3).y + (p["tamanho"] as Vector3).y * 0.5 > TOPO_MINIMO_DE_TERRA)
+	if terras.is_empty():
+		terras = bases.duplicate()
 	var caixas := PackedVector4Array()
 	var giros := PackedVector2Array()
 	caixas.resize(MAX_BASES)
 	giros.resize(MAX_BASES)
 	nivel = INF
-	for i in bases.size():
-		var p := bases[i]
+	for i in terras.size():
+		var p := terras[i]
 		var pos: Vector3 = p["posicao"]
 		var tam: Vector3 = p["tamanho"]
 		var angulo := deg_to_rad((p["rotacao_graus"] as Vector3).y)
 		caixas[i] = Vector4(pos.x, pos.z, tam.x * 0.5, tam.z * 0.5)
 		giros[i] = Vector2(cos(angulo), sin(angulo))
-		nivel = minf(nivel, pos.y + tam.y * 0.5 + nivel_relativo)
+		nivel = minf(nivel, maxf(pos.y + tam.y * 0.5, 0.0) + nivel_relativo)      # placa afundada (costa recortada) não baixa o mar
 	position.y = nivel
 	material.set_shader_parameter("bases", caixas)
 	material.set_shader_parameter("giros", giros)
-	material.set_shader_parameter("quantidade_bases", bases.size())
+	material.set_shader_parameter("quantidade_bases", terras.size())
 	material.set_shader_parameter("largura_raso", largura_agua_clara)
 	material.set_shader_parameter("altura_ondas", altura_ondas)
 	material.set_shader_parameter("velocidade", velocidade_ondas)
@@ -84,7 +100,7 @@ static func e_base(p: Dictionary) -> bool:
 ## euclidiana; entre ilhas prevalece a costa mais próxima, não a origem do mundo.
 func distancia_da_costa(ponto: Vector2) -> float:
 	var distancia := 1.0e6
-	for p in bases:
+	for p in terras:
 		var pos: Vector3 = p["posicao"]
 		var tam: Vector3 = p["tamanho"]
 		var angulo := deg_to_rad((p["rotacao_graus"] as Vector3).y)
@@ -127,8 +143,28 @@ func normal_em(x: float, z: float) -> Vector3:
 		(h - superficie_em(x, z + 0.35)) / 0.35).normalized()
 
 
+## (altura, rapidez) do mar na `hora` (0–24).
+static func ondas_na_hora(hora: float) -> Vector2:
+	for i in ONDAS_POR_HORA.size() - 1:
+		var a: Array = ONDAS_POR_HORA[i]
+		var b: Array = ONDAS_POR_HORA[i + 1]
+		if hora >= float(a[0]) and hora <= float(b[0]):
+			var t := smoothstep(float(a[0]), float(b[0]), hora)
+			return Vector2(lerpf(a[1], b[1], t), lerpf(a[2], b[2], t))
+	return Vector2.ONE
+
+
 func _physics_process(delta: float) -> void:
-	_tempo_simulado += delta
+	var ciclo := get_tree().get_first_node_in_group("ciclo_dia_noite") as CicloDiaNoite
+	if ciclo != null:
+		var alvo := ondas_na_hora(ciclo.hora)
+		_mar_da_hora = alvo if _mar_da_hora == Vector2.ZERO else _mar_da_hora.move_toward(alvo, MUDANCA_POR_SEG * delta)
+		if material != null:
+			var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
+			var chuva := 1.0 + 0.25 * clima.chuva if clima != null else 1.0      # chuva encrespa o mar (teto: não cobrir a praia)
+			material.set_shader_parameter("altura_ondas", altura_ondas * minf(_mar_da_hora.x * chuva, 2.25))
+	# A rapidez acumula no relógio: multiplicar o tempo inteiro faria as ondas pularem quando a hora muda.
+	_tempo_simulado += delta * (_mar_da_hora.y if _mar_da_hora != Vector2.ZERO else 1.0)
 	if material != null:
 		material.set_shader_parameter("tempo_simulado", _tempo_simulado)
 

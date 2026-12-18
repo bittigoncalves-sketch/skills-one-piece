@@ -169,6 +169,29 @@ func trauma() -> float:
 func pedir_fov_punch(quantidade: float) -> void:
 	pass # _fov_punch = maxf(_fov_punch, quantidade) # Desabilitado a pedido (distorção)
 
+## FOCO EXTERNO (Yami X, 09/12/2026): enquanto houver um foco, o pivô da câmera segue o nó (a esfera negra com o inimigo "dentro") em vez do jogador. Só o `position`
+## muda; yaw/pitch continuam do input. Sem foco o rig volta ao corpo no mesmo quadro.
+var _foco: Node3D
+
+
+func seguir_foco(no: Node3D) -> void:
+	_foco = no
+	top_level = true
+	global_position = no.global_position
+
+
+func soltar_foco() -> void:
+	if _foco == null and not top_level:
+		return
+	_foco = null
+	top_level = false
+	position = Vector3(0.0, position.y, 0.0)
+
+
+func tem_foco() -> bool:
+	return _foco != null and is_instance_valid(_foco)
+
+
 # Onde a câmera olha. O yaw/pitch continuam sendo do Player, porque quem os
 # escreve é o INPUT (e a mira assistida das armas) — o rig só aponta.
 func apontar(yaw: float, pitch: float) -> void:
@@ -221,6 +244,11 @@ func em_primeira_pessoa() -> bool:
 var _queda_agachar := 0.0
 
 func atualizar_agachar(delta: float, queda: float) -> void:
+	if top_level and not tem_foco():
+		soltar_foco()                                   # o foco sumiu (esfera destruída): volta ao corpo
+	if tem_foco():
+		global_position = _foco.global_position
+		return
 	_queda_agachar = lerpf(_queda_agachar, queda, 1.0 - exp(-18.0 * delta))
 	position.y = (CAM_HEIGHT_FPS if _primeira_pessoa else CAM_HEIGHT_TPS) * escala_do_corpo - _queda_agachar + (0.0 if _primeira_pessoa else _altura_navegando)
 

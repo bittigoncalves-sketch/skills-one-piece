@@ -36,12 +36,20 @@ static var pasta_forcada := ""
 ## apagar nada: variável de ambiente `SOP_BUILDER=1` (é o que os testes do Builder usam) ou `ativo_forcado = 1`.
 ## O conteúdo do Mine Piece NÃO deve depender do Builder (AUDITORIA_FIDELIDADE_MINE_PIECE, A10/A11).
 static var ativo_forcado := -1
+## DESLIGADO de novo (06/12/2026, pedido do dono: "pode desabilitar o skill builder novamente"): Yami, Mori e Riki foram refeitas em código nativo (`src/combat/akumas`) e
+## o Builder volta a não entrar no jogo sem `SOP_BUILDER=1` (é o que os testes do Builder usam). `APOSENTADAS`: frutas do Builder que ganharam versão nativa; com o Builder
+## ligado só nos testes, `SOP_BUILDER_LEGADO=1` as traz de volta (testes das versões antigas).
+const APOSENTADAS: Array[String] = ["moku_moku", "nikyu_nikyu", "pika_pika"]
 
 
 static func ativo() -> bool:
 	if ativo_forcado >= 0:
 		return ativo_forcado == 1
 	return OS.get_environment("SOP_BUILDER") == "1"
+
+
+static func e_aposentada(id: String) -> bool:
+	return id in APOSENTADAS and OS.get_environment("SOP_BUILDER_LEGADO") != "1"
 
 
 ## Conteúdo do MOD que ainda mora no formato do Builder (skills `mp_*` e frutas `*_mine_piece` antigas). A Luta (A11) e a Nikyu (A10) já são
@@ -97,7 +105,7 @@ static func publicar(skill: Dictionary) -> Dictionary:
 		if teclas[t] == id:
 			teclas.erase(t)
 	var frutas_novas: Array[Dictionary] = []
-	for f in frutas():
+	for f in _todas():
 		var copia := f.duplicate(true)
 		for t in (copia.teclas as Dictionary).keys():
 			if copia.teclas[t] == id:
@@ -131,7 +139,13 @@ static func frutas() -> Array[Dictionary]:
 		_frutas = _ler_frutas()
 	if not ativo():
 		return _frutas.filter(func(f: Dictionary) -> bool: return e_do_mod(str(f.id)))
-	return _frutas.duplicate(true)
+	return _frutas.duplicate(true).filter(func(f: Dictionary) -> bool: return not e_aposentada(str(f.id)))
+
+
+## A passiva da fruta do Builder: {escala, dano, defesa} (neutra se não tiver).
+static func passiva(id: String) -> Dictionary:
+	var p: Variant = fruta(id).get("passiva")
+	return p if p is Dictionary else {"escala": 1.0, "dano": 1.0, "defesa": 1.0}
 
 
 static func fruta(id: String) -> Dictionary:
@@ -185,7 +199,7 @@ static func criar_fruta(nome: String, cor: String, estilo := false) -> Dictionar
 		return {"ok": false, "erros": ["Já existe uma fruta \"%s\"." % id], "id": ""}
 	var re := RegEx.new()
 	re.compile("^#[0-9a-fA-F]{6}$")
-	var lista := frutas()
+	var lista := _todas()
 	lista.append({"id": id, "nome": limpo, "cor": cor if re.search(cor) != null else "#ff7ad9", "teclas": {}})
 	if estilo:
 		lista[-1].estilo = true
@@ -198,7 +212,7 @@ static func criar_fruta(nome: String, cor: String, estilo := false) -> Dictionar
 static func apagar_fruta(id: String) -> Dictionary:
 	if not ativo():
 		return {"ok": false, "erros": ["Skills Builder desativado (SOP_BUILDER=1 liga)."]}
-	var lista := frutas()
+	var lista := _todas()
 	var resto: Array[Dictionary] = []
 	for f in lista:
 		if str(f.id) != id:
@@ -221,7 +235,7 @@ static func reconstruir_fruta_da_arena(id: String, nome: String, cor: String) ->
 		return {"ok": true, "erros": [], "id": id}
 	var re := RegEx.new()
 	re.compile("^#[0-9a-fA-F]{6}$")
-	var lista := frutas()
+	var lista := _todas()
 	lista.append({"id": id, "nome": nome.strip_edges().left(40), "cor": cor if re.search(cor) != null else "#ffd23f",
 		"teclas": {}, "reconstroi": true})
 	var r := _gravar_frutas(lista)
@@ -231,6 +245,12 @@ static func reconstruir_fruta_da_arena(id: String, nome: String, cor: String) ->
 ## Esta fruta é uma da arena refeita no Builder (só algumas teclas)?
 static func e_reconstruida(id: String) -> bool:
 	return bool(fruta(id).get("reconstroi", false))
+
+
+## O catálogo COMPLETO, aposentadas incluídas: quem LÊ-MODIFICA-GRAVA parte daqui (partir de `frutas()` apagaria do arquivo as frutas aposentadas).
+static func _todas() -> Array[Dictionary]:
+	frutas()      # garante a leitura
+	return _frutas.duplicate(true)
 
 
 static func _ler_frutas() -> Array[Dictionary]:
@@ -265,6 +285,11 @@ static func _ler_frutas() -> Array[Dictionary]:
 		# Estilo de combate (14/10/2026): kit do item "Luta" do Modo História, não é fruta à venda.
 		if bool(item.get("estilo", false)):
 			entrada.estilo = true
+		# Passiva da fruta (06/12/2026, Riki Riki: corpo 1,3×, mais dano, mais defesa): campos opcionais, limitados.
+		var pas: Variant = item.get("passiva")
+		if pas is Dictionary:
+			entrada.passiva = {"escala": clampf(float(pas.get("escala", 1.0)), 0.5, 3.0), "dano": clampf(float(pas.get("dano", 1.0)), 0.5, 3.0),
+				"defesa": clampf(float(pas.get("defesa", 1.0)), 0.2, 1.0)}      # defesa = fração do dano que ainda entra (0,8 = leva 20 % menos)
 		if bool(item.get("reconstroi", false)) and SkillSystem.get_fruit_skills().has(str(item.id)):
 			entrada.reconstroi = true
 		saida.append(entrada)
@@ -309,7 +334,7 @@ static func definir_preco(fruta_id: String, moedas: int) -> Dictionary:
 	if fruta_id == ID_DO_KIT or fruta_id.is_empty():
 		_preco_do_kit = moedas
 		return _gravar_kit(teclas_do_kit())
-	var lista := frutas().duplicate(true)
+	var lista := _todas()
 	for f in lista:
 		if str(f.id) == fruta_id:
 			f.preco = moedas

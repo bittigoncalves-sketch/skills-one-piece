@@ -219,7 +219,7 @@ func _beliscar(inimigo: Node3D) -> void:
 	# Estocada curta para dentro do golpe.
 	velocity += dir * 4.0
 	animador.beliscar()
-	inimigo.take_damage(DANO_PINCA, global_position, dir * 3.0, 0.2)
+	inimigo.take_damage(DANO_PINCA * preload("res://src/historia/tripulantes/companheiros.gd").fator_do_aliado(self), global_position, dir * 3.0, 0.2)
 	AudioFX.impact(self, inimigo.global_position, 1.1)
 	beliscou.emit(inimigo)
 

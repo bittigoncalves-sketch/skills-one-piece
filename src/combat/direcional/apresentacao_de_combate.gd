@@ -75,6 +75,7 @@ func _ao_contato(_id: int, _alvo: Node3D, resultado: int, _lado: int, posicao: V
 		ResolucaoDeContato.Resultado.ACERTO:
 			if _executor.sons_da_arma.is_empty() or not SonsEpicFight.tocar(_mundo(), posicao, _executor.sons_da_arma.get("impacto", [])):
 				AudioFX.impact(_mundo(), posicao, 0.8 if golpe.pesado else 1.0)
+			AudioFX.dano_do_alvo(_mundo(), posicao, golpe.pesado)      # o alvo sente o contato (09/12/2026)
 			_executor.ator.tremer_camera(TREMOR_PESADO if golpe.pesado else TREMOR_ACERTO)
 		ResolucaoDeContato.Resultado.APARO:
 			pass   # quem bateu sente pelo rebote (`_ao_ser_rebatido`)

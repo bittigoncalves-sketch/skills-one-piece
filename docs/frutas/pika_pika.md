@@ -320,3 +320,6 @@ tem golpes espaçados; a Pika tem barragem de 60 fragmentos por segundo.
   visual é mais densa que a cadência de dano, de propósito (ver a referência).
 - Os valores de dano do **C e do V** foram inferidos pela faixa canônica do
   slot, não medidos — o dono ajusta.
+
+## Ajuste 06/12/2026
+Mira assistida (cone de 30°) nas técnicas que erravam; custo da Yasakani (+43 ms) cortado para ~0 em `luz_pika.gd`. `test_pika_mira_assistida` 5/0, `test_pika_mine_piece` 37/0.

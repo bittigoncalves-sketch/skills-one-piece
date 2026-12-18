@@ -1,20 +1,23 @@
 class_name MenuDeComportamento
 extends PanelContainer
-## A aba PETS da central do M (era a tecla B): a central da tripulação. O nome da classe conserva referências/layouts antigos.
+## A aba COMPANHEIROS da central do M (era a tecla B): a central da tripulação. O nome da classe conserva referências/layouts antigos.
 signal escolheu(pet: Node, modo: StringName)
 const ID_DO_LAYOUT := "pets"
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
 const Celula := preload("res://src/ui/celula_tripulacao.gd")
+const Categorias := preload("res://src/historia/tripulantes/categorias.gd")
+const C := preload("res://src/historia/tripulantes/companheiros.gd")
 var pet: Node
 var progressao: ProgressaoDoPersonagem
 var sistema: Node
 var _coluna: VBoxContainer
-var _lista: VBoxContainer
+var _lista: GridContainer
+var _convites: HFlowContainer
+var _cartoes := {}                 # id → {"no", "status", "vida", "modos"}: os cards são reaproveitados, só o conteúdo muda
 var _vagas: HBoxContainer
 var _resumo: Label
 var _deposito: SpinBox
 var _selecionado := ""
-var _linhas := {}
 var _tempo := 0.0
 ## Hospedado pela `CentralDeJanelas` (ver `embutir`).
 var embutido := false
@@ -29,14 +32,19 @@ func _ready() -> void:
 	_cabeca = EstiloDaHistoria.cabeca("TRIPULAÇÃO", ["M", "ESC"] as Array[String])
 	_coluna.add_child(_cabeca)
 	_resumo = EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 16)
+	_resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # textos longos quebram: a aba tem a largura das outras (17/12/2026)
 	_coluna.add_child(_resumo)
 	_vagas = HBoxContainer.new()
 	_vagas.add_theme_constant_override("separation", 8)
 	_coluna.add_child(_vagas)
-	_coluna.add_child(EstiloDaHistoria.rotulo("Arraste um membro para um cargo. Ou selecione na lista e clique no +. Clique em um cargo ocupado para recolher.", EstiloDaHistoria.TEXTO_2, 12))
+	var dica := EstiloDaHistoria.rotulo("Arraste um membro para um cargo. Ou selecione na lista e clique no +. Clique em um cargo ocupado para recolher.", EstiloDaHistoria.TEXTO_2, 12)
+	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_coluna.add_child(dica)
 	var suprimentos := HFlowContainer.new()
 	_coluna.add_child(suprimentos)
 	for id in P.ITENS:
+		if str(P.ITENS[id].tipo) == "material":
+			continue                                   # coletáveis que não se comem (04/12/2026): só receita/venda
 		var item := str(id)
 		suprimentos.add_child(EstiloDaHistoria.botao("Consumir " + str(P.ITENS[id].nome), func(): P.consumir(progressao, item)))
 	_deposito = SpinBox.new()
@@ -64,14 +72,26 @@ func _ready() -> void:
 		progressao.mudou.emit())
 	politica.name = "Politica"
 	comandos.add_child(politica)
-	comandos.add_child(EstiloDaHistoria.rotulo("Sem comandante: defender. Amigável: acompanhar. Neutro: combater inimigos.", EstiloDaHistoria.TEXTO_3, 12))
+	var legenda := EstiloDaHistoria.rotulo("Sem comandante: defender. Amigável: acompanhar. Neutro: combater inimigos.", EstiloDaHistoria.TEXTO_3, 12)
+	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	legenda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	comandos.add_child(legenda)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 250
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_coluna.add_child(scroll)
-	_lista = VBoxContainer.new()
-	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_lista)
+	var rolagem := VBoxContainer.new()
+	rolagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.add_theme_constant_override("separation", 10)
+	scroll.add_child(rolagem)
+	_lista = GridContainer.new()
+	_lista.columns = 4
+	_lista.add_theme_constant_override("h_separation", 10)
+	_lista.add_theme_constant_override("v_separation", 10)
+	rolagem.add_child(_lista)
+	rolagem.add_child(EstiloDaHistoria.rotulo("Disponíveis para entrar na tripulação", EstiloDaHistoria.DOURADO, 14))
+	_convites = HFlowContainer.new()
+	rolagem.add_child(_convites)
 
 func ligar(prog: ProgressaoDoPersonagem, controle: Node) -> void:
 	progressao = prog
@@ -118,9 +138,8 @@ func _limpar(no: Node) -> void:
 func atualizar() -> void:
 	if not visible or progressao == null or _lista == null: return
 	var d := P.estado(progressao)
-	_limpar(_lista)
 	_limpar(_vagas)
-	_linhas.clear()
+	_limpar(_convites)
 	var alinhamento := find_child("Alinhamento", true, false) as OptionButton
 	alinhamento.select(maxi(0, ["amigavel", "neutro", "maligno"].find(d.alinhamento)))
 	var politica := find_child("Politica", true, false) as OptionButton
@@ -131,12 +150,14 @@ func atualizar() -> void:
 		_vagas.add_child(coluna)
 		var cargo := EstiloDaHistoria.rotulo(P.CARGOS[i], EstiloDaHistoria.TEXTO, 13)
 		cargo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cargo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		coluna.add_child(cargo)
 		var b := Celula.new()
 		b.aceita = true
-		b.custom_minimum_size = Vector2(136, 88)
+		b.custom_minimum_size = Vector2(130, 88)
 		b.membro_id = str(d.vagas[i])
 		b.text = "+" if b.membro_id.is_empty() else _nome(b.membro_id)
+		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 36 if b.membro_id.is_empty() else 16)
 		for cor in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(cor, Color.BLACK)
 		var estilo := StyleBoxFlat.new()
@@ -151,44 +172,125 @@ func atualizar() -> void:
 			else:
 				d.vagas[i] = ""
 				progressao.mudou.emit())
+	for membro: String in _cartoes.keys():
+		if not d.membros.has(membro):
+			(_cartoes[membro].no as Node).queue_free()
+			_lista.remove_child(_cartoes[membro].no)
+			_cartoes.erase(membro)
 	for id in d.membros:
 		var membro := str(id)
-		var linha := HBoxContainer.new()
-		_lista.add_child(linha)
-		var b := Celula.new()
-		b.membro_id = membro
-		b.text = _nome(membro)
-		b.custom_minimum_size.x = 160
-		b.pressed.connect(func(): _selecionado = membro; _resumo.text = "Selecionado: %s. Clique no + do cargo." % _nome(membro))
-		linha.add_child(b)
-		var status := EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 14)
-		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		linha.add_child(status)
-		_linhas[membro] = status
-		if not Tripulacao.e_humano(membro):
-			var modos := OptionButton.new()
-			for m in ModoDoPet.ORDEM: modos.add_item(ModoDoPet.nome(m))
+		if not _cartoes.has(membro):
+			_cartoes[membro] = _criar_cartao(membro)
+		var modos: OptionButton = _cartoes[membro].modos
+		if modos != null:
 			modos.select(maxi(0, ModoDoPet.ORDEM.find(progressao.modo_do_pet(membro))))
 			modos.disabled = P.tem_cargo(progressao, 4)
-			modos.item_selected.connect(func(i: int):
-				progressao.definir_modo_do_pet(membro, ModoDoPet.ORDEM[i])
-				var corpo: Node = sistema.corpos.get(membro) if is_instance_valid(sistema) else null
-				if is_instance_valid(corpo): corpo.call("definir_modo", ModoDoPet.ORDEM[i]))
-			linha.add_child(modos)
-		linha.add_child(EstiloDaHistoria.botao("Remover", func():
-			for v in d.vagas.size():
-				if d.vagas[v] == membro: d.vagas[v] = ""
-			d.historico_membros[membro] = d.membros[membro].duplicate(true)
-			d.membros.erase(membro)
-			progressao.mudou.emit()))
-	_lista.add_child(EstiloDaHistoria.rotulo("Disponíveis para entrar na tripulação", EstiloDaHistoria.DOURADO, 14))
 	for a in Tripulacao.disponiveis(progressao):
 		if d.membros.has(a.id): continue
 		var id := str(a.id)
 		var b := EstiloDaHistoria.botao("+ " + str(a.nome), func(): P.adicionar(progressao, id))
 		b.disabled = d.membros.size() >= P.MAX_MEMBROS
-		_lista.add_child(b)
+		_convites.add_child(b)
 	_atualizar_status()
+
+
+## Um card por companheiro: retrato de inicial, nome (arrastável para um cargo), situação, barra de vida, comportamento e remover.
+func _criar_cartao(membro: String) -> Dictionary:
+	var humano := Tripulacao.e_humano(membro)
+	var cor := Color("#3b6ea8") if humano else Color("#4f8a4a")
+	var painel := PanelContainer.new()
+	painel.custom_minimum_size = Vector2(202, 0)
+	var moldura := StyleBoxFlat.new()
+	moldura.bg_color = Color(0.09, 0.11, 0.15, 0.92)
+	moldura.border_color = cor
+	moldura.set_border_width_all(2)
+	moldura.set_corner_radius_all(6)
+	moldura.set_content_margin_all(8)
+	painel.add_theme_stylebox_override("panel", moldura)
+	_lista.add_child(painel)
+	var caixa := VBoxContainer.new()
+	caixa.add_theme_constant_override("separation", 5)
+	painel.add_child(caixa)
+	var retrato := Label.new()
+	retrato.text = _nome(membro).left(1).to_upper()
+	retrato.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retrato.custom_minimum_size.y = 46
+	retrato.add_theme_font_size_override("font_size", 30)
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = cor.darkened(0.35)
+	fundo.set_corner_radius_all(4)
+	retrato.add_theme_stylebox_override("normal", fundo)
+	caixa.add_child(retrato)
+	var nome := Celula.new()
+	nome.membro_id = membro
+	nome.text = _nome(membro)
+	nome.clip_text = true
+	nome.pressed.connect(func(): _selecionado = membro; _resumo.text = "Selecionado: %s. Clique no + do cargo." % _nome(membro))
+	caixa.add_child(nome)
+	var status := EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO_2, 12)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caixa.add_child(status)
+	var vida := ProgressBar.new()
+	vida.show_percentage = false
+	vida.custom_minimum_size.y = 8
+	var cheio := StyleBoxFlat.new()
+	cheio.bg_color = Color("#d24b45")
+	vida.add_theme_stylebox_override("fill", cheio)
+	caixa.add_child(vida)
+	var ficha := EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 12)
+	ficha.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ficha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caixa.add_child(ficha)
+	var seguir := EstiloDaHistoria.botao("Seguir", func():
+		var porao := get_tree().get_first_node_in_group("porao_do_navio")
+		if not bool(C.dados(progressao, membro).get("segue", false)) and porao != null and not porao.pode_chamar():
+			_resumo.text = "Os que ficaram estão no navio: chame-os a bordo ou pelo porão."
+			return
+		var motivo := C.definir_segue(progressao, membro, not bool(C.dados(progressao, membro).get("segue", false)))
+		if not motivo.is_empty(): _resumo.text = motivo)
+	caixa.add_child(seguir)
+	var dar := MenuButton.new()
+	dar.text = "Dar item ▾"
+	dar.flat = false
+	dar.about_to_popup.connect(func(): _listar_itens(dar.get_popup(), membro))
+	dar.get_popup().id_pressed.connect(func(i: int):
+		var item := str(dar.get_popup().get_item_metadata(dar.get_popup().get_item_index(i)))
+		if item.is_empty(): C.recolher_itens(progressao, membro)
+		else: C.equipar(progressao, membro, item))
+	caixa.add_child(dar)
+	var modos: OptionButton = null
+	if not humano:
+		modos = OptionButton.new()
+		for m in ModoDoPet.ORDEM: modos.add_item(ModoDoPet.nome(m))
+		modos.item_selected.connect(func(i: int):
+			progressao.definir_modo_do_pet(membro, ModoDoPet.ORDEM[i])
+			var corpo: Node = sistema.corpos.get(membro) if is_instance_valid(sistema) else null
+			if is_instance_valid(corpo): corpo.call("definir_modo", ModoDoPet.ORDEM[i]))
+		caixa.add_child(modos)
+	caixa.add_child(EstiloDaHistoria.botao("Remover", func():
+		var d := P.estado(progressao)
+		for v in d.vagas.size():
+			if d.vagas[v] == membro: d.vagas[v] = ""
+		d.historico_membros[membro] = d.membros[membro].duplicate(true)
+		d.membros.erase(membro)
+		progressao.mudou.emit()))
+	return {"no": painel, "status": status, "vida": vida, "modos": modos, "ficha": ficha, "seguir": seguir}
+
+
+## O que o jogador tem na mochila e o companheiro pode vestir ou empunhar.
+func _listar_itens(menu: PopupMenu, membro: String) -> void:
+	menu.clear()
+	var vistos := {}
+	for i in range(InventarioMinecraft.MOCHILA_INI, InventarioMinecraft.TOTAL):
+		var item := InventarioMinecraft.id_de(progressao.inventario.pilha(i))
+		if item.is_empty() or vistos.has(item) or (RegrasDeItens.peca_de_armadura(item) < 0 and not C.e_arma(item)):
+			continue
+		vistos[item] = true
+		menu.add_item(RegrasDeItens.nome(item), vistos.size())
+		menu.set_item_metadata(menu.item_count - 1, item)
+	menu.add_item("Pegar de volta o que ele usa", 0)
+	menu.set_item_metadata(menu.item_count - 1, "")
+
 
 func _process(delta: float) -> void:
 	_tempo += delta
@@ -209,10 +311,23 @@ func _atualizar_status() -> void:
 	var d := P.estado(progressao)
 	var necessidade: Dictionary = sistema.necessidades() if is_instance_valid(sistema) else {"total": 0}
 	_resumo.text = "%d/16 membros · Fome %d/200 · Sede %d/300 · %d moedas · Reserva %d · Necessidade %d\n%s" % [d.membros.size(), ceili(d.fome), ceili(d.sede), progressao.ouro, d.reserva, necessidade.total, _estoque_em_texto(d)]
-	for id in _linhas:
+	for id in _cartoes:
 		if not d.membros.has(id): continue
 		var m: Dictionary = d.membros[id]
-		_linhas[id].text = "%s · Vida %d/%d" % ["Morto" if bool(m.get("morto", false)) else ("Ativo" if d.vagas.has(id) else "Reserva"), ceili(m.vida), ceili(m.vida_max)]
+		_cartoes[id].vida.max_value = maxf(1.0, float(m.vida_max))
+		_cartoes[id].vida.value = float(m.vida)
+		var c := C.dados(progressao, id)
+		var golpes: PackedStringArray = []
+		for g: Array in C.CLASSES[c.classe].golpes: golpes.append(str(g[0]))
+		var usa: PackedStringArray = []
+		if not str(c.arma).is_empty(): usa.append(RegrasDeItens.nome(c.arma))
+		for peca in c.armadura.values(): usa.append(RegrasDeItens.nome(peca))
+		if c.comida > 0: usa.append("%d refeição" % c.comida)
+		_cartoes[id].ficha.text = "%s\nLealdade %d · %d moedas\n%s\n%s" % [C.CLASSES[c.classe].nome, int(c.lealdade), c.dinheiro, ", ".join(golpes), ", ".join(usa) if not usa.is_empty() else "sem equipamento"]
+		_cartoes[id].ficha.text += "\n" + Categorias.resumo(progressao, MapaMontador.biblioteca_em_uso(), id)      # o que ele consegue fazer
+		_cartoes[id].ficha.tooltip_text = str(C.CLASSES[c.classe].efeito)
+		_cartoes[id].seguir.text = "Ficar no navio" if bool(c.segue) else "Seguir você"
+		_cartoes[id].status.text = "%s · Vida %d/%d" % ["Morto" if bool(m.get("morto", false)) else ("Com você" if bool(m.get("segue", false)) else "No navio"), ceili(m.vida), ceili(m.vida_max)]
 
 func _nome(id: String) -> String:
 	return str(Tripulacao.aliado(progressao, null, id).get("nome", id))

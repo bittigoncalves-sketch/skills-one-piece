@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -eu
+projeto="$(cd "$(dirname "$0")/../.." && pwd)"
+godot_bin="${SOP_GODOT:-/home/gabriel-bitti/Downloads/Godot_v4.6.3-stable_linux.x86_64}"
+export XDG_RUNTIME_DIR=/tmp/sop-dawn-captura-runtime
+export XDG_DATA_HOME=/tmp/sop-dawn-captura-data
+export XDG_CONFIG_HOME=/tmp/sop-dawn-captura-config
+export XDG_CACHE_HOME=/tmp/sop-dawn-captura-cache
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+export WAYLAND_DISPLAY=sop-dawn-captura
+export LIBGL_ALWAYS_SOFTWARE=1
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
+weston --backend=headless --renderer=gl --socket="$WAYLAND_DISPLAY" --width=1280 --height=720 --no-config --idle-time=0 --log=/tmp/sop-dawn-weston.log &
+weston_pid=$!
+trap 'kill "$weston_pid" 2>/dev/null || true' EXIT
+for i in {1..100}; do
+	if [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then break; fi
+	if ! kill -0 "$weston_pid" 2>/dev/null; then cat /tmp/sop-dawn-weston.log; exit 1; fi
+	sleep 0.1
+done
+timeout 120 "$godot_bin" --path "$projeto" --display-driver wayland --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --script tools/dev_tests/captura_sabo_isolada.gd

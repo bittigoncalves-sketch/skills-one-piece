@@ -48,7 +48,10 @@ const SEM := -2147483648                 # meio sem coluna (fora das peças de t
 ## parede e cobre a junção.
 const SOBRA := 0.003
 ## Profundidade mínima do fundo das paredes de fora (metros): abaixo da praia mais funda.
-const FUNDO_MINIMO := -1.76
+## 16/12/2026 (pedido do dono): −1,76 → −14 m (= a divisa de uma seção de blocos, 14,08 m) — a ilha ganha uma camada grossa de PEDRA (e minério) sob a terra.
+## Medido (`medir_voxel_ilha_real.gd`): −22 m deixava a carga da caixa de teste 4× mais lenta (2,2 s → 8–10 s). GATILHO: pedido de mais fundura →
+## medir de novo antes (cada camada de seção a mais custa ~600 tarefas de seção maciça nessa caixa).
+const FUNDO_MINIMO := -14.0
 
 const TIPOS: Array[String] = ["vazio", "bloco", "meio_bloco", "escada", "lateral"]
 const BLOCO_T := 1
@@ -59,11 +62,22 @@ const LATERAL_T := 4
 ## cor só por enquanto — trocar aqui, por solo, quando quiser cores.
 ## Cor em sRGB (como se escolhe); a paleta converte para linear, como `TerrenoDoMapa`
 ## (sem converter, saía quase branca — captura de 22/10/2026).
-const COR_UNICA := Color("#9b9c92")
+## 18/12/2026: era um cinza único (#9b9c92), e o relevo distante parecia a placa de base em volta dos blocos de grama. É o verde do bloco de grama.
+const COR_UNICA := Color("#769c4c")
 const COR_DOS_SOLOS := {
 	"auto": COR_UNICA, "grama": COR_UNICA, "terra": COR_UNICA, "areia": COR_UNICA,
-	"rocha": COR_UNICA, "mata": COR_UNICA, "leito": COR_UNICA,
+	"rocha": COR_UNICA, "mata": COR_UNICA,
+	# Estrada da Dawn Island (03/12/2026, pedido do dono): cor PRÓPRIA = o relevo lembra onde ela passa (a cor de cada meio já é guardada
+	# e vai ao cache); o mundo em blocos lê isso em `topo_especial` e põe terra / pedregulho no topo.
+	"estrada": Color("#8f7350"), "calcada": Color("#7a7872"), "neve": Color("#e6ecef"),     # neve: Drum Island (11/12/2026)
+	"deserto": Color("#d9b970"),     # areia de duna: Alabasta (11/12/2026); mesmo código 6 do antigo "leito"
 }
+## Topo especial do mundo em blocos: 0 = nenhum (grama), 1 = estrada (terra batida), 2 = calçada (pedregulho).
+const TOPO_NORMAL := 0
+const TOPO_ESTRADA := 1
+const TOPO_CALCADA := 2
+const TOPO_NEVE := 3
+const TOPO_DESERTO := 4
 
 ## Primeiro meio da grade (índice global) e tamanho, em meios.
 var origem := Vector2i.ZERO
@@ -102,7 +116,7 @@ func calcular(pecas: Array) -> void:
 ## História com as 11 ilhas custava ~7 s de conta (medido em 22/10/2026, 12 núcleos):
 ## a 1ª abertura depois de uma mudança calcula e grava; as outras leem.
 ## ⚠️ Mudou a conta (ajuste, fusão, grade)? Suba VERSAO — senão o jogo lê o antigo.
-const VERSAO := 5
+const VERSAO := 11
 const PASTA_CACHE := "user://relevo_em_blocos"
 
 
@@ -308,6 +322,33 @@ static func _altura_na_grade(g: PackedVector3Array, n: int, u: float, w: float) 
 	if fu + fw <= 1.0:
 		return ya + fu * (yb - ya) + fw * (yc - ya)
 	return yd + (1.0 - fu) * (yc - yd) + (1.0 - fw) * (yb - yd)
+
+
+var _idx_estrada := -2                    # índice na paleta (−2 = não calculado; −1 = ausente)
+var _idx_calcada := -2
+var _idx_neve := -2
+var _idx_deserto := -2
+
+
+## O topo do meio `k` (índice em `f`/`cor`) é de estrada ou calçada? Lê a COR guardada (vale também para relevo lido do cache).
+func topo_especial(k: int) -> int:
+	if _idx_estrada == -2:
+		_idx_estrada = paleta.find((COR_DOS_SOLOS["estrada"] as Color).srgb_to_linear())
+		_idx_calcada = paleta.find((COR_DOS_SOLOS["calcada"] as Color).srgb_to_linear())
+		_idx_neve = paleta.find((COR_DOS_SOLOS["neve"] as Color).srgb_to_linear())
+		_idx_deserto = paleta.find((COR_DOS_SOLOS["deserto"] as Color).srgb_to_linear())
+	if k < 0 or k >= cor.size():
+		return TOPO_NORMAL
+	var c := cor[k]
+	if c == _idx_estrada:
+		return TOPO_ESTRADA
+	if c == _idx_calcada:
+		return TOPO_CALCADA
+	if c == _idx_neve:
+		return TOPO_NEVE
+	if c == _idx_deserto:
+		return TOPO_DESERTO
+	return TOPO_NORMAL
 
 
 func _paleta() -> void:

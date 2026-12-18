@@ -49,8 +49,8 @@ func _rodar() -> void:
 			instrutor = n
 	ok("o instrutor existe no mapa real", instrutor != null)
 	ok("ele nasceu junto do centro de treino (centro em 27, -14,2; fica na frente dele): a %.1f m" % (instrutor.global_position.distance_to(Vector3(27.0, 4.9, -14.155)) if instrutor != null else -1.0), instrutor != null and instrutor.global_position.distance_to(Vector3(27.0, 4.9, -14.155)) < 12.0)
-	# Missões ATUAIS por NPC (o treino de 20/11 e as que vieram depois: baú do Barba Negra e as 4 da Ilha dos Macacos); a cadeia antiga da vara não pode voltar.
-	var com_missao_atual := ["npc_treinador", "npc_barba_negra", "npc_macaco_cozinheira", "npc_macaco_curandeiro", "npc_macaco_pescador", "npc_macaco_vigia"]
+	# Missões ATUAIS por NPC (o treino de 20/11 e as que vieram depois: baú do Barba Negra, as 4 da Ilha dos Macacos e o Higuma da Makino); a cadeia antiga da vara não pode voltar.
+	var com_missao_atual := ["npc_treinador", "npc_barba_negra", "npc_macaco_cozinheira", "npc_macaco_curandeiro", "npc_macaco_pescador", "npc_macaco_vigia", "npc_makino"]      # Makino: Dawn Island, 03/12/2026
 	ok("nenhum NPC com missão antiga sobrou (só o instrutor e as missões atuais)", current_scene.find_children("*", "NpcDaIlha", true, false).all(func(n): return n.missao().is_empty() or com_missao_atual.has(n.tipo)))
 	ok("a missão da vez do instrutor é o treino", instrutor != null and instrutor.missao(prog) == "treino")
 	var loja = instrutor.loja()

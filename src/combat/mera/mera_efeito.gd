@@ -494,6 +494,7 @@ func _ferir(alvo: Node3D, dano: float, impulso: Vector3, queimar := true) -> voi
 static func ferir(alvo: Node3D, dano: float, impulso: Vector3, origem: Vector3, autor: Player, queimar := true) -> void:
 	if not is_instance_valid(alvo) or dano <= 0.0:
 		return
+	dano *= FatorDeTecnica.de(autor)                       # técnica acompanha o nível (09/12/2026)
 	var spec := DamageSpec.avulso(dano).para_cast()
 	var aplicado := CombatResolver.aplicar(alvo, dano, spec.cast_id, 0.0, origem, impulso, 0.0, 0.0, false, null, autor, false)
 	CombatResolver.encerrar(spec.cast_id)

@@ -18,11 +18,98 @@ static func impact(world: Node, pos: Vector3, pitch := 1.0) -> void:
 static func hurt(world: Node, pos: Vector3, pitch := 1.0) -> void:
 	_play(world, pos, _hurt_stream(), pitch, 0.85)
 
-## Recepção de dano do JOGADOR (23/10/2026, pedido do dono): impacto + grunhido curto,
-## tom sorteado a cada golpe como no Minecraft (0,9–1,1). Fonte editável:
-## `art_src/audio/gerar_dano_do_jogador.py`. O `hurt` sintetizado fica para o boneco.
-static func dano_do_jogador(world: Node, pos: Vector3) -> void:
-	_play(world, pos, preload("res://assets/audio/dano_do_jogador.wav"), randf_range(0.9, 1.1), 1.0)
+## O impacto próprio do jogador: um "pah" curto e seco, diferente dos golpes do mundo.
+## A vítima local ouve sem atenuação da câmera; outras cópias continuam posicionais.
+static func dano_do_jogador(world: Node, pos: Vector3, local := false) -> void:
+	var som := _pool("dano_pah")
+	var tom := randf_range(0.96, 1.04)
+	if local:
+		_play_local(world, som, tom, 0.0)
+	else:
+		_play(world, pos, som, tom, 1.0)
+
+## Passos do jogador: mais suaves que a pancada de dano e com pequenas variações.
+static func passo_do_jogador(world: Node, pos: Vector3, correndo: bool, local := false) -> void:
+	var som := _pool("passo")
+	var tom := randf_range(0.96, 1.06) * (0.92 if correndo else 1.0)
+	if local:
+		_play_local(world, som, tom, -10.0 if correndo else -13.0)
+	else:
+		_play(world, pos, som, tom, 0.36 if correndo else 0.25)
+
+# ---- SONS DO CORPO (09/12/2026, pedido do dono: dano, pulo, queda) --------------------------------------------------------------------------------------
+# WAVs de assets/audio/corpo/ (gerados por `tools/audio/gerar_sons_do_corpo.py`: thud + tapa na roupa + respiro, 3 variantes cada). Sem o arquivo
+# (cópia sem os assets) cada função cai no som antigo, nunca em silêncio.
+const CORPO_DIR := "res://assets/audio/corpo/"
+## Limites de velocidade de queda (m/s) da aterrissagem: abaixo de LEVE nada toca (descer degrau); LEVE–MEDIA é leve; MEDIA–PESADA média; acima, pesada.
+const QUEDA_MIN := 4.5
+const QUEDA_MEDIA := 9.0
+const QUEDA_PESADA := 15.0
+static var _corpo_cache: Dictionary = {}
+
+static func _corpo_stream(nome: String, variantes := 3) -> AudioStream:
+	var chave := "%s_%d" % [nome, 1 + randi() % variantes]
+	if not _corpo_cache.has(chave):
+		var caminho := CORPO_DIR + chave + ".wav"
+		_corpo_cache[chave] = load(caminho) if ResourceLoader.exists(caminho) else null
+	return _corpo_cache[chave]
+
+
+static func _tocar_corpo(world: Node, pos: Vector3, som: AudioStream, tom: float, volume_db: float, local: bool) -> void:
+	if local:
+		_play_local(world, som, tom, volume_db)
+	else:
+		_play(world, pos, som, tom, db_to_linear(volume_db))
+
+
+## Dano recebido: leve ou pesado conforme a fração da vida (ou 18 de dano, o que for maior). `local` = a vítima ouve sem atenuação da câmera.
+static func dano_corpo(world: Node, pos: Vector3, dano: float, vida_max: float, local := false) -> void:
+	var pesado := dano >= maxf(vida_max * 0.18, 18.0)
+	var som := _corpo_stream("dano_pesado" if pesado else "dano_leve")
+	if som == null:
+		dano_do_jogador(world, pos, local)
+		return
+	_tocar_corpo(world, pos, som, randf_range(0.95, 1.05), 0.0 if pesado else -2.0, local)
+
+
+## O alvo de um golpe sente o contato (camada discreta sob o `impact` do golpe).
+static func dano_do_alvo(world: Node, pos: Vector3, pesado: bool) -> void:
+	var som := _corpo_stream("dano_pesado" if pesado else "dano_leve")
+	if som != null:
+		_play(world, pos, som, randf_range(0.92, 1.08), 0.5 if pesado else 0.38)
+
+
+static func pulo(world: Node, pos: Vector3, local := false) -> void:
+	var som := _corpo_stream("pulo")
+	if som != null:
+		_tocar_corpo(world, pos, som, randf_range(0.94, 1.06), -6.0, local)
+
+
+## `velocidade` = velocidade vertical de chegada em m/s (positiva). Devolve false se foi só um degrau (nada tocou).
+static func aterrissagem(world: Node, pos: Vector3, velocidade: float, local := false) -> bool:
+	if velocidade < QUEDA_MIN:
+		return false
+	var nome := "aterrissagem_leve"
+	var db := -7.0
+	if velocidade >= QUEDA_PESADA:
+		nome = "aterrissagem_pesada"
+		db = 0.0
+	elif velocidade >= QUEDA_MEDIA:
+		nome = "aterrissagem_media"
+		db = -3.5
+	var som := _corpo_stream(nome)
+	if som == null:
+		return false
+	_tocar_corpo(world, pos, som, randf_range(0.95, 1.05), db, local)
+	return true
+
+
+## Vento de queda livre (one-shot): toca uma vez ao passar de uma velocidade de queda alta.
+static func queda_vento(world: Node, pos: Vector3, local := false) -> void:
+	var som := _corpo_stream("queda_vento", 1)
+	if som != null:
+		_tocar_corpo(world, pos, som, randf_range(0.97, 1.03), -9.0, local)
+
 
 static func gunshot(world: Node, pos: Vector3, pitch := 1.0) -> void:
 	_play(world, pos, _gunshot_stream(), pitch, 0.95)
@@ -65,6 +152,18 @@ static func plop(world: Node, pos: Vector3, pitch := 1.0) -> void:
 	_play(world, pos, _pool("plop"), pitch, 0.6)
 
 # ---- infra ----
+static func _play_local(world: Node, stream: AudioStream, pitch: float, volume_db := -2.0) -> void:
+	if world == null or stream == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.pitch_scale = pitch
+	p.volume_db = volume_db
+	world.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
 static func _play(world: Node, pos: Vector3, stream: AudioStream, pitch: float, vol_lin: float) -> void:
 	if world == null:
 		return
@@ -108,7 +207,50 @@ static func _gerar(nome: String) -> AudioStreamWAV:
 		"minigun": return _minigun_stream()
 		"dash": return _dash_stream()
 		"plop": return _plop_stream()
+		"dano_pah": return _dano_pah_stream()
+		"passo": return _passo_stream()
 	return _gunshot_stream()
+
+
+## Tapa de ataque imediato, corpo grave e uma cauda curta de ruído. O envelope
+## termina em zero; a síntese fica em cache e não ocupa um arquivo de áudio por hit.
+static func _dano_pah_stream() -> AudioStreamWAV:
+	var n := int(RATE * 0.17)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var grave := 0.0
+	var media := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var ruido := randf_range(-1.0, 1.0)
+		media = lerpf(media, ruido, 0.24)
+		grave += TAU * lerpf(155.0, 65.0, minf(t / 0.075, 1.0)) / RATE
+		var ataque := exp(-t / 0.012)
+		var corpo := exp(-t / 0.042)
+		var cauda := exp(-t / 0.028)
+		var fade := minf(1.0, maxf((0.17 - t) / 0.012, 0.0))
+		var impacto := ((ruido - media) * 0.78 * ataque + sin(grave) * 0.68 * corpo + media * 0.48 * cauda) * fade
+		# Mais corpo audível sem elevar o pico acima do limite do WAV.
+		s[i] = tanh(impacto * 2.2) * 0.97
+	return _wav(s)
+
+
+## Solado tocando o chão: baque curto e granulação discreta, sem loop.
+static func _passo_stream() -> AudioStreamWAV:
+	var n := int(RATE * 0.14)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var media := 0.0
+	var fase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var ruido := randf_range(-1.0, 1.0)
+		media = lerpf(media, ruido, 0.13)
+		fase += TAU * lerpf(125.0, 65.0, minf(t / 0.08, 1.0)) / RATE
+		var entrada := minf(t / 0.004, 1.0)
+		var fade := minf(1.0, maxf((0.14 - t) / 0.012, 0.0))
+		s[i] = clampf((sin(fase) * 0.60 * exp(-t / 0.037) + media * 0.72 * exp(-t / 0.055)) * entrada * fade, -0.97, 0.97)
+	return _wav(s)
 
 
 static func _plop_stream() -> AudioStreamWAV:

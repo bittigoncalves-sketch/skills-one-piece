@@ -38,6 +38,7 @@ var _chuva_tomado := {}
 var _mira_t := 0.0
 # V: monstro de lava
 var _monstro: MaguMonstro
+var _dominio: MaguDominio
 var _forma_resta := 0.0             # s que a forma ainda dura
 var _aura_t := 0.0
 var _aura_tomado := {}
@@ -265,26 +266,17 @@ func _lancar_meteoro(i: int) -> void:
 
 
 # ---------------------------------------------------------------------------------------------- V
+## V (09/12/2026): DOMÍNIO DE LAVA no lugar do corpo de monstro. Apertar só segura o preparo (corpo parado); soltar abre a onda de lava (`MaguDominio`) e o dono segue livre.
+## O corpo de monstro (`MaguMonstro`, aura, gotas) fica no código sem ser chamado — GATILHO: apagar `_forma_resta`/`_aura`/`_gota*`/`MaguMonstro` quando o dono aprovar o domínio no playtest.
 func _v_comecar() -> void:
-	_monstro = MaguMonstro.criar(ator(), true)          # o corpo JÁ vira o monstro enquanto segura (parado); a forma só começa ao soltar
-	ultimo = _monstro
-	controlador.mostrar_magu("monstro", {"ligado": true})
+	pass
 
 
 func _v_soltar() -> void:
 	var a := ator()
-	if not is_instance_valid(_monstro):
-		_monstro = MaguMonstro.criar(a, true)
-	_forma_resta = MaguRegras.V_DURACAO
-	_aura_t = 0.0
-	_aura_tomado.clear()
-	_gota_tomado.clear()
-	_gota_cd = 0.0
-	_gota_espera = -1.0
-	_vel_salva = a.speed_multiplier
-	a.speed_multiplier = _vel_salva * MaguRegras.V_VELOCIDADE
-	ativo = true
-	MaguVisual.som(get_tree(), "magu_corpo", _pes())
+	_dominio = MaguDominio.criar(a, true)
+	ultimo = _dominio
+	controlador.mostrar_magu("dominio", {})
 
 
 func _v_acabar() -> void:
@@ -531,6 +523,8 @@ func aplicar_remoto(evento: String, d: Dictionary) -> void:
 			MaguMeteoro.lancar(a, d.get("origem", Vector3.ZERO), d.get("vel", Vector3.ZERO), false)
 		"gota":
 			MaguGota.lancar(a, d.get("origem", Vector3.ZERO), d.get("vel", Vector3.ZERO), false)
+		"dominio":
+			MaguDominio.criar(a, false)
 		"monstro":
 			if bool(d.get("ligado", false)):
 				if not is_instance_valid(_remoto_monstro):

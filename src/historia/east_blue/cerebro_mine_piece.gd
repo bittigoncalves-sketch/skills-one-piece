@@ -100,6 +100,9 @@ func _physics_process_corpo(delta: float) -> void:
 		return
 	_relogio = PERIODO
 	_atualizar_alvo()
+	# A IA do mod só sabe andar e atacar atrás do jogador: contra um companheiro ela pausa e o cérebro faz as duas coisas (18/12/2026).
+	if corpo.ia_do_mod != null:
+		corpo.ia_do_mod.set_physics_process(alvo == null or not alvo.has_meta("membro_tripulacao"))
 	if alvo != null:
 		_decidir()
 
@@ -179,6 +182,10 @@ func _candidatos() -> Array:
 	for j in get_tree().get_nodes_in_group("player"):
 		if j is Node3D and is_instance_valid(j) and _vivo(j):
 			saida.append(j)
+	# Companheiros da tripulação são do lado do jogador (18/12/2026: ninguém os atacava — só o jogador e os invocados eram candidatos).
+	for c in get_tree().get_nodes_in_group("pets_historia"):
+		if c is Node3D and c.has_meta("membro_tripulacao") and _vivo(c):
+			saida.append(c)
 	# Criaturas invocadas pelo jogador são alvo de quem é hostil ao jogador; e a invocada olha todos os corpos (o `LogicAttack` do mod decide).
 	for a in get_tree().get_nodes_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR):
 		if a != corpo and is_instance_valid(a) and _vivo(a):
@@ -206,7 +213,7 @@ func _hostil_a(n: Node) -> bool:
 		return bool(Mc.proc(&"LogicAttackProcedure").execute(eu.level(), eu, McEntidade.de(n)))
 	# O jogador da MARINHA (honra > recompensa, `Reputacao`, 04/12/2026) é "marinha": marinheiros não o atacam, piratas sim. Pirata e civil: como antes.
 	var do_jogador := "marinha" if Reputacao.lado_do_jogador == Reputacao.MARINHA else "pirata:jogador"
-	var dele := do_jogador if n.is_in_group("player") or n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) else str((n as PersonagemMinePiece).ficha.get("faccao", "nenhuma")) if n is PersonagemMinePiece else "nenhuma"
+	var dele := do_jogador if n.is_in_group("player") or n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) or n.has_meta("membro_tripulacao") else str((n as PersonagemMinePiece).ficha.get("faccao", "nenhuma")) if n is PersonagemMinePiece else "nenhuma"
 	if minha == "aliado":
 		return false
 	if n is PersonagemMinePiece and (n as PersonagemMinePiece).id_personagem == corpo.id_personagem:
@@ -242,7 +249,7 @@ func _ia_do_mod_dirige() -> bool:
 
 
 func _decidir() -> void:
-	if _ia_do_mod_dirige():
+	if _ia_do_mod_dirige() and not alvo.has_meta("membro_tripulacao"):
 		return
 	_melee_vanilla()
 
@@ -262,7 +269,8 @@ func _mover() -> void:
 		return                    # em missão: a tática de posicionamento (atirador no alto, espadachim cercando) anda por ele
 	if alvo != null and is_instance_valid(alvo):
 		var d := _plano(corpo.global_position, alvo.global_position)
-		var perto := 1.6 * clampf(float(corpo.ficha.get("altura", 1.8)) / 1.8, 0.8, 2.0)
+		# nunca parar além do próprio alcance (18/12/2026: parava a 1,78 m e só golpeava até 1,66 m)
+		var perto := minf(1.6 * clampf(float(corpo.ficha.get("altura", 1.8)) / 1.8, 0.8, 2.0), alcance_de_golpe() * 0.9)
 		if d > perto:
 			var dir := alvo.global_position - corpo.global_position
 			dir.y = 0.0
@@ -326,22 +334,43 @@ var _melee_centro := Vector3.ZERO
 var _melee_raio := 0.0
 var _melee_dano := 0.0
 var _melee_dura := 0.1
+## Combo do LUTADOR (17/12/2026): direita, esquerda, chute. Cada golpe tem o aviso dele; os dois primeiros são mais fracos e emendam rápido.
+const COMBO := [{"clipe": "punch_right", "dano": 0.6, "pausa": 0.25}, {"clipe": "punch_left", "dano": 0.6, "pausa": 0.25},
+	{"clipe": "kick_right", "dano": 1.0, "pausa": 1.2}]
+const ANTECEDENCIA_DO_CLIPE := 0.2          # o clipe começa este tanto antes do contato
+var _combo := 0
+var _clipe_do_golpe := ""
+
+
+func alcance_de_golpe() -> float:
+	var largura := float(corpo.ficha.get("largura", 0.6))
+	return sqrt(pow(largura * 2.0, 2.0) + 0.6) * MundoMinePiece.METROS_POR_BLOCO + 0.4
 
 
 func _melee_vanilla() -> void:
 	if _melee_acerta_em < INF:
 		return                                            # golpe em preparação (resolvido por quadro em `_melee_resolver`)
-	var largura := float(corpo.ficha.get("largura", 0.6))
-	var alcance := sqrt(pow(largura * 2.0, 2.0) + 0.6) * MundoMinePiece.METROS_POR_BLOCO + 0.4
+	var alcance := alcance_de_golpe()
 	if corpo.global_position.distance_to(alvo.global_position) > alcance or _tempo < _melee_espera:
 		return
 	_melee_espera = _tempo + 1.0
 	var dano := float(corpo.ficha.get("dano_corpo", 1.0))
+	if corpo.lutador:
+		if _tempo > _melee_espera + 2.0:
+			_combo = 0
+		var passo: Dictionary = COMBO[_combo]
+		_combo = (_combo + 1) % COMBO.size()
+		dano *= float(passo.dano)
+		_melee_espera = _tempo + float(passo.pausa)
+		_clipe_do_golpe = String(passo.clipe)
 	if not alvo.is_in_group("player"):
+		_tocar_golpe()
 		_melee_acertar(dano)
 		return
 	_melee_dura = AvisosDeTecnica.segundos_de_aviso(MELEE_CARGA, dano)
 	_melee_acerta_em = _tempo + _melee_dura
+	if corpo.lutador:
+		_melee_espera = _melee_acerta_em + float(COMBO[(_combo + COMBO.size() - 1) % COMBO.size()].pausa)    # a pausa conta do contato
 	_melee_centro = corpo.global_position
 	_melee_raio = alcance
 	_melee_dano = dano
@@ -355,6 +384,8 @@ func _melee_resolver() -> void:
 	var falta := _melee_acerta_em - _tempo
 	if is_instance_valid(_melee_aviso):
 		_melee_aviso.call("preencher", clampf(1.0 - falta / _melee_dura, 0.0, 1.0))
+	if falta <= ANTECEDENCIA_DO_CLIPE and corpo.vivo():
+		_tocar_golpe()
 	if falta > 0.0 and corpo.vivo():
 		return
 	var dentro := alvo != null and is_instance_valid(alvo) and corpo.vivo() \
@@ -369,7 +400,22 @@ func _melee_resolver() -> void:
 		_melee_acertar(_melee_dano)
 
 
+func _tocar_golpe() -> void:
+	if _clipe_do_golpe.is_empty():
+		return
+	corpo.tocar_clipe(_clipe_do_golpe, 0.45)
+	_clipe_do_golpe = ""
+
+
+## Piso do golpe num companheiro: várias fichas têm `dano_corpo` 1 (o dano de verdade vinha das técnicas, que só miram o jogador).
+const DANO_MINIMO_EM_COMPANHEIRO := 8.0
+
 func _melee_acertar(dano: float) -> void:
+	if alvo.has_meta("membro_tripulacao"):
+		# Direto: o `hurt` do mod deixaria o companheiro invulnerável para sempre (ninguém desconta o tempo dele).
+		var nivel := preload("res://src/ui/barras_de_criaturas.gd").nivel_de(corpo)
+		alvo.call("take_damage", maxf(dano * StatusDoJogador.ESCALA_DA_VIDA, DANO_MINIMO_EM_COMPANHEIRO) * StatusDoJogador.fator_de_inimigo(nivel), corpo.global_position)
+		return
 	var eu := McEntidade.de(corpo)
 	McEntidade.de(alvo).hurt(McFonteDeDano.de(&"minecraft:mob_attack", eu), dano)
 	# `Mob.doHurtTarget`: além do 0,4 do `hurt`, o ATTACK_KNOCKBACK do mob × 0,5 na direção em que ele olha.

@@ -81,6 +81,10 @@ static func todas() -> Array:
 		var cor := Color(HEX[i])
 		defs.append({"nome": "concreto_" + n, "topo": c + "_concrete", "lado": c + "_concrete", "base": c + "_concrete", "dureza": 1.8, "transl": false, "tinta": "", "cor": cor})
 		defs.append({"nome": "terracota_" + n, "topo": c + "_terracotta", "lado": c + "_terracotta", "base": c + "_terracotta", "dureza": 1.25, "transl": false, "tinta": "", "cor": cor})
+	# Blocos de EFEITO de fruta (09/12/2026): vão por ÚLTIMO para não deslocar o id dos blocos já salvos nos mundos. Só existem enquanto a técnica dura
+	# (`TrocaDeChao`); o jogador nunca os carrega na mochila. `fogo_vivo` = cubo translúcido de chama, atravessável; `lava_viva` = lava opaca (o chão vira lava).
+	defs.append({"nome": "fogo_vivo", "topo": "fire_0", "lado": "fire_0", "base": "fire_0", "dureza": 0.0, "transl": true, "tinta": "", "cor": Color("#ff8a1f"), "colide": false})
+	defs.append({"nome": "lava_viva", "topo": "lava_still", "lado": "lava_still", "base": "lava_still", "dureza": 0.0, "transl": false, "tinta": "", "cor": Color("#e8540c"), "colide": true})
 	assert(defs.size() <= ids.size(), "mais blocos extras que ids livres")
 	for k in defs.size():
 		var d: Dictionary = defs[k]
@@ -109,6 +113,11 @@ static func definicao_por_nome(nome: String) -> Dictionary:
 static func dureza(tipo: int) -> float:
 	_indice()
 	return float((_por_id.get(tipo, {}) as Dictionary).get("dureza", 1.0))
+
+
+## Id dos blocos de efeito (resolvido pelo nome; 0 = ainda não registrado).
+static func id_de(nome_do_bloco: String) -> int:
+	return int(definicao_por_nome(nome_do_bloco).get("id", 0))
 
 
 static func quantidade() -> int:

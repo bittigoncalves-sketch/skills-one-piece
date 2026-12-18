@@ -45,7 +45,6 @@ func _rodar() -> void:
 	var progresso: ProgressaoDoPersonagem = m.progressao
 	var hud = m.hud
 	m.escala_de_tempo = 0.3          # tempos de cena a 30 %: o suficiente para MEDIR o içar do barril quadro a quadro
-	m.duelo_sorteio = func() -> int: return DueloPpt.TESOURA
 	# desativa o que atrapalharia o teste (inimigos do mapa)
 	p.set_meta("damage_immune", true)
 
@@ -148,50 +147,80 @@ func _rodar() -> void:
 	ok("o barril NÃO atravessa o casco/amurada do navio no caminho (%d cruzamentos)" % atravessou, atravessou == 0)
 	ok("o barril foi içado do mar até o convés (subiu %.1f m)" % (y_max - y_min), y_max - y_min > 3.0)
 
-	print("-- duelo --")
-	ok("começa o duelo", m.etapa == 3 and m.duelo != null and is_instance_valid(m.hud_duelo))
+	print("-- luta de chefe (05/12/2026: combate normal, era duelo por teclas) --")
 	await frames(4)
-	ok("barril some e o jogador aparece no convés, em −X da Alvida, visível", not m.palco.barril.visible and p.visible and p.global_position.distance_to(m.palco.lugar_do_jogador()) < 1.0)
-	ok("HUD do duelo: 3 botões ligados e 7×7", m.hud_duelo.vidas_do_jogador == 7 and m.hud_duelo.vidas_da_alvida == 7 and not m.hud_duelo.bloqueado)
-	# empate (Alvida joga TESOURA)
-	m._ao_escolher(DueloPpt.TESOURA)
-	ok("ao escolher, os botões bloqueiam (não dá para escolher duas vezes)", m.hud_duelo.bloqueado)
-	m._ao_escolher(DueloPpt.PEDRA)
-	ok("escolha repetida no meio da animação é ignorada", m.duelo.rodadas == 1)
-	for i in 400:
-		await physics_frame
-		if not m.hud_duelo.bloqueado: break
-	ok("EMPATE: ninguém perde vida e os botões voltam", m.duelo.vidas_do_jogador == 7 and m.duelo.vidas_da_alvida == 7 and not m.hud_duelo.bloqueado)
-	# jogador perde uma
-	m._ao_escolher(DueloPpt.PAPEL)
-	for i in 400:
-		await physics_frame
-		if not m.hud_duelo.bloqueado: break
-	ok("Alvida acerta: jogador 6 (HUD 6)", m.duelo.vidas_do_jogador == 6 and m.hud_duelo.vidas_do_jogador == 6)
+	ok("começa a luta: a Alvida do mod é chefe (barra de chefe) e está viva", m.etapa == 3 and is_instance_valid(m.chefe) and m.chefe.vivo() and m.chefe.is_in_group("chefes"))
+	ok("barril some e o jogador aparece no convés, em −X da Alvida, visível", not m.palco.barril.visible and p.visible and p.global_position.distance_to(m.palco.lugar_do_jogador()) < 1.5)
+	ok("o jogador está LIVRE para lutar: sem congelar, sem imunidade, com ataque e técnicas", not bool(p.get_meta("is_frozen", false)) and not bool(p.get_meta("damage_immune", false)) and p.capacidades.can_attack and p.capacidades.can_use_skills == bool(m._caps_antes.get("can_use_skills")))
+	ok("a Alvida do palco (só cena) some; a do mod luta no convés", not m.palco.alvida.visible and absf(m.chefe.global_position.y - m.palco.lugar_da_alvida().y) < 1.0)
+	p.set_meta("damage_immune", true)          # daqui em diante o teste é da VITÓRIA: a IA da Alvida não pode derrubar o jogador do teste
+	await frames(30)
+	ok("a trava das cenas NÃO volta durante a luta", p.capacidades.can_attack and not bool(p.get_meta("is_frozen", false)))
+	# cair do convés volta ao convés
+	p.global_position = m.palco.lugar_do_jogador() + Vector3.DOWN * 8.0
+	await frames(3)
+	ok("cair do convés devolve o jogador ao convés", p.global_position.distance_to(m.palco.lugar_do_jogador()) < 2.0)
 	var ouro_antes := progresso.ouro; var xp_antes := progresso.xp; var niv_antes := progresso.nivel
-	for k in 7:
-		m._ao_escolher(DueloPpt.PEDRA)
-		for i in 500:
-			await physics_frame
-			if m.etapa == 4 or not m.hud_duelo.bloqueado: break
+	# 04/12/2026: a ilha de volta demora a montar no jogo com janela. Simula 12 s (a missão só esperava 8 e soltava o jogador no mar, onde era o navio).
+	var ir_real: Callable = m.ir_a_ilha
+	var ir_lento := func(id: String) -> void:
+		await create_timer(12.0).timeout
+		ir_real.call(id)
+	m.ir_a_ilha = ir_lento
+	var soltou_fora := false
+	var vida_alvida: float = m.chefe.max_health
+	m.chefe.take_damage(m.chefe.max_health * 0.3, p.global_position)
+	await frames(2)
+	ok("a Alvida leva dano do jogador (barra cai %.0f → %.0f)" % [vida_alvida, m.chefe.health], is_instance_valid(m.chefe) and m.chefe.health < vida_alvida and m.etapa == 3)
+	for golpe in 800:                                                        # golpes até cair (janela de invulnerabilidade entre eles)
+		if not is_instance_valid(m.chefe) or not m.chefe.vivo(): break
+		m.chefe.take_damage(m.chefe.max_health * 0.5, p.global_position)
+		await frames(12)
+	for i in 300:
+		await physics_frame
 		if m.etapa == 4: break
-	ok("7 acertos: o duelo acaba com vitória (Alvida 0)", m.duelo.vencedor() == "jogador" and m.duelo.vidas_da_alvida == 0 and m.resultado == "vitoria")
-	ok("o prêmio é pago NO FIM do duelo: +1000 moedas", progresso.ouro == ouro_antes + 1000)
+	ok("Alvida derrotada: a luta acaba com vitória", m.resultado == "vitoria" and m.etapa == 4 and m.chefe == null)
+	ok("o prêmio é pago NO FIM do duelo: +2000 moedas", progresso.ouro == ouro_antes + 2000)
 	ok("+8000 XP (XP/nível subiram)", progresso.xp != xp_antes or progresso.nivel > niv_antes)
 	ok("missão entregue", progresso.estado_da_missao("alvida_no_navio") == "entregue")
 	var ouro_pago := progresso.ouro
 	ok("o desfecho começou (etapa 4)", m.etapa == 4)
 
-	print("-- saída para a Ilha dos Macacos --")
-	for i in 1800:
+	print("-- saída para a Ilha dos Macacos (ilha demorando 12 s) --")
+	for i in 3600:
 		await physics_frame
+		if not bool(p.get_meta("is_frozen", false)) and str(current_scene.call("Ilhas_ilha_em", p.global_position)) != "ilha_dos_macacos":
+			soltou_fora = true
 		if m.etapa == 0: break
+	ok("com a ilha demorando 12 s, o jogador NÃO é solto fora dela (segue congelado no escuro)", not soltou_fora)
 	ok("a missão termina e devolve tudo (etapa ociosa)", m.etapa == 0)
 	ok("o jogador está na Ilha dos Macacos (x > 1300)", p.global_position.x > 1300.0)
+	# 04/12/2026 (bug do dono: "spawnou no meio do nada"): na VILA, diante da Cozinheira, com chão embaixo — não na ponta do cais nem no mar.
+	var cozinheira: Node3D = null
+	for n in get_nodes_in_group("npc"):
+		if n is NpcDaIlha and (n as NpcDaIlha).tipo == "npc_macaco_cozinheira":
+			cozinheira = n
+	var ilha_agora := str(current_scene.call("Ilhas_ilha_em", p.global_position))
+	var dist_coz := p.global_position.distance_to(cozinheira.global_position) if cozinheira != null else INF
+	var raio_chao := PhysicsRayQueryParameters3D.create(p.global_position, p.global_position + Vector3.DOWN * 3.0, 1)
+	raio_chao.exclude = [p.get_rid()]
+	var chao := p.get_world_3d().direct_space_state.intersect_ray(raio_chao)
+	print("   volta: %s na ilha %s, %.1f m da Cozinheira, chão %s" % [p.global_position, ilha_agora, dist_coz, chao.get("position", "NENHUM")])
+	ok("volta na VILA dos Macacos, diante da Cozinheira (%.1f m)" % dist_coz, ilha_agora == "ilha_dos_macacos" and dist_coz < 6.0)
+	ok("com chão firme a menos de 3 m embaixo (não no mar)", not chao.is_empty() and float((chao["position"] as Vector3).y) > 1.0)
 	ok("jogador visível, livre e com combate de volta", p.visible and not bool(p.get_meta("is_frozen", false)) and p.capacidades.can_attack)
+	# 03/12/2026: depois do desfecho a cutscene de ENTREGA da missão (`CenasDeMissao`, "MISSÃO CUMPRIDA" + cartões) toca; espera ela acabar.
+	var viu_cena_de_missao := false
+	for i in 3000:
+		await physics_frame
+		if CenaCinematografica.alguma_rodando(self):
+			viu_cena_de_missao = true
+		elif viu_cena_de_missao or i > 120:
+			break
+	ok("a cutscene de entrega da missão tocou depois do desfecho", viu_cena_de_missao)
 	await frames(40)                                      # a faixa da cena sai com animação de 0,28 s
-	print("     palco=%s hud_duelo=%s menu=%s" % [str(m.palco), str(m.hud_duelo), str(hud.is_menu_open())])
-	ok("palco, HUD do duelo e véu removidos", m.palco == null and not is_instance_valid(m.hud_duelo) and not hud.is_menu_open())
+	print("     palco=%s veu=%s menu=%s" % [str(m.palco), str(m.get("_veu")), str(hud.is_menu_open())])
+	ok("palco e véu removidos (sem tela preta)", m.palco == null and not is_instance_valid(m.get("_veu")) and not hud.is_menu_open())
 	ok("a recompensa NÃO foi paga duas vezes", progresso.ouro == ouro_pago)
 	ok("a câmera do jogo voltou (não é a do duelo)", get_root_camera_ok())
 	ok("o vendedor agora só abre a loja (já venceu)", RegrasDaAlvida.situacao(progresso) == RegrasDaAlvida.JA_VENCEU and not m.ao_conversar())

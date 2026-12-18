@@ -7,6 +7,12 @@ extends Label
 # ============================================================================
 
 const Missoes := preload("res://src/historia/missoes/missoes.gd")
+const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
+
+## Ilhas onde a tela mostra UMA missão por vez (04/12/2026, pedido do dono: "na ilha dos macacos só deve aparecer uma missão por vez").
+## Qual: a de NPC em andamento (aceita/pronta) > a paralela da ilha (O Rei da Selva) > a primeira "Próxima". Os ícones seguem a escolhida.
+## GATILHO: outra ilha pedir o mesmo → só acrescentar aqui; pedir para TODAS → trocar a lista por uma regra geral.
+const UMA_POR_VEZ := [Ilhas.MACACOS]
 
 const ESPACO := 10.0
 const LARGURA := 340.0   # a das barras
@@ -54,20 +60,48 @@ func _process(_delta: float) -> void:
 
 
 func atualizar() -> void:
+	var entradas := escolher(entradas_de(progressao), str(progressao.get("ilha")) if progressao != null else "")
 	var partes: PackedStringArray = []
-	if progressao != null:
-		for id in Missoes.TABELA:
-			var d := Missoes.dados(id)
-			match progressao.estado_da_missao(id):
-				Missoes.ACEITA:
-					partes.append("◆ %s — %s" % [d["nome"], Missoes.contagem(id, progressao)])
-				Missoes.PRONTA:
-					partes.append("◆ %s — volte ao %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")])
-	for id in Missoes.proximas(progressao):
-		var d := Missoes.dados(id)
-		partes.append("◇ Próxima: %s — fale com %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")])
+	_ids_na_tela.clear()
+	for e in entradas:
+		partes.append(str(e["texto"]))
+		_ids_na_tela.append(str(e["id"]))
 	text = "\n".join(partes)
 	_atualizar_icones()
+
+
+var _ids_na_tela: Array[String] = []
+
+
+## Todas as linhas possíveis, na ordem da tabela: {id, texto, prioridade} (0 = missão de NPC em andamento, 1 = paralela em andamento, 2 = próxima).
+static func entradas_de(prog: Object) -> Array[Dictionary]:
+	var saida: Array[Dictionary] = []
+	if prog == null:
+		return saida
+	for id in Missoes.TABELA:
+		var d := Missoes.dados(id)
+		var prioridade := 1 if bool(d.get("paralela", false)) else 0
+		match prog.call("estado_da_missao", id):
+			Missoes.ACEITA:
+				saida.append({"id": id, "prioridade": prioridade, "texto": "◆ %s — %s" % [d["nome"], Missoes.contagem(id, prog)]})
+			Missoes.PRONTA:
+				saida.append({"id": id, "prioridade": prioridade, "texto": "◆ %s — volte ao %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")]})
+	for id in Missoes.proximas(prog):
+		var d := Missoes.dados(id)
+		saida.append({"id": id, "prioridade": 2, "texto": "◇ Próxima: %s — fale com %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")]})
+	return saida
+
+
+## Nas ilhas de `UMA_POR_VEZ` fica só a de menor prioridade (empate: a primeira da tabela); nas outras, todas.
+static func escolher(entradas: Array[Dictionary], ilha: String) -> Array[Dictionary]:
+	if not UMA_POR_VEZ.has(ilha) or entradas.size() <= 1:
+		return entradas
+	var melhor := entradas[0]
+	for e in entradas:
+		if int(e["prioridade"]) < int(melhor["prioridade"]):
+			melhor = e
+	var saida: Array[Dictionary] = [melhor]
+	return saida
 
 
 func _atualizar_icones() -> void:
@@ -80,7 +114,7 @@ func _atualizar_icones() -> void:
 	for id in Missoes.TABELA:
 		var d := Missoes.dados(id)
 		var estado: String = progressao.estado_da_missao(id)
-		if not d.has("icone") or not (estado == Missoes.ACEITA or estado == Missoes.PRONTA):
+		if not d.has("icone") or not (estado == Missoes.ACEITA or estado == Missoes.PRONTA) or not _ids_na_tela.has(id):
 			continue
 		var imagem := Image.load_from_file(ProjectSettings.globalize_path(str(d["icone"])))
 		if imagem == null:

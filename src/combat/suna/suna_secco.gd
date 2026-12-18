@@ -86,6 +86,9 @@ static func _restaurar(g: GradeVoxel, originais: Dictionary) -> void:
 	for c: Vector3i in originais:
 		if g.obter(c) == GradeVoxel.AREIA:
 			g.definir(c, int(originais[c]))
+		else:
+			# Outra fruta pode ter quebrado a areia temporária antes de seu prazo.
+			g.atualizar_original_de_fruta(c, GradeVoxel.AREIA, int(originais[c]))
 	originais.clear()
 
 
@@ -147,7 +150,7 @@ func _secar(dt: float) -> void:
 				var id := a.get_instance_id()
 				var dano := SunaRegras.permitido(float(_tomado.get(id, 0.0)), SunaRegras.V_DANO_TIQUE, SunaRegras.V_TETO)
 				_tomado[id] = float(_tomado.get(id, 0.0)) + dano
-				SunaAcerto.ferir(dono, a, dano, global_position)
+				SunaAcerto.ferir_sem_empurrao(dono, a, dano)
 	for a in secos.duplicate():
 		if not is_instance_valid(a) or _t_ativo - float(_ultima.get(a.get_instance_id(), 0.0)) > SunaRegras.V_RESIDUAL:
 			if is_instance_valid(a):

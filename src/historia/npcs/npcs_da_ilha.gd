@@ -47,6 +47,7 @@ func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: BibliotecaDeModel
 		raiz.add_child(npc)
 		npcs.append(npc)
 	load("res://src/historia/missoes/inicio_da_jornada.gd").colocar_npcs(raiz, mapa, biblioteca, self)
+	NpcsDoCais.colocar(raiz, mapa, biblioteca, self)      # Barba Negra, vendedor de barcos e recrutador em cada cais (16/12/2026)
 
 
 ## Depois de uma ilha ser descarregada: esquece os NPCs que foram liberados com ela.
@@ -93,9 +94,15 @@ func interagir() -> bool:
 	var n := mais_perto()
 	if n == null:
 		return false
+	if progressao != null:
+		progressao.contar_abate("falar_" + n.tipo)   # missão de recado ("leve isto a fulano"), antes da fala: a conversa já mostra o novo estado
 	var loja := n.loja()
 	if loja != null:
 		loja.set("progressao", progressao)      # a conversa de missão fala pelo estado
 		n.falar(loja.fala())
+	else:
+		var falas: Array = NpcDaIlha.ficha(n.tipo).get("falas", [])
+		if not falas.is_empty():
+			n.falar(str(falas.pick_random()))
 	pediu_loja.emit(n)
 	return true

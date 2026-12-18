@@ -54,11 +54,15 @@ static func icone(tag_ou_id: String) -> Texture2D:
 	return tex
 
 
+static func preco_de(id: String) -> int:
+	return ItensDoRemaster.preco(int(PRECOS[id])) if id == "mosquete" else int(PRECOS[id])
+
+
 ## Compra tudo-ou-nada: cobra `PRECOS[id]` e guarda `PACOTE[id]` no inventário. "" = comprou; senão o motivo (nada muda).
 static func comprar(prog: ProgressaoDoPersonagem, id: String) -> String:
 	if not IDS.has(id):
 		return "Item desconhecido"
-	var preco := int(PRECOS[id])
+	var preco := preco_de(id)
 	if prog.ouro < preco:
 		return "Sem moedas"
 	var pilha := InventarioMinecraft.nova(tag(id), int(PACOTE[id]))

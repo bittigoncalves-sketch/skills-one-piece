@@ -30,7 +30,7 @@ signal itens_do_mod_mudaram
 signal subiu_de_nivel(de: int, para: int)
 const FORMATO := "skills-one-piece/progresso"
 ## v3 (04/11/2026): `reanimacoes` — quando o coração voltou a bater (as 3 chances em 30 min).
-const VERSAO := 3
+const VERSAO := 4
 
 const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
 ## XP por nível e por abate: os do Mine Piece (decisão do dono, 18/10/2026 — antes era a
@@ -45,13 +45,14 @@ const RegrasDosAtributos := preload("res://src/historia/atributos_mine_piece.gd"
 ## Habilidades de movimento do Barba Negra (15/10/2026): 1000 moedas cada.
 const PRECO_HABILIDADE := 1000
 ## Preço por habilidade (08/11/2026: o pulo no ar passa a custar 10 moedas; 20/11/2026: o dash também, pedido do dono); a que não está aqui vale `PRECO_HABILIDADE`.
-const PRECOS_HABILIDADE := {"pulo_duplo": 10, "dash": 10}
+const PRECOS_HABILIDADE := {"pulo_duplo": 50, "dash": 50}
 
 
 static func preco_da_habilidade(chave: String) -> int:
 	return int(PRECOS_HABILIDADE.get(chave, PRECO_HABILIDADE))
-const CUSTO_PULO_NO_AR := 30.0
-const CUSTO_DASH_NO_AR := 20.0
+# 17/12/2026 (dono): iniciante com 100 de energia e ~0,7 de regeneração/s — 30 e 20 davam três pulos e um minuto e meio de espera.
+const CUSTO_PULO_NO_AR := 10.0
+const CUSTO_DASH_NO_AR := 8.0
 ## 20/11/2026 (dono): "dash sem tempo de recarga — ao terminar um já pode usar o outro". Só o dash em curso (0,28 s) separa um do outro; o que limita é a energia.
 const RECARGA_DASH_NO_AR := 0.0
 ## 20/11/2026 (dono): o "pulo duplo" comprado virou GEPPO — pula no ar enquanto houver energia (30 por pulo). Sem teto de pulos; só a energia limita.
@@ -68,7 +69,7 @@ const NOMES_SKILL := ["Não aprendida", "Básica", "Treinada", "Avançada", "Dom
 const TITULOS := {1: "Civil", 2: "Aprendiz", 3: "Lutador", 4: "Combatente", 5: "Especialista",
 	6: "Elite", 7: "Mestre", 8: "Super-Humano", 9: "Lendário", 10: "Ápice"}
 ## Atributos MOSTRADOS na janela (derivados do nível, sem pontos): ver `atributos_mine_piece.gd`.
-const ATRIBUTOS: Array[String] = ["forca", "resistencia", "vida", "armadura"]
+const ATRIBUTOS: Array[String] = ["combate", "fruta", "vida", "energia"]      # status com pontos (`StatusDoJogador`)
 const SKILLS: Array[String] = ["combate", "espada", "fruta"]
 ## O piso de cada skill. Decisão do dono (30/09/2026): o personagem já nasce lutando —
 ## Combate começa em 1 (Básica, libera o clique) e não desce disso; save antigo com 0
@@ -76,6 +77,7 @@ const SKILLS: Array[String] = ["combate", "espada", "fruta"]
 ## destravado pela história).
 const SKILL_MINIMA := {"combate": 1}
 ## §8 — faixas de referência para quem for dar XP (inimigos, missões).
+const CurvaDeXp := preload("res://src/historia/curva_de_xp.gd")
 const XP_REFERENCIA := {
 	"inimigo_comum": [5, 20], "inimigo_forte": [25, 75], "mini_boss": [100, 300], "boss": [500, 2000],
 	"missao_simples": [50, 200], "missao_importante": [300, 1000], "missao_principal": [1000, 5000],
@@ -106,14 +108,14 @@ func definir_raca(id: String) -> bool:
 	return true
 
 var nivel := 1
+var pontos_de_status := {}                 # status -> pontos gastos (`StatusDoJogador`)
 var xp := 0
 ## `PlayerBountyLimit` do mod: o teto de recompensa deste jogador (10.000 no início; sobe a cada abate).
-var limite_de_recompensa := 10000.0
 ## Conquistas do Mine Piece (`McConquistas`): {id: [critérios feitos]}. Salvo junto; o `JogadorDoMod` usa a MESMA referência.
 var conquistas_mod: Dictionary = {}
 var ouro := 0                                # §13
 var skills := {"combate": SKILL_MINIMA["combate"], "espada": 0, "fruta": 0}
-var desbloqueios := {"dash": false, "pulo_duplo": false, "bussola": false, "geppo": false, "ilha_comercio": false}
+var desbloqueios := {"dash": false, "pulo_duplo": false, "bussola": false, "geppo": false, "ilha_comercio": false, "navio_merry": false, "ilha_quarta": false, "ilha_quinta": false, "ilha_sexta": false, "ilha_setima": false, "ilha_oitava": false, "ilha_nona": false, "ilha_decima": false, "ilha_decima_primeira": false, "ilha_decima_segunda": false, "ilha_decima_terceira": false, "ilha_decima_quarta": false, "ilha_decima_quinta": false, "ilha_decima_sexta": false, "ilha_decima_setima": false, "ilha_decima_oitava": false, "ilha_decima_nona": false, "ilha_vigesima": false, "ilha_vigesima_primeira": false, "ilha_vigesima_segunda": false}
 ## As 5 missões de NPC da Ilha dos Macacos; entregar as cinco libera a vila de comércio (a do Gorila-rei, `rei_da_selva`, NÃO conta — decisão do dono, 02/12/2026).
 const MISSOES_DOS_MACACOS := ["cesto_de_bananas", "pesca_do_cais", "os_saqueadores", "fruto_dourado", "os_quatro_totens"]
 ## Akuma no Mi comida (id da fruta) ou "". Uma por personagem: comer é definitivo no
@@ -149,7 +151,7 @@ var frutas_do_pomar := {}
 ## que o personagem tem — "luta" (estilo de luta), "fruta" (Akuma no Mi comida),
 ## "espada" e "vara" (equipadas no N). Pistola ainda reservada.
 ## É o ativo que libera o uso (ver `capacidades`).
-const ITENS_DA_BARRA: Array[String] = ["luta", "fruta", "espada", "pistola", "vara", "agua", "comida", "pokebola", "bandeira"]
+const ITENS_DA_BARRA: Array[String] = ["luta", "fruta", "espada", "pistola", "vara", "agua", "comida", "pokebola", "bandeira", "localizador"]
 const MAX_ITENS_DA_BARRA := 9
 ## Nada selecionado na barra (mãos livres). Não é um item: nenhum quadrado fica aceso.
 const NENHUM_ITEM := "nenhum"
@@ -176,8 +178,84 @@ func zerar_inventario() -> void:
 func _novo_inventario() -> InventarioMinecraft:
 	var inv := InventarioMinecraft.new()
 	inv.mudou.connect(func(): itens_do_mod_mudaram.emit())
+	inv.descartou.connect(ao_descartar)
+	inv.mudou.connect(sincronizar_vestes)
 	return inv
+
+
+## Itens do jogo que o jogador descartou nesta sessão e que não voltam sozinhos (cartas, bandeira, localizador: a posse deles é "sempre"). Não vai para o save:
+## ao abrir o jogo de novo eles voltam — protege a campanha de um descarte sem volta (raid precisa da bandeira). GATILHO: gravar, se o dono quiser que fique.
+var descartados_na_sessao: Array[String] = []
+
+
+## O item largado (arrastado para fora da mochila) vira item no CHÃO: `ItensNoChao` escuta este sinal. `extra` leva o que só a progressão sabe e o item do inventário
+## não guarda (qual fruta era, a espada dela), para quem pegar de volta receber o MESMO item.
+signal item_largado(id: String, quantidade: int, dano: int, extra: Dictionary)
+
+
+## Descarte pela mochila: tira a POSSE do item do jogo (espada, vara, machado, fruta comida, cartas, bandeira, localizador) e avisa o chão (`item_largado`).
+func ao_descartar(id: String, quantidade: int, dano: int = 0) -> void:
+	var extra := {}
+	if ItensDoJogo.e_do_jogo(id):
+		match ItensDoJogo.id_de(id):
+			"espada":
+				espada_equipada = false
+				lamina_ef = ""
+			"vara":
+				vara_equipada = false
+			"machado":
+				machado_equipado = false
+			"fruta":
+				extra = {"fruta": fruta, "espada_da_fruta": espada_da_fruta}
+				fruta = ""
+				espada_da_fruta = ""
+			var outro:
+				if ItensDoJogo.IDS.has(outro) and not descartados_na_sessao.has(outro):
+					descartados_na_sessao.append(outro)
+	item_largado.emit(id, quantidade, dano, extra)
+	mudou.emit()
+
+
+## Quem está pegando um item do chão pode ficar com ele? Um item do jogo que a pessoa já tem fica onde está (uma fruta, uma espada, uma vara, um machado por vez).
+func pode_pegar(id: String, extra: Dictionary = {}) -> bool:
+	if not ItensDoJogo.e_do_jogo(id):
+		return true
+	match ItensDoJogo.id_de(id):
+		"espada":
+			return not espada_equipada
+		"vara":
+			return not vara_equipada
+		"machado":
+			return not machado_equipado
+		"fruta":
+			return fruta.is_empty() and not String(extra.get("fruta", "")).is_empty()
+	return true
+
+
+## Devolve a posse que o descarte tirou (o inverso de `ao_descartar`). Quem chama já conferiu `pode_pegar`. Itens comuns não passam por aqui: vão direto ao inventário.
+func ao_pegar(id: String, extra: Dictionary = {}) -> void:
+	if not ItensDoJogo.e_do_jogo(id):
+		return
+	match ItensDoJogo.id_de(id):
+		"espada":
+			espada_equipada = true
+		"vara":
+			vara_equipada = true
+		"machado":
+			machado_equipado = true
+		"fruta":
+			comer_fruta(String(extra.get("fruta", "")))
+			espada_da_fruta = String(extra.get("espada_da_fruta", ""))
+		var outro:
+			descartados_na_sessao.erase(outro)
+	_itens_sujos = true
+	mudou.emit()
+
+
 var espada_equipada := false
+## Espadas nomeadas do remaster compradas e a que está na mão ("" = a de ferro). Ver `ItensDoRemaster.ESPADAS`.
+var espada_modelo := ""
+var espadas_compradas: Array[String] = []
 ## Lâmina do Epic Fight em uso no lugar da espada (10/11/2026; "" = a espada comum). Ver `LaminasEpicFight`.
 var lamina_ef := ""
 ## Durabilidade restante de cada arma do Epic Fight (`id → usos`; ausente = cheia) e as que já quebraram (o mod: `hurtAndBreak(1)` por golpe que acerta).
@@ -243,9 +321,9 @@ func xp_necessario() -> int:
 	return xp_para(nivel)
 
 
-## XP para ir do nível `n` ao seguinte (limiares do `UpdateBountyProcedure`).
+## XP para ir do nível `n` ao seguinte (`curva_de_xp.gd`).
 static func xp_para(n: int) -> int:
-	return RegrasDeRecompensa.xp_para(n)
+	return CurvaDeXp.xp_para(n)
 
 
 ## Primeira chegada a uma ilha: entra na lista. Devolve true só na primeira vez.
@@ -267,22 +345,58 @@ func titulo(n: int = -1) -> String:
 	return TITULOS.get(qual, "Ápice" if qual > 10 else "?")
 
 
+# ------------------------------------------------- status e pontos (17/12/2026)
+const Status := preload("res://src/historia/status_do_jogador.gd")
+
+
+func pontos_gastos() -> int:
+	var total := 0
+	for n in pontos_de_status.values():
+		total += int(n)
+	return total
+
+
+func pontos_livres() -> int:
+	return maxi(Status.pontos_do_nivel(nivel) - pontos_gastos(), 0)
+
+
+func pontos_em(status: String) -> int:
+	return int(pontos_de_status.get(status, 0))
+
+
+func valor_do_status(status: String) -> float:
+	return Status.valor(status, pontos_em(status))
+
+
+func fator_do_status(status: String) -> float:
+	return Status.fator(status, pontos_em(status))
+
+
+## Gasta até `quantos` pontos em `status` (respeita o saldo e o teto). Devolve quantos entraram.
+func gastar_pontos(status: String, quantos: int) -> int:
+	if not Status.STATUS.has(status):
+		return 0
+	var n := clampi(quantos, 0, mini(pontos_livres(), Status.TETO_DE_PONTOS - pontos_em(status)))
+	if n > 0:
+		pontos_de_status[status] = pontos_em(status) + n
+		mudou.emit()
+	return n
+
+
+## Botão "Resetar pontos": devolve tudo, de graça.
+func resetar_pontos() -> void:
+	if pontos_de_status.is_empty():
+		return
+	pontos_de_status = {}
+	mudou.emit()
+
+
 func hp_maximo() -> int:
-	return RegrasDosAtributos.hp_maximo(nivel)
-
-
-## O valor de um atributo mostrado, derivado do nível (A6).
-func valor_do_atributo(atributo: String) -> int:
-	match atributo:
-		"forca": return RegrasDosAtributos.niveis_forca(nivel)
-		"resistencia": return RegrasDosAtributos.niveis_resistencia(nivel)
-		"vida": return hp_maximo()
-		"armadura": return RegrasDosAtributos.armadura(nivel)
-	return 0
+	return roundi(valor_do_status("vida"))
 
 
 func energia_maxima() -> int:
-	return RegrasDosAtributos.energia_maxima(nivel)
+	return roundi(valor_do_status("energia"))
 
 
 ## §27 + desbloqueios da história. Técnicas continuam travadas (ver cabeçalho).
@@ -295,7 +409,7 @@ func capacidades() -> CapacidadesDoJogador:
 		or (int(skills["espada"]) >= 1 and ativo == "espada") or ativo == "machado"
 	c.can_dash = bool(desbloqueios["dash"])
 	c.can_double_jump = bool(desbloqueios["pulo_duplo"])
-	var proporcao := RegrasDosAtributos.fator_de_custo_fora_do_mod(nivel)      # pulo e dash são do jogo, não do mod
+	var proporcao := 1.0      # pulo e dash são escritos para a barra de 100
 	c.custo_pulo_no_ar = CUSTO_PULO_NO_AR * proporcao
 	c.custo_dash_no_ar = CUSTO_DASH_NO_AR * proporcao
 	c.recarga_dash_no_ar = RECARGA_DASH_NO_AR
@@ -485,10 +599,69 @@ func itens_possuidos() -> Array[String]:
 	lista.append("comida")
 	lista.append("pokebola")
 	lista.append("bandeira")
+	lista.append("localizador")          # 04/12/2026: bússola dos vendedores (`LocalizadorDeVendedores`); nasce na mochila
+	for d in descartados_na_sessao:      # o que o jogador descartou (16/12/2026)
+		lista.erase(d)
 	return lista
 
 
 var _itens_sujos := true
+
+## Roupas = armadura de couro (16/12/2026, `Vestes`): o que a aparência veste ocupa os slots de armadura, e o que o jogador tira/põe nos slots muda a aparência.
+signal vestes_mudaram(visual: bool)
+var _veste_vista: Array[String] = ["", "", "", ""]      # o item de cada slot de armadura na última sincronização
+var _sincronizando_vestes := false
+
+
+## Aparência ↔ slots de armadura. Se o slot mudou desde a última vez, QUEM MANDA É O SLOT (o jogador tirou/pôs a peça): a aparência o segue. Se o slot não mudou
+## mas a aparência sim (criação do personagem, save), o slot é preenchido. Slot com item que não é veste (ex.: capacete de ferro) não é tocado.
+func sincronizar_vestes() -> void:
+	if _sincronizando_vestes:
+		return
+	_sincronizando_vestes = true
+	var mudou_visual := false
+	var mexeu_no_inventario := false
+	for categoria: String in Vestes.PECAS:
+		var peca: int = Vestes.PECAS[categoria]
+		var slot := InventarioMinecraft.ARMADURA_INI + peca
+		var item := InventarioMinecraft.id_de(inventario.pilha(slot))
+		var novo := "original"
+		if item != _veste_vista[peca]:
+			if item.is_empty() or Vestes.categoria_de(item) == categoria:
+				novo = Vestes.opcao_de(item) if not item.is_empty() else "original"
+				if str(aparencia.get(categoria, "original")) != novo:
+					aparencia[categoria] = novo
+					mudou_visual = true
+			_veste_vista[peca] = item
+		else:
+			var desejado := Vestes.item_da_aparencia(aparencia, categoria)
+			if desejado != item and (item.is_empty() or Vestes.e_de(item)):
+				inventario.slots[slot] = InventarioMinecraft.nova(desejado, 1) if not desejado.is_empty() else InventarioMinecraft.vazia()
+				_veste_vista[peca] = desejado
+				mexeu_no_inventario = true
+	_sincronizando_vestes = false
+	if mexeu_no_inventario:
+		inventario.mudou.emit()
+	if mudou_visual or mexeu_no_inventario:
+		vestes_mudaram.emit(mudou_visual)
+
+
+## Pontos de armadura de couro do que está vestido agora.
+func pontos_de_couro() -> int:
+	return Vestes.pontos_da_aparencia(aparencia)
+
+
+## A defesa de verdade: o que está em cada slot (ferro vale mais que couro); slot vazio conta a roupa vestida, se houver.
+func pontos_de_armadura() -> int:
+	var total := 0
+	for categoria: String in Vestes.PECAS:
+		var peca: int = Vestes.PECAS[categoria]
+		var item := InventarioMinecraft.id_de(inventario.pilha(InventarioMinecraft.ARMADURA_INI + peca))
+		if not item.is_empty():
+			total += Vestes.pontos_do_item(item)
+		elif str(aparencia.get(categoria, "original")) != "original":
+			total += int(Vestes.PONTOS[peca])
+	return total
 
 
 func _init() -> void:
@@ -499,6 +672,7 @@ func _init() -> void:
 ## Quem arrastar um deles pela janela muda o número da tecla: a posição manda (`itens_da_barra`).
 func sincronizar_itens_do_jogo() -> void:
 	_itens_sujos = false
+	sincronizar_vestes()
 	var possuidos := itens_possuidos()
 	for id in ItensDoJogo.IDS:
 		var t := ItensDoJogo.tag(id)
@@ -511,6 +685,9 @@ func sincronizar_itens_do_jogo() -> void:
 				inventario.remover(t, inventario.contar(t))
 			continue
 		if possuidos.has(id) and not tem:
+			if ItensDoJogo.NA_MOCHILA.has(id):
+				_por_na_mochila(InventarioMinecraft.nova(t, 1))
+				continue
 			var padrao := InventarioMinecraft.HOTBAR_INI + ItensDoJogo.IDS.find(id)        # slot padrão fixo (luta 1, fruta 2, …, bandeira 9)
 			if inventario.pilha(padrao).isEmpty():
 				inventario.slots[padrao] = InventarioMinecraft.nova(t, 1)
@@ -519,6 +696,16 @@ func sincronizar_itens_do_jogo() -> void:
 				inventario.inserir(InventarioMinecraft.nova(t, 1))
 		elif not possuidos.has(id) and tem:
 			inventario.remover(t, inventario.contar(t))
+
+
+## Primeira vaga livre da MOCHILA (sem mexer na barra); mochila cheia → onde couber.
+func _por_na_mochila(pilha: McItem.Pilha) -> void:
+	for i in range(InventarioMinecraft.MOCHILA_INI, InventarioMinecraft.MOCHILA_FIM):
+		if inventario.pilha(i).isEmpty():
+			inventario.slots[i] = pilha
+			inventario.mudou.emit()
+			return
+	inventario.inserir(pilha)
 
 
 ## A arma do Epic Fight empunhada existe como item `ef:<lamina>` no inventário (mochila, hotbar ou cursor)?
@@ -766,28 +953,18 @@ func tirar_fruta() -> void:
 # ------------------------------------------------------------------ mudanças
 ## A recompensa (bounty) acumulada: o nível `n` começa em `recompensa_do_nivel(n)` e `xp` é o que já passou dele.
 func recompensa_total() -> int:
-	return RegrasDeRecompensa.recompensa_do_nivel(nivel) + xp
+	# A recompensa (berries) sai do NÍVEL, na escala do Mine Piece; o XP do nível entra proporcionalmente.
+	var base := RegrasDeRecompensa.recompensa_do_nivel(nivel)
+	return base + int(float(RegrasDeRecompensa.xp_para(nivel)) * clampf(float(xp) / float(xp_necessario()), 0.0, 0.999))
 
 
-## ANTI-FARM e TETO do mod (`WhenEntityDieProcedure`, 27/10/2026; B2 da auditoria). Quem mata ganha a `fama` da vítima,
-## mas a recompensa não passa do LIMITE DO JOGADOR (começa em 10.000 e sobe, a cada abate, para 3 × uma faixa da fama da
-## vítima: <15 mil → mín(fama+3 mil, 15 mil) × 3; <150 mil → mín(fama+30 mil, 150 mil) × 3; <1,5 mi → mín(fama+300 mil,
-## 1 mi) × 3; senão fama × 3) nem do teto da regra de jogo (`minepiecePlayerBountyLimit` 50 × 100.000 = 5 mi = nível 30).
-## Devolve o XP que ENTRARIA, sem alterar nada (o aviso do "+N XP" usa isto).
-func previa_do_abate(fama: int) -> int:
-	if fama <= 0:
-		return 0
-	var limite := maxf(limite_de_recompensa, RegrasDeRecompensa.limite_por_vitima(fama))
-	var total := float(recompensa_total())
-	var novo := maxf(minf(minf(total + fama, limite), float(RegrasDeRecompensa.RECOMPENSA_MAXIMA)), total)
-	return int(novo - total)
+## XP que o abate daria agora (o aviso do "+N XP" usa isto). `tipo`: `CurvaDeXp.COMUM`, `FORTE` ou `CHEFE`.
+func previa_do_abate(nivel_inimigo: int, tipo := CurvaDeXp.COMUM) -> int:
+	return CurvaDeXp.de_abate(nivel_inimigo, tipo, nivel) if nivel < Status.NIVEL_MAXIMO else 0
 
 
-func ganhar_xp_de_abate(fama: int) -> int:
-	if fama <= 0:
-		return 0
-	limite_de_recompensa = maxf(limite_de_recompensa, RegrasDeRecompensa.limite_por_vitima(fama))
-	return ganhar_xp(previa_do_abate(fama))
+func ganhar_xp_de_abate(nivel_inimigo: int, tipo := CurvaDeXp.COMUM) -> int:
+	return ganhar_xp(previa_do_abate(nivel_inimigo, tipo))
 
 
 ## Soma XP e sobe o que der. Devolve os níveis ganhos nesta chamada.
@@ -891,6 +1068,7 @@ func entregar_missao(id: String) -> bool:
 	ouro += int(d.get("ouro", 0))
 	if d.has("equipamento"): equipamentos[str(d.equipamento)] = true
 	if d.has("barco"): barcos[str(d["barco"])] = true      # o pescador dá um bote (02/12/2026); a frota o atraca (`Comando.lancar`)
+	if id == "o_going_merry": desbloqueios["navio_merry"] = true     # entregue agora: a migração do save não o dá de novo se afundar
 	if d.has("alimentos"):
 		preload("res://src/historia/tripulantes/provisoes.gd").guardar(self, "pao", int(d.alimentos))
 	if desbloqueios.has(str(d.get("premio", ""))):
@@ -899,6 +1077,7 @@ func entregar_missao(id: String) -> bool:
 		receber_fruta(str(d["fruta"]))          # recompensa extra: uma Akuma no Mi nas frutas guardadas (a missão só se entrega uma vez, então não duplica)
 	if not bool(desbloqueios.get("ilha_comercio", false)) and MISSOES_DOS_MACACOS.all(func(m: String) -> bool: return estado_da_missao(m) == Missoes.ENTREGUE):
 		desbloqueios["ilha_comercio"] = true     # a bússola passa a apontar a vila de comércio
+	Reputacao.registrar(self, "entregar_missao")      # missão de NPC cumprida = honra (04/12/2026)
 	if int(d.get("xp", 0)) > 0: ganhar_xp(int(d.xp))
 	else: mudou.emit() # Missões sem XP também precisam salvar recompensa e conclusão.
 	return true
@@ -907,6 +1086,7 @@ func entregar_missao(id: String) -> bool:
 ## Barco afundado por besta (14/10/2026, decisão do dono): sai da frota para sempre.
 func perder_barco(id: String) -> void:
 	if barcos.erase(id):
+		(sistemas.get("porao", {}) as Dictionary).erase(id)      # o porão vai a pique junto (17/12/2026)
 		mudou.emit()
 
 
@@ -939,15 +1119,11 @@ func gastar_item_do_mod(id: String, quantidade: int) -> bool:
 	return inventario.remover(id, quantidade)
 
 
-## OURO POR ABATE (20/11/2026, pedido do dono): 1 moeda a cada 50 de XP EFETIVO do abate (já com o teto anti-farm de `previa_do_abate`, então abate sem XP não paga).
-## Arredonda para baixo: um abate de 60 XP paga 1 moeda, de 150 paga 3. Devolve as moedas pagas.
-## GATILHO: se a economia ficar apertada/folgada, mexer SÓ em `XP_POR_MOEDA` (ou virar ficha por inimigo).
-const XP_POR_MOEDA := 50
-
-func ganhar_ouro_de_abate(xp_do_abate: int) -> int:
-	var moedas := maxi(xp_do_abate, 0) / XP_POR_MOEDA
-	if moedas > 0:
-		ganhar_ouro(moedas)
+## OURO POR ABATE (17/12/2026): pelo nível do inimigo (`curva_de_xp.gd`), não mais pelo XP. Devolve as moedas pagas.
+func ganhar_ouro_de_abate(nivel_inimigo: int, tipo := CurvaDeXp.COMUM) -> int:
+	var moedas := CurvaDeXp.moedas_de_abate(nivel_inimigo, tipo)
+	ouro += moedas
+	mudou.emit()
 	return moedas
 
 
@@ -1134,8 +1310,8 @@ func reiniciar() -> void:
 	ilha = novo.ilha
 	local_salvo = {}
 	nivel = novo.nivel
+	pontos_de_status = novo.pontos_de_status
 	xp = novo.xp
-	limite_de_recompensa = novo.limite_de_recompensa
 	ouro = novo.ouro
 	skills = novo.skills
 	desbloqueios = novo.desbloqueios
@@ -1149,6 +1325,8 @@ func reiniciar() -> void:
 	kit_de_blocos_entregue = novo.kit_de_blocos_entregue
 	inventario_ef_entregue = novo.inventario_ef_entregue
 	espada_equipada = novo.espada_equipada
+	espada_modelo = novo.espada_modelo
+	espadas_compradas = novo.espadas_compradas
 	lamina_ef = novo.lamina_ef
 	durabilidade_ef = novo.durabilidade_ef
 	lamina_ef_sec = novo.lamina_ef_sec
@@ -1168,7 +1346,7 @@ func reiniciar() -> void:
 
 func _subir_o_que_der() -> int:
 	var ganhos := 0
-	while xp >= xp_necessario():
+	while nivel < Status.NIVEL_MAXIMO and xp >= xp_necessario():
 		xp -= xp_necessario()
 		nivel += 1
 		ganhos += 1
@@ -1178,13 +1356,14 @@ func _subir_o_que_der() -> int:
 
 # ------------------------------------------------------------------ disco
 func para_dict() -> Dictionary:
-	return {"formato": FORMATO, "versao": VERSAO, "raca": raca, "corpo": corpo, "tom_de_pele": tom_de_pele, "aparencia": AparenciaHistoria.normalizar(aparencia), "nivel": nivel, "xp": xp, "limite_de_recompensa": limite_de_recompensa, "conquistas_mod": conquistas_mod.duplicate(true),
+	return {"formato": FORMATO, "versao": VERSAO, "raca": raca, "corpo": corpo, "tom_de_pele": tom_de_pele, "aparencia": AparenciaHistoria.normalizar(aparencia), "nivel": nivel, "pontos_de_status": pontos_de_status.duplicate(), "xp": xp, "conquistas_mod": conquistas_mod.duplicate(true),
 		"ouro": ouro, "skills": skills.duplicate(),
 		"desbloqueios": desbloqueios.duplicate(),
 		"fruta": fruta, "fruta_ativa": fruta_ativa, "espada_da_fruta": espada_da_fruta, "pets": pets.duplicate(true), "pesca": pesca.duplicate(),
 		"frutas_do_pomar": frutas_do_pomar.duplicate(),
 		"item_ativo": item_ativo, "equipamentos": equipamentos.duplicate(), "vara_equipada": vara_equipada, "kit_de_blocos_entregue": kit_de_blocos_entregue, "inventario_ef_entregue": inventario_ef_entregue,
 		"espada_equipada": espada_equipada, "lamina_ef": lamina_ef, "lamina_ef_sec": lamina_ef_sec, "durabilidade_ef": durabilidade_ef.duplicate(), "ef_quebradas": ef_quebradas.duplicate(),
+		"espada_modelo": espada_modelo, "espadas_compradas": espadas_compradas.duplicate(),
 		"machado_equipado": machado_equipado, "madeira": madeira, "inventario": inventario.para_dict(),
 		"pets_do_mapa_recebidos": pets_do_mapa_recebidos.duplicate(),
 		"frutas_compradas": frutas_compradas.duplicate(), "missoes": missoes.duplicate(true),
@@ -1206,7 +1385,7 @@ static func carregar(caminho: String) -> ProgressaoDoPersonagem:
 	if json.parse(FileAccess.get_file_as_string(caminho)) != OK:
 		push_warning("[Progressão] %s ilegível — começando do nível 1" % caminho)
 		return ProgressaoDoPersonagem.new()
-	return de_dict(json.data)
+	return load("res://src/historia/serializacao_do_progresso.gd").de_arquivo(json.data, caminho)
 
 
 ## Grava num temporário e troca: fechar o jogo no meio não deixa progresso truncado.

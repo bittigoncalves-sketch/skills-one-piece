@@ -13,6 +13,9 @@
 # GERADO por tools/mine_piece/tradutor/traduzir.py de BlockDestroyAllDirectionProcedure.java — não editar.
 extends RefCounted
 
+## BlockRange máximo (blocos) para atacantes que não são jogadores. Medido: 14 → ~1,8 mil células por chamada (era ~18,8 mil com 32); 10 desde 09/12/2026 (pior quadro do Smoker 55 → 41 ms, `medir_smoker.gd`).
+const RAIO_MAXIMO_DE_INIMIGO := 10.0
+
 static func execute(world, x: float, y: float, z: float, entity) -> void:
 	var t_total := Cronometro.ini()
 	_executar(world, x, y, z, entity)
@@ -64,6 +67,11 @@ static func _executar(world, x: float, y: float, z: float, entity) -> void:
 				knockback = entity.getPersistentData().getDouble("knockback")
 				damage = entity.getPersistentData().getDouble("BlockDamage")
 				RANGE = entity.getPersistentData().getDouble("BlockRange") + 1.0
+				# [OTIMIZADA 09/12/2026, relatório "boss Smoker com lag altíssimo"] Quem NÃO é jogador (chefe/inimigo) tem o raio de destruição limitado: o White Out do Smoker pede
+				# BlockRange 32 (~18,8 mil células, ~70 mil getBlockState, ~500 ms por chamada, 4 chamadas por golpe = 4 congelamentos de meio segundo). O dano em área e o
+				# empurrão do golpe NÃO mudam (são outras procedures); só o raio em que blocos somem. GATILHO: se a classificação de células virar incremental/em fatias, remover o teto.
+				if (not (Mc.e(entity, &"Player"))):
+					RANGE = min(RANGE, RAIO_MAXIMO_DE_INIMIGO + 1.0)
 				world._estado_pronto()
 				var info_mapa: Dictionary = world.info_de_celulas
 				var limite_d2: float = max(RANGE * 0.5 * RANGE * 0.5, 1.0)       # [OTIMIZADA] o raio ao quadrado do corpo original, usado para podar o cubo

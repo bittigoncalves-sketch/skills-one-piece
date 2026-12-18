@@ -102,7 +102,7 @@ func _executar() -> void:
 	grupos.append({"id": GRUPO, "pai": "ilha_dos_macacos"})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})))
+	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)

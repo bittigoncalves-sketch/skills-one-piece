@@ -90,6 +90,17 @@ var _flutuar := false
 var _empurrao := Vector3.ZERO
 ## Acima deste empurrão horizontal (m/s) o personagem não anda por conta própria até ele decair (ver BonecoDeDuelo.ESTONTEADO).
 const ESTONTEADO := 1.5
+## RECEPÇÃO DE DANO (06/12/2026, dono: "os inimigos não fazem a pose de recepção de dano"): os modelos do mod não trazem clipe de dor, então o
+## corpo inteiro inclina para o lado do golpe e volta (procedural, por cima da animação, que mexe só nos ossos). Mesma ideia do `RecepcaoDeDano`
+## do jogador. Dura `REACAO_MIN`..`REACAO_MAX` s conforme a força do golpe; um golpe novo só recomeça quando a anterior já passou da metade.
+const REACAO_MIN := 0.32
+const REACAO_MAX := 0.6
+const REACAO_ANGULO_MIN := 0.28        # rad (~16°)
+const REACAO_ANGULO_MAX := 0.62        # rad (~35°)
+var _reacao_t := 0.0                    # s que faltam
+var _reacao_dur := 0.0
+var _reacao_eixo := Vector3.RIGHT       # eixo local em torno do qual o topo do corpo se inclina
+var _reacao_angulo := 0.0
 ## Empurrão do Minecraft (fixo, longe de quem bateu, pulinho no chão): quem leva golpe sem empurrão próprio também sai do lugar.
 var _kb_mc := KnockbackMinecraft.new()
 var _morto := false
@@ -99,6 +110,10 @@ var _quer_andar := Vector3.ZERO         # o cérebro pede: direção × velocida
 var _olhar_para := Vector3.INF
 
 
+## Luta de mãos vazias, em combo (`CerebroMinePiece`).
+var lutador := false
+
+
 func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	set_meta("modelo_recrutavel", modelo_id)
 	ficha = a_ficha
@@ -106,6 +121,17 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	# Pirata, marinheiro e bandido: um dos 5 corpos (3 M + 2 F). `semente_da_variante` (meta) fixa o corpo; sem ela, sorteio.
 	var semente := int(get_meta("semente_da_variante")) if has_meta("semente_da_variante") else randi()
 	modelo_id = VariantesDeHumanoide.escolher(id_personagem, modelo_id, semente)
+	var corpo := str(get_meta("corpo", ""))          # quem faz nascer pode pedir um corpo do elenco (Mohji, bandos do Buggy e do Arlong)
+	if corpo != "" and ResourceLoader.exists("res://mapas/modelos/%s.glb" % corpo):
+		modelo_id = corpo
+	var capitao := has_meta("capitao") and not VariantesDeHumanoide.capitaes(id_personagem).is_empty()
+	if capitao:                                   # mini-chefe (17/12/2026): corpo de capitão, três vezes a vida e 1,5× o golpe
+		modelo_id = VariantesDeHumanoide.capitaes(id_personagem)[posmod(semente, 6)]
+		ficha = ficha.duplicate(true)
+		ficha["mini_chefe"] = true
+		ficha["nome"] = "Capitão da Marinha" if id_personagem == "marine" else "Capitão Pirata"
+		ficha["vida"] = float(ficha.get("vida", 20.0)) * TropaDoCapitao.VIDA
+		ficha["dano_corpo"] = float(ficha.get("dano_corpo", 1.0)) * TropaDoCapitao.DANO
 	modelo_visual_id = modelo_id
 	name = "MP_" + id_personagem
 	max_health = float(ficha.get("vida", 20.0))
@@ -113,7 +139,7 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	# abatê-la), pela mesma curva `UpdateBountyProcedure` do jogador.
 	nivel = RegrasDeRecompensa.nivel_da_recompensa(RegrasDeRecompensa.xp_da_ficha(ficha, max_health))
 	health = max_health
-	capanga = e_capanga(ficha)
+	capanga = e_capanga(ficha) and not capitao
 	golpes_restantes = GOLPES_DO_CAPANGA
 	collision_layer = 1
 	collision_mask = 1
@@ -132,6 +158,7 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	# A origem deste corpo é o PÉ (a do boneco é o meio): a caixa sobe meia altura.
 	HurtboxDeCombate.redimensionar(self, Vector3(largura + 0.2, altura, largura + 0.2), altura * 0.5)
 	_montar_modelo(modelo_id, altura)
+	_por_arma_do_remaster()
 	_rotulo = Label3D.new()
 	_rotulo.text = str(ficha.get("nome", id_personagem))
 	_rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -148,8 +175,8 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 		add_to_group("enemy")
 	add_to_group(AlvosDeGolpe.GRUPO)
 	add_to_group("personagens_east_blue")
-	if bool(ficha.get("chefe", false)):
-		add_to_group(BarrasDeChefes.GRUPO)
+	if bool(ficha.get("chefe", false)) or bool(ficha.get("mini_chefe", false)):
+		add_to_group(BarrasDeChefes.GRUPO)         # o capitão tem a barra no topo e, por isso, não é capturável
 	cerebro = CerebroMinePiece.new()
 	cerebro.name = "Cerebro"
 	add_child(cerebro)
@@ -161,11 +188,18 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 		var desvio := DesvioDeChefe.new()           # chefe desvia de projétil: teleporte, 15 s de recarga
 		desvio.name = "DesvioDeChefe"
 		add_child(desvio)
-	if VariantesDeHumanoide.e_atirador(modelo_visual_id):
-		var atirador := AtiradorDeMosquete.new()      # bandido atirador: o mosquete (mira, tiro, recarga) substitui a IA de golpes do mod
+	# Pirata e marinheiro BÁSICOS (17/12/2026): um em cada três é atirador de mosquete; os outros lutam com socos e chutes. Os dois sexos.
+	var basico := VariantesDeHumanoide.tem(id_personagem) and modelo_visual_id.ends_with("_ref")
+	var atira := VariantesDeHumanoide.e_atirador(modelo_visual_id) or (basico and not capitao and posmod(semente >> 1, 3) == 0)
+	lutador = basico and not atira
+	if basico:
+		for arma in find_children("*_sabre", "MeshInstance3D", true, false):
+			(arma as MeshInstance3D).visible = false      # quem soca ou atira não leva o sabre na mão
+	if atira:
+		var atirador := AtiradorDeMosquete.new()      # atirador: o mosquete (mira, tiro, recarga) substitui a IA de golpes do mod
 		atirador.name = "AtiradorDeMosquete"
 		add_child(atirador)
-	else:
+	elif not lutador:                                  # o lutador usa o corpo a corpo do cérebro (`_melee_vanilla`)
 		ia_do_mod = IaDoMod.new()
 		ia_do_mod.name = "IaDoMod"
 		add_child(ia_do_mod)
@@ -213,7 +247,8 @@ static func e_humanoide_comum(f: Dictionary) -> bool:
 static func altura_do_personagem(f: Dictionary, modelo_id := "") -> float:
 	if not e_humanoide_comum(f):
 		return float(f.get("altura", 1.8))
-	return altura_do_humanoide() * (FATOR_FEMININO if "_f" in modelo_id.get_slice("pi_", 1) else 1.0)
+	var porte := 1.45 if modelo_id == "pi_morgan_ref" else (1.12 if "_capitao" in modelo_id else 1.0)      # Morgan e os capitães são grandes
+	return altura_do_humanoide() * porte * (FATOR_FEMININO if "_f" in modelo_id.get_slice("pi_", 1) else 1.0)
 
 
 ## Escala do modelo: altura desejada ÷ altura natural do .glb (medida uma vez por modelo). 1,0 para quem tem altura própria.
@@ -338,7 +373,14 @@ func _salto_de_perseguicao(delta: float) -> void:
 func _physics_process_corpo(delta: float) -> void:
 	if _morto:
 		return
+	if PresoNoCombo.preso(self):          # só a gravidade: não anda, não salta, não é empurrado
+		_empurrao = Vector3.ZERO
+		velocity = Vector3(0.0, velocity.y - 20.0 * delta if not is_on_floor() else 0.0, 0.0)
+		move_and_slide()
+		return
 	_clipe_trava = maxf(0.0, _clipe_trava - delta)
+	if _reacao_t > 0.0:
+		_passo_da_reacao(delta)
 	_kb_mc.passar_tempo(delta)
 	if (Engine.get_physics_frames() + get_instance_id()) % 30 == 0:
 		_atravessar_jogadores()
@@ -564,14 +606,31 @@ func tocar_tecnica(nome: String) -> void:
 	tocar_clipe(nome, 10.0 if a.loop_mode != Animation.LOOP_NONE else a.length)
 
 
+## Arma própria da ficha (a katana da Doll), na mão do corpo: origem no punho, lâmina para a frente e um pouco erguida.
+const GIRO_DA_ARMA := Vector3(-75.0, 0.0, 0.0)
+const ESCALA_DA_ARMA := 1.6
+
+
+func _por_arma_do_remaster() -> void:
+	var cena := ItensDoRemaster.cena(str(ficha.get("arma_do_remaster", ""))) if ficha.has("arma_do_remaster") else null
+	var mao := _modelo.find_child("itemMainHand", true, false) as Node3D if _modelo != null else null
+	if cena == null or mao == null:
+		return
+	var arma := cena.instantiate() as Node3D
+	arma.name = "Arma_MAINHAND"
+	arma.rotation_degrees = GIRO_DA_ARMA
+	arma.scale = Vector3.ONE * ESCALA_DA_ARMA     # o corpo convertido é ~1,6× maior que o rig em que a katana foi modelada
+	mao.add_child(arma)
+
+
 const ARMA_OSSO := {&"MAINHAND": "itemMainHand", &"OFFHAND": "itemOffHand"}
 
 
 ## Prende (ou tira) o item na mão: `mapas/modelos/mpi_<item>.glb` (tools/mine_piece/geo_para_glb.py --itens).
 func equipar_na_mao(espaco: StringName, item: StringName) -> void:
-	if _modelo == null:
+	if _modelo == null or (espaco == &"MAINHAND" and ficha.has("arma_do_remaster")):
 		return
-	if VariantesDeHumanoide.e_variante(modelo_visual_id) and espaco == &"MAINHAND":
+	if (VariantesDeHumanoide.e_variante(modelo_visual_id) or modelo_visual_id == "pi_morgan_ref") and espaco == &"MAINHAND":
 		return          # as variantes já trazem a arma própria na mão (sabre, espada, terçado, mosquete): o item sorteado do mod ficava duplicado por cima
 	var osso := _modelo.find_child(ARMA_OSSO.get(espaco, "itemMainHand"), true, false) as Node3D
 	if osso == null:
@@ -706,6 +765,45 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 		cerebro.foi_atacado(ultimo_agressor)
 	if health <= 0.0:
 		_morrer()
+	else:
+		_iniciar_reacao(from_pos, knockback, _hitstun)
+
+
+## Começa a inclinação de dor. Rumo = o do empurrão; sem empurrão, para longe de quem bateu.
+func _iniciar_reacao(de: Vector3, knockback: Vector3, hitstun: float) -> void:
+	if _modelo == null or _morto or esta_caido() or (_reacao_t > _reacao_dur * 0.5):
+		return
+	var rumo := Vector3(knockback.x, 0.0, knockback.z)
+	if rumo.length() < 0.1 and de != Vector3.ZERO:
+		rumo = global_position - de
+		rumo.y = 0.0
+	if rumo.length() < 0.01:
+		rumo = global_transform.basis.z              # sem rumo nenhum: cai para trás
+	var forca := clampf(knockback.length() / 14.0, 0.0, 1.0)
+	var local := global_transform.basis.inverse() * rumo.normalized()
+	_reacao_eixo = Vector3.UP.cross(local).normalized()
+	if _reacao_eixo.length_squared() < 0.01:
+		_reacao_eixo = Vector3.RIGHT
+	_reacao_angulo = lerpf(REACAO_ANGULO_MIN, REACAO_ANGULO_MAX, forca)
+	_reacao_dur = clampf(lerpf(REACAO_MIN, REACAO_MAX, forca), REACAO_MIN, maxf(REACAO_MAX, hitstun))
+	_reacao_t = _reacao_dur
+
+
+func _passo_da_reacao(delta: float) -> void:
+	_reacao_t = maxf(0.0, _reacao_t - delta)
+	if _modelo == null or _morto or esta_caido():
+		_reacao_t = 0.0
+		return
+	var f := 1.0 - _reacao_t / maxf(_reacao_dur, 0.001)             # 0 → 1
+	var curva := sin(f / 0.25 * PI * 0.5) if f < 0.25 else 1.0 - (f - 0.25) / 0.75      # sobe rápido (25 %), volta devagar
+	_modelo.quaternion = Quaternion(_reacao_eixo, _reacao_angulo * curva)
+	if _reacao_t <= 0.0:
+		_modelo.quaternion = Quaternion.IDENTITY
+
+
+## Corpo do inimigo inclinado agora pela reação (teste): ângulo em rad.
+func angulo_da_reacao() -> float:
+	return _modelo.quaternion.get_angle() if _modelo != null else 0.0
 
 
 ## Quem bateu, para o revide. O `CombatResolver` marca o alvo durante o `take_damage`
@@ -794,8 +892,8 @@ func _renascer() -> void:
 	_ligar_hurtbox(true)
 	add_to_group("npc" if str(ficha.get("faccao", "")) == "aliado" else "enemy")
 	add_to_group(AlvosDeGolpe.GRUPO)
-	if bool(ficha.get("chefe", false)):
-		add_to_group(BarrasDeChefes.GRUPO)
+	if bool(ficha.get("chefe", false)) or bool(ficha.get("mini_chefe", false)):
+		add_to_group(BarrasDeChefes.GRUPO)         # o capitão tem a barra no topo e, por isso, não é capturável
 	_clipe_atual = ""
 	_tocar_base("idle")
 	if cerebro != null:

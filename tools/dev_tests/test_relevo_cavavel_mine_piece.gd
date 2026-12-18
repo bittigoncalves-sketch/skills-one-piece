@@ -6,7 +6,7 @@ extends SceneTree
 #
 #  Ilha sintética (40×40 meios, topo em 4 meios = 1,76 m, placa de 1 bloco abaixo de 0). Mede com raios de verdade:
 #  cavar baixa o topo da coluna certa; o subsolo abre CAVERNA; dois blocos empilhados descem mais; vários
-#  buracos no mesmo quadro refazem poucas seções; depois do tempo o terreno volta e quem ficou dentro sobe.
+#  buracos no mesmo quadro refazem poucas seções; quando os jogadores se afastam, o terreno volta e quem ficou dentro sobe.
 # ============================================================================
 
 const B := RelevoEmBlocos.BLOCO
@@ -66,7 +66,10 @@ func rodar() -> void:
 	grade.esperar_tudo()
 	await quadros(3)
 	var mundo := Mc.mundo(self)
-	mundo.relevo.tempo_para_refazer = 60
+	var jogador := Node3D.new()
+	jogador.add_to_group("player")
+	root.add_child(jogador)
+	jogador.position = Vector3(2, 0, 2)
 
 	print("\n-- cavar --")
 	var cx := (5 * 2 + 1) * MEIO          # centro do bloco (5, ?, 5): meios 10..11
@@ -102,16 +105,16 @@ func rodar() -> void:
 	ocupante.add_to_group(AlvosDeGolpe.GRUPO)
 	get_root().add_child(ocupante)
 	ocupante.global_position = Vector3(c15, 0.1, c15)         # de pé no fundo da cratera
-	for i in 80:
-		mundo.tick()
-		await physics_frame
+	jogador.position = Vector3(200, 0, 200)
+	grade.repor_blocos_distantes()
 	await esperar_refeitura(mundo)
 	await quadros(3)
-	ok(is_equal_approx(topo_em(cx, cx), 4 * MEIO) and is_equal_approx(topo_em(c15, c15), 4 * MEIO), "passado o tempo, o relevo VOLTA (%.3f m e %.3f m)" % [topo_em(cx, cx), topo_em(c15, c15)])
+	ok(is_equal_approx(topo_em(cx, cx), 4 * MEIO) and is_equal_approx(topo_em(c15, c15), 4 * MEIO), "longe do jogador, o relevo VOLTA (%.3f m e %.3f m)" % [topo_em(cx, cx), topo_em(c15, c15)])
 	ok(ocupante.global_position.y >= 4 * MEIO - 0.01, "quem estava dentro da cratera sobe para a superfície nova (y %.3f)" % ocupante.global_position.y)
-	ok(mundo.relevo._regras.is_empty() and grade.secoes_com_blocos() == 0, "nenhum corte ativo, nenhuma seção guardada (%d)" % grade.secoes_com_blocos())
+	ok(grade.blocos_de_fruta_pendentes() == 0 and grade.secoes_com_blocos() == 0, "nenhum corte ativo, nenhuma seção guardada (%d)" % grade.secoes_com_blocos())
 
 	print("\n-- vários buracos, uma refeitura --")
+	jogador.position = Vector3(2, 0, 2)
 	var antes := grade.reconstrucoes
 	for k in 6:
 		mundo.setBlock(McVec3.de(3.0 + k * 3.0, 1.0, 10.0), Mc.bloco(&"minecraft:air").defaultBlockState(), 3)
@@ -126,6 +129,28 @@ func rodar() -> void:
 		todos = todos and is_equal_approx(h, 2 * MEIO)
 	ok(todos, "…e os seis ficam cavados")
 	ok(grade.reconstrucoes - antes <= 2, "…com poucas seções refeitas (%d)" % (grade.reconstrucoes - antes))
+
+	print("\n-- morador em buraco cavado na grade --")
+	for x in [10, 11]:
+		for z in [10, 11]:
+			mundo.setBlock(McVec3.de(float(x), 1.0, float(z)), Mc.bloco(&"minecraft:air").defaultBlockState(), 3)
+	await esperar_refeitura(mundo)
+	var centro := 11.0 * B
+	var resultados: Array[Vector3] = []
+	for ajuda in [false, true]:
+		EscaladaDeMob.ligada = ajuda
+		var morador := MoradorDaDawn.new()
+		root.add_child(morador)
+		morador.global_position = Vector3(centro, 2 * MEIO + 0.05, centro)
+		morador.set("_espera", 0.0)
+		morador.set("_destino", Vector3(centro, 0, centro + 4))
+		await quadros(200)
+		resultados.append(morador.global_position)
+		morador.queue_free()
+		await quadros(2)
+	EscaladaDeMob.ligada = true
+	ok(resultados[0].z < centro + 1.0 and resultados[1].z > centro + 1.2 and resultados[1].y > 1.7,
+		"buraco cavado: sem pulo %s, com pulo %s" % [resultados[0], resultados[1]])
 
 	print("\n%d/%d" % [total - falhas, total])
 	quit(1 if falhas > 0 else 0)

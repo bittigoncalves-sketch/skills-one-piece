@@ -20,7 +20,8 @@ const COPA := 1
 const CORTE := 3
 const COCO_VERDE := 4
 const COCO_SECO := 5
-const NOMES: Array[String] = ["tronco", "copa", "copa_clara", "corte", "coco_verde", "coco_seco"]
+const NOMES: Array[String] = ["tronco", "copa", "copa_clara", "corte", "coco_verde", "coco_seco", "copa_escura"]
+const _ESCURA := 6
 const _CLARA := 2
 
 static var _cache: Dictionary = {}   # forma -> ArrayMesh (arena)
@@ -39,7 +40,7 @@ static func posicao_da_fruta(forma: String) -> Vector3:
 static func malha(forma: String) -> ArrayMesh:
 	if not _cache.has(forma):
 		var d: Array = _ARENA.get(forma, _ARENA["carvalho"])
-		_cache[forma] = construir(celulas(forma, d[0], d[1], d[2]), AABB(), TAMANHO)
+		_cache[forma] = construir(celulas(forma, d[0], d[1], d[2]), AABB(), TAMANHO, Transform3D.IDENTITY, true)
 	return _cache[forma]
 
 # ---------------------------------------------------------------- formas ----
@@ -270,7 +271,7 @@ static func ajuste(c: Dictionary, destino := AABB(), lado := TAMANHO) -> Diction
 ## com `destino`, a caixa das células é esticada até ele (encaixa no .glb que está
 ## sendo substituído sem mexer em catálogo, escala nem colisão). `a_local` leva o espaço
 ## de `destino` (espaço do modelo) ao da malha, se o nó da malha estiver girado/escalado.
-static func construir(c: Dictionary, destino := AABB(), lado := TAMANHO, a_local := Transform3D.IDENTITY) -> ArrayMesh:
+static func construir(c: Dictionary, destino := AABB(), lado := TAMANHO, a_local := Transform3D.IDENTITY, pixels := false) -> ArrayMesh:
 	var aj := ajuste(c, destino, lado)
 	var k: Vector3 = aj["k"]
 	var origem: Vector3 = aj["origem"]
@@ -281,12 +282,17 @@ static func construir(c: Dictionary, destino := AABB(), lado := TAMANHO, a_local
 		s.begin(Mesh.PRIMITIVE_TRIANGLES)
 		st.append(s)
 		usada.append(false)
+	var fator := _fator_de_pixels(c) if pixels else 0.0
 	for p: Vector3i in c:
 		var i := _superficie_da(p, c[p])
 		for n in _VIZINHOS:
 			if not c.has(p + n):
 				_face(st[i], p, n, k, origem, a_local)
 				usada[i] = true
+				if fator > 0.0 and c[p] == COPA:
+					var j := _pixel_da_folha(st, p, n, k, origem, a_local, fator)
+					if j >= 0:
+						usada[j] = true
 	var m := ArrayMesh.new()
 	for i in NOMES.size():
 		if usada[i]:
@@ -294,6 +300,68 @@ static func construir(c: Dictionary, destino := AABB(), lado := TAMANHO, a_local
 			st[i].commit(m)
 			m.surface_set_name(m.get_surface_count() - 1, NOMES[i])
 	return m
+
+## "Pixels" de folha (12/12/2026): cubinhos que saem da CAMADA EXTERNA da copa (face de uma célula de copa voltada para o ar),
+## sobressaindo nas faces, quinas e bordas; 3 tons (copa, copa_clara, copa_escura), tamanho 0,30–0,48 de voxel. Determinístico pelo hash de (célula, face).
+## Devolve a superfície usada ou -1. Opt-in (`construir(..., pixels := true)`): o coração e outras malhas de cubos não levam.
+const PIXEL_CHANCE := 0.4
+const PIXEL_CHANCE_BAIXO := 0.22
+const PIXEL_ORCAMENTO_TRIS := 5400    # teto de triângulos da malha (test_arvores_voxel_modelos exige ≤ 6000): modelos grandes ganham menos pixels, e os que já estão no teto, nenhum
+const _TRIS_POR_PIXEL := 10.0
+
+## 1.0 = densidade cheia; menor quando a malha estouraria o orçamento de triângulos; 0 = sem pixels.
+static func _fator_de_pixels(c: Dictionary) -> float:
+	var base := 0
+	var esperado := 0.0
+	for p: Vector3i in c:
+		for n in _VIZINHOS:
+			if not c.has(p + n):
+				base += 2
+				if c[p] == COPA:
+					esperado += (PIXEL_CHANCE_BAIXO if n.y < 0 else PIXEL_CHANCE) * _TRIS_POR_PIXEL
+	if esperado <= 0.0:
+		return 0.0
+	return clampf((PIXEL_ORCAMENTO_TRIS - base) / esperado, 0.0, 1.0)
+
+static func _pixel_da_folha(st: Array[SurfaceTool], p: Vector3i, n: Vector3i, k: Vector3, origem: Vector3, a_local: Transform3D, fator := 1.0) -> int:
+	var h := absi(hash([p, n, 12]))
+	var chance := (PIXEL_CHANCE_BAIXO if n.y < 0 else PIXEL_CHANCE) * fator
+	if float(h % 1000) / 1000.0 >= chance:
+		return -1
+	var h2 := absi(hash([p, n, 99]))
+	var lado := 0.3 + 0.18 * float(h2 % 100) / 100.0
+	var u := Vector3.UP if n.y == 0 else Vector3.RIGHT
+	var v := Vector3(n).cross(u)
+	var ju := (float((h >> 10) % 100) / 100.0 - 0.5) * 0.8          # posição na face (nunca cobre a face inteira)
+	var jv := (float((h >> 17) % 100) / 100.0 - 0.5) * 0.8
+	var saliencia := minf(0.12 + 0.4 * float((h2 >> 8) % 100) / 100.0, lado * 0.85)   # quanto do cubinho passa da face (a face de trás fica dentro da folha)
+	var centro := Vector3(p) + Vector3(0, 0.5, 0) + Vector3(n) * (0.5 - lado * 0.5 + saliencia) + u * ju + v * jv
+	var tom := (h2 >> 16) % 100
+	var i := _CLARA if tom < 40 else (COPA if tom < 75 else _ESCURA)
+	_cubo(st[i], centro, lado, k, origem, a_local, n)
+	return i
+
+## Cubo de `lado` (voxels) sem a face de trás (`omite`, a que fica dentro da folha): 5 faces, 10 triângulos.
+static func _cubo(s: SurfaceTool, centro: Vector3, lado: float, k: Vector3, origem: Vector3, a_local: Transform3D, omite: Vector3i) -> void:
+	var contra := 1.0 if a_local.basis.determinant() >= 0.0 else -1.0
+	for n in _VIZINHOS:
+		if n == -omite:
+			continue
+		var nf := Vector3(n)
+		var u := Vector3.UP if n.y == 0 else Vector3.RIGHT
+		var v := nf.cross(u)
+		var f := centro + nf * lado * 0.5
+		var a := u * lado * 0.5
+		var b := v * lado * 0.5
+		var q := [f - a - b, f + a - b, f + a + b, f - a + b]
+		var ordem := [0, 1, 2, 0, 2, 3]
+		if (q[1] - q[0]).cross(q[2] - q[0]).dot(nf) * contra > 0.0:
+			ordem = [0, 2, 1, 0, 3, 2]
+		var normal := (a_local.basis.inverse().transposed() * nf).normalized()
+		for i in ordem:
+			s.set_normal(normal)
+			s.add_vertex(a_local * (origem + q[i] * k))
+
 
 static func _face(s: SurfaceTool, p: Vector3i, n: Vector3i, k: Vector3, origem: Vector3, a_local: Transform3D) -> void:
 	var nf := Vector3(n)

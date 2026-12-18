@@ -129,6 +129,18 @@ func _rodar() -> void:
 	if caixa.ativa(): caixa.pular()
 	await frames(60)
 	ok("sem pergunta de aceitar: nenhuma janela de oferta abre", not hud.loja_aberta() and d.etapa == 2)
+	# 05/12/2026 (pedido do dono): terminado o jogo (aqui, derrota nos copos), os moradores voltam aos seus lugares
+	var lares := {}
+	for n in corredores:
+		if is_instance_valid(n) and n.fora_de_casa():
+			lares[n] = n._lar
+	ok("fim dos copos: a plateia foi dispensada e %d moradores voltam para casa" % lares.size(), d.plateia.is_empty() and lares.size() == corredores.size() and corredores.all(func(n): return n.correndo()))
+	for i in 60 * 60:
+		await physics_frame
+		if lares.keys().all(func(n): return not is_instance_valid(n) or not n.fora_de_casa()): break
+	var fora = lares.keys().filter(func(n): return is_instance_valid(n) and (n.fora_de_casa() or n.global_position.distance_to(lares[n]) > 0.6))
+	ok("todos chegaram em casa (%d fora) e sem o piso do cais" % fora.size(), fora.is_empty() and lares.keys().all(func(n): return n.piso_minimo == -INF))
+	ok("o jogo continua: a mesa e o Buggy seguem na praia", d.chegada.mesa.visible)
 	ok("nível %d < %d: o jogador deve TREINAR e a luta ainda não abre" % [d.progressao.nivel, R.NIVEL_DA_LUTA], R.deve_treinar(d.progressao) and not R.luta_disponivel(d.progressao))
 	var instrutor = d._achar_instrutor()
 	var ponto = d.ponto_da_bussola()
@@ -147,6 +159,11 @@ func _rodar() -> void:
 	var objetivos2 := get_nodes_in_group("objetivo_de_missao")
 	ok("MARCADOR: com o nível, o Buggy vira o objetivo marcado e o instrutor deixa de ser", objetivos2.has(d.chegada.buggy) and not objetivos2.has(instrutor))
 	ok("agora a bússola aponta o Buggy (cais)", ponto2 is Vector3 and (ponto2 as Vector3).distance_to(d.chegada.ponto_do_buggy_na_praia()) < 0.5)
+	# 03/12/2026: a entrega dos copos toca a cutscene de missão (`CenasDeMissao`), que trava o combate enquanto roda; espera ela acabar.
+	for i in 3000:
+		if not CenaCinematografica.alguma_rodando(self) and not bool(p.get_meta("em_cena", false)):
+			break
+		await physics_frame
 	ok("TRÉGUA: depois de aceitar, o combate volta", not d.tregua_ativa() and p.capacidades.can_attack and d._caps_antes.is_empty())      # can_use_skills/fruit já eram falsos no nível 1 (Civil)
 	modo.set("progresso_forcado", "")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(caminho))

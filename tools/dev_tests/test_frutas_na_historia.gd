@@ -133,7 +133,7 @@ func _testar_fruta(f: String) -> String:
 	var linha := "%-11s" % f
 	var energia_ok := true
 	# A ficha foi escrita para 100 de energia por nível; com a energia do mod o custo vale ficha × proporção (27/10/2026).
-	var _prop: float = preload("res://src/historia/atributos_mine_piece.gd").fator_de_custo_fora_do_mod(int(p.get_meta("nivel_historia", 1)))
+	var _prop: float = 1.0      # barra base de 100 (17/12)
 	var recarga_ok := true
 	var maior := 0.0
 	var casts := 0

@@ -17,6 +17,8 @@ extends Node
 #     a porta tremeria na fronteira. Verificação a cada 0,12 s; só o que está animando
 #     gasta quadro. Dezenas de folhas por ilha custam um laço curto.
 #   - Local por cliente: cada máquina abre pelo SEU jogador (visual puro, nada a replicar).
+#  03/12/2026: também liga as construções da Dawn Island (`dawn_*`, tools/blender/construcoes_dawn.py) e gira as pás
+#  do moinho (nó `Helice`, origem no eixo; o eixo é o Z local). Giro só visual e local, como as folhas: não se replica.
 #  Gatilho: se NPCs/inimigos precisarem abrir porta (hoje atravessam o vão livre), trocar a
 #  lista de "quem abre" em `_alvos()` por um grupo.
 # ============================================================================
@@ -28,6 +30,12 @@ const SOLTA_JANELA := 4.0
 const ABERTURA_PORTA := deg_to_rad(100.0)
 const ABERTURA_JANELA := deg_to_rad(105.0)
 const SEGUNDOS := 0.45
+## Pás do moinho: radianos por segundo (uma volta a cada ~10 s, vento calmo da Foosha).
+const GIRO_DA_HELICE := 0.6
+## Prefixos dos modelos com peças interativas.
+const PREFIXOS := ["vila_", "dawn_", "st_"]       # st_ = Shells Town (05/12/2026: o restaurante da mãe da Rika)
+## Modelos com portas e janelas SEMPRE abertas (pedido do dono, 03/12/2026: o Partys Bar da Makino fica aberto); as das outras casas seguem abrindo por perto.
+const SEMPRE_ABERTOS := ["dawn_partys_bar"]
 const INTERVALO := 0.12
 ## Faixa de altura (jogador − dobradiça) em que a folha reage: janela do andar de cima não abre para quem está no térreo.
 const ALTURA_PORTA := Vector2(-1.2, 2.2)
@@ -38,6 +46,7 @@ var assentos: AssentosDasCasas
 var objetos: ObjetosDasCasas
 ## Cada folha: {no, tipo, sinal, base, t, alvo, abertura, alcance, solta, faixa}.
 var folhas: Array[Dictionary] = []
+var helices: Array[Node3D] = []
 var _relogio := 0.0
 
 
@@ -47,18 +56,20 @@ func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: BibliotecaDeModel
 	if raiz == null or biblioteca == null:
 		return n
 	for p: Dictionary in mapa["pecas"]:
-		if p.get("tipo", "") != "modelo" or not str(p.get("modelo", "")).begins_with("vila_"):
+		var id_modelo := str(p.get("modelo", ""))
+		if p.get("tipo", "") != "modelo" or not PREFIXOS.any(func(x: String) -> bool: return id_modelo.begins_with(x)):
 			continue
 		var corpo := raiz.get_node_or_null(NodePath(String(p["id"])))
 		var modelo := corpo.get_node_or_null("Modelo") as Node3D if corpo != null else null
 		if modelo != null:
-			n += registrar_modelo(modelo)
+			n += registrar_modelo(modelo, id_modelo in SEMPRE_ABERTOS)
 	return n
 
 
 ## Procura as folhas e os marcadores dentro de UMA instância de modelo. Idempotente (o nó só entra uma vez).
 ## Devolve quantas peças interativas o modelo tem.
-func registrar_modelo(modelo: Node3D) -> int:
+## `sempre_aberto`: portas e janelas já nascem abertas e não fecham mais (o bar).
+func registrar_modelo(modelo: Node3D, sempre_aberto := false) -> int:
 	var achadas := 0
 	for no in modelo.find_children("*", "Node3D", true, false):
 		var nome := String(no.name)
@@ -66,6 +77,11 @@ func registrar_modelo(modelo: Node3D) -> int:
 			achadas += 1
 			if assentos != null:
 				assentos.registrar(no as Node3D, "cama" if nome.begins_with("Cama_") else "cadeira")
+			continue
+		if nome == "Helice":
+			achadas += 1
+			if not helices.has(no):
+				helices.append(no as Node3D)
 			continue
 		if nome.begins_with("Escada_"):
 			achadas += 1
@@ -90,7 +106,12 @@ func registrar_modelo(modelo: Node3D) -> int:
 			"abertura": ABERTURA_PORTA if porta else ABERTURA_JANELA,
 			"alcance": ALCANCE_PORTA if porta else ALCANCE_JANELA,
 			"solta": SOLTA_PORTA if porta else SOLTA_JANELA,
-			"faixa": ALTURA_PORTA if porta else ALTURA_JANELA})
+			"faixa": ALTURA_PORTA if porta else ALTURA_JANELA, "fixa": sempre_aberto})
+		if sempre_aberto:
+			var f: Dictionary = folhas[-1]
+			f["t"] = 1.0
+			f["alvo"] = 1.0
+			(no as Node3D).basis = (f["base"] as Basis) * Basis(Vector3.UP, float(f["sinal"]) * float(f["abertura"]))
 	return achadas
 
 
@@ -102,6 +123,9 @@ func _ja_registrada(no: Node) -> bool:
 
 
 func _process(delta: float) -> void:
+	for h in helices:
+		if is_instance_valid(h):
+			h.rotate_object_local(Vector3.BACK, GIRO_DA_HELICE * delta)
 	if folhas.is_empty():
 		return
 	_relogio += delta
@@ -110,7 +134,7 @@ func _process(delta: float) -> void:
 		_decidir()
 	var passo := delta / SEGUNDOS
 	for f in folhas:
-		var no := f["no"] as Node3D
+		var no := _no_vivo(f["no"])
 		if not is_instance_valid(no):
 			continue
 		var t: float = f["t"]
@@ -144,8 +168,10 @@ func _alvos() -> Array[Vector3]:
 func _decidir() -> void:
 	var alvos := _alvos()
 	for f in folhas:
-		var no := f["no"] as Node3D
+		var no := _no_vivo(f["no"])
 		if not is_instance_valid(no) or not no.is_inside_tree():
+			continue
+		if bool(f.get("fixa", false)):
 			continue
 		var pivo := no.global_position
 		var raio: float = f["solta"] if float(f["alvo"]) > 0.5 else f["alcance"]
@@ -170,6 +196,7 @@ func _podar_se_preciso() -> void:
 		return
 	_contagem_podar = 0
 	folhas.assign(folhas.filter(func(f: Dictionary) -> bool: return is_instance_valid(f["no"])))
+	helices.assign(helices.filter(func(h: Node3D) -> bool: return is_instance_valid(h)))
 	if assentos != null:
 		assentos.podar()
 	if objetos != null:
@@ -189,8 +216,13 @@ func abertas(tipo: String) -> int:
 func assentar_agora() -> void:
 	_decidir()
 	for f in folhas:
-		var no := f["no"] as Node3D
+		var no := _no_vivo(f["no"])
 		if not is_instance_valid(no):
 			continue
 		f["t"] = f["alvo"]
 		no.basis = (f["base"] as Basis) * Basis(Vector3.UP, float(f["sinal"]) * float(f["abertura"]) * float(f["t"]))
+
+## Nó guardado numa lista que pode ter sido liberado (ilha descarregada): `as Node3D` num objeto liberado dá erro e ABORTA a função
+## (antes de 03/12/2026 isso travava portas/assentos/objetos depois de sair da Ilha Inicial). Confere a validade ANTES do cast.
+static func _no_vivo(v: Variant) -> Node3D:
+	return v as Node3D if is_instance_valid(v) else null

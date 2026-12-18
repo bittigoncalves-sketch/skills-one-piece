@@ -141,6 +141,12 @@ func _ready() -> void:
 			progressao.dar_fruta_de_teste(id, 3))
 	logias.name = "DarLogiasRefatoradas"
 	frutas.add_child(logias)
+	# Frutas com identidade visual própria (12/12/2026): 3 de cada no inventário para o playtest.
+	var identidade := _botao("Dar frutas de identidade visual (inventário)", func():
+		for id: String in load("res://src/historia/ModoHistoria.gd").FRUTAS_DA_IDENTIDADE_VISUAL:
+			progressao.dar_fruta_de_teste(id, 3))
+	identidade.name = "DarFrutasIdentidade"
+	frutas.add_child(identidade)
 	frutas.add_child(_botao("Tirar fruta", func(): pediu_tirar_fruta.emit()))
 	# Pesca (03/10/2026): a vara sem precisar pôr o pescador no mapa.
 	var pesca := _secao(coluna, "Pesca")

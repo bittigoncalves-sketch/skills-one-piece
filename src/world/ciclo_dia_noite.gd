@@ -133,7 +133,7 @@ func paleta() -> Dictionary:
 		if hora >= float(a[0]) and hora <= float(b[0]):
 			var t := smoothstep(float(a[0]), float(b[0]), hora)
 			return _misturar(a[1], b[1], t)
-	return NOITE
+	return NOITE.duplicate()
 
 
 static func _misturar(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
@@ -152,6 +152,14 @@ static func _giro(elevacao: float, azimute: float) -> Vector3:
 
 func aplicar() -> void:
 	var p := paleta()
+	var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar if is_inside_tree() else null
+	if clima != null and clima.molha > 0.01:       # céu fechado na chuva (17/12/2026): cinza e menos sol, sem escurecer a ponto de cegar
+		var c := clima.molha * 0.75
+		for k in ["topo", "horizonte", "nuvem_luz", "nevoa"]:
+			var cor: Color = p[k]
+			var v := cor.get_luminance() * 0.82
+			p[k] = cor.lerp(Color(v, v, v * 1.08), c)
+		p["sol_energia"] = float(p["sol_energia"]) * (1.0 - 0.55 * c)
 	# Sol: arco das 6 h às 18 h; abaixo do horizonte não ilumina.
 	var arco := (hora - 6.0) / 12.0
 	var elev_sol := ELEVACAO_SOL * sin(PI * arco)

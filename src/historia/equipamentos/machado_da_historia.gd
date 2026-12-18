@@ -58,7 +58,7 @@ func _montar_visual() -> void:
 	if not is_instance_valid(mao): return
 	if is_instance_valid(_visual) and _visual.get_parent() == mao: return
 	_tirar_visual()
-	_visual = MODELO.instantiate() as Node3D
+	_visual = _cena().instantiate() as Node3D
 	_visual.name = "MachadoLenhador"
 	# Fio alinhado ao plano vertical do corte, não de lado como uma espada.
 	_visual.rotation.y = PI * .5
@@ -112,3 +112,9 @@ func _tirar_visual() -> void:
 
 func _exit_tree() -> void:
 	_tirar_visual()
+
+
+## Remaster de 17/12/2026: o machado é o de ferro; sem o arquivo, o de lenhador.
+static func _cena() -> PackedScene:
+	var nova := ItensDoRemaster.cena("machado_de_ferro")
+	return nova if nova != null else MODELO

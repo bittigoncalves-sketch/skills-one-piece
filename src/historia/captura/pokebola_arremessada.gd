@@ -13,24 +13,19 @@ var dono: Node3D
 var velocidade := Vector3.ZERO
 ## Potência 1,0 do arco: o "crítico" (rastro de faíscas, como a flecha crítica).
 var critica := false
+## A carta (04/12/2026): voo RETO — sem gravidade e sem atrito; some ao passar de `alcance` metros (um sopro de fumaça).
+var reta := false
+var alcance := INF
+var _percorrido := 0.0
 var _restante := VIDA
 var _rastro := 0.0
-var _visual: MeshInstance3D
+var _visual: Node3D
+const GIRO := 22.0                     # rad/s: a carta voa girando deitada, como carta arremessada
 
 
 func _ready() -> void:
-	name = "PokebolaArremessada"
-	_visual = MeshInstance3D.new()
-	var caixa := BoxMesh.new()
-	caixa.size = Vector3.ONE * 0.2
-	_visual.mesh = caixa
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.9, 0.3, 0.25)
-	material.emission_enabled = true
-	material.emission = Color(0.9, 0.3, 0.25)
-	material.emission_energy_multiplier = 0.4
-	_visual.material_override = material
-	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	name = "CartaArremessada"
+	_visual = CartaDeCapturaVisual.montar(1.5, 0.35)          # bola cúbica, um pouco maior para ler no voo
 	add_child(_visual)
 
 
@@ -55,15 +50,24 @@ func _physics_process(delta: float) -> void:
 	if _restante <= 0.0:
 		queue_free()
 		return
-	velocidade *= pow(ATRITO_POR_TICK, delta / TICK)
-	velocidade.y -= GRAVIDADE * delta
+	if not reta:
+		velocidade *= pow(ATRITO_POR_TICK, delta / TICK)
+		velocidade.y -= GRAVIDADE * delta
+	_percorrido += velocidade.length() * delta
+	if _percorrido > alcance:
+		McVisual.particula(get_tree(), "minecraft:cloud", McVec3.de_godot(global_position), 4, 0.05, 0.05, 0.05, 0.02)
+		queue_free()
+		return
 	var de := global_position
 	var para := de + velocidade * delta
 	var parede := _cenario(de, para)
 	var fim: Vector3 = parede.position if not parede.is_empty() else para
 	var melhor: Node3D = null
 	var melhor_t := INF
-	for alvo in get_tree().get_nodes_in_group("enemy") + get_tree().get_nodes_in_group("animais") + get_tree().get_nodes_in_group("bestas_do_mar"):
+	var candidatos: Array[Node] = []
+	for grupo in CapturaDeInimigos.GRUPOS_DE_ALVO:          # 04/12/2026: os moradores da Dawn também (antes só inimigo, bicho e besta do mar)
+		candidatos.append_array(get_tree().get_nodes_in_group(grupo))
+	for alvo in candidatos:
 		if alvo == dono or not CapturaDeInimigos.e_alvo(alvo):
 			continue
 		var centro := AlvosDeGolpe.centro(alvo as Node3D)
@@ -82,8 +86,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = fim
-	_visual.rotate_y(delta * 9.0)
-	_visual.rotate_x(delta * 6.0)
+	_visual.rotate_object_local(Vector3(1, 0.4, 0.2).normalized(), delta * GIRO * 0.5)          # o cubo tomba no ar
 	if critica:
 		_rastro -= delta
 		if _rastro <= 0.0:

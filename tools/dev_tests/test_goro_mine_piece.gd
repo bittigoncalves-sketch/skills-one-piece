@@ -90,11 +90,12 @@ func _executar() -> void:
 	boneco.name = "AlvoGoro"
 	current_scene.add_child(boneco)
 	# Energia do mod (A9): nível 20 = 4000, onde cabe o Raigo (1500).
-	prog.nivel = maxi(prog.nivel, 20)
+	prog.nivel = maxi(prog.nivel, 200)
+	prog.gastar_pontos("energia", 500)                    # 600 de barra: cabe o Raigo (250)
 	prog.mudou.emit()
 	for i in 5:
 		await physics_frame
-	_ok("energia máxima do mod, nível 20: 4000 (%.0f)" % float(p.max_energy), is_equal_approx(float(p.max_energy), 4000.0))
+	_ok("energia: 100 + 500 pontos = 600 (%.0f)" % float(p.max_energy), is_equal_approx(float(p.max_energy), 600.0))
 	await _a_postos()
 
 	# ------------------------------------------------------- Z: as técnicas
@@ -116,7 +117,7 @@ func _executar() -> void:
 			await physics_frame
 		var dano := antes - float(boneco.get("health"))
 		_ok("%s fere o boneco (%.1f)" % [t[1], dano], dano > 0.5)
-		_ok("%s cobra %.0f ⚡ (gastou %.2f)" % [t[1], t[3], gasto], absf(gasto - t[3]) < 2.0)
+		_ok("%s cobra %.0f ⚡ (gastou %.2f)" % [t[1], t[3], gasto], absf(gasto - t[3] / 6.0) < 2.0)
 		_ok("%s: recarga do mod %.1f s" % [t[1], goro.recarga_total], is_equal_approx(goro.recarga_total, t[2]))
 		if t[0] == 21:
 			_ok("Vari teleporta rumo ao alvo (%.1f m)" % pos.distance_to(p.global_position), pos.distance_to(p.global_position) > 0.5)

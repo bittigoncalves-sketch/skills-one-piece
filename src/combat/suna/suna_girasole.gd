@@ -100,12 +100,12 @@ func _puxar(dt: float) -> void:
 			a.set_meta("suna_afundado", true)                                           # a areia ENGOLE: preso no lugar (sem andar para os lados)
 			SunaVisual.jato(get_tree(), a.global_position, 10, 4.5, 0.1, 1.0, 60.0)
 			SunaVisual.som(get_tree(), "suna_afundar", a.global_position, 0.0)
-		SunaAcerto.travar(a)                                                          # zera a velocidade horizontal a cada quadro
+		SunaAcerto.sugar_ao_centro(a, global_position, SunaRegras.C_PUXAO, dt)           # SUGA para o centro (o dano de tique não empurra)
 		if tick:
 			var id := a.get_instance_id()
 			var dano := SunaRegras.permitido(float(_tomado.get(id, 0.0)), SunaRegras.C_DANO_TIQUE, SunaRegras.C_TETO)
 			_tomado[id] = float(_tomado.get(id, 0.0)) + dano
-			SunaAcerto.ferir(dono, a, dano, global_position)
+			SunaAcerto.ferir_sem_empurrao(dono, a, dano)
 			SunaAcerto.drenar_energia(a, SunaRegras.C_DRENO)                          # drena a energia
 
 

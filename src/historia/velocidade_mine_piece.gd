@@ -19,6 +19,11 @@ const TICK := 0.05
 const DURACAO := 8
 const PULO_BASE := 0.42               # blocos/tick do pulo do Minecraft
 const POR_NIVEL_DE_PULO := 0.1
+## 18/12/2026, pedido do dono: a regra do mod (+20 % por degrau, 16 degraus) dava ×4,2 já no nível 31. O degrau continua,
+## o ganho total não passa de +35 % e só chega inteiro no nível 100.
+const GANHO_MAXIMO := 0.35
+const DEGRAUS := 16
+const NIVEL_DO_GANHO_CHEIO := 100
 
 var jogador: Node3D
 var _acumulado := 0.0
@@ -44,9 +49,9 @@ func _physics_process(delta: float) -> void:
 	jogador.set("pulo_mod", fator_de_pulo())
 
 
-## Quanto a Velocidade (efeito) multiplica o andar: +20 % por nível.
+## Quanto a Velocidade (efeito) multiplica o andar.
 func fator_de_velocidade() -> float:
-	return 1.0 + 0.2 * (_vel_amp + 1) if _vel_ticks > 0 else 1.0
+	return 1.0 + GANHO_MAXIMO * float(_vel_amp + 1) / DEGRAUS if _vel_ticks > 0 else 1.0
 
 
 ## Quanto o Pulo (efeito) multiplica o pulo: (0,42 + 0,1 por nível) / 0,42.
@@ -65,7 +70,7 @@ func _regra() -> void:
 	var no_ar: bool = not bool(jogador.call("is_on_floor"))
 	var vel_set := 0
 	if correndo:
-		var teto := roundi(minf(n * 0.5, 15.0))
+		var teto := roundi(minf(float(n) * (DEGRAUS - 1) / (NIVEL_DO_GANHO_CHEIO - 1), DEGRAUS - 1.0))
 		vel_set = _vel_amp + 1 if _vel_ticks > 0 else 0
 		if _vel_ticks <= 4:
 			_aplicar_velocidade(mini(vel_set, teto))

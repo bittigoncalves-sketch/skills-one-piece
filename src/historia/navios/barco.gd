@@ -31,10 +31,17 @@ var _acelerador := 0.0
 var _comando_leme := 0.0
 var _giro := 0.0
 var _na_agua := false
+## Todos os barcos andam 50 % mais que a ficha do catálogo (18/12/2026, pedido do dono: "aumenta a velocidade dos barcos").
+const FATOR_DE_VELOCIDADE := 1.5
 var _velocidade := 0.0
 var _pilotado := false
+var velas := 1.0             # 0 recolhidas … 1 abertas (a `faina.gd` controla em viagem)
 var _formas: Array[Dictionary] = []
 var _h_antes := NAN          # altura da água no quadro anterior (velocidade da onda)
+## Sobe-e-desce lento ao pilotar (18/12/2026): só o visual (e as formas que o seguem), por cima da flutuação.
+const BALANCO_ALTURA := 0.16      # m para cada lado
+const BALANCO_PERIODO := 4.5      # s por ciclo
+var _balanco_t := 0.0
 ## Flutuação: mola até a superfície + amortecimento sobre a velocidade RELATIVA à
 ## onda. Com a mola antiga (ω ≈ 3,7 rad/s, amortecimento sobre a velocidade
 ## absoluta) o casco seguia a onda com ~46° de atraso e ficava até 0,6 m afundado
@@ -53,6 +60,7 @@ func configurar(bib: BibliotecaDeModelos, id: String, tamanho: Vector3) -> bool:
 	if _modelo == null:
 		return false
 	modelo_id = id
+	set_meta("tamanho_pedido", tamanho)          # o espelho do co-op monta o mesmo casco no convidado
 	nome_exibido = nome_do_navio(id, ficha, str(bib.info(id)["nome"]))
 	perfil = Perfil.criar(bib,id,tamanho)
 	tamanho_casco = perfil["tamanho_casco"]
@@ -91,14 +99,61 @@ func configurar(bib: BibliotecaDeModelos, id: String, tamanho: Vector3) -> bool:
 	add_to_group("alvo_de_besta")
 	max_health = float(ficha.get("vida", 100))
 	health = max_health
+	_criar_vida.call_deferred()      # só dentro da árvore dá para medir os mastros
 	return true
+
+
+## Barra de vida acima do barco (17/12/2026). Atualiza também quando o construtor/médico repara (conferido 4× por segundo).
+var _vida: Label3D
+var _vida_vista := -1.0
+
+func _criar_vida() -> void:
+	_vida = Label3D.new()
+	_vida.name = "VidaDoNavio"
+	_vida.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_vida.font_size = 64
+	_vida.outline_size = 18
+	_vida.pixel_size = 0.03
+	_vida.no_depth_test = true                                     # nunca escondida atrás de vela ou mastro
+	_vida.alpha_cut = Label3D.ALPHA_CUT_DISCARD                    # opaca: o passe de contorno desbotava o texto
+	_vida.position.y = topo_do_modelo() + 2.5                      # EM CIMA do barco, acima dos mastros
+	_vida.visibility_range_end = 220.0
+	add_child(_vida)
+	var t := Timer.new()
+	t.wait_time = 0.25
+	t.autostart = true
+	t.timeout.connect(_mostrar_vida)
+	add_child(t)
+	_mostrar_vida()
+
+
+## Altura (local) do ponto mais alto do casco e mastros.
+func topo_do_modelo() -> float:
+	var topo := maxf(tamanho_casco.y, altura_conves)
+	for m: MeshInstance3D in _modelo.find_children("*", "MeshInstance3D", true, false):
+		if not m.is_inside_tree():
+			continue
+		var caixa: AABB = global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		topo = maxf(topo, caixa.end.y)
+	return topo
+
+
+func _mostrar_vida() -> void:
+	if _vida == null or is_equal_approx(_vida_vista, health):
+		return
+	_vida_vista = health
+	var f := clampf(health / maxf(max_health, 1.0), 0.0, 1.0)
+	var cheios := ceili(f * 20.0)
+	_vida.text = "%s%s\n%d / %d" % ["█".repeat(cheios), "░".repeat(20 - cheios), ceili(health), roundi(max_health)]
+	_vida.modulate = Color("#e0443c").lerp(Color("#62d46b"), f)
 
 
 ## Funil de dano (`CombatResolver.aplicar`): o casco sente `FATOR_DE_DANO_NO_CASCO`.
 func take_damage(amount: float, _from_pos := Vector3.ZERO, _knockback := Vector3.ZERO, _hitstun := 0.3) -> void:
 	if afundando or health <= 0.0 or amount <= 0.0:
 		return
-	health = maxf(0.0, health - amount * FATOR_DE_DANO_NO_CASCO)
+	health = maxf(0.0, health - amount * FATOR_DE_DANO_NO_CASCO * (1.0 - float(get_meta("protecao_dos_vigias", 0.0))))
+	_mostrar_vida()
 	casco_atingido.emit(self, health)
 	if health <= 0.0:
 		_afundar()
@@ -208,7 +263,10 @@ func _physics_process(delta: float) -> void:
 	_na_agua = contato
 	var frente := -global_basis.z.normalized()
 	var longitudinal := velocity.dot(frente)
-	var maxima := maxf(float(ficha["velocidade"]),0.0)
+	var maxima := maxf(float(ficha["velocidade"]),0.0) * FATOR_DE_VELOCIDADE
+	var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
+	if clima != null:      # velas e vento (17/12/2026): até +40 % de popa, −30 % de proa; recolhidas, 40 %
+		maxima *= clima.fator_de_velocidade(frente, velas)
 	# Sem água o motor não empurra. Arrasto continua até parar, inclusive na costa.
 	var alvo := _acelerador * maxima * (.38 if _acelerador < 0 else 1.0) if contato else 0.0
 	var resposta := .55 if absf(alvo) > .01 else .22
@@ -295,6 +353,8 @@ func _balançar(amostras: Dictionary, dt: float) -> void:
 	var inclinacao := -_giro * _velocidade * .008 if _na_agua else 0.0
 	visual.rotation.x = lerp_angle(visual.rotation.x,float(amostras["pitch"]) if _na_agua else 0.0,k)
 	visual.rotation.z = lerp_angle(visual.rotation.z,clampf(float(amostras["roll"])+inclinacao,-.14,.14) if _na_agua else 0.0,k)
+	_balanco_t = fmod(_balanco_t + dt, BALANCO_PERIODO)
+	visual.position.y = lerpf(visual.position.y, sin(_balanco_t * TAU / BALANCO_PERIODO) * BALANCO_ALTURA if _na_agua else 0.0, k)
 	for registro in _formas:
 		(registro["no"] as CollisionShape3D).transform = visual.transform * (registro["repouso"] as Transform3D)
 
@@ -341,10 +401,13 @@ func _criar_colisoes() -> void:
 	# terra, cais e outro casco); acima dele quem segura o jogador é o convés do modelo,
 	# com cabines e porões abertos.
 	var topo := minf(altura_conves, .6) if perfil.get("conves_do_modelo", false) else altura_conves
-	for p in casco:
-		pts.append(Vector3(p.x,topo,p.y))
-		pts.append(Vector3(p.x*.73,-float(perfil["calado"]),p.y*.90))
-	_adicionar_convexo("Casco",pts)
+	if perfil.get("conves_do_modelo", false):
+		_criar_casco_oco(casco, topo)
+	else:
+		for p in casco:
+			pts.append(Vector3(p.x,topo,p.y))
+			pts.append(Vector3(p.x*.73,-float(perfil["calado"]),p.y*.90))
+		_adicionar_convexo("Casco",pts)
 	if perfil["bote"]:
 		# Borda em cunhas: conserva a cavidade do bote em vez de uma caixa maciça.
 		for i in casco.size():
@@ -363,6 +426,27 @@ func _criar_colisoes() -> void:
 		_adicionar_forma("ParteDoCasco",forma,Transform3D(Basis.IDENTITY,parte["centro"]))
 	for rampa in perfil["rampas"]:
 		_adicionar_convexo("PassagemDoConves",rampa["pontos"])
+
+
+## Casco OCO dos navios com interior (18/12/2026): o bloco convexo maciço ia do fundo até acima da linha d'água e tampava o porão por dentro,
+## um chão invisível no meio da escada onde o personagem ficava preso. Aqui ficam só as paredes em volta e um fundo fino, que continuam
+## batendo em terra, cais e outro casco.
+func _criar_casco_oco(casco: PackedVector2Array, topo: float) -> void:
+	var fundo := -float(perfil["calado"])
+	var chao := PackedVector3Array()
+	for i in casco.size():
+		var a := casco[i]
+		var b := casco[(i + 1) % casco.size()]
+		var parede := PackedVector3Array()
+		for p in [a, b]:
+			parede.append(Vector3(p.x, topo, p.y))
+			parede.append(Vector3(p.x * .73, fundo, p.y * .90))
+			parede.append(Vector3(p.x * .90, topo, p.y * .95))
+			parede.append(Vector3(p.x * .63, fundo, p.y * .85))
+		_adicionar_convexo("Casco%d" % i, parede)
+		chao.append(Vector3(a.x * .73, fundo, a.y * .90))
+		chao.append(Vector3(a.x * .73, fundo + .15, a.y * .90))
+	_adicionar_convexo("CascoFundo", chao)
 
 
 func _adicionar_convexo(nome: String, pontos: PackedVector3Array) -> void:

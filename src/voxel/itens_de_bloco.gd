@@ -23,10 +23,10 @@ const DUREZA := {
 	TiposDeBloco.LA_AZUL: 0.8, TiposDeBloco.LA_VERDE: 0.8, TiposDeBloco.LA_AMARELA: 0.8, TiposDeBloco.ALCAPAO_MADEIRA: 3.0,
 }
 ## Materiais que no Minecraft exigem a ferramenta certa para soltar item e quebram 5× mais devagar sem ela (`requiresCorrectToolForDrops`:
-## pedra, basalto, tijolo, pedregulho, obsidiana). NÃO aplicado ainda — `aplicar_ferramenta` fica falso porque o jogo não tem picareta; ligar
+## pedra, basalto, tijolo, pedregulho, obsidiana). APLICADO desde 16/12/2026 (a picareta de ferro do mestre ferreiro existe); antes ficava falso porque não havia picareta; ligar
 ## quando existir (gatilho) e o clique passa a usar 100 em vez de 30 ticks por dureza (`BlockBehaviour.getDestroyProgress`).
 const EXIGE_FERRAMENTA: Array[int] = [TiposDeBloco.PEDRA, TiposDeBloco.BASALTO, TiposDeBloco.TIJOLO, TiposDeBloco.PEDREGULHO, TiposDeBloco.OBSIDIANA]
-static var aplicar_ferramenta := false
+static var aplicar_ferramenta := true
 static var _icones := {}
 
 
@@ -71,6 +71,45 @@ static func fator_sem_ferramenta(valor: int) -> float:
 		return 1.0
 	TiposDeBloco.iniciar()
 	return 100.0 / 30.0 if EXIGE_FERRAMENTA.has(TiposDeBloco.material_do[TiposDeBloco.tipo_de(valor)]) else 1.0
+
+
+# =================================================================== FERRAMENTAS DE FERRO (16/12/2026, pedido do dono)
+## Só existem ferramentas de FERRO (vendidas pelo mestre ferreiro): não há de madeira nem de pedra. A mão quebra tudo, devagar; a ferramenta certa divide o
+## tempo por `VELOCIDADE_DO_FERRO` (a do Minecraft para o ferro). Picareta: pedra e minério. Machado: madeira. Martelo: blocos de construção (laje, escada,
+## porta, tijolo, vidro…). GATILHO: velocidade por ferramenta numa tabela própria quando houver outro material (cobre, aço…).
+const VELOCIDADE_DO_FERRO := 6.0
+const FERRAMENTAS := {"minecraft:iron_pickaxe": &"picareta", "minecraft:iron_axe": &"machado", "oficio:martelo_de_ferro": &"martelo",
+	"minecraft:iron_shovel": &"pa"}
+const MULTIPLICADOR_DA_ESPADA := 2.0           # dano da espada de ferro sobre o da mão (ajustar no playtest)
+const ID_DA_ESPADA := "minecraft:iron_sword"
+
+
+## Que ferramenta acelera este bloco? &"picareta" | &"machado" | &"martelo" | &"pa" | &"" (nenhuma). Um bloco pode servir a duas (tijolo: picareta e martelo).
+static func ferramentas_do_bloco(valor: int) -> Array[StringName]:
+	TiposDeBloco.iniciar()
+	var t := TiposDeBloco.tipo_de(valor)
+	var m := TiposDeBloco.material_do[t]
+	var r: Array[StringName] = []
+	if EXIGE_FERRAMENTA.has(m) or m == BlocosExtras.id_de("minerio_de_ferro") or m == BlocosExtras.id_de("fornalha"):
+		r.append(&"picareta")
+	if m == TiposDeBloco.TRONCO or m == TiposDeBloco.MADEIRA or t == TiposDeBloco.PORTA_MADEIRA or t == TiposDeBloco.ALCAPAO_MADEIRA:
+		r.append(&"machado")
+	if TiposDeBloco.forma[t] != TiposDeBloco.Forma.CUBO or [TiposDeBloco.TIJOLO, TiposDeBloco.VIDRO, TiposDeBloco.ARGILA].has(m):
+		r.append(&"martelo")
+	if [TiposDeBloco.GRAMA, TiposDeBloco.TERRA, TiposDeBloco.AREIA, TiposDeBloco.NEVE, TiposDeBloco.ARGILA].has(m):
+		r.append(&"pa")
+	return r
+
+
+## Tempo de quebra com o item da mão (`id_item` pode ser ""): ferramenta certa ÷ 6, e sem a penalidade de "sem ferramenta"; senão a regra da mão.
+static func tempo_com_item(valor: int, id_item: String) -> float:
+	var base := tempo_de_quebra(valor)
+	if base <= 0.0:
+		return base
+	var qual: StringName = FERRAMENTAS.get(id_item, &"")
+	if qual != &"" and ferramentas_do_bloco(valor).has(qual):
+		return base / VELOCIDADE_DO_FERRO
+	return base * fator_sem_ferramenta(valor)
 
 
 ## O que o bloco quebrado devolve: `{tipo, quantidade}`. Laje dupla dá 2 lajes; a porta dá uma (a metade de cima não conta);

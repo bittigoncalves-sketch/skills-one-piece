@@ -58,12 +58,20 @@ const MORROS := [
 	[Vector2(-52, 64), 34.0, 6.0],
 ]
 ## Bandos de macacos (o "Macaco" da loja, territorial).
-const ESPECIE := "monkey_-_animated_low_poly"
+## 04/12/2026 (H4): o macaco voxel do lote H do Codex (`tools/blender/animais_ilhas.py`) no lugar do low poly genérico.
+const ESPECIE := "fauna_macaco"
 const BANDOS := [
 	{"id": "noroeste", "centro": Vector2(-62, -40), "quantidade": 3},
 	{"id": "nordeste", "centro": Vector2(78, -70), "quantidade": 3},
 	{"id": "sudeste", "centro": Vector2(42, 78), "quantidade": 3},
 	{"id": "sudoeste", "centro": Vector2(-58, 56), "quantidade": 3},
+	# Biodiversidade da selva (04/12/2026, docs/FAUNA_ILHAS_1_E_2_PLANO.md §3, fase H2): espécies voxel da Dawn, longe da vila (−12, 4; 46 m
+	# livres) e dos bandos. "forca" ajusta vida/dano/XP da ficha à ilha. Macaco e papagaio voxel entram na fase H4 (folhas do lote H).
+	# 05/12/2026 (pedido do dono: "na ilha dos macacos só deve spawnar os macacos e os marinheiros e piratas de inimigos"): saíram a serpente,
+	# o javali e o caranguejo (territoriais = atacam). Ficam só presas (sapo, papagaio, gaivota), que não atacam. `test_ilha_dos_macacos` confere.
+	{"id": "sapo", "especie": "dawn_animal_sapo", "centro": Vector2(40, 40), "tamanho": Vector2(20, 20), "quantidade": 3},
+	{"id": "papagaio", "especie": "fauna_papagaio", "centro": Vector2(-30, -60), "tamanho": Vector2(50, 40), "quantidade": 4},
+	{"id": "gaivota", "especie": "dawn_animal_gaivota", "centro": Vector2(0, -118), "tamanho": Vector2(60, 14), "quantidade": 2},
 ]
 const TAMANHO_BANDO := Vector2(46, 46)
 
@@ -161,7 +169,7 @@ func _executar() -> void:
 		grupos.append({"id": id, "pai": meus[id]})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(_cru(mapa))
+	var validado := MapaArquivo.validar(_cru(mapa), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)
@@ -476,11 +484,12 @@ func _altura_praia(l: Vector2) -> float:
 ## regra de `colocar_areas_de_animais.gd`).
 func _bando(b: Dictionary) -> Dictionary:
 	var c: Vector2 = b["centro"]
+	var tam: Vector2 = b.get("tamanho", TAMANHO_BANDO)
 	var lo := INF
 	var hi := -INF
 	for i in 9:
 		for j in 9:
-			var l := c + Vector2((i / 8.0 - 0.5) * TAMANHO_BANDO.x, (j / 8.0 - 0.5) * TAMANHO_BANDO.y)
+			var l := c + Vector2((i / 8.0 - 0.5) * tam.x, (j / 8.0 - 0.5) * tam.y)
 			if _borda(l) < 0.0:
 				return {}
 			var y := _chao(l)
@@ -488,10 +497,13 @@ func _bando(b: Dictionary) -> Dictionary:
 			hi = maxf(hi, y)
 	var altura := (hi - lo) + 6.0
 	contagem["bando " + str(b["id"])] = "chão %.1f..%.1f m" % [lo, hi]
-	return {"id": "%sanimais_%s" % [PREFIXO, b["id"]], "tipo": "area_animais", "grupo": "macacos_animais",
+	var area := {"id": "%sanimais_%s" % [PREFIXO, b["id"]], "tipo": "area_animais", "grupo": "macacos_animais",
 		"posicao": Vector3(CENTRO.x + c.x, lo - 1.0 + altura * 0.5, CENTRO.y + c.y), "rotacao_graus": Vector3.ZERO,
-		"tamanho": Vector3(TAMANHO_BANDO.x, altura, TAMANHO_BANDO.y), "cor": Color("#40f0a8"), "material": "liso",
-		"grade_celula": 4.0, "colisao": false, "especie": ESPECIE, "quantidade": int(b["quantidade"])}
+		"tamanho": Vector3(tam.x, altura, tam.y), "cor": Color("#40f0a8"), "material": "liso",
+		"grade_celula": 4.0, "colisao": false, "especie": str(b.get("especie", ESPECIE)), "quantidade": int(b["quantidade"])}
+	if b.has("forca"):
+		area["forca"] = float(b["forca"])
+	return area
 
 
 ## Normalizado → dado cru do JSON (o validador quer o formato do arquivo).

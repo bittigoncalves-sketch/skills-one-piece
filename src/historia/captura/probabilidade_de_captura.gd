@@ -26,7 +26,8 @@ const FAIXAS: Array[Dictionary] = [
 	{"ate_xp": 150.0, "nome": "muito raro", "taxa": 15},
 	{"ate_xp": INF, "nome": "lendário", "taxa": 3},
 ]
-const BOLAS := {"pokebola": 1.0, "grande": 1.5, "ultra": 2.0}      # modificadores da fórmula
+## A carta de captura vale 2× (como a Ultra Ball) desde 06/12/2026 (pedido do dono: capturar ficou mais fácil; a chance por carta dobra até o teto de 255).
+const BOLAS := {"pokebola": 2.0, "grande": 1.5, "ultra": 2.0}      # modificadores da fórmula
 ## Só para teste: valor 0..1 que substitui TODO sorteio (0 = sempre passa, 0.99999 = sempre falha). Negativo = sorteio de verdade.
 static var sorteio_fixo := -1.0
 const A_MAXIMO := 255.0
@@ -69,6 +70,15 @@ static func chance(a: float) -> float:
 	if a >= A_MAXIMO:
 		return 1.0
 	return pow(pow(a / A_MAXIMO, 0.25), float(CHACOALHADAS))
+
+
+## Quem está ABAIXO do seu nível é mais fácil (17/12/2026, pedido do dono): +50 % por nível de diferença, até 4×.
+const BONUS_POR_NIVEL := 0.5
+const BONUS_MAXIMO := 4.0
+
+
+static func bonus_de_nivel(nivel_do_jogador: int, nivel_do_alvo: int) -> float:
+	return minf(1.0 + BONUS_POR_NIVEL * float(maxi(0, nivel_do_jogador - nivel_do_alvo)), BONUS_MAXIMO)
 
 
 ## Sorteia o arremesso. Devolve {capturou: bool, chacoalhadas: int (0..4), a, chance}.

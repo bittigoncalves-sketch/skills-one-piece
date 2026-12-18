@@ -65,7 +65,7 @@ const ALCAPAO_MADEIRA := 25
 const LAJE_BASE := 64
 const ESCADA_BASE := 96
 const OCTANTES_BASE := 128
-const MATERIAIS_COM_FORMAS: Array[int] = [GRAMA, TERRA, PEDRA, AREIA, MADEIRA, BASALTO, TERRENO, TIJOLO, PEDREGULHO]
+const MATERIAIS_COM_FORMAS: Array[int] = [GRAMA, TERRA, PEDRA, AREIA, MADEIRA, BASALTO, TERRENO, TIJOLO, PEDREGULHO, NEVE]
 
 ## Octantes que tocam cada face da célula (ordem das faces: −x, +x, −y, +y, −z, +z).
 const OCT_DA_FACE: Array[int] = [0x55, 0xAA, 0x33, 0xCC, 0x0F, 0xF0]
@@ -82,6 +82,8 @@ static var forma := PackedByteArray()
 static var translucido := PackedByteArray()
 static var colide := PackedByteArray()
 static var material_do := PackedByteArray()      # tipo → tipo do cubo do mesmo material (laje, escada e octantes se fundem com o cubo)
+## Cubo opaco inteiro (sem estado)? Lido em thread pelo caminho rápido de `GradeVoxel.malhar` (seção maciça cercada não tem face).
+static var cubo_opaco := PackedByteArray()
 static var cor := PackedColorArray()            # LINEAR, com alfa
 static var nome := PackedStringArray()
 static var _oct_escada := PackedInt32Array()    # estado de escada → máscara de octantes
@@ -126,7 +128,7 @@ static func iniciar() -> void:
 	_registrar(ALCAPAO_MADEIRA, "alcapao_madeira", Color("#8a5a2b"), Forma.ALCAPAO)
 	# Blocos extras do Minecraft (cubos; ver `BlocosExtras`).
 	for d: Dictionary in BlocosExtras.todas():
-		_registrar(int(d.id), str(d.nome), d.cor, Forma.CUBO, bool(d.transl))
+		_registrar(int(d.id), str(d.nome), d.cor, Forma.CUBO, bool(d.transl), bool(d.get("colide", true)))
 	for m in MATERIAIS_COM_FORMAS:
 		_registrar(LAJE_BASE + m, "laje_" + nome[m], cor[m].linear_to_srgb(), Forma.LAJE)
 		_registrar(ESCADA_BASE + m, "escada_" + nome[m], cor[m].linear_to_srgb(), Forma.ESCADA)
@@ -137,6 +139,9 @@ static func iniciar() -> void:
 		material_do[LAJE_BASE + m] = m
 		material_do[ESCADA_BASE + m] = m
 		material_do[OCTANTES_BASE + m] = m
+	cubo_opaco.resize(n)
+	for t in n:
+		cubo_opaco[t] = 1 if (nome[t] != "" and forma[t] == Forma.CUBO and translucido[t] == 0 and material_do[t] == t) else 0
 	_oct_escada.resize(40)
 	for e in 40:
 		var dir := e & 3

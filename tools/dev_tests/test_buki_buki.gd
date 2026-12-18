@@ -83,8 +83,8 @@ func _saque() -> void:
 		"o SERVIDOR sabe QUAL arma está na mão (='%s') — sem isso ele recusa todo tiro"
 		% str(_p.get("_srv_buki_arma")))
 	_ok(_visivel("Z"), "a pistola está visível no rig")
-	_ok(float(_p._skill_cooldowns["Z"]) == 0.0,
-		"o slot empunhado NÃO está em recarga (recarga é do slot LARGADO) — %.1fs" % float(_p._skill_cooldowns["Z"]))
+	_ok(float(_p._skill_cooldowns.get("Z", 0.0)) == 0.0,
+		"o slot empunhado NÃO está em recarga (recarga é do slot LARGADO) — %.1fs" % float(_p._skill_cooldowns.get("Z", 0.0)))
 
 # ---------------------------------------------------------- 2. cada tiro conta
 func _fps_volta() -> void:

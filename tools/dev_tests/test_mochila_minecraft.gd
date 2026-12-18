@@ -24,6 +24,7 @@ func _mover(w: MochilaMinecraft, i: int) -> void:
 	var e := InputEventMouseMotion.new()
 	e.position = (MochilaMinecraft.posicao_do_slot(i) + Vector2(8, 8)) * w.escala
 	w._gui_input(e)
+func N_ESPADA() -> McItem.Pilha: return InventarioMinecraft.nova("minecraft:iron_sword", 1)
 func _init() -> void: rodar.call_deferred()
 func rodar() -> void:
 	await process_frame
@@ -131,6 +132,30 @@ func rodar() -> void:
 	var fantasma_cabeca: Texture2D = hud.mochila()._icones[InventarioMinecraft.ARMADURA_INI].texture
 	ok(prog.inventario.pilha(InventarioMinecraft.ARMADURA_INI).isEmpty() and fantasma_cabeca != null, "slot de capacete vazio mostra o ícone-fantasma do capacete")
 	ok(hud.mochila().find_child("Titulo_Fabricar", true, false) != null and hud.mochila().find_child("Titulo_Crafting", true, false) == null, "o título é o próprio (Fabricar), não o Crafting do vanilla")
+	# descartar blocos arrastando para fora (16/12/2026)
+	hud.alternar_inventario()
+	await process_frame
+	await process_frame
+	var moc: MochilaMinecraft = hud.mochila()
+	var inv2: InventarioMinecraft = prog.inventario
+	var fora := InputEventMouseButton.new()
+	fora.button_index = MOUSE_BUTTON_LEFT
+	fora.pressed = true
+	fora.position = Vector2(2, 2)
+	fora.global_position = Vector2(2, 2)               # canto da tela: fora da janela da central
+	inv2.cursor = ItensDeBloco.nova_pilha(TiposDeBloco.TERRA, 7)
+	ok(moc._fora_da_mochila(fora.global_position), "o canto da tela está FORA da mochila")
+	ok(not moc._fora_da_mochila(moc.get_global_rect().get_center()), "o meio da grade NÃO está fora")
+	moc._input(fora)
+	ok(inv2.cursor.isEmpty(), "clique esquerdo fora da central descarta a pilha de blocos")
+	inv2.cursor = N_ESPADA()
+	moc._input(fora)
+	ok(inv2.cursor.isEmpty(), "fora da central, uma espada comum também é descartada (16/12/2026: tudo menos permanentes)")
+	inv2.cursor = InventarioMinecraft.nova("jogo:agua", 1)
+	moc._input(fora)
+	ok(not inv2.cursor.isEmpty(), "fora da central, item PERMANENTE (água) continua preso ao mouse")
+	inv2.cursor = InventarioMinecraft.vazia()
+	hud.central().fechar()
 	# salvar e recarregar o personagem
 	var arq := "user://test_mochila_salvo.json"
 	prog.salvar(arq)

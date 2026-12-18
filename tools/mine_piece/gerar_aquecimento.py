@@ -25,18 +25,29 @@ for n in todos:
 
 with open(EVENTOS, encoding="utf-8") as f:
     eventos = json.load(f)["eventos"]
+def fecho(raizes):
+    visto, pilha = set(), list(raizes)
+    while pilha:
+        n = pilha.pop()
+        if n in visto:
+            continue
+        visto.add(n)
+        pilha.extend(dep[n])
+    return visto
+
+
 raizes = sorted({par[0] for lst in eventos.values() for par in lst} & todos)
+visto = fecho(raizes)
+# 18/12/2026: a IA das entidades, os golpes dos itens e os efeitos também chamam procedures — sem isto, 23 delas eram compiladas no meio da
+# primeira luta (pior quadro 260 ms). São muitas (~670): vão em segundo plano, porque na tela de carregamento custavam +7 s.
+extras = set()
+for tabela in ("entidades_do_mod.json", "itens_do_mod.json", "efeitos_do_mod.json"):
+    with open(os.path.join(RAIZ, "mapas/east_blue", tabela), encoding="utf-8") as f:
+        extras |= set(re.findall(r'"(\w+Procedure)"', f.read())) & todos
+depois = fecho(extras) - visto
 
-visto, pilha = set(), list(raizes)
-while pilha:
-    n = pilha.pop()
-    if n in visto:
-        continue
-    visto.add(n)
-    pilha.extend(dep[n])
-
-saida = {"gerado_por": "tools/mine_piece/gerar_aquecimento.py", "raizes": len(raizes), "procedures": sorted(visto)}
+saida = {"gerado_por": "tools/mine_piece/gerar_aquecimento.py", "raizes": len(raizes), "procedures": sorted(visto), "em_segundo_plano": sorted(depois)}
 with open(SAIDA, "w", encoding="utf-8") as f:
     json.dump(saida, f, indent=1)
     f.write("\n")
-print("handlers:", len(raizes), "| procedures a aquecer:", len(visto), "->", os.path.relpath(SAIDA, RAIZ))
+print("handlers:", len(raizes), "| na carga:", len(visto), "| em segundo plano:", len(depois), "->", os.path.relpath(SAIDA, RAIZ))

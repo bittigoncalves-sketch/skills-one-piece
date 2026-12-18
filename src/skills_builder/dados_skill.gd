@@ -98,7 +98,13 @@ static func secoes() -> Array[Dictionary]:
 			_campo_opcional("mirar", "Seguir a mira", "bool", false),
 			# Nasce na MÃO direita do ator (07/10/2026, Z da Pika calibrado): o feixe sai da
 			# mão e continua indo ao ponto do retículo.
-			_campo_opcional("na_mao", "Nasce na mão", "bool", false)]},
+			_campo_opcional("na_mao", "Nasce na mão", "bool", false),
+			# GRAVIDADE (06/12/2026, Yami Yami): puxa para o centro da hitbox os corpos (e objetos soltos) dentro dela, a esta velocidade (m/s; 0 = não puxa);
+			# absorve até N blocos do mundo por bloco de hitbox (somem e voam ao centro); "sem empurrão" tira a origem do golpe (o inimigo do Mine Piece
+			# empurraria para longe do centro e desfaria a sucção).
+			_campo_opcional("puxar", "Puxar para o centro (m/s)", "numero", 0.0, 0, 60),
+			_campo_opcional("absorver_blocos", "Absorver blocos (quantidade)", "inteiro", 0, 0, 400),
+			_campo_opcional("sem_empurrao_do_golpe", "Dano sem empurrão do golpe", "bool", false)]},
 		{"id": "dano", "nome": "Dano e efeitos", "campos": [
 			_campo("valor", "Dano", "numero", 25.0, 0, 100000),
 			_campo("tipo", "Tipo", "enum", "Físico", 0, 0, ["Físico", "Vento", "Fogo", "Gelo"]),
@@ -181,7 +187,7 @@ static func secoes() -> Array[Dictionary]:
 			# Explosão: clarão que cresce e some.
 			# Estrela (07/10/2026): estrela de quatro pontas que cresce com a carga.
 			# Rachadura (14/10/2026): fenda no chão que se abre e some (Escala = diâmetro ~1,6 m x Escala).
-			_campo("estilo", "Estilo", "enum", "Impacto", 0, 0, ["Impacto", "Anel", "Vento", "Tornado", "Carga", "Feixe", "Fótons", "Cometa", "Explosão", "Estrela", "Rachadura"]),
+			_campo("estilo", "Estilo", "enum", "Impacto", 0, 0, ["Impacto", "Anel", "Vento", "Tornado", "Carga", "Feixe", "Fótons", "Cometa", "Explosão", "Estrela", "Rachadura", "Modelo"]),
 			_campo("cor", "Cor", "cor", "#66e6ff"),
 			_campo("escala", "Escala", "numero", 1.0, 0.1, 10),
 			# Fótons cintilantes (Noro Noro, 06/10/2026): onde o efeito nasce (metros a partir
@@ -193,6 +199,9 @@ static func secoes() -> Array[Dictionary]:
 			# Segunda cor dos efeitos de luz (cintilas, véu do feixe). Vazia = lilás (Noro).
 			_campo_opcional("cor_2", "Cor secundária", "texto", "", 0, 7),
 			_campo_opcional("na_mao", "Nasce na mão", "bool", false),
+			# Modelo 3D próprio (06/12/2026, Blender → `assets/akumas_vfx`): estilo "Modelo" mostra a malha, cresce no começo do bloco e encolhe no fim; `girar` = rad/s.
+			_campo_opcional("modelo", "Modelo (estilo Modelo)", "enum", "yami_disco", 0, 0, ["yami_disco", "mori_arvore", "riki_pedra"]),
+			_campo_opcional("girar", "Girar (rad/s)", "numero", 0.0, -20, 20),
 			# Âncora (07/10/2026, pedido do dono): onde o efeito nasce e fica — no jogador
 			# (Altura/À frente valem só aqui), num osso dele, no alvo (inimigo mais perto),
 			# num projétil de um bloco (segue a bolinha; id do bloco), no ponto mirado ou

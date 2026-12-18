@@ -1,5 +1,7 @@
 # 3ª ilha — Vila de comércio (plano de 02/12/2026; CONSTRUÍDA no mesmo dia — ver "Estado")
 
+> **Substituído em 03/12/2026:** a 3ª ilha virou a Dawn Island (docs/DAWN_ISLAND_PLANO.md). As lojas desta vila foram para a Vila Foosha; o Buggy saiu. Fica como histórico.
+
 Pedido do dono (02/12/2026): "projetar a terceira ilha, uma vila de comércio, quando o jogador terminar as missões da ilha dos macacos
 exceto por matar o chefe, a qual não deve ser uma missão obrigatória". Respostas dele às perguntas de alinhamento: o comércio é **lojas e
 economia** (não estaleiro/porto como foco); entregar agora = **plano** (esta nota), sem construir a ilha.

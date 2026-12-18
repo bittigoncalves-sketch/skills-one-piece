@@ -19,6 +19,7 @@ const ARCO := 0.5                    # rad de cada lado na chacoalhada
 var chacoalhadas := 0
 var capturou := false
 var ao_terminar: Callable
+const NO_CHAO := 0.14                # meio lado do cubo (×1,6): a bola assenta no chão
 var altura_inicial := 0.8            # onde a bola "nasce" (centro da criatura), acima do chão
 var chacoalhadas_feitas := 0
 var estrelas_criadas := 0
@@ -46,30 +47,12 @@ static func _material(cor: Color, brilho := 0.3) -> StandardMaterial3D:
 	return m
 
 
-## A bola: cubo vermelho (a mesma cor da bola em voo) com a faixa branca e o botão — estética voxel do jogo.
+## A "bola" agora é a CARTA DE CAPTURA (04/12/2026, `CartaDeCapturaVisual`): cai deitada e chacoalha no chão; sucesso = estrelas, falha = clarão.
 func _montar_bola() -> Node3D:
 	var raiz := Node3D.new()
 	raiz.name = "Bola"
-	var topo := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = Vector3(0.24, 0.12, 0.24)
-	topo.mesh = b
-	topo.position.y = 0.06
-	topo.material_override = _material(Color(0.9, 0.3, 0.25), 0.4)
-	raiz.add_child(topo)
-	var base := MeshInstance3D.new()
-	var b2 := BoxMesh.new()
-	b2.size = Vector3(0.24, 0.12, 0.24)
-	base.mesh = b2
-	base.position.y = -0.06
-	base.material_override = _material(Color(0.95, 0.95, 0.95), 0.15)
-	raiz.add_child(base)
-	var botao := MeshInstance3D.new()
-	var b3 := BoxMesh.new()
-	b3.size = Vector3(0.07, 0.07, 0.26)
-	botao.mesh = b3
-	botao.material_override = _material(Color(0.15, 0.15, 0.15), 0.0)
-	raiz.add_child(botao)
+	var carta := CartaDeCapturaVisual.montar(1.6, 0.3)
+	raiz.add_child(carta)
 	return raiz
 
 
@@ -85,11 +68,11 @@ func _avancar() -> void:
 	if t < CAIR:
 		fase = "cair"
 		var k := t / CAIR
-		_bola.position.y = lerpf(altura_inicial, 0.12, k * k)          # cai acelerando
+		_bola.position.y = lerpf(altura_inicial, NO_CHAO, k * k)          # cai acelerando
 		_bola.rotation = Vector3(0.0, t * 8.0, 0.0)
 		return
 	t -= CAIR
-	_bola.position.y = 0.12
+	_bola.position.y = NO_CHAO
 	_bola.rotation = Vector3.ZERO
 	# chacoalhadas: o balanço lateral decai a cada uma
 	var ciclo := CHACOALHADA + PAUSA

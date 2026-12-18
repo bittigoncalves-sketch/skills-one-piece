@@ -32,8 +32,8 @@ static func criar(autor: Player, t: String, dano: bool, direcao: Vector3, ponto:
 	e.com_dano = dano
 	var plano := Vector3(direcao.x, 0.0, direcao.z)
 	e.dir = plano.normalized() if plano.length_squared() > 0.0001 else Vector3.FORWARD
-	if t == "C" and direcao.length_squared() > 0.0001:
-		e.dir = direcao.normalized()          # pedido do dono (02/12): o C segue a mira em 3D (para cima e para baixo) — luta aérea
+	if (t == "C" or t == "Z") and direcao.length_squared() > 0.0001:
+		e.dir = direcao.normalized()          # pedido do dono (02/12): o C segue a mira em 3D (para cima e para baixo) — luta aérea; o Z também (relatório 09/12: "Z não mira para cima e para baixo")
 	autor.get_tree().current_scene.add_child(e)
 	e.global_position = ponto
 	return e

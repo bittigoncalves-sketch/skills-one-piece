@@ -7,7 +7,10 @@ extends VBoxContainer
 
 var progressao: ProgressaoDoPersonagem
 var arvore: ArvoreDeConquistas
-var _cabecalho: Label
+var _titulo: Label
+var _barra: ProgressBar
+var _total: Label
+var _chips := {}                      # nível → Label colorida "Fácil 12/40"
 
 
 func ligar(prog: ProgressaoDoPersonagem) -> void:
@@ -16,24 +19,49 @@ func ligar(prog: ProgressaoDoPersonagem) -> void:
 		_ligar_progressao()
 
 
+## Cabeçalho remodelado (16/12/2026, pedido do dono): uma barra de PROGRESSO real (antes só o texto "CONQUISTAS · n / N") e, ao lado, o placar por
+## dificuldade — a legenda que ficava dentro do desenho da árvore subiu para cá, com a mesma cor de cada nível.
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 6)
 	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 8)
+	topo.name = "Cabecalho"
+	topo.add_theme_constant_override("separation", 12)
 	add_child(topo)
-	_cabecalho = EstiloDaHistoria.rotulo("", EstiloDaHistoria.DOURADO, 18)
-	_cabecalho.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(_cabecalho)
+	_titulo = EstiloDaHistoria.rotulo("CONQUISTAS", EstiloDaHistoria.DOURADO, 18)
+	topo.add_child(_titulo)
+	_barra = ProgressBar.new()
+	_barra.name = "Progresso"
+	_barra.show_percentage = false
+	_barra.custom_minimum_size = Vector2(220, 14)
+	_barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color(0, 0, 0, 0.45)
+	fundo.set_corner_radius_all(3)
+	fundo.border_color = Color(EstiloDaHistoria.DOURADO, 0.35)
+	fundo.set_border_width_all(1)
+	var cheio := StyleBoxFlat.new()
+	cheio.bg_color = EstiloDaHistoria.DOURADO
+	cheio.set_corner_radius_all(3)
+	_barra.add_theme_stylebox_override("background", fundo)
+	_barra.add_theme_stylebox_override("fill", cheio)
+	topo.add_child(_barra)
+	_total = EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 15)
+	topo.add_child(_total)
+	for nv: String in ArvoreDeConquistas.ORDEM_DOS_NIVEIS:
+		var info: Dictionary = ArvoreDeConquistas.NIVEIS[nv]
+		var chip := EstiloDaHistoria.rotulo("", (info["cor"] as Color).lerp(Color.WHITE, 0.2), 14)
+		chip.name = "Nivel_" + nv
+		_chips[nv] = chip
+		topo.add_child(chip)
+	var espaco := Control.new()
+	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topo.add_child(espaco)
 	arvore = ArvoreDeConquistas.new()
 	arvore.name = "Arvore"
-	for par in [["Ver tudo", func(): arvore.ver_tudo()], ["Centralizar", func(): arvore.centralizar()]]:
-		var b := Button.new()
-		b.text = par[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(par[1])
-		topo.add_child(b)
+	topo.add_child(EstiloDaHistoria.botao("Ver tudo", func(): arvore.ver_tudo()))
+	topo.add_child(EstiloDaHistoria.botao("Centralizar", func(): arvore.centralizar()))
 	add_child(arvore)
 	if progressao != null:
 		_ligar_progressao()
@@ -72,6 +100,14 @@ func atualizar() -> void:
 	if arvore == null:
 		return
 	arvore.atualizar()
-	var todas := visiveis()
-	var feitas := todas.filter(func(d): return feita(progressao, d))
-	_cabecalho.text = "CONQUISTAS  ·  %d / %d" % [feitas.size(), todas.size()]
+	var cont := arvore.contagem()
+	var feitas := 0
+	var todas := 0
+	for nv: String in ArvoreDeConquistas.ORDEM_DOS_NIVEIS:
+		var f: Array = cont[nv]
+		feitas += int(f[0])
+		todas += int(f[1])
+		(_chips[nv] as Label).text = "%s %d/%d" % [ArvoreDeConquistas.NIVEIS[nv]["nome"], f[0], f[1]]
+	_barra.max_value = maxf(float(todas), 1.0)
+	_barra.value = float(feitas)
+	_total.text = "%d / %d" % [feitas, todas]

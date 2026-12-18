@@ -78,8 +78,11 @@ func alvos() -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	if progressao == null:
 		return saida
+	var so: Variant = missoes_na_tela(progressao)      # Ilha dos Macacos: só a missão que o rastreador mostra (04/12/2026)
 	for id in Missoes.TABELA:
 		var d := Missoes.dados(id)
+		if so != null and not (so as Array).has(id):
+			continue
 		match progressao.estado_da_missao(id):
 			Missoes.ACEITA:
 				var marcar: Dictionary = d.get("marcar", {})
@@ -108,10 +111,24 @@ func alvos() -> Array[Dictionary]:
 				if n != null:
 					saida.append({"no": n, "altura": ALTURA_NPC, "entregar": true})
 	for id in Missoes.proximas(progressao):
+		if so != null and not (so as Array).has(id):
+			continue
 		var n := _npc(str(Missoes.dados(id)["npc"]))
 		if n != null and not saida.any(func(a: Dictionary) -> bool: return a["no"] == n):
 			saida.append({"no": n, "altura": ALTURA_NPC, "entregar": true})
 	return saida
+
+
+## Nas ilhas de "uma missão por vez" (`rastreador_de_missoes.gd`, UMA_POR_VEZ): os ids que o rastreador mostra — os marcadores seguem a MESMA escolha.
+## null = sem restrição (as outras ilhas marcam tudo, como antes).
+static func missoes_na_tela(prog: Object) -> Variant:
+	var Rastreador: GDScript = load("res://src/ui/rastreador_de_missoes.gd")
+	if not (Rastreador.UMA_POR_VEZ as Array).has(str(prog.get("ilha"))):
+		return null
+	var ids: Array[String] = []
+	for e in Rastreador.escolher(Rastreador.entradas_de(prog), str(prog.get("ilha"))):
+		ids.append(str(e["id"]))
+	return ids
 
 
 ## Liga/desliga um nó como OBJETIVO da missão `missao` (o marcador o mostra enquanto ela estiver aceita). `altura` = metros acima da origem do nó.
@@ -183,7 +200,7 @@ func _npc(tipo: String) -> Node3D:
 	if npcs == null:
 		return null
 	for n in npcs.npcs:
-		if is_instance_valid(n) and n.tipo == tipo:
+		if is_instance_valid(n) and n.tipo == tipo and not n.sem_missao:
 			return n
 	return null
 

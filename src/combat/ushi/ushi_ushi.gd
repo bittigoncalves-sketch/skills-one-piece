@@ -142,6 +142,17 @@ func numero_de(t: String) -> int:
 	return int((NUMEROS_GIRAFA if forma == 2 else NUMEROS).get(t, 0))
 
 
+# SEGURAR A TECLA (Zoans, 13/12): o preparo para a 75 % enquanto a tecla está presa; soltar (ou o teto) continua o golpe.
+const RETENCAO_MAXIMA := 1.5
+var segurada := false
+var _retida := 0.0
+
+
+func soltar(t: String) -> void:
+	if t == tecla:
+		segurada = false
+
+
 func iniciar(t: String) -> bool:
 	var a := ator()
 	var d := dados_de(t)
@@ -163,6 +174,8 @@ func iniciar(t: String) -> bool:
 	numero = n
 	_dados = d
 	tempo = 0.0
+	segurada = false
+	_retida = 0.0
 	fase = Fase.PREPARO
 	acertos = 0
 	_feridos.clear()
@@ -183,15 +196,8 @@ func _spec_do_golpe(t: String) -> DamageSpec:
 	var a := ator()
 	var perfil: PerfilDeFrutas = a.perfil_de_frutas
 	var historia := perfil != null and perfil.fruta == ID and perfil.fiel_ao_mod
-	var escala := PerfilDeFrutas.ESCALA_DA_ARENA * Balance.HISTORIA_TECNICAS if historia else a.escala_de_dano_da_fruta(ID)
+	var escala := PerfilDeFrutas.ESCALA_DA_ARENA * Balance.HISTORIA_TECNICAS * FatorDeTecnica.de(a) if historia else a.escala_de_dano_da_fruta(ID)
 	var resultado := Balance.novo(ID_GIRAFA if forma == 2 else ID, t, escala)
-	if historia and resultado != null:
-		var bonus := maxf(0.0, float(a.get_meta("bonus_fisico_historia", 0.0)))
-		if t == "C":
-			var socos_maximos := ceili(float(LutaBasica.MAXIMO_RAJADA - LutaBasica.INICIO_RAJADA) / float(LutaBasica.INTERVALO_RAJADA)) + 1
-			bonus *= float(socos_maximos) / float(resultado.hits)
-		resultado.dano += bonus
-		resultado.teto += bonus * float(resultado.hits)
 	return resultado
 
 
@@ -227,9 +233,12 @@ func _physics_process(delta: float) -> void:
 	if not controlador.fruta_ativa() or a.morrendo or not a.corpo_livre_para_golpe():
 		cancelar()
 		return
-	tempo += delta
 	var d := _dados
 	var p := float(d.p)
+	if segurada and tempo + delta >= p * 0.75 and _retida < RETENCAO_MAXIMA:
+		_retida += delta                                        # golpe armado: o relógio espera a soltura
+	else:
+		tempo += delta
 	var at := float(d.a)
 	var r := float(d.r)
 	if tempo < p:

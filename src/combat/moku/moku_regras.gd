@@ -31,8 +31,9 @@ const Z_ALCANCE := 14.0
 const Z_VELOCIDADE := 52.0
 const Z_RAIO := 1.3
 const Z_DANO := 28.0
-const Z_EMPURRAO := 7.0
-const Z_ELEVA := 1.5
+## 06/12/2026 (dono: "knockback insuficiente"): 7 m/s com decaimento de 14 m/s² rendia ~1,7 m. Z 7→17 (~10 m), C 6→15, e o Z passou a erguer mais.
+const Z_EMPURRAO := 17.0
+const Z_ELEVA := 3.5
 
 const X_ALCANCE := 26.0
 const X_VELOCIDADE := 24.0
@@ -47,8 +48,8 @@ const C_TEMPO := 0.28
 const C_RECOMPOR := 0.3             # o corpo segue em fumaça e se recompõe depois do jato (visual; não muda dano nem distância)
 const C_RAIO := 2.4
 const C_DANO := 24.0
-const C_EMPURRAO := 6.0
-const C_ELEVA := 2.5
+const C_EMPURRAO := 15.0
+const C_ELEVA := 4.0
 const C_RAJADA := 3.8
 const C_RAJADA_DANO := 12.0
 

@@ -1,12 +1,9 @@
 extends Node
 ## ESTILO DE COMBATE BASE, a Luta (Mine Piece v14) — o porte NATIVO (A11, 30/10/2026), sem Skills Builder.
 ##
-## Três técnicas desarmadas, nas teclas Z/X/C (`teclas_diretas` da ficha; o `Controlador` as chama), traduzidas das procedures do mod:
-##   1 Soco (Z)         AttackWeakPunchProcedure   — golpe no 2º tick (cnt2 == 1), cubo de 6 × alcance a 2,5 × alcance, dura 10 ticks.
-##   2 Soco pesado (X)  AttackStrongPunchProcedure — 8 ticks de preparo (Lentidão IV), depois golpe; aqui, segurar X carrega até 25 ticks.
-##   3 Sequência (C)    adaptação do projeto (o `AttackContinue` do mod é a barragem do clique): rajada a cada 2 ticks e um golpe final.
+## Três técnicas desarmadas: clique (soco), Z (pesado) e X (sequência).
 ## Números do mod: dano 9 / 11 (× CNT6), cubo de 6 blocos, Lentidão IV (amp. 3) no preparo e III (amp. 2) no golpe. O empurrão e a paralisia
-## do C são decisão do dono (30/10/2026, `Balance.MINE_PIECE_LUTA`): Z e X empurram forte; no C só o ÚLTIMO golpe empurra e os da rajada paralisam.
+## da sequência são decisão do dono: soco e pesado empurram forte; na sequência só o último empurra e os da rajada paralisam.
 ## Tempo em TICKS do mod (0,05 s; `passo()` roda um por tick). O dano é do `DamageZone` (servidor); aparência e som são locais.
 ##
 ## Desvios declarados: sem a entidade `entity_strike` do mod (vira o `mp_impacto.glb` com as animações idle1/2/3 importadas), sem
@@ -15,9 +12,10 @@ const B := preload("res://src/combat/goro_mine_piece/mundo_mine_piece.gd")
 const PASTA := "res://assets/mine_piece/combate/"
 const PRIMEIRO_SOCO := 2            # ticks até o golpe (cnt2 == 1 no 2º tick do Java)
 const FIM_DO_GOLPE := 10            # ticks do golpe até o fim (cnt2 >= 10)
+const FIM_DO_SOCO := 6              # 0,3 s: soco simples rápido e repetível
 const PREPARO_DO_PESADO := 7        # ticks (0,35 s) antes do golpe pesado, sem segurar
-const INICIO_DA_CARGA := 6          # ticks (0,3 s): daí em diante segurar X carrega
-const CARGA_MAXIMA := 25            # ticks (1,25 s) de carga do X: +50 % de dano e de empurrão
+const INICIO_DA_CARGA := 6          # ticks (0,3 s): daí em diante segurar Z carrega
+const CARGA_MAXIMA := 25            # ticks (1,25 s) de carga: +50 % de dano e de empurrão
 const INICIO_RAJADA := 11           # ticks (0,55 s)
 const INTERVALO_RAJADA := 2         # ticks (0,1 s)
 const MINIMO_RAJADA := 25           # ticks (1,25 s): soltar antes só vale a partir daqui
@@ -27,7 +25,7 @@ const CENTRO_DO_GOLPE := 2.5
 const LADO_DA_AREA := 6.0
 const VIDA_DO_EFEITO := 0.3
 
-## Pose ÚNICA de segurar o X (20/11/2026): corpo agachado e torcido para trás, punho direito recolhido na cintura, esquerdo na guarda,
+## Pose única da carga: corpo agachado e torcido para trás, punho direito recolhido na cintura, esquerdo na guarda,
 ## cabeça olhando para a frente. Um quadro só e SEM reiniciar: reiniciar o clipe a cada tick mantinha o peso de entrada perto de zero e o
 ## braço piscava. O soco (`punch_right`) só começa a tocar na liberação.
 const POSE_CARGA := {
@@ -43,16 +41,17 @@ static var _impacto: PackedScene
 var c                              # o `ControladorFrutaMinePiece`
 var tecnica := 0
 var t := 0                         # ticks desde o início
-var _carga := 0                    # ticks segurados (X)
-var _final_em := -1                # tick em que a rajada decidiu acabar (C)
+var _carga := 0                    # ticks segurados (Z)
+var _final_em := -1                # tick em que a rajada decidiu acabar (X)
 var _proximo := INICIO_RAJADA
 var _golpes := 0
 var _acertou_final := false
-var _soco_da_direita := true       # braço do soco em curso: o Z começa pelo direito (pose `punch_right`) e alterna ao repetir
+var _soco_da_direita := true       # braço do soco em curso
+var _proximo_soco_direita := true  # persiste entre cliques e só muda quando o golpe sai
 var _vida0 := INF
 var _efeitos: Array[Dictionary] = []
 var _presos: Array[Node] = []      # quem a rajada deste C paralisou: só ESSES são soltos para o golpe final
-var _aura: Node3D = null           # a aura do punho que carrega (X)
+var _aura: Node3D = null           # a aura do punho que carrega (Z)
 var _nivel_da_aura := 0
 var _soltou := false               # o X já saiu da pose de carga para o soco
 
@@ -65,7 +64,8 @@ func iniciar(numero: int) -> void:
 	_proximo = INICIO_RAJADA
 	_golpes = 0
 	_acertou_final = false
-	_soco_da_direita = true
+	if numero == 1:
+		_soco_da_direita = _proximo_soco_direita
 	_vida0 = float(c.ator.health)
 	_presos.clear()
 	_soltou = false
@@ -73,7 +73,10 @@ func iniciar(numero: int) -> void:
 	if _impacto == null:
 		_impacto = load(PASTA + "mp_impacto.glb") as PackedScene
 	c.registrar_pose("carga_x", POSE_CARGA)
-	c.pose("carga_x" if numero == 2 else "punch_right", true)
+	var pose_inicial := "carga_x" if numero == 2 else "punch_right"
+	if numero == 1 and not _soco_da_direita:
+		pose_inicial = "punch_left"
+	c.pose(pose_inicial, true)
 
 
 func cancelar() -> void:
@@ -122,33 +125,34 @@ func _interrompido() -> bool:
 	return float(c.ator.get_meta("_dano_pose_t", 0.0)) > 0.0 or bool(c.ator.get_meta("is_frozen", false))
 
 
-# ---------------------------------------------------------------- 1 Soco (Z)
+# ------------------------------------------------------------ 1 Soco (clique)
 func _soco() -> void:
 	c.lentidao = 3 if t < PRIMEIRO_SOCO else 2
 	_inclinar_braco(_soco_da_direita)
 	if t == PRIMEIRO_SOCO:
 		_golpear("soco", "idle3", _soco_da_direita)
-	if t >= FIM_DO_GOLPE:
-		# Segurar Z repete o soco (decisão do dono, 20/11/2026): o dano é SEMPRE o do soco avulso — segurar só dá cadência.
-		# Cada repetição paga a energia do soco e para quando ela acaba; soltar Z encerra no fim do golpe em curso.
+		_proximo_soco_direita = not _soco_da_direita
+	if t >= FIM_DO_SOCO:
+		# Segurar o clique repete o mesmo dano; soltar encerra o golpe em curso.
+		# Cada repetição paga a energia do soco e para quando ela acaba.
 		if c.segurando and _pagar_repeticao():
 			t = 0
-			_soco_da_direita = not _soco_da_direita
+			_soco_da_direita = _proximo_soco_direita
 			c.pose("punch_right" if _soco_da_direita else "punch_left", true)
 		else:
 			_encerrar()
 
 
-## Energia de uma repetição do Z (a mesma do soco avulso). Sem energia, a sequência acaba.
+## Energia de uma repetição do soco (a mesma do golpe avulso).
 func _pagar_repeticao() -> bool:
-	var custo: float = float(c.ficha_selecionada().get("custo_mod", 0.0)) * float(c.ENERGIA_POR_CUSTO)
+	var custo: float = float(c.ficha_selecionada().get("custo_mod", 0.0)) * float(c.ENERGIA_POR_CUSTO) * StatusDoJogador.fator_de_custo_do_mod(c.ator)
 	if c.ator.energy + 0.001 < custo:
 		return false
 	c.ator.gastar_energia(custo)
 	return true
 
 
-# ------------------------------------------------------------ 2 Soco pesado (X)
+# ------------------------------------------------------------ 2 Soco pesado (Z)
 func _pesado() -> void:
 	c.lentidao = 3 if t < PREPARO_DO_PESADO + _carga + PRIMEIRO_SOCO else 2
 	if t >= INICIO_DA_CARGA and c.segurando and _carga < CARGA_MAXIMA:
@@ -170,7 +174,7 @@ func _pesado() -> void:
 		_encerrar()
 
 
-# ----------------------------------------------------------- 3 Sequência (C)
+# ----------------------------------------------------------- 3 Sequência (X)
 func _sequencia() -> void:
 	c.lentidao = 3
 	if _final_em < 0 and (t >= MAXIMO_RAJADA or (not c.segurando and t >= MINIMO_RAJADA)):

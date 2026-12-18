@@ -1,4 +1,4 @@
-"""Gera as 9 comidas e bebidas em VOXEL (16³) no Blender (headless) e exporta GLB para a mão do jogador.
+"""Gera as 10 comidas e bebidas em VOXEL (16³) no Blender (headless) e exporta GLB para a mão do jogador.
 
     blender -b -P tools/alimentos_voxel/gerar_alimentos.py -- [--so ID ...]
 
@@ -65,6 +65,11 @@ ITENS = {
     "suco_de_laranja": {"paleta": {"copo": "#e8f0f4", "suco": "#f08a1c", "laranja": "#f5a623", "casca": "#d9701a", "canudo": "#e8e0c8"}, "prims": [
         cil((8, 8), (1, 11), 4.6, "copo"), cil((8, 8), (3, 10), 3.9, "suco"), box((9, 7, 7), (10, 16, 8), "canudo"),
         elip((12, 10, 8), (2.6, 2.6, 0.9), "casca"), elip((12, 10, 8), (2.0, 2.0, 1.0), "laranja")]},
+    # Saquê do Partys Bar (03/12/2026): tokkuri de cerâmica clara, bojo largo, gargalo fino, faixa azul e rolha.
+    "saque": {"paleta": {"ceramica": "#efe8d8", "sombra": "#d6ccb6", "faixa": "#2f5aa0", "rolha": "#8a5a2a", "selo": "#c8312b"}, "prims": [
+        elip((8, 5, 8), (4.6, 4.4, 4.6), "ceramica"), cil((8, 8), (1, 2), 3.2, "sombra"), cil((8, 8), (8, 13), 1.9, "ceramica"),
+        cil((8, 8), (12, 13), 2.4, "ceramica"), cil((8, 8), (13, 15), 1.5, "rolha"), cil((8, 8), (5, 7), 4.75, "faixa"),
+        box((7, 6, 3), (9, 8, 4), "selo")]},
 }
 
 

@@ -47,11 +47,7 @@ const VENDEDORES := {"mpe_shop_weapon": ["npc_ferreiro", "npc_comida"], "mpe_sho
 ## 22/10/2026, pedido do dono: construções ESPALHADAS pela ilha inteira (as mesmas de antes),
 ## platô suave sob cada uma com o relevo baixo de antes, e árvores por bioma.
 const ILHAS := {
-	"ilha_marinha_153": {"centro": Vector2(3000, -800), "meia": 128.0, "semente": 181001,
-		"morros": [[Vector2(70, -70), 30.0, 6.0]], "bioma": "parque",
-		"estruturas": ["mpe_branch_153rd", "mpe_tent_marine"],
-		"personagens": [["mp_marine", 8]],
-		"navios": [["mpe_ship_marine_large_1", "leste", 0.0, [["mp_marine", 4]]]]},
+	# "ilha_marinha_153" saiu em 04/12/2026: virou Shells Town, a 4ª ilha da jornada (tools/mapa_ilha/gerar_ilha_shells_town.gd).
 	"ilha_acampamento_pirata": {"centro": Vector2(3750, -450), "meia": 96.0, "semente": 181002,
 		"morros": [[Vector2(45, -45), 22.0, 5.0]], "bioma": "tropical",
 		"estruturas": ["mpe_tent_pirates"],
@@ -63,12 +59,7 @@ const ILHAS := {
 		"morros": [[Vector2(-45, -40), 24.0, 6.0]], "bioma": "tropical",
 		"estruturas": ["mpe_tent_bandit"],
 		"personagens": [["mp_bandit", 6]], "navios": []},
-	"ilha_vila_foosha": {"centro": Vector2(2250, 600), "meia": 128.0, "semente": 181004,
-		"morros": [[Vector2(-80, 80), 30.0, 8.0]], "bioma": "temperado",
-		"estruturas": ["mpe_village_foosha_road_street", "mpe_village_foosha_house1", "mpe_village_foosha_house2",
-			"mpe_village_foosha_house3", "mpe_village_foosha_house4", "mpe_village_foosha_ranch1",
-			"mpe_village_foosha_windmill1", "mpe_village_foosha_windmill2"],
-		"personagens": [], "navios": [["mpe_ship_red_force", "sul", 0.0, []]]},
+	# "ilha_vila_foosha" saiu em 03/12/2026: a Foosha agora é parte da Dawn Island (tools/mapa_ilha/gerar_ilha_dawn.gd).
 	"ilha_vila_shimotsuki": {"centro": Vector2(3750, 600), "meia": 128.0, "semente": 181005,
 		"morros": [[Vector2(75, 75), 28.0, 7.0]], "bioma": "temperado",
 		"estruturas": ["mpe_village_shimotsuki_dojo", "mpe_village_shimotsuki_field", "mpe_village_shimotsuki_road"],
@@ -224,7 +215,7 @@ func _executar() -> void:
 		grupos.append({"id": g, "pai": grupos_novos[g]})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(_cru(mapa))
+	var validado := MapaArquivo.validar(_cru(mapa), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		return _falhar("mapa gerado não valida: %s" % str(validado["erros"]).left(800))
 	if saida == MAPA:
@@ -322,7 +313,9 @@ func _ilha_nova(id: String, d: Dictionary, tamanho_y: float, grupos: Dictionary)
 		var y := ilha.chao_maximo(l["centro"], l["meia"], l["giro"])
 		var p := _estrutura("%s%s_estrutura_%d" % [PREFIXO, id, k], l["modelo"],
 			Vector3(centro.x + l["centro"].x, y, centro.y + l["centro"].y), l["giro"], g + "_estruturas")
-		lista.append(p)
+		# 17/12/2026 (pedido do dono): as construções do Mine Piece não entram no mapa; o lote segue reservando o lugar dos vendedores.
+		if not str(l["modelo"]).begins_with("mpe_"):
+			lista.append(p)
 		lista.append_array(_vendedores(p, l["modelo"], g + "_gente"))
 	lista.append_array(_personagens_na_praca(id, d, ilha, blocos, g + "_gente"))
 	for n in d["navios"]:

@@ -6,6 +6,10 @@ extends SceneTree
 
 const MAX_TRIANGULOS := 60000
 const EXTRAS := ["animals__farm__horse_1__base", "cavalo_da_vila_leve"]
+## VOXEL NATIVO (03/12/2026): modelos já AUTORADOS em caixas no Blender (Gorila-rei, os animais da Dawn Island) não passam pelo voxelizador —
+## ele trocaria o azulejo de pixel por cor por vértice. Sem `.voxel.scn` o jogo usa o .glb como está (`BibliotecaDeModelos._aplicar_voxel`).
+static func voxel_nativo(id: String) -> bool:
+	return id == "gorila_rei" or id.begins_with("dawn_animal_")
 
 func _init() -> void:
 	var bib := BibliotecaDeModelos.padrao()
@@ -18,7 +22,7 @@ func _init() -> void:
 		var e_besta: bool = (info.get("categorias", []) as Array).has("bestas_do_mar")
 		var arquivo := ProjectSettings.globalize_path(bib.caminho_do_arquivo(id)).get_basename() + ".voxel.scn"
 		# 18/11/2026: as bestas do mar também são voxel (antes ficavam de fora); passam pelas mesmas checagens dos animais.
-		if not (e_animal or e_besta):
+		if not (e_animal or e_besta) or voxel_nativo(id):
 			continue
 		n += 1
 		var erros: Array[String] = []

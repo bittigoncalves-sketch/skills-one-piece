@@ -57,7 +57,9 @@ func _fichas() -> void:
 	print("\n-- A1. fichas da loja --")
 	var animais: Array[String] = []
 	for id in _bib.ids():
-		if _bib.categorias_do_modelo(id).has("animais"):
+		# Só a fauna da Ilha Inicial (a tabela aprovada de 01/10). As outras ilhas têm testes próprios (04/12/2026: a categoria passou a
+		# ter também a Dawn — test_animais_dawn — e o Gorila-rei da Ilha dos Macacos — test_gorila_rei).
+		if _bib.categorias_do_modelo(id).has("animais") and not id.begins_with("dawn_animal_") and not id.begins_with("fauna_") and id != "gorila_rei":   # fauna_*: lote H, test_fauna_ilha_inicial
 			animais.append(id)
 	var sem_ficha := animais.filter(func(id: String) -> bool: return _bib.ficha_de_animal(id).is_empty())
 	_ok(animais.size() == 30 and sem_ficha.is_empty(), "30 animais na categoria, todos com ficha (sem: %s)" % str(sem_ficha))
@@ -110,7 +112,7 @@ func _areas_do_mapa() -> void:
 	# tem os bandos dela (`macacos_animais_*`, 12 macacos), conferidos em test_ilha_dos_macacos.
 	var areas: Array = []
 	for p: Dictionary in _mapa["pecas"]:
-		if p["tipo"] == "area_animais" and not String(p["id"]).begins_with("macacos_"):
+		if p["tipo"] == "area_animais" and not String(p["id"]).begins_with("macacos_") and not String(p["id"]).begins_with("dw_"):      # dw_: Dawn (test_animais_dawn)
 			areas.append(p)
 	var total := 0
 	var especies := {}
@@ -124,7 +126,15 @@ func _areas_do_mapa() -> void:
 			var c := Vector2(a["posicao"].x, a["posicao"].z)
 			_ok(c.distance_to(MORROS) < RAIO_MORROS and int(a["quantidade"]) == 1,
 				"chefe %s: 1 só, no covil dos morros (%.0f m do centro)" % [a["especie"], c.distance_to(MORROS)])
-	_ok(areas.size() >= 30 and especies.size() == 30, "%d áreas cobrindo as %d espécies" % [areas.size(), especies.size()])
+	# 04/12/2026 (docs/FAUNA_ILHAS_1_E_2_PLANO.md, dono autorizou mudar a tabela): a contagem segue a FONTE (areas_de_animais.json)
+	# em vez dos 30/30 fixos de antes; os domésticos de 27/11 não voltam.
+	var fonte: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/mapa_ilha/areas_de_animais.json"))["areas"]
+	var esp_fonte := {}
+	for f: Dictionary in fonte:
+		esp_fonte[f["especie"]] = true
+	_ok(areas.size() == fonte.size() and especies.size() == esp_fonte.size(),
+		"%d áreas cobrindo as %d espécies (fonte: %d / %d)" % [areas.size(), especies.size(), fonte.size(), esp_fonte.size()])
+	_ok(not especies.keys().any(func(e: String) -> bool: return FaunaRemovida.removida(e)), "nenhum doméstico retirado em 27/11 voltou à ilha")
 	_ok(total >= 60 and total <= 80, "%d animais na ilha (pedido: ~70)" % total)
 	_ok(sem_ficha == 0, "toda área aponta para um animal com ficha")
 
@@ -155,13 +165,36 @@ func _no_jogo() -> void:
 			var qtd := int(p["quantidade"])
 			if FaunaRemovida.removida(String(p["especie"])):
 				qtd = 0                 # fauna retirada a pedido do dono (27/11/2026)
-			if PopulacaoDeAnimais.ESPECIES_PELA_ILHA_TODA.has(String(p["especie"])):
+			# Chefes desligados (02/12/2026, `PopulacaoDeAnimais.CHEFES_NASCEM`): a mesma regra do jogo decide se a área nasce.
+			if not PopulacaoDeAnimais.chefe_nasce({"especie": p["especie"], "ficha": BibliotecaDeModelos.padrao().ficha_de_animal(String(p["especie"]))}):
+				qtd = 0
+			# 04/12/2026: só dobra quem nasce (o `maxi(…, 1)` ressuscitava 1 bicho de cada espécie removida da ilha toda: +7 no esperado).
+			if qtd > 0 and PopulacaoDeAnimais.ESPECIES_PELA_ILHA_TODA.has(String(p["especie"])):
 				qtd = maxi(int(ceil(float(qtd) * PopulacaoDeAnimais.QUANTIDADE_NA_ILHA_TODA)), 1)
 			esperado += qtd
 			var no := modo.find_child(String(p["id"]), true, false) as Node3D
 			if no != null and no.visible:
 				_ok(false, "volume da área %s aparece no jogo" % p["id"])
 	_ok(pop.animais.size() == esperado, "%d de %d animais nasceram" % [pop.animais.size(), esperado])
+	if pop.animais.size() != esperado:          # diagnóstico (04/12/2026): quais espécies faltam/sobram
+		var nasc := {}
+		for a in pop.animais:
+			nasc[a.especie] = int(nasc.get(a.especie, 0)) + 1
+		var pedido := {}
+		for p in _mapa["pecas"]:
+			if p["tipo"] == "area_animais" and not FaunaRemovida.removida(String(p["especie"])):
+				var q := int(p["quantidade"])
+				if PopulacaoDeAnimais.ESPECIES_PELA_ILHA_TODA.has(String(p["especie"])):
+					q = maxi(int(ceil(float(q) * PopulacaoDeAnimais.QUANTIDADE_NA_ILHA_TODA)), 1)
+				pedido[p["especie"]] = int(pedido.get(p["especie"], 0)) + q
+		var sn := 0
+		var sp := 0
+		for e in nasc: sn += int(nasc[e])
+		for e in pedido: sp += int(pedido[e])
+		print("    [nascimento] total vivo %d (por espécie %d), pedido por espécie %d, esperado do teste %d" % [pop.animais.size(), sn, sp, esperado])
+		for e in pedido:
+			if int(nasc.get(e, 0)) != int(pedido[e]):
+				print("    [nascimento] %s: %d de %d" % [e, int(nasc.get(e, 0)), int(pedido[e])])
 	_nascimento(pop)
 	await _pes_no_chao(pop)
 	await _soco_real(pop, jogador)
@@ -215,6 +248,15 @@ func _pes_no_chao(pop: PopulacaoDeAnimais) -> void:
 			continue
 		if not a.is_on_floor():
 			no_ar.append(a.especie)
+			var ch := _chao(pop, a.global_position, pop.animais)
+			print("    [no ar] %s em %s, chão abaixo y=%.2f, vel %s, área %s" % [a.especie, str(a.global_position.snappedf(0.01)), ch.y, str(a.velocity.snappedf(0.01)), a.area.get("id", "")])
+			for k in a.get_slide_collision_count():
+				var col := a.get_slide_collision(k)
+				print("      toque %d: normal %s  em %s  com %s" % [k, str(col.get_normal().snappedf(0.01)), str(col.get_position().snappedf(0.01)), str(col.get_collider())])
+			var cs := a.find_children("*", "CollisionShape3D", true, false)
+			for c in cs:
+				print("      forma %s  %s  pos %s" % [c.name, str(c.shape), str((c as CollisionShape3D).position)])
+			print("      floor_max_angle %.1f°  floor_snap %.2f  up %s" % [rad_to_deg(a.floor_max_angle), a.floor_snap_length, str(a.up_direction)])
 		if not a.animador.tem_clipes() and a.animador._caranguejo == null:
 			var base := _base_da_malha(a)
 			if absf(base) > 0.03:
@@ -294,7 +336,7 @@ func _socar(jogador: Node3D, alvo: AnimalDaIlha, ponto: Vector3, lado: Vector3, 
 func _comportamentos(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	print("\n-- B2. comportamentos --")
 	# PRESA: o jogador chega a 3 m de um coelho — ele foge.
-	var coelho := _um(pop, "rabbit")
+	var coelho := _um(pop, "dawn_animal_coelho")
 	await _encostar(jogador, coelho, 3.0)
 	var d0 := _dist(jogador, coelho)
 	for i in 90:
@@ -313,7 +355,7 @@ func _comportamentos(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	cao.take_damage(1.0, jogador.global_position)
 	_ok(cao.estado == AnimalDaIlha.Estado.FUGINDO, "doméstico que apanha corre")
 	# TERRITORIAL: o búfalo ataca quem entra no espaço dele.
-	var bufalo := _um(pop, "bufalo")
+	var bufalo := _um(pop, "fauna_bufalo")
 	_ok(bufalo.is_in_group("enemy") and not coelho.is_in_group("enemy"), "búfalo no grupo enemy, coelho não")
 	jogador.health = jogador.max_health
 	await _encostar(jogador, bufalo, 3.0)
@@ -331,7 +373,7 @@ func _comportamentos(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	# PREDADOR: o urso vem de longe (alerta 14 m). Parte de um ponto LIVRE da área dele
 	# (passeando, ele pode ter entrado entre os galhos de um aglomerado de árvore; o
 	# destravamento disso tem verificação própria abaixo).
-	var urso := _um(pop, "bear")
+	var urso := _um(pop, "dawn_animal_urso")
 	urso.global_position = pop.sortear_ponto(urso.area, urso)
 	urso.velocity = Vector3.ZERO
 	await _encostar(jogador, urso, 11.0)
@@ -472,7 +514,7 @@ func _animacao(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	_ok(not ap_vaca.is_playing(), "sem animação quando desligado (longe): clipe pausado")
 	vaca.animador.ligado = true
 
-	var bufalo := _um(pop, "bufalo")
+	var bufalo := _um(pop, "fauna_bufalo")
 	await _encostar(jogador, bufalo, 25.0)
 	pop.atualizar_detalhe()
 	bufalo.estado = AnimalDaIlha.Estado.PASSEANDO
@@ -555,6 +597,9 @@ func _um(pop: PopulacaoDeAnimais, especie: String) -> AnimalDaIlha:
 	for a in pop.animais:
 		if a.especie == especie and a.vivo():
 			return a
+	# 04/12/2026: antes devolvia null calado e a seção morria em erro de script sem contar falha (cow/dog/beagle saíram em 27/11,
+	# os chefes não nascem desde 02/12). Agora a lacuna aparece no resultado.
+	_ok(false, "a espécie %s nasce no mapa (a seção que a usa ficou sem objeto)" % especie)
 	return null
 
 

@@ -27,7 +27,7 @@ extends Resource
 ## As 4 primeiras são as direções do gesto do mouse (todo estilo tem EXATAMENTE um golpe em cada). As 3 últimas são ENCAIXES EXTRAS, opcionais
 ## (0 ou 1 golpe), que o Epic Fight usa: o 4º auto da cadeia, o golpe de corrida (dash) e o golpe de ar (airslash). Nunca saem do gesto: a entrada
 ## escolhe `CORRIDA`/`NO_AR` pelo estado do corpo e `AUTO_4` pela sequência de cliques; `HABILIDADE` é pedido só pela habilidade inata da arma (tecla R).
-enum Direcao { FRENTE, PARA_ESQUERDA, PARA_DIREITA, DE_CIMA, AUTO_4, NO_AR, CORRIDA, HABILIDADE, HABILIDADE_2, HABILIDADE_3 }
+enum Direcao { FRENTE, PARA_ESQUERDA, PARA_DIREITA, DE_CIMA, AUTO_4, NO_AR, CORRIDA, HABILIDADE, HABILIDADE_2, HABILIDADE_3, HABILIDADE_4 }
 const DIRECOES_BASE := 4
 
 ## As fases em ordem. `FIM` é o instante depois da recuperação — o executor usa a
@@ -90,6 +90,8 @@ enum Fase { PREPARO, ATIVO, RECUPERACAO, FIM }
 @export var clipe := ""
 ## Velocidade de reprodução do clipe (o mod toca o golpe a `velocidade do item ÷ basis_speed`); as fases do golpe já vêm divididas por ela.
 @export var velocidade_clipe := 1.0
+## Golpe que não varre a arma: o dano vem de outro lugar (técnicas da esgrima soltam ondas).
+@export var sem_contato := false
 
 @export_group("Pose")
 ## Poses-chave em ordem de tempo. O começo e o fim do golpe são SEMPRE a guarda

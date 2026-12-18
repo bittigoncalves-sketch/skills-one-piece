@@ -15,8 +15,8 @@ extends SceneTree
 #  cais" devolve um barco levado para longe; Y pilota o barco comprado.
 # ============================================================================
 
-## Os 3 que o teste compra (de 12): o menor, o Going Merry e um dos maiores.
-const COMPRADOS := ["mpe_ship_mihawk", "mpe_ship_going_merry", "mpe_ship_moby_dick"]
+## Os 3 que o teste compra (de 12): o menor, o Oro Jackson e um dos maiores.
+const COMPRADOS := ["mpe_ship_mihawk", "mpe_ship_oro_jackson", "mpe_ship_moby_dick"]
 const SAVE := "user://test_vendedor_de_barcos_progresso.json"
 const PASTA := "res://art_src/validation/vendedor_de_barcos"
 const VENDEDOR := "npc_vendedor_barcos"
@@ -52,6 +52,7 @@ func abrir() -> Node:
 
 func rodar() -> void:
 	tela = OS.get_cmdline_user_args().has("--tela")
+	ItensDoRemaster.preco_de_teste = 0          # o teste confere os preços normais
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	var modo := await abrir()
@@ -64,7 +65,7 @@ func rodar() -> void:
 	print("\n-- mapa sem barcos --")
 	ok(nav.barcos.is_empty(), "nenhum barco nasce do mapa (%d)" % nav.barcos.size())
 	var vendedores := npcs.npcs.filter(func(n): return n.tipo == VENDEDOR)
-	ok(vendedores.size() == 1, "o vendedor de barcos está no porto")
+	ok(vendedores.size() >= 1, "há vendedor de barcos no porto (%d: um por cais desde o trio do cais, 16/12/2026)" % vendedores.size())
 	if vendedores.is_empty():
 		return _fim()
 	var vendedor: NpcDaIlha = vendedores[0]
@@ -76,27 +77,33 @@ func rodar() -> void:
 	var bib := MapaMontador.biblioteca_em_uso()
 	var linhas := loja.linhas(prog, bib)
 	var nomes: Array = linhas.map(func(l): return l["nome"])
-	# Os 12 navios do Mine Piece no lugar dos 3 antigos (pedido do dono, 18/10/2026).
-	ok(nomes.size() == 12 and nomes[0] == "Barco do Mihawk" and not nomes.has("Bote") and not nomes.has("Galeão")
-		and nomes.has("Going Merry") and nomes.has("Moby Dick"), "à venda os 12 do mod, do menor ao maior: %s" % str(nomes))
+	# Os 12 navios do Mine Piece no lugar dos 3 antigos (pedido do dono, 18/10/2026) + o Navio básico do remaster (16/12/2026); 17/12: o navio grande da Marinha saiu (virou o galeão naval) e entraram os 3 navios do remaster.
+	ok(nomes.size() == 14 and nomes.has("Galeão naval da Marinha") and nomes.has("Galeão pirata") and nomes.has("Navio creme de velas azuis") and not nomes.has("Navio grande da Marinha") and nomes.has("Navio básico") and nomes[0] == "Barco do Mihawk" and not nomes.has("Bote") and not nomes.has("Galeão")
+		and not nomes.has("Going Merry") and nomes.has("Moby Dick"), "à venda os 10 do mod (o Merry é presente da Kaya) + os 4 do remaster, do menor ao maior: %s" % str(nomes))
 	ok(linhas.all(func(l): return not l["botoes"][0]["ativo"]), "sem moeda, o botão Comprar fica apagado")
 	ok(loja.executar(prog, bib, "comprar", "mpe_ship_mihawk").begins_with("Sem moedas") and prog.barcos.is_empty(), "sem moeda não compra")
 
-	print("\n-- comprar três (o menor, o Going Merry e um dos maiores) --")
-	prog.ganhar_ouro(300000)
+	# 04/12/2026 (pedido do dono): o navio pirata pequeno custa 3000 (os outros, 60 mil; 17/12/2026).
+	var pequeno := loja.linhas(prog, bib).filter(func(l): return l["nome"] == "Navio pirata pequeno")
+	ok(pequeno.size() == 1 and str(pequeno[0]["detalhe"]).contains(loja.moedas(3000)), "o navio pirata pequeno aparece a 3000 moedas")
+	prog.ganhar_ouro(3000)
+	ok(loja.executar(prog, bib, "comprar", "mpe_ship_pirate_mini_1").contains("no cais") and prog.ouro == 0, "comprado com exatamente 3000 (sobrou %d)" % prog.ouro)
+
+	print("\n-- comprar três (o menor, o Oro Jackson e um dos maiores) --")
+	prog.ganhar_ouro(180000)
 	for id in COMPRADOS:
 		var aviso := loja.executar(prog, bib, "comprar", id)
 		print("     ", aviso)
 		ok(prog.barcos.has(id) and aviso.contains("no cais"), "%s comprado e atracado" % id)
-	ok(prog.ouro == 0 and loja.PRECO_DO_NAVIO == 100000, "custou 100 mil moedas cada (sobrou %d)" % prog.ouro)
+	ok(prog.ouro == 0 and loja.PRECO_DO_NAVIO == 60000, "custou 60 mil moedas cada (sobrou %d)" % prog.ouro)
 	ok(loja.executar(prog, bib, "comprar", "mpe_ship_mihawk").contains("já é seu"), "não compra o mesmo tipo duas vezes")
-	ok(loja.linhas(prog, bib).filter(func(l): return l["botoes"][0]["acao"] == "trazer").size() == 3, "comprado vira \"Trazer ao cais\"")
+	ok(loja.linhas(prog, bib).filter(func(l): return l["botoes"][0]["acao"] == "trazer").size() == 4, "comprado vira \"Trazer ao cais\"")
 	await quadros(5)
 	ok(nav.barcos.size() == 1 and nav.barco_do_jogador("mpe_ship_moby_dick") != null,
 		"só 1 barco na água (o último comprado): %d" % nav.barcos.size())
-	var troca := loja.executar(prog, bib, "trazer", "mpe_ship_going_merry")
+	var troca := loja.executar(prog, bib, "trazer", "mpe_ship_oro_jackson")
 	await quadros(5)
-	ok(troca.contains("de volta ao cais") and nav.barcos.size() == 1 and nav.barco_do_jogador("mpe_ship_going_merry") != null
+	ok(troca.contains("de volta ao cais") and nav.barcos.size() == 1 and nav.barco_do_jogador("mpe_ship_oro_jackson") != null
 		and nav.barco_do_jogador("mpe_ship_moby_dick") == null, "trazer outro TROCA o barco: %s" % troca)
 	_conferir_vagas(nav, vendedor, "na compra")
 	await _foto(modo, vendedor, "barcos_comprados")
@@ -105,14 +112,14 @@ func rodar() -> void:
 		poses[b.get_meta("frota")] = b.global_transform
 
 	print("\n-- Y pilota o barco comprado --")
-	var bote: CharacterBody3D = nav.barco_do_jogador("mpe_ship_going_merry")
+	var bote: CharacterBody3D = nav.barco_do_jogador("mpe_ship_oro_jackson")
 	jogador.global_position = bote.leme.global_position + Vector3.UP * 0.9
 	await quadros(4)
 	# Y no leme abre o "Navegar?" da tripulação; o comando é assumido depois da resposta.
 	ok(nav.candidato() == bote and nav.interagir(), "Y no posto de comando do Going Merry chama a navegação")
 	nav.assumir(bote)
 	ok(nav.ativo() and nav.barco == bote, "o jogador assume o leme do Going Merry")
-	ok(loja.executar(prog, bib, "trazer", "mpe_ship_going_merry").contains("Solte o leme"), "com o leme na mão, não traz ao cais")
+	ok(loja.executar(prog, bib, "trazer", "mpe_ship_oro_jackson").contains("Solte o leme"), "com o leme na mão, não traz ao cais")
 	nav.sair(true)
 	await quadros(30)
 
@@ -138,7 +145,7 @@ func rodar() -> void:
 	print("\n-- trazer ao cais --")
 	bote.global_position += Vector3(60, 0, 0)
 	await quadros(2)
-	var aviso_trazer := loja.executar(prog, bib, "trazer", "mpe_ship_going_merry")
+	var aviso_trazer := loja.executar(prog, bib, "trazer", "mpe_ship_oro_jackson")
 	ok(aviso_trazer.contains("de volta ao cais"), "\"Trazer ao cais\": %s" % aviso_trazer)
 	ok(bote.global_position.distance_to(vendedor.global_position) < 120.0, "o Going Merry voltou para perto do vendedor (%.1f m)" % bote.global_position.distance_to(vendedor.global_position))
 
@@ -152,8 +159,8 @@ func rodar() -> void:
 	nav = modo.get("_navegacao")
 	npcs = modo.get("_npcs")
 	vendedor = npcs.npcs.filter(func(n): return n.tipo == VENDEDOR)[0]
-	ok(prog.barcos.size() == 3, "o save trouxe os 3 barcos (%s)" % str(prog.barcos.keys()))
-	ok(nav.barcos.size() == 1 and nav.barco_do_jogador("mpe_ship_going_merry") != null,
+	ok(prog.barcos.size() == 4, "o save trouxe os 4 barcos (%s)" % str(prog.barcos.keys()))
+	ok(nav.barcos.size() == 1 and nav.barco_do_jogador("mpe_ship_oro_jackson") != null,
 		"volta só o último usado, o Going Merry (%d na água)" % nav.barcos.size())
 	_conferir_vagas(nav, vendedor, "ao reabrir")
 	for b in nav.barcos:

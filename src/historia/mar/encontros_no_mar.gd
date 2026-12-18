@@ -101,6 +101,9 @@ func _process(delta: float) -> void:
 				return
 			_relogio = INTERVALO
 			var b := barco_pilotado()
+			var perigos := get_parent().get_node_or_null("Perigos")
+			if perigos != null and is_instance_valid(perigos.get("perigo")):
+				return          # um perigo do mar por vez
 			if _folga <= 0.0 and b != null and mar_aberto(b.global_position) and rng.randf() < chance_por_sorteio():
 				avisar(b)
 		Fase.AVISO:

@@ -171,6 +171,10 @@ const FRUTAS := {
 	"hito_hito_daibutsu": {
 		"X": {"tipo": T.UNICO, "dano": 192.0}, # Flor de Buda autoral: um impacto em área.
 	},
+	"kiro_kiro": {
+		"Z": {"tipo": T.UNICO, "dano": 128.0}, # Soco Pesado: cada alvo só é atingido por uma onda da conjuração.
+		"X": {"tipo": T.UNICO, "dano": 190.0}, # Pisão Mortal: um impacto por alvo ao cruzar a onda de choque.
+	},
 	"tori_tori_phoenix": {
 		"Z": {"tipo": T.UTILITARIO, "dano": 0.0, "teto": 0.0},
 		"X": {"tipo": T.UNICO, "dano": 160.0},

@@ -91,7 +91,7 @@ func _candidatos() -> Array:
 
 
 static func _do_jogador(quem: Variant) -> bool:
-	return quem is Node and is_instance_valid(quem) and (quem as Node).is_in_group("player")
+	return is_instance_valid(quem) and quem is Node and (quem as Node).is_in_group("player")      # a validade vem antes: `is` em liberado é erro
 
 
 ## Passagem mais próxima entre a trajetória reta do projétil e o corpo (cápsula = segmento vertical). Sem ameaça: {}.

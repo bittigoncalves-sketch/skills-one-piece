@@ -399,16 +399,16 @@ func _status(jogador: Node) -> void:
 	await _apertar(KEY_M)
 	var janela: JanelaDeStatus = hud.janela_de_status()
 	_ok(hud.status_aberto() and hud.is_menu_open(), "M abre a janela de status e ela conta como menu (WASD para)")
-	_ok(janela._rotulos["nivel"].text.begins_with("1 — Civil") and janela._rotulos["xp"].text == "0 / 2.000"
-		and janela._rotulos["hp"].text == "24 / 24", "a janela mostra Nível 1 — Civil, XP 0 / 2.000, Vida 24 / 24")
+	_ok(janela._rotulos["nivel"].text.begins_with("1 — Civil") and janela._rotulos["xp"].text == "0 / 625"
+		and janela._rotulos["hp"].text == "100 / 100", "a janela mostra Nível 1 — Civil, XP 0 / 625, Vida 100 / 100")
 
-	prog.ganhar_xp(2000)
+	prog.ganhar_xp(625)
 	await process_frame
 	# Com a janela aberta o aviso fica armado mas escondido (30/09/2026): ele caía em
 	# cima da janela. Aparece ao fechar — conferido depois do ESC, abaixo.
 	_ok(prog.nivel == 2 and hud._tempo_do_aviso > 0.0 and not hud._aviso.visible
 		and hud._aviso.text.contains("Nível 1 → Nível 2"),
-		"ganhar 2.000 XP sobe para o nível 2 e arma o aviso \"Level Up!\" (escondido com a janela aberta)")
+		"ganhar 625 XP sobe para o nível 2 e arma o aviso \"Level Up!\" (escondido com a janela aberta)")
 	await process_frame
 	_ok(is_equal_approx(jogador.max_health, float(prog.hp_maximo())) and janela._rotulos["hp"].text == "%d / %d" % [prog.hp_maximo(), prog.hp_maximo()],
 		"vida máxima do corpo vem do nível (%d), na janela também" % prog.hp_maximo())
@@ -421,7 +421,7 @@ func _status(jogador: Node) -> void:
 		"ESC fecha a janela SEM abrir o menu principal por cima")
 	hud.avisar("teste")
 	await process_frame
-	_ok(hud._aviso.visible, "com a janela fechada o aviso aparece")
+	_ok(not hud._aviso.visible and hud._aviso.text == "teste", "a faixa amarela fica escondida (o texto é registrado)")
 	prog.definir_skill("combate", 1)
 	await process_frame
 	_ok(jogador.capacidades.can_attack, "Skill de Combate 1 libera o ataque no corpo na hora")
@@ -457,8 +457,8 @@ func _visual_do_status(hud: Node, janela: JanelaDeStatus, prog: ProgressaoDoPers
 	_ok(janela._previa != null and is_instance_valid(janela._previa.modelo) and janela._previa.viewport.own_world_3d,
 		"a prévia 3D montou o personagem ao abrir, num mundo próprio")
 
-	_ok(janela._linhas_atributo.size() == ProgressaoDoPersonagem.ATRIBUTOS.size() and not janela._linhas_atributo["forca"].has("mais"),
-		"a janela lista os atributos do nível, sem botões de ponto")
+	_ok(janela._linhas_atributo.size() == ProgressaoDoPersonagem.ATRIBUTOS.size() and janela._linhas_atributo["combate"]["botoes"].size() == 3,
+		"a janela lista os 4 status, com botões de ponto")
 
 	var espada: Array = janela._marcadores["espada"]
 	prog.definir_skill("espada", 2)

@@ -12,7 +12,7 @@ const BauTesouros := preload("res://src/inventario/bau_de_tesouros.gd")
 
 ## Ingredientes vanilla das 26 receitas do Epic Fight (`BancadaEpicFight`).
 const MATERIAIS_DE_RECEITA: Array[String] = ["minecraft:stick", "minecraft:oak_planks", "minecraft:cobblestone", "minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:diamond",
-	"minecraft:leather", "minecraft:iron_nugget", "minecraft:wooden_sword", "minecraft:stone_sword", "minecraft:iron_sword", "minecraft:golden_sword", "minecraft:diamond_sword"]
+	"minecraft:leather", "minecraft:iron_nugget", "minecraft:iron_sword", "minecraft:golden_sword", "minecraft:diamond_sword"]
 var progressao: ProgressaoDoPersonagem
 var _info: Label
 var _grade: GridContainer
@@ -62,6 +62,8 @@ static func tipos() -> Array[int]:
 			continue
 		if TiposDeBloco.forma[t] == TiposDeBloco.Forma.OCTANTES:
 			continue
+		if t == BlocosExtras.id_de("fogo_vivo") or t == BlocosExtras.id_de("lava_viva"):
+			continue                                   # blocos de EFEITO de fruta (09/12/2026): não se colocam na mão
 		r.append(t)
 	return r
 

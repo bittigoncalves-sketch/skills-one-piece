@@ -33,6 +33,12 @@ func ok(nome: String, cond: bool) -> void:
 	print("%s %s" % ["OK" if cond else "FALHA", nome])
 	if cond: passou += 1
 	else: falhas += 1
+func clique(apertou: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = apertou
+	Input.parse_input_event(ev)
+
 func tecla(codigo: Key, apertou: bool) -> void:
 	var ev := InputEventKey.new()
 	ev.keycode = codigo
@@ -62,6 +68,7 @@ func _limpar() -> void:
 
 func _rodar() -> void:
 	await process_frame
+	load("res://src/ui/ToqueHud.gd").forcar = true
 	Imob = load("res://src/combat/frutas_mine_piece/imobilizacao_mine_piece.gd")
 	Bal = load("res://src/combat/Balance.gd")
 	Cat = load("res://src/combat/frutas_mine_piece/catalogo.gd")
@@ -91,7 +98,7 @@ func _rodar() -> void:
 	print("\n-- catálogo e equipamento --")
 	ok("Luta no catálogo nativo e FORA da loja", Cat.contem(ID) and not Cat.ids().has(ID))
 	ok("Luta é o item ativo e o controlador nativo a assumiu", prog.item_em_uso() == "luta" and c != null and c.fruta_id == ID and c.fruta_ativa())
-	ok("teclas diretas Z/X/C = 1/2/3", c.tem_teclas_diretas() and Cat.FICHAS[ID].teclas_diretas == {"Z": 1, "X": 2, "C": 3})
+	ok("clique/Z/X = 1/2/3", c.tem_teclas_diretas() and Cat.FICHAS[ID].teclas_diretas == {"CLIQUE": 1, "Z": 2, "X": 3})
 	ok("não depende do Skills Builder (progressão sem kit)", prog.tem_estilo_base() and prog.fruta_a_equipar() == ID)
 	var escala := 0.1       # PerfilDeFrutas.ESCALA_DO_MOD: dano do mod = dano × 10 × 0,1
 	var forca := 3.0        # o efeito Força do nível 1 soma +3 de dano físico em todo golpe (progressão do mod, não da Luta)
@@ -99,13 +106,13 @@ func _rodar() -> void:
 
 	var dano_z := float(tab.soco.dano) * escala + 3.0
 
-	print("\n-- Z segurado --")
+	print("\n-- Clique segurado --")
 	await _limpar()
-	tecla(KEY_Z, true)
+	clique(true)
 	await frames(100)
 	var n_seg: int = alvo.hits
-	tecla(KEY_Z, false)
-	ok("segurar Z repete o soco (%d contatos em 1,7 s)" % n_seg, n_seg >= 3)
+	clique(false)
+	ok("segurar clique repete o soco (%d contatos em 1,7 s)" % n_seg, n_seg >= 3)
 	var igual: bool = not alvo.danos.is_empty()
 	for d in alvo.danos:
 		igual = igual and is_equal_approx(d, alvo.danos[0])
@@ -113,9 +120,9 @@ func _rodar() -> void:
 	await frames(40)
 	var depois: int = alvo.hits
 	await frames(40)
-	ok("soltar Z encerra a sequência", alvo.hits == depois and not c.ativo)
+	ok("soltar clique encerra a sequência", alvo.hits == depois and not c.ativo)
 	await _limpar()
-	tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
+	clique(true); await frames(1); clique(false)
 	await frames(60)
 	ok("toque curto continua sendo UM soco", alvo.hits == 1)
 
@@ -130,7 +137,7 @@ func _rodar() -> void:
 		var d: Vector3 = c.olhar()
 		alvo.position = c.pe() + Vector3.UP * 1.3 + d.normalized() * 2.5
 		await frames(1)
-		tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
+		clique(true); await frames(1); clique(false)
 		await frames(8)
 		# O punho-fantasma é a barra comprida (escala z > 1): o eixo dela tem de ser o da mira, também para cima e para baixo.
 		var barra: Node3D = null
@@ -152,21 +159,21 @@ func _rodar() -> void:
 	p._update_pivot()
 	await frames(2)
 	alvo.position = Vector3(0, 8 - 3.0, -1.6)       # bem abaixo: a mira para cima NÃO pode acertar
-	tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
+	clique(true); await frames(1); clique(false)
 	await frames(14)
 	ok("mirando para cima, um alvo ABAIXO não é atingido", alvo.hits == 0)
 	await frames(40)
 
 	print("\n-- visual, braço no ar e liberação do C --")
 	await _limpar()
-	tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
+	clique(true); await frames(1); clique(false)
 	await frames(8)
 	var cubos: int = c.executor.find_children("*", "MeshInstance3D", true, false).size()
 	ok("o contato do Z cria o visual voxel (%d cubos)" % cubos, cubos >= 5)
 	await frames(50)
 	ok("e ele some sozinho", c.executor.find_children("*", "MeshInstance3D", true, false).size() == 0 or c.executor.find_children("*", "MeshInstance3D", true, false).all(func(m): return m.is_queued_for_deletion()))
 	await _limpar()
-	tecla(KEY_X, true)
+	tecla(KEY_Z, true)
 	await frames(30)
 	var aura_viva: bool = c.executor._aura != null and is_instance_valid(c.executor._aura)
 	ok("segurar X acende a aura do punho", aura_viva)
@@ -176,7 +183,7 @@ func _rodar() -> void:
 	var escala_a: float = c.executor._aura.scale.x if aura_viva else 0.0
 	await frames(40)
 	ok("a aura cresce com a carga (%.2f → %.2f)" % [escala_a, c.executor._aura.scale.x if c.executor._aura != null else 0.0], c.executor._aura != null and c.executor._aura.scale.x > escala_a)
-	tecla(KEY_X, false)
+	tecla(KEY_Z, false)
 	var clipe_visto := ""
 	for i in 20:
 		await physics_frame
@@ -187,11 +194,11 @@ func _rodar() -> void:
 	await frames(60)
 	ok("soltar X leva a aura embora", c.executor._aura == null)
 	await _limpar()
-	tecla(KEY_X, true)
+	tecla(KEY_Z, true)
 	await frames(30)
 	p.health -= 1.0                       # apanhar cancela a carga
 	await frames(10)
-	tecla(KEY_X, false)
+	tecla(KEY_Z, false)
 	ok("cancelar no meio da carga não deixa aura nem inclinação", c.executor._aura == null and c.pose_extra.is_empty())
 	p.health = p.max_health
 	await _limpar()
@@ -199,16 +206,16 @@ func _rodar() -> void:
 	p._pitch = 0.9
 	p._update_pivot()
 	await frames(2)
-	tecla(KEY_Z, true); await frames(4)
+	clique(true); await frames(4)
 	ok("no ar, mirando para cima, o braço que bate inclina (%s)" % str(c.pose_extra), not c.pose_extra.is_empty() and float(c.pose_extra.values()[0].x) > 20.0)
-	tecla(KEY_Z, false)
+	clique(false)
 	await frames(40)
 	ok("e a inclinação sai ao terminar", c.pose_extra.is_empty())
 
 	print("\n-- C: os punhos-fantasma alternam os lados --")
 	await _limpar()
 	var lados := {}
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	for i in 140:
 		await physics_frame
 		for m in c.executor.find_children("*", "MeshInstance3D", true, false):
@@ -226,14 +233,14 @@ func _rodar() -> void:
 	print("\n-- C num alvo que JÁ estava imobilizado por outra técnica --")
 	await _limpar()
 	Imob.aplicar(alvo, 30.0)
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	ok("o MESMO alvo tem a imobilização de outra origem preservada após o golpe final", Imob.ativa(alvo))
 	Imob.liberar(alvo)
 
 	print("\n-- C prende primeiro e OUTRA técnica imobiliza o mesmo alvo depois (ordem inversa) --")
 	await _limpar()
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(45)
 	ok("no meio da rajada o alvo está preso pela Luta", Imob.ativa(alvo))
 	Imob.aplicar(alvo, 30.0)                           # outra origem estende a MESMA imobilização
@@ -241,15 +248,15 @@ func _rodar() -> void:
 	ok("a rajada acabou e a imobilização mais longa da outra técnica sobrevive ao final (%.1f s)" % Imob.restante(alvo), not c.ativo and Imob.ativa(alvo) and Imob.restante(alvo) > 20.0)
 	Imob.liberar(alvo)
 	await _limpar()
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	ok("sem interferência, o final continua soltando o alvo da rajada (empurrão previsto)", not Imob.ativa(alvo) and alvo.kbs.size() > 0 and alvo.kbs[alvo.kbs.size() - 1] > 20.0)
 
 	print("\n-- origem: outra técnica prende por POUCO tempo logo antes do final (a heurística por tempo falharia) --")
 	await _limpar()
-	tecla(KEY_C, true)
+	tecla(KEY_X, true)
 	await frames(110)
-	tecla(KEY_C, false)
+	tecla(KEY_X, false)
 	await frames(2)
 	Imob.aplicar(alvo, 0.4, "outra_tecnica")           # curta: <= limite antigo; a posse por origem tem de protegê-la
 	await frames(8)                                    # o final sai ~2 ticks depois
@@ -275,10 +282,10 @@ func _rodar() -> void:
 	print("\n-- X: níveis da aura legíveis --")
 	ok("nível 0 sem carga, 1 ao começar, 2 em ~1/3, 3 em ~2/3 (%d %d %d %d)" % [c.executor.Visual.nivel_de_carga(0, 25), c.executor.Visual.nivel_de_carga(1, 25), c.executor.Visual.nivel_de_carga(9, 25), c.executor.Visual.nivel_de_carga(17, 25)], c.executor.Visual.nivel_de_carga(0, 25) == 0 and c.executor.Visual.nivel_de_carga(1, 25) == 1 and c.executor.Visual.nivel_de_carga(9, 25) == 2 and c.executor.Visual.nivel_de_carga(17, 25) == 3)
 	await _limpar()
-	tecla(KEY_X, true)
+	tecla(KEY_Z, true)
 	await frames(75)
 	ok("segurando, a aura ganha o anel de satélites (%d)" % (c.executor._aura.get_child_count() if c.executor._aura != null else -1), c.executor._aura != null and c.executor._aura.get_child_count() == 8)
-	tecla(KEY_X, false)
+	tecla(KEY_Z, false)
 	await frames(80)
 
 	print("\n-- C: o golpe final só solta quem a rajada prendeu --")
@@ -295,7 +302,7 @@ func _rodar() -> void:
 	outro.global_position = Vector3(2.0, 1, 1.5)       # dentro dos 6 m do golpe, mas ATRÁS do jogador: a rajada não o atinge
 	await frames(2)
 	Imob.aplicar(outro, 6.0)                            # congelado por OUTRA técnica
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	ok("a rajada acertou o alvo da frente", alvo.hits >= 7)
 	ok("o congelamento de outra origem sobrevive ao golpe final", Imob.ativa(outro))
@@ -316,7 +323,7 @@ func _rodar() -> void:
 	b2.add_to_group("enemy")
 	b2.global_position = Vector3(1.0, 1, -2.4)
 	await frames(2)
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	ok("dois alvos: os dois apanham a rajada (%d e %d contatos)" % [alvo.hits, b2.hits], alvo.hits >= 7 and b2.hits >= 7)
 	var presos2 := 0
@@ -329,12 +336,12 @@ func _rodar() -> void:
 
 	# 2) cancelar no meio da rajada: para de bater e solta todos em < 1 s
 	await _limpar()
-	tecla(KEY_C, true)
+	tecla(KEY_X, true)
 	await frames(45)
 	var antes_cancel: int = alvo.hits
 	p.health -= 1.0
 	await frames(5)
-	tecla(KEY_C, false)
+	tecla(KEY_X, false)
 	var no_cancel: int = alvo.hits
 	await frames(70)
 	ok("cancelar a rajada no meio: nenhum soco depois (%d → %d)" % [no_cancel, alvo.hits], alvo.hits <= no_cancel + 1 and not c.ativo)
@@ -344,16 +351,16 @@ func _rodar() -> void:
 	# 3) Z segurado sem energia: só a repetição que dá para pagar
 	await _limpar()
 	p.energy = 3.0                                # soco custa 2: o 1º paga e sobra 1 → nenhuma repetição cabe
-	tecla(KEY_Z, true)
+	clique(true)
 	for i in 100:
 		await physics_frame
 		p.energy = minf(p.energy, 1.0)            # segura a regeneração: o teste mede a falta de energia, não a recarga
-	tecla(KEY_Z, false)
+	clique(false)
 	ok("Z segurado sem energia para repetir: um soco só (%d)" % alvo.hits, alvo.hits == 1 and not c.ativo)
 
 	# 4) alvo sai da área no meio da rajada: nada quebra e a técnica fecha
 	await _limpar()
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(25)
 	var antes_saida: int = alvo.hits
 	alvo.global_position = Vector3(0, 1, -40)
@@ -362,7 +369,7 @@ func _rodar() -> void:
 
 	# 5) X: tocar não carrega, segurar ao teto dá +50 % e a aura nunca vaza para o golpe seguinte
 	await _limpar()
-	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
+	tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
 	await frames(90)
 	ok("X tocado e aura limpa (aura %s)" % str(c.executor._aura), alvo.hits == 1 and c.executor._aura == null and is_equal_approx(alvo.danos[0], float(tab.pesado.dano) * escala + forca))
 
@@ -370,7 +377,7 @@ func _rodar() -> void:
 	await _limpar()
 	alvo.remove_from_group("enemy")
 	alvo.add_to_group("player")
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	var n_pvp: int = alvo.hits
 	var presos_pvp := 0
@@ -387,7 +394,7 @@ func _rodar() -> void:
 	var cam: Camera3D = p._cam
 	var vp := cam.get_viewport().get_visible_rect().size
 	var foco := vp.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	var pico := 0.0
 	var pico_final := 0.0
 	var pico_total := 0
@@ -431,11 +438,11 @@ func _rodar() -> void:
 
 	print("\n-- X e C (medição) --")
 	await _limpar()
-	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
+	tecla(KEY_Z, true); await frames(1); tecla(KEY_Z, false)
 	await frames(95)
 	print("X danos ", alvo.danos, " kbs ", alvo.kbs, " ativo ", c.ativo, " energia ", p.energy)
 	await _limpar()
-	tecla(KEY_C, true); await frames(1); tecla(KEY_C, false)
+	tecla(KEY_X, true); await frames(1); tecla(KEY_X, false)
 	await frames(180)
 	print("C danos ", alvo.danos, " kbs ", alvo.kbs, " preso ", alvo.preso, " energia ", p.energy)
 

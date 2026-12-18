@@ -64,10 +64,10 @@ func _rodar() -> void:
 	prog.ativar_item("pokebola")
 	await quadros(10)
 	var mao: Node3D = jogador.get("_rig").get("item_handle")
-	ok(captura.segurando() and mao.find_child("PokebolaNaMao", false, false) != null, "ativa: aparece o cubo na mão do jogador")
+	ok(captura.segurando() and mao.find_child("CartaNaMao", false, false) != null, "ativa: aparece o cubo na mão do jogador")
 	prog.ativar_item("pokebola")
 	await quadros(10)
-	ok(not captura.segurando() and mao.find_child("PokebolaNaMao", false, false) == null, "solta: o cubo some")
+	ok(not captura.segurando() and mao.find_child("CartaNaMao", false, false) == null, "solta: o cubo some")
 	ok(not jogador.has_meta("pokebola_na_mao"), "e a marca da mão sai")
 
 	print("\n-- chance pela vida e pela raridade (08/11/2026) --")
@@ -112,27 +112,31 @@ func _rodar() -> void:
 	var cam_rig: Object = jogador.get("_camera")
 	ok(captura.comecar_a_puxar() and captura.puxando(), "botão direito apertado começa a puxar")
 	await quadros(3)
-	ok(not captura.soltar() and not captura.puxando() and cena.get_node_or_null("PokebolaArremessada") == null, "soltar quase na hora só cancela (potência abaixo de 0,1)")
+	ok(not captura.soltar() and not captura.puxando() and cena.get_node_or_null("CartaArremessada") == null, "soltar quase na hora só cancela (potência abaixo de 0,1)")
 	ok(not jogador.has_meta("arco_fator_velocidade") and is_equal_approx(float(cam_rig.get("fator_fov")), 1.0), "e devolve velocidade e campo de visão")
 	captura.comecar_a_puxar()
 	await quadros(30)
 	var braco_puxando: Vector3 = (jogador.get_meta("pose_de_skill", {}) as Dictionary).get("UpperArm_R", Vector3.ZERO)
-	ok(jogador.has_meta("pose_da_captura") and absf(rad_to_deg(braco_puxando.x) - 180.0) < 2.0, "puxando, o braço direito sobe (UpperArm_R ≈ 180°: %.0f°)" % rad_to_deg(braco_puxando.x))
+	# 04/12/2026: a carta se lança de revés — puxando, a mão direita vai ao ombro esquerdo (braço à frente e cruzado, cotovelo dobrado).
+	var antebraco_puxando: Vector3 = (jogador.get_meta("pose_de_skill", {}) as Dictionary).get("ForeArm_R", Vector3.ZERO)
+	ok(jogador.has_meta("pose_da_captura") and absf(rad_to_deg(braco_puxando.x) - 30.0) < 2.0 and absf(rad_to_deg(braco_puxando.y) - 78.0) < 2.0 and rad_to_deg(antebraco_puxando.x) > 100.0,
+		"puxando, a mão direita vai ao ombro esquerdo (braço %s°, antebraço %.0f°)" % [str(Vector3(rad_to_deg(braco_puxando.x), rad_to_deg(braco_puxando.y), rad_to_deg(braco_puxando.z)).round()), rad_to_deg(antebraco_puxando.x)])
 	ok(is_equal_approx(float(jogador.get_meta("arco_fator_velocidade", 1.0)), 0.2), "puxando, o movimento do jogador vai a 20 % (LocalPlayer × 0,2)")
 	ok(absf(float(cam_rig.get("fator_fov")) - 0.925) < 0.012, "meio segundo puxando: o campo de visão fecha 7,5 %% (%.3f)" % float(cam_rig.get("fator_fov")))
 	ok(absf(captura.potencia_atual() - 0.4167) < 0.04, "e a potência é ~0,42 (%.3f)" % captura.potencia_atual())
 	ok(captura.soltar(), "soltar com potência suficiente atira")
-	var bola_parcial: Node = cena.get_node_or_null("PokebolaArremessada")
-	ok(bola_parcial != null and absf(bola_parcial.velocidade.length() - Capt.velocidade_para(0.4167)) < Capt.velocidade_para(0.4167) * 0.12 and not bola_parcial.critica,
-		"a bola sai com velocidade proporcional à potência (%.1f m/s, sem crítico)" % (bola_parcial.velocidade.length() if bola_parcial != null else 0.0))
+	var bola_parcial: Node = cena.get_node_or_null("CartaArremessada")
+	# 17/12/2026: a BOLA cúbica voa em arco, de 20 a 42 m/s pela potência (`velocidade_da_carta`).
+	ok(bola_parcial != null and absf(bola_parcial.velocidade.length() - Capt.velocidade_da_carta(0.4167)) < 2.0 and not bola_parcial.critica and not bola_parcial.reta,
+		"a bola sai em arco, com velocidade pela potência (%.1f m/s, sem crítico)" % (bola_parcial.velocidade.length() if bola_parcial != null else 0.0))
 	await quadros(10)
 	var braco_lancando: Vector3 = (jogador.get_meta("pose_de_skill", {}) as Dictionary).get("UpperArm_R", Vector3.ZERO)
-	var cubo: Node = (jogador.get("_rig").get("item_handle") as Node3D).find_child("PokebolaNaMao", false, false)
-	ok(absf(rad_to_deg(braco_lancando.x) - 90.0) < 2.0, "ao soltar, o braço vai à frente (UpperArm_R ≈ 90°: %.0f°)" % rad_to_deg(braco_lancando.x))
+	var cubo: Node = (jogador.get("_rig").get("item_handle") as Node3D).find_child("CartaNaMao", false, false)
+	ok(absf(rad_to_deg(braco_lancando.x) - 88.0) < 2.0 and rad_to_deg(braco_lancando.y) < 0.0 and rad_to_deg(braco_lancando.z) > 20.0, "ao soltar, o braço varre para fora, de revés (UpperArm_R %s°)" % str(Vector3(rad_to_deg(braco_lancando.x), rad_to_deg(braco_lancando.y), rad_to_deg(braco_lancando.z)).round()))
 	ok(cubo != null and not cubo.visible, "e o cubo some da mão enquanto o braço está à frente")
 	await quadros(50)
 	ok(not captura.puxando() and not jogador.has_meta("arco_fator_velocidade") and is_equal_approx(float(cam_rig.get("fator_fov")), 1.0), "depois de atirar tudo volta ao normal")
-	var cubo2: Node = (jogador.get("_rig").get("item_handle") as Node3D).find_child("PokebolaNaMao", false, false)
+	var cubo2: Node = (jogador.get("_rig").get("item_handle") as Node3D).find_child("CartaNaMao", false, false)
 	ok(not jogador.has_meta("pose_da_captura") and not jogador.has_meta("pose_de_skill") and cubo2 != null and cubo2.visible, "o braço volta, a pose sai e o cubo reaparece na mão")
 	P.estado(prog)   # a bola parcial acertou o marinheiro a 30 % com o sorteio ruim: escapou, nada muda
 	ok(P.estado(prog).membros.size() == membros_antes and a.health > 0.0, "tiro com sorteio ruim (30 % de vida) não captura")
@@ -155,14 +159,25 @@ func _rodar() -> void:
 	await quadros(66)
 	ok(captura.potencia_atual() >= 0.999 and absf(float(cam_rig.get("fator_fov")) - 0.85) < 0.01, "1 s puxando: potência cheia e campo de visão fechado em 15 %% (%.3f)" % float(cam_rig.get("fator_fov")))
 	ok(captura.soltar(), "solta")
-	var bola_cheia: Node = cena.get_node_or_null("PokebolaArremessada")
-	ok(bola_cheia != null and bola_cheia.critica and absf(bola_cheia.velocidade.length() - 52.8) < 52.8 * 0.08,
-		"tiro cheio = crítico a ~52,8 m/s (%.1f)" % (bola_cheia.velocidade.length() if bola_cheia != null else 0.0))
+	var bola_cheia: Node = cena.get_node_or_null("CartaArremessada")
+	ok(bola_cheia != null and bola_cheia.critica and absf(bola_cheia.velocidade.length() - Capt.VELOCIDADE_CHEIA) < 1.0,
+		"tiro cheio = crítico a %.0f m/s (%.1f)" % [Capt.VELOCIDADE_CHEIA, bola_cheia.velocidade.length() if bola_cheia != null else 0.0])
+	if bola_cheia != null:
+		var y0: float = bola_cheia.velocidade.y
+		await physics_frame
+		await physics_frame
+		await physics_frame
+		ok(not is_instance_valid(bola_cheia) or bola_cheia.velocidade.y < y0 - 0.1, "a bola cai com a gravidade: voo em arco")
 	await quadros(420)      # a animação de captura (bola cai, chacoalha, 3 estrelas) leva ~3 s antes de capturar
 	var recrutas: Dictionary = prog.dados_de("recrutas")
-	var novo := recrutas.values().filter(func(r): return r is Dictionary and str(r.get("modelo", "")) == "mp_marine")
+	# Desde 05/12/2026 (B7) o recruta guarda o corpo que o jogador VIA (`modelo_visual_id`, variante `pi_*`), não o `mp_marine` do mod.
+	var vistos := {"mp_marine": true}
+	for m in comuns:
+		if is_instance_valid(m) and m.get("modelo_visual_id") != null:
+			vistos[str(m.get("modelo_visual_id"))] = true
+	var novo := recrutas.values().filter(func(r): return r is Dictionary and vistos.has(str(r.get("modelo", ""))))
 	ok(not novo.is_empty() and P.estado(prog).membros.size() == membros_antes + 1,
-		"capturado: virou membro com o modelo mp_marine (%d membros)" % P.estado(prog).membros.size())
+		"capturado: virou membro com o corpo de marinheiro que o jogador via (%s; %d membros)" % [str(novo.map(func(r): return r.get("modelo", ""))), P.estado(prog).membros.size()])
 	ok(derrotado[0] and not a.visible, "o corpo some pela morte normal (derrotado emitido)")
 
 	print("\n-- chefe: não capturável --")

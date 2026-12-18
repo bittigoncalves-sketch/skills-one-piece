@@ -36,6 +36,7 @@ func rodar() -> void:
 	var capsula: CapsuleShape3D = jogador._colisor.shape
 	var altura0: float = capsula.height
 	var raio0: float = capsula.radius
+	var fundo0: float = jogador._colisor.position.y - altura0 * 0.5      # onde o pé está ANTES de crescer (medido, não suposto)
 	var modelo0: Vector3 = jogador._char_model.scale
 	var bb0 := ej.getBbHeight()
 	var olhos0 := ej.getEyeHeight()
@@ -54,7 +55,6 @@ func rodar() -> void:
 	ok(not Mc.pedidos_sem_implementacao.has("comando:scale"), "o comando deixou de ser falta")
 	# a base do corpo continua no chão: o fundo da cápsula não afundou
 	var fundo: float = jogador._colisor.position.y - jogador._colisor.shape.height * 0.5
-	var fundo0: float = jogador._colisor.position.y * 0.0 + (-altura0 * 0.5)
 	ok(perto(fundo, fundo0, 0.05), "o fundo da cápsula segue no mesmo lugar (%.2f ≈ %.2f)" % [fundo, fundo0])
 	# a câmera acompanha
 	var esc_cam = jogador._camera.get("_escala") if "_escala" in jogador._camera else null

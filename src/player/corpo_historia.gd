@@ -6,7 +6,7 @@ const TIPOS := ["masculino", "feminino"]
 
 
 static func construir(tipo: String, tom := Aparencia.Tons.PADRAO, opcoes: Dictionary = {}) -> Dictionary:
-	var visual := Aparencia.Personalizacao.normalizar(opcoes)
+	var visual := Aparencia.Personalizacao.normalizar_com_exclusivas(opcoes)   # peças só de NPC sobrevivem (Higuma)
 	var feminino := tipo == "feminino"
 	var raiz := Node3D.new()
 	raiz.name = "CharacterRoot_historia"

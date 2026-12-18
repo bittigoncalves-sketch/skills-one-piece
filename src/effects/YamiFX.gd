@@ -1,5 +1,7 @@
 class_name YamiFX
 extends RefCounted
+const CapturaYami := preload("res://src/combat/akumas/yami_captura.gd")
+const EspagueteYami := preload("res://src/combat/akumas/yami_espaguete.gd")
 # Geração visual e mecânica procedural da Yami Yami no Mi (Trevas / Gravidade Abissal).
 # Habilidades reformuladas: Disparo de Pistola (Z), Espiral Negra (X), Black Hole (C) e Liberation (V).
 
@@ -728,6 +730,10 @@ class BlackHoleController extends Node:
 	var elapsed := 0.0
 	var tick := 0.0
 	var pool: MeshInstance3D
+	var presas := {}
+	var visuais := {}
+	var terminou := false
+	var blocos_engolidos := 0
 	const MAX_DURATION := 7.0
 	const RADIUS := 32.0
 
@@ -863,24 +869,37 @@ class BlackHoleController extends Node:
 
 		# A cada 0.05s (20Hz) processa sucção, afundo e bloqueio de poderes
 		if tick >= 0.05 and get_tree():
+			var passo := tick
 			tick = 0.0
 			var all_entities := AlvosDeGolpe.todos(get_tree())
 			for e in all_entities:
 				if not (e is Node3D) or e == caster:
 					continue
 				if center.distance_to(e.global_position) <= RADIUS + 0.5:
+					var id := e.get_instance_id()
+					if not presas.has(id):
+						var origens: Dictionary = e.get_meta("yami_black_hole_origens", {})
+						if origens.is_empty():
+							e.set_meta("yami_black_hole_antes", {"preso": bool(e.get_meta("in_black_hole", false)), "silenciado": bool(e.get_meta("yami_silenced", false))})
+						origens[get_instance_id()] = true
+						e.set_meta("yami_black_hole_origens", origens)
+						presas[id] = e
 					e.set_meta("in_black_hole", true)
 					StatusFX.aplicar(e, StatusFX.BURACO_NEGRO, 7.0)
 					e.set_meta("yami_silenced", true)
 					if e.has_method("suppress_skills_temporarily"):
 						e.suppress_skills_temporarily(10.0)
-					# Puxa para o centro do pântano
-					var pull_dir: Vector3 = (center - e.global_position)
-					pull_dir.y = 0
-					e.global_position += pull_dir.normalized() * minf(pull_dir.length(), 3.5 * delta)
-					# Efeito AFUNDO: puxa levemente para baixo (presos e afundando no chão)
-					if e.global_position.y > -0.5 and not ("is_player" in e and e.is_player):
-						e.global_position.y = maxf(-0.5, e.global_position.y - 1.5 * delta)
+					var visual := EspagueteYami.deformar(e, center + Vector3.UP * 1.2, clampf(elapsed / 1.2, 0.0, 1.0), get_instance_id())
+					if visual != 0:
+						visuais[visual] = true
+					if not e.is_in_group("player"):
+						var captura := CapturaYami.tomar(e, caster, get_instance_id())
+						if captura != null:
+							captura.puxar_para(center + Vector3.UP * 1.2, 8.0, passo)
+					else:
+						var pull_dir: Vector3 = center - e.global_position
+						pull_dir.y = 0
+						e.global_position += pull_dir.normalized() * minf(pull_dir.length(), 3.5 * passo)
 
 			# Anula ataques de Akuma no Mi e DamageZones externos
 			if get_tree().current_scene:
@@ -899,9 +918,13 @@ class BlackHoleController extends Node:
 							var cnt: int = caster.get_meta("yami_absorbed_blocks", 0)
 							var new_cnt := mini(cnt + 1, YamiFX.MAX_ABSORBED_BLOCKS)
 							caster.set_meta("yami_absorbed_blocks", new_cnt)
+							blocos_engolidos += 1
 							print("🌑 Bloco cinza absorvido no pântano! Total guardado: ", new_cnt, "/", YamiFX.MAX_ABSORBED_BLOCKS)
 
 	func _terminate() -> void:
+		if terminou:
+			return
+		terminou = true
 		if is_instance_valid(caster):
 			if caster.get_meta("custom_pose", "") == "black_hole":
 				caster.set_meta("custom_pose", "")
@@ -912,19 +935,66 @@ class BlackHoleController extends Node:
 			if caster.has_meta("yami_black_hole_active"):
 				caster.set_meta("yami_black_hole_active", false)
 
-		if get_tree():
-			var all_entities := AlvosDeGolpe.todos(get_tree())
-			for e in all_entities:
-				if is_instance_valid(e) and e.has_meta("in_black_hole") and e.get_meta("in_black_hole"):
-					e.set_meta("in_black_hole", false)
-					if e is Node3D and e.global_position.y < 0.1:
-						e.global_position.y = 0.1
+		_liberar_presas(true)
 
 		if get_tree() and get_tree().current_scene:
-			AudioFX.impact(get_tree().current_scene, center, 0.6)
+			AkumaVisual.estouro(get_tree(), center + Vector3.UP * 1.2, GLOW_VIOLET, VOID_BLACK, 5.0, 60, 12.0)
+			_fragmentos_da_explosao()
+			AudioFX.cannon(get_tree().current_scene, center, 0.6)
 		queue_free()
 
+	func _liberar_presas(explodir: bool) -> void:
+		var campo := get_instance_id()
+		for id in visuais:
+			EspagueteYami.restaurar(id, campo)
+		visuais.clear()
+		for id in presas:
+			var e: Variant = presas[id]
+			if not is_instance_valid(e):
+				CapturaYami.soltar(id, campo, Vector3.ZERO)
+				continue
+			var origens: Dictionary = e.get_meta("yami_black_hole_origens", {})
+			origens.erase(campo)
+			if origens.is_empty():
+				var antes: Dictionary = e.get_meta("yami_black_hole_antes", {})
+				e.set_meta("in_black_hole", bool(antes.get("preso", false)))
+				e.set_meta("yami_silenced", bool(antes.get("silenciado", false)))
+				e.remove_meta("yami_black_hole_origens")
+				if e.has_meta("yami_black_hole_antes"):
+					e.remove_meta("yami_black_hole_antes")
+			else:
+				e.set_meta("yami_black_hole_origens", origens)
+			var impulso := Vector3.ZERO
+			if explodir:
+				var dir: Vector3 = e.global_position - center
+				dir.y = 0.0
+				if dir.length_squared() < 0.01:
+					var angulo := float(id % 360) * TAU / 360.0
+					dir = Vector3(cos(angulo), 0, sin(angulo))
+				impulso = dir.normalized() * 10.0 + Vector3.UP * 6.0
+			CapturaYami.soltar(id, campo, impulso)
+		presas.clear()
+
+	func _fragmentos_da_explosao() -> void:
+		var mundo := get_tree().current_scene
+		for i in mini(blocos_engolidos, 24):
+			var pedaco := MeshInstance3D.new()
+			pedaco.name = "FragmentoEjetado"
+			pedaco.mesh = YamiFX.get_shared_block_mesh()
+			pedaco.material_override = YamiFX.get_shared_block_mat()
+			pedaco.scale = Vector3.ONE * randf_range(0.2, 0.5)
+			mundo.add_child(pedaco)
+			pedaco.global_position = center + Vector3.UP * 1.2
+			var angulo := randf_range(0.0, TAU)
+			var para := pedaco.global_position + Vector3(cos(angulo), randf_range(0.3, 0.8), sin(angulo)) * randf_range(3.0, 8.0)
+			var tween := pedaco.create_tween().set_parallel(true)
+			tween.tween_property(pedaco, "global_position", para, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.tween_property(pedaco, "rotation", Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5)), 0.75)
+			tween.tween_property(pedaco, "scale", Vector3.ZERO, 0.2).set_delay(0.55)
+			tween.chain().tween_callback(pedaco.queue_free)
+
 	func _exit_tree() -> void:
+		_liberar_presas(false)
 		caster = null
 		pool = null
 

@@ -39,7 +39,7 @@ func _ready() -> void:
 
 ## A lâmina na mão tem Z/X? (EF, material da tabela, espada ativa.)
 func disponivel() -> bool:
-	if _arma == null or not bool(_arma.get("ativa")) or str(_arma.get("lamina_ef")) == "":
+	if Esgrima.ligada or _arma == null or not bool(_arma.get("ativa")) or str(_arma.get("lamina_ef")) == "":
 		return false
 	var d := LaminasEpicFight.dados(str(_arma.get("lamina_ef")))
 	return not d.is_empty() and str(d.get("material", "")) in MATERIAIS_COM_HABILIDADE

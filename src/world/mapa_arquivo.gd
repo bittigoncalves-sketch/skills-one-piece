@@ -74,6 +74,13 @@ extends RefCounted
 #  Recusado: id de grupo repetido ou igual a id de peça, pai/grupo que não existe,
 #  e grupo que é ancestral de si mesmo.
 #
+#  ANEXOS (10/12/2026) — um mapa grande pode ser dividido em vários arquivos da
+#  mesma pasta (o teto de peças e de bytes vale POR ARQUIVO). O principal lista
+#    "anexos": [ "orange_town.json" ]
+#  e cada anexo é um mapa completo. `carregar` junta tudo e marca as peças e os
+#  grupos do anexo com "anexo": "<nome>"; `salvar` usa a marca para devolver cada um
+#  ao seu arquivo. Quem usa o mapa continua vendo um mapa só.
+#
 #  Campo novo entra como OPCIONAL com padrão; campo que muda de sentido sobe a
 #  `versao` — e aí este script precisa saber converter a antiga.
 # ============================================================================
@@ -85,7 +92,15 @@ const VERSAO := 1
 # de verdade fica muito abaixo. Se um dia um mapa legítimo bater aqui, suba o
 # número E meça o custo de montagem (ver o gatilho no `MapaMontador`).
 const MAX_BYTES := 8 * 1024 * 1024
-const MAX_PECAS := 5000
+## 04/12/2026: 5000 → 6000. O mapa da história chegou a 4902 com Shells Town (a 4ª ilha, placa de 512 m) e a vegetação dela não cabia.
+## A carga é por ilha (`StreamingDeIlhas`); medido em docs/SHELLS_TOWN_PLANO.md. GATILHO: chegar perto de 6000 → particionar o arquivo por ilha.
+const MAX_PECAS := 6000
+## 11/12/2026: 16 → 24. As paradas 5–22 (Orange Town … Marineford) são um anexo cada e já eram 17. A carga é por ilha (`StreamingDeIlhas`), então o custo de montagem não cresce com o teto.
+## GATILHO: passar de 24 anexos → repartir as ilhas do Novo Mundo em outro arquivo-mãe.
+const MAX_ANEXOS := 24
+## Teto do mapa JÁ JUNTO (principal + anexos), para quem revalida o resultado de `carregar`.
+const TETO_JUNTO := MAX_PECAS * (1 + MAX_ANEXOS)
+const PADRAO_ANEXO := "^[a-z0-9_]{1,40}\\.json$"
 const LIMITE_COORD := 100000.0
 const TAMANHO_MIN := 0.05
 const TAMANHO_MAX := 4096.0
@@ -110,17 +125,61 @@ const PADRAO_ID := "^[A-Za-z0-9_-]{1,64}$"
 
 
 ## Lê e valida. Devolve `{ok, erros, mapa}` — nunca meio mapa: com qualquer erro,
-## `ok` é false e `mapa` vem vazio.
+## `ok` é false e `mapa` vem vazio. Junta os anexos (ver o cabeçalho).
 static func carregar(caminho: String) -> Dictionary:
+	var lido := _ler_cru(caminho)
+	if not lido["erros"].is_empty():
+		return _falha(lido["erros"])
+	var bruto: Variant = lido["bruto"]
+	if not (bruto is Dictionary) or not (bruto as Dictionary).has("anexos"):
+		return validar(bruto)
+	var nomes: Variant = bruto["anexos"]
+	if not (nomes is Array) or (nomes as Array).size() > MAX_ANEXOS or not (bruto.get("pecas") is Array):
+		return _falha(["\"anexos\" tem que ser uma lista de até %d nomes, num mapa com \"pecas\"" % MAX_ANEXOS])
+	var regex := RegEx.create_from_string(PADRAO_ANEXO)
+	var pecas: Array = (bruto["pecas"] as Array).duplicate()
+	var grupos: Array = (bruto.get("grupos", []) as Array).duplicate() if bruto.get("grupos", []) is Array else []
+	if pecas.size() > MAX_PECAS:
+		return _falha(["%d peças no principal; o teto por arquivo é %d" % [pecas.size(), MAX_PECAS]])
+	var vistos := {}
+	for nome: Variant in nomes:
+		if not (nome is String) or regex.search(nome) == null or vistos.has(nome):
+			return _falha(["anexo inválido ou repetido: %s" % str(nome)])
+		vistos[nome] = true
+		var parte := _ler_cru(caminho.get_base_dir().path_join(nome))
+		if not parte["erros"].is_empty():
+			return _falha(parte["erros"])
+		# Cada anexo tem que ser um mapa válido SOZINHO (mesmo teto, grupos fechados em si).
+		var sozinho := validar(parte["bruto"])
+		if not sozinho["ok"]:
+			return _falha(["anexo %s: %s" % [nome, "; ".join(sozinho["erros"])]])
+		for chave in ["pecas", "grupos"]:
+			for item: Variant in (parte["bruto"] as Dictionary).get(chave, []):
+				var copia: Dictionary = (item as Dictionary).duplicate()
+				copia["anexo"] = nome
+				(pecas if chave == "pecas" else grupos).append(copia)
+	var junto: Dictionary = (bruto as Dictionary).duplicate()
+	junto["pecas"] = pecas
+	junto["grupos"] = grupos
+	return validar(junto, MAX_PECAS * (1 + (nomes as Array).size()))
+
+
+static func _ler_cru(caminho: String) -> Dictionary:
+	var erros: Array[String] = []
 	if not FileAccess.file_exists(caminho):
-		return _falha(["o arquivo não existe: %s" % caminho])
+		erros.append("o arquivo não existe: %s" % caminho)
+		return {"erros": erros, "bruto": null}
 	var f := FileAccess.open(caminho, FileAccess.READ)
 	if f == null:
-		return _falha(["não foi possível abrir %s (%s)"
-			% [caminho, error_string(FileAccess.get_open_error())]])
+		erros.append("não foi possível abrir %s (%s)" % [caminho, error_string(FileAccess.get_open_error())])
+		return {"erros": erros, "bruto": null}
 	if f.get_length() > MAX_BYTES:
-		return _falha(["%s tem %d bytes; o teto é %d" % [caminho, f.get_length(), MAX_BYTES]])
-	return ler_texto(f.get_as_text())
+		erros.append("%s tem %d bytes; o teto é %d" % [caminho, f.get_length(), MAX_BYTES])
+		return {"erros": erros, "bruto": null}
+	var json := JSON.new()
+	if json.parse(f.get_as_text()) != OK:
+		erros.append("JSON inválido na linha %d: %s" % [json.get_error_line(), json.get_error_message()])
+	return {"erros": erros, "bruto": json.data if erros.is_empty() else null}
 
 
 static func ler_texto(texto: String) -> Dictionary:
@@ -134,7 +193,7 @@ static func ler_texto(texto: String) -> Dictionary:
 ## Recebe o dado cru do JSON e devolve o mapa NORMALIZADO: vetores viram
 ## `Vector3`, cor vira `Color`, opcionais recebem o padrão. Junta TODOS os erros
 ## antes de recusar — quem edita à mão quer a lista inteira, não um por vez.
-static func validar(bruto: Variant) -> Dictionary:
+static func validar(bruto: Variant, teto := MAX_PECAS) -> Dictionary:
 	if not (bruto is Dictionary):
 		return _falha(["a raiz do mapa tem que ser um objeto { }"])
 	var d: Dictionary = bruto
@@ -166,8 +225,8 @@ static func validar(bruto: Variant) -> Dictionary:
 		erros.append("\"pecas\" é obrigatório e tem que ser uma lista")
 	else:
 		var lista: Array = d["pecas"]
-		if lista.size() > MAX_PECAS:
-			erros.append("%d peças; o teto é %d" % [lista.size(), MAX_PECAS])
+		if lista.size() > teto:
+			erros.append("%d peças; o teto é %d" % [lista.size(), teto])
 		else:
 			var regex := RegEx.create_from_string(PADRAO_ID)
 			var vistos := {}
@@ -187,7 +246,7 @@ static func validar(bruto: Variant) -> Dictionary:
 
 ## Mapa normalizado → texto JSON. A ordem das chaves é a do formato acima (não
 ## alfabética), para o arquivo ler de cima para baixo como uma peça se descreve.
-static func para_texto(mapa: Dictionary) -> String:
+static func para_texto(mapa: Dictionary, anexos: Array = []) -> String:
 	var pecas: Array = []
 	for p: Dictionary in mapa["pecas"]:
 		var saida := {
@@ -208,11 +267,15 @@ static func para_texto(mapa: Dictionary) -> String:
 		if p["material"] == "grade":
 			saida["grade_celula"] = p["grade_celula"]
 		saida["colisao"] = p["colisao"]
+		if not str(p.get("anexo", "")).is_empty():
+			saida["anexo"] = p["anexo"]
 		if p["tipo"] == "terreno":
 			saida["relevo"] = TerrenoDoMapa.para_json(p["relevo"])
 		if p["tipo"] == "area_animais":
 			saida["especie"] = p["especie"]
 			saida["quantidade"] = p["quantidade"]
+			if not is_equal_approx(float(p.get("forca", 1.0)), 1.0):
+				saida["forca"] = p["forca"]        # só quando ajustada: o mapa antigo continua idêntico
 		# Sem hitbox própria o arquivo fica IGUAL ao de antes de a hitbox existir —
 		# é o que mantém o mapa vivo do dono intocado ao abrir e salvar.
 		var h: Dictionary = p.get("hitbox", {})
@@ -235,29 +298,59 @@ static func para_texto(mapa: Dictionary) -> String:
 	if not grupos.is_empty():
 		var lista_grupos: Array = []
 		for g: Dictionary in grupos:
-			lista_grupos.append({"id": g["id"], "pai": g["pai"]})
+			var grupo := {"id": g["id"], "pai": g["pai"]}
+			if not str(g.get("anexo", "")).is_empty():
+				grupo["anexo"] = g["anexo"]
+			lista_grupos.append(grupo)
 		raiz["grupos"] = lista_grupos
+	if not anexos.is_empty():
+		raiz["anexos"] = anexos
 	raiz["pecas"] = pecas
 	return JSON.stringify(raiz, "\t", false) + "\n"
 
 
 ## Grava SÓ se o que sai relê como mapa válido, e grava num temporário antes de
 ## trocar — um editor que fecha no meio da gravação não pode deixar o mapa
-## truncado no lugar do bom.
+## truncado no lugar do bom. Com anexos, valida TODOS os arquivos antes de escrever
+## o primeiro. Os anexos já listados no principal são regravados mesmo se vazios.
 static func salvar(caminho: String, mapa: Dictionary) -> Error:
-	var texto := para_texto(mapa)
-	var releitura := ler_texto(texto)
-	if not releitura["ok"]:
-		push_error("[MapaArquivo] recusado, não relê: %s" % "; ".join(releitura["erros"]))
-		return ERR_INVALID_DATA
-	var temporario := caminho + ".tmp"
-	var f := FileAccess.open(temporario, FileAccess.WRITE)
-	if f == null:
-		return FileAccess.get_open_error()
-	f.store_string(texto)
-	f.close()
-	return DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(temporario), ProjectSettings.globalize_path(caminho))
+	var nomes: Array = []
+	if FileAccess.file_exists(caminho):
+		var atual := _ler_cru(caminho)
+		if atual["bruto"] is Dictionary and atual["bruto"].get("anexos") is Array:
+			nomes = (atual["bruto"]["anexos"] as Array).duplicate()
+	for p: Dictionary in mapa["pecas"]:
+		var a := str(p.get("anexo", ""))
+		if not a.is_empty() and not nomes.has(a):
+			nomes.append(a)
+	var regex := RegEx.create_from_string(PADRAO_ANEXO)
+	var textos := {}                                    # caminho -> texto
+	for nome: Variant in [""] + nomes:
+		if nome != "" and regex.search(str(nome)) == null:
+			push_error("[MapaArquivo] nome de anexo inválido: %s" % nome)
+			return ERR_INVALID_DATA
+		var do_arquivo := func(x: Dictionary) -> bool: return str(x.get("anexo", "")) == nome
+		var parte := {"nome": mapa["nome"], "spawn": mapa["spawn"],
+			"pecas": (mapa["pecas"] as Array).filter(do_arquivo),
+			"grupos": (mapa.get("grupos", []) as Array).filter(do_arquivo)}
+		var texto := para_texto(parte, nomes if nome == "" else [])
+		var releitura := ler_texto(texto)
+		if not releitura["ok"] or texto.to_utf8_buffer().size() > MAX_BYTES:
+			push_error("[MapaArquivo] recusado (%s), não relê: %s" % [nome, "; ".join(releitura["erros"]).left(400)])
+			return ERR_INVALID_DATA
+		textos[caminho if nome == "" else caminho.get_base_dir().path_join(nome)] = texto
+	for destino: String in textos:
+		var f := FileAccess.open(destino + ".tmp", FileAccess.WRITE)
+		if f == null:
+			return FileAccess.get_open_error()
+		f.store_string(textos[destino])
+		f.close()
+	for destino: String in textos:
+		var erro := DirAccess.rename_absolute(
+			ProjectSettings.globalize_path(destino + ".tmp"), ProjectSettings.globalize_path(destino))
+		if erro != OK:
+			return erro
+	return OK
 
 
 # ------------------------------------------------------------------- internos
@@ -334,7 +427,15 @@ static func _peca(bruto: Variant, i: int, regex: RegEx, vistos: Dictionary,
 		relevo = TerrenoDoMapa.validar(d.get("relevo"), onde, erros)
 	var especie := ""
 	var quantidade := 0
+	var forca := 1.0
 	if tipo == "area_animais":
+		# "forca" (04/12/2026, opcional): multiplica vida, dano e XP da ficha da espécie NESTA área — o mesmo modelo serve a ilhas
+		# de níveis diferentes (o urso da Dawn na Ilha Inicial). 0,1 a 5; ausente = 1.
+		var f: Variant = d.get("forca", 1.0)
+		if _numero(f) and float(f) >= 0.1 and float(f) <= 5.0:
+			forca = float(f)
+		else:
+			erros.append("%s: \"forca\" tem que ser número de 0,1 a 5" % onde)
 		# Como o id de modelo: espécie apagada da loja não impede o mapa de abrir (a
 		# área só não gera ninguém, com aviso no log).
 		if d.get("especie") is String and regex.search(String(d["especie"])) != null:
@@ -363,9 +464,13 @@ static func _peca(bruto: Variant, i: int, regex: RegEx, vistos: Dictionary,
 	if tipo == "area_animais":
 		peca["especie"] = especie
 		peca["quantidade"] = quantidade
+		if not is_equal_approx(forca, 1.0):
+			peca["forca"] = forca
 		peca["colisao"] = false     # região, não obstáculo
 	if not hitbox.is_empty():
 		peca["hitbox"] = hitbox
+	if d.get("anexo") is String and not String(d["anexo"]).is_empty():
+		peca["anexo"] = d["anexo"]
 	return peca
 
 
@@ -422,7 +527,10 @@ static func _grupos(bruto: Variant, pecas: Array[Dictionary], erros: Array[Strin
 			erros.append("%s \"%s\": id repetido (grupo ou peça)" % [onde, gid])
 			continue
 		pai_de[gid] = pai
-		grupos.append({"id": gid, "pai": pai})
+		var grupo := {"id": gid, "pai": pai}
+		if g.get("anexo") is String and not String(g["anexo"]).is_empty():
+			grupo["anexo"] = g["anexo"]
+		grupos.append(grupo)
 	for gid: String in pai_de:
 		var pai: String = pai_de[gid]
 		if not pai.is_empty() and not pai_de.has(pai):

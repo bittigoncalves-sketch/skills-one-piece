@@ -91,3 +91,6 @@ quase branca (o V cega); dentro do próprio V só um véu leve (os alvos amarelo
 ## C em 3D (02/12/2026, pedido do dono: luta aérea)
 O White Launcher segue a mira para cima e para baixo (`MokuEfeito.criar` guarda a direção cheia só no C;
 `MokuRegras.velocidade_do_jato`). Não atravessa o chão: no chão, mirando para baixo, o jato desliza rente ao solo.
+
+## Ajuste 06/12/2026
+Knockback maior (Z 17, C 15) e o inimigo do Mine Piece agora se inclina ao apanhar (reação procedural em `personagem_mine_piece.gd`). `test_reacao_de_dano_inimigo` 4/4.

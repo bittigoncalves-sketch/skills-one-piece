@@ -87,6 +87,6 @@ static func energia_por_segundo(nivel: int) -> float:
 
 
 ## Dano que sobra: armadura e tenacidade do Minecraft, depois a Resistência (−20 %/nível).
-static func dano_recebido(dano: float, nivel: int) -> float:
-	return DadosEastBlue.dano_recebido({"armadura": armadura(nivel), "tenacidade": tenacidade(nivel),
+static func dano_recebido(dano: float, nivel: int, armadura_extra := 0.0) -> float:
+	return DadosEastBlue.dano_recebido({"armadura": armadura(nivel) + armadura_extra, "tenacidade": tenacidade(nivel),
 		"resistencia": amplificador_resistencia(nivel)}, maxf(0.0, dano))

@@ -342,7 +342,7 @@ func _mergulhar(delta: float, d: Node3D) -> Dictionary:
 	_voar_para(ponto, velocidade_rapida * 1.2, delta, giro * 2.2)
 	if global_position.distance_to(ponto) < 0.9:
 		var empurrao := _plana_dir(alvo.global_position - global_position, _rumo) * 1.5
-		alvo.take_damage(dano_bicada, global_position, empurrao, 0.1)
+		alvo.take_damage(dano_bicada * preload("res://src/historia/tripulantes/companheiros.gd").fator_do_aliado(self), global_position, empurrao, 0.1)
 		bicou.emit(alvo)
 		AudioFX.impact(self, global_position, 1.6)
 		_recarga = recarga_bicada

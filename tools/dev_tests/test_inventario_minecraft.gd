@@ -114,6 +114,21 @@ func _init() -> void:
 	g.cursor = N("minecraft:dirt", 3)
 	g.fechar()
 	ok(g.pilha(1).isEmpty() and g.cursor.isEmpty() and g.contar("minecraft:stone") == 5 and g.contar("minecraft:dirt") == 3, "fechar devolve cursor e grade à mochila")
+	# ---- descartar blocos (arrastar para fora, 16/12/2026)
+	var d := I.new()
+	d.cursor = ItensDeBloco.nova_pilha(TiposDeBloco.GRAMA, 10)
+	ok(d.descartar_cursor(1) == 1 and d.cursor.quantidade == 9, "descartar 1 bloco tira só um do cursor")
+	ok(d.descartar_cursor() == 9 and d.cursor.isEmpty(), "descartar sem quantidade leva a pilha toda")
+	d.cursor = N("minecraft:iron_sword", 1)
+	var visto: Array = []
+	d.descartou.connect(func(id: String, q: int, _dano: int) -> void: visto.append([id, q]))
+	ok(d.descartar_cursor() == 1 and d.cursor.isEmpty() and visto == [["minecraft:iron_sword", 1]], "arma comum é descartada (e avisa)")
+	for permanente in ["jogo:luta", "jogo:agua", "jogo:comida"]:
+		d.cursor = N(permanente, 1)
+		ok(d.descartar_cursor() == 0 and not d.cursor.isEmpty(), "permanente NÃO é descartado: " + permanente)
+	d.cursor = N("jogo:espada", 1)
+	ok(d.descartar_cursor() == 1, "item do jogo não permanente é descartado")
+	ok(d.descartar_cursor() == 0 and I.vazia().isEmpty(), "cursor vazio: nada a descartar")
 	# ---- salvar / carregar
 	var p := I.new()
 	p.inserir(N("minepiece:biscuit", 12))

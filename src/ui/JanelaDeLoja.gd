@@ -184,10 +184,13 @@ func _montar_linha(l: Dictionary) -> PanelContainer:
 	linha.add_theme_constant_override("separation", roundi(12 * e))
 	faixa.add_child(linha)
 	var imagem := str(l.get("imagem", ""))
+	var textura_pronta: Texture2D = l.get("textura", null)       # ícone já carregado/desenhado (itens de ofício, ferro…)
+	if textura_pronta != null:
+		imagem = "(textura)"
 	if not imagem.is_empty():
 		var retrato := TextureRect.new()
 		retrato.name = "Imagem"
-		retrato.texture = load(imagem) as Texture2D
+		retrato.texture = textura_pronta if textura_pronta != null else load(imagem) as Texture2D
 		retrato.custom_minimum_size = Vector2(64, 64) * e
 		retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

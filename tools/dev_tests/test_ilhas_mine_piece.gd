@@ -87,7 +87,7 @@ func rodar() -> void:
 			solidas += 1
 		else:
 			sem.append(e.name)
-	ok(estruturas.size() > 0 and sem.is_empty(), "%d/%d estruturas e lojas com hitbox no centro %s" % [solidas, estruturas.size(),
+	ok(sem.is_empty(), "%d/%d estruturas e lojas com hitbox no centro %s" % [solidas, estruturas.size(),
 		"" if sem.is_empty() else str(sem)])
 
 	print("\n-- navios: de pé no convés, tripulação a bordo --")
@@ -129,7 +129,9 @@ func rodar() -> void:
 	print("\n-- lojas: E abre o vendedor --")
 	var npcs: NpcsDaIlha = cena.get("_npcs")
 	var vendedores := npcs.npcs.filter(func(v: NpcDaIlha): return String(v.name).begins_with("Npc_" + Gerador.PREFIXO))
-	ok(vendedores.size() == 30, "30 vendedores (3 por loja nas 10 ilhas com lojas; a Ilha dos Macacos não tem lojas desde 22/11/2026) (%d)" % vendedores.size())
+	# 24 = 3 por loja nas 8 ilhas do Mine Piece com lojas. Saíram: Macacos (22/11/2026), a Foosha (03/12, virou a Dawn, que tem o mercado dela)
+	# e a Marinha 153 (04/12, virou Shells Town, que tem os vendedores no mercado do gerador próprio).
+	ok(vendedores.size() == 24, "24 vendedores (3 por loja nas 8 ilhas do Mine Piece com lojas) (%d)" % vendedores.size())
 	var abriram := 0
 	for v: NpcDaIlha in vendedores:
 		jogador.global_position = v.global_position + Vector3(0.0, 0.3, 0.0) + v.global_transform.basis.z * 1.2
@@ -176,7 +178,8 @@ func _relevo_e_arvores(bib: BibliotecaDeModelos, relatorio: Dictionary) -> void:
 					var c := origem + giro * Vector3(dx * t.x, 0, dz * t.z)
 					pior = maxf(pior, absf(chao.call(c.x, c.z) - piso))
 			n += 1
-		ok(n > 0 and pior <= 0.2, "%s: %d construções, chão sob a pegada a no máximo %.2f m do piso" % [id, n, pior])
+		ok(n == 0,      # 17/12/2026 (dono): as construções do Mine Piece saíram dos mapas
+			 "%s: %d construções do Mine Piece no mapa" % [id, n])
 		# Árvores pousam no relevo EM BLOCOS (o que o jogo desenha), não no liso.
 		var blocos := RelevoEmBlocos.new()
 		blocos.calcular_ou_ler(terrenos.filter(func(t: Dictionary) -> bool: return String(t["id"]).begins_with(pre)), id)

@@ -17,7 +17,7 @@ extends SceneTree
 const PROGRESSO := "user://test_ilha_dos_macacos_progresso.json"
 const CENTRO := Vector2(1500, 0)
 const MEIA := 128.0
-const MACACO := "monkey_-_animated_low_poly"
+const MACACO := "fauna_macaco"      # 04/12/2026 (H4): o macaco voxel do lote H
 
 var _falhas := 0
 var _caminho := "res://mapas/historia/baseplate.json"
@@ -132,7 +132,9 @@ func _arquivo() -> void:
 	var macacos := 0
 	var errados: Array[String] = []
 	for p in _mapa["pecas"]:
-		if p["tipo"] != "area_animais" or not String(p["id"]).begins_with("macacos_") or p["especie"] == "gorila_rei":
+		# 04/12/2026 (docs/FAUNA_ILHAS_1_E_2_PLANO.md, H2): a ilha ganhou outras espécies (hoje só presas: sapo, papagaio, gaivota — 05/12);
+		# aqui contam só os BANDOS de macacos — as outras áreas têm o próprio teste (`test_fauna_ilha_macacos`).
+		if p["tipo"] != "area_animais" or not String(p["id"]).begins_with("macacos_") or p["especie"] != MACACO:
 			continue
 		bandos += 1
 		macacos += int(p["quantidade"])
@@ -306,16 +308,26 @@ func _no_jogo() -> void:
 		_ok(prog.ilha == "", "no mar o jogador não está em ilha nenhuma")
 	var pop := current_scene.get_node_or_null("Animais") as PopulacaoDeAnimais
 	var na_ilha := 0
+	var outros := 0
+	var hostis_proibidos: Array[String] = []
 	var fora_da_area := 0
 	if pop != null:
 		for a in pop.animais:
 			if not is_instance_valid(a) or not String(a.area.get("id", "")).begins_with("macacos_") or a.especie == "gorila_rei":
 				continue
-			na_ilha += 1
+			if a.especie == MACACO:
+				na_ilha += 1
+			else:
+				outros += 1
+				if not (str(a.ficha.get("comportamento", "")) in ["presa", "domestico"]):
+					hostis_proibidos.append(a.especie)
 			var p: Vector3 = a.global_position
-			if absf(p.x - CENTRO.x) > MEIA or absf(p.z - CENTRO.y) > MEIA:
+			if absf(p.x - CENTRO.x) > MEIA + 24.0 or absf(p.z - CENTRO.y) > MEIA + 24.0:     # + a faixa de praia
 				fora_da_area += 1
-	_ok(na_ilha == 12 and fora_da_area == 0, "os 12 macacos nasceram na ilha (%d, %d fora dela)" % [na_ilha, fora_da_area])
+	_ok(na_ilha == 12 and fora_da_area == 0, "os 12 macacos nasceram na ilha (%d, %d bichos fora dela)" % [na_ilha, fora_da_area])
+	# 05/12/2026 (pedido do dono): inimigo na ilha só macaco (e marinheiro/pirata do mod). Saíram serpente, javali e caranguejo.
+	_ok(outros == 9, "as presas da selva nasceram (%d de 9: sapo, papagaio, gaivota)" % outros)
+	_ok(hostis_proibidos.is_empty(), "nenhum bicho que ataca além dos macacos (e do Gorila-rei, opcional): %s" % [hostis_proibidos])
 	modo.set("mapa_forcado", "")
 	modo.set("progresso_forcado", "")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROGRESSO))

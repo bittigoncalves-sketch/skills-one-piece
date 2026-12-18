@@ -3,21 +3,22 @@ extends RefCounted
 ## Liga as camadas do HTCS (`PoderVfx`) às frutas do mod (13/11/2026): uma cor e uma forma de onda de choque por fruta, a CARGA enquanto se segura a tecla e o
 ## IMPACTO + SOLO + TREMOR no contato do dano (`McEntidade.hurt`). Só visual: não muda dano nem mecânica.
 const COR := {
-	"aro_aro": Color(0.35, 0.8, 0.4), "batto_batto": Color(0.85, 0.85, 0.92), "bisu_bisu": Color(0.95, 0.85, 0.55), "bomu_bomu": Color(1.0, 0.6, 0.25),
+	"aro_aro": Color("e85a55"), "batto_batto": Color("cf8297"), "bisu_bisu": Color("d9a95b"), "bomu_bomu": Color(1.0, 0.6, 0.25),
 	"gomu_gomu": Color(0.95, 0.3, 0.3), "goro_goro": Color(0.6, 0.85, 1.0), "gura_gura": Color(0.85, 0.95, 1.0), "hie_hie": Color(0.6, 0.88, 1.0),
-	"hito_hito_daibutsu": Color(1.0, 0.85, 0.3), "horo_horo": Color(1.0, 0.6, 0.9), "imu": Color(0.55, 0.1, 0.65), "inu_inu_okuchi_no_makami": Color(0.85, 0.85, 0.9),
-	"inu_inu_wolf": Color(0.7, 0.7, 0.8), "kage_kage": Color(0.4, 0.2, 0.6), "kira_kira": Color(0.85, 0.9, 1.0), "kiro_kiro": Color(0.75, 0.75, 0.8),
+	"hito_hito_daibutsu": Color("b8953f"), "horo_horo": Color("9d92ad"), "imu": Color("c23346"), "inu_inu_okuchi_no_makami": Color(0.85, 0.85, 0.9),
+	"inu_inu_wolf": Color(0.7, 0.7, 0.8), "kage_kage": Color("5a3a8c"), "kira_kira": Color(0.85, 0.9, 1.0), "kiro_kiro": Color("b8a058"),
 	"magu_magu": Color(1.0, 0.35, 0.1), "mera_mera": Color(1.0, 0.5, 0.12), "mero_mero": Color(1.0, 0.5, 0.8), "mochi_mochi": Color(0.95, 0.8, 0.7),
-	"moku_moku": Color(0.9, 0.9, 0.92), "mori_mori": Color(0.3, 0.75, 0.3), "neko_neko_leopard": Color(0.95, 0.75, 0.3), "neko_neko_sabertiger": Color(0.95, 0.7, 0.35),
+	"moku_moku": Color(0.9, 0.9, 0.92), "mori_mori": Color(0.3, 0.75, 0.3), "neko_neko_leopard": Color("ffb02e"), "neko_neko_sabertiger": Color("f2ead0"),
 	"nikyu_nikyu": Color(0.95, 0.7, 0.5), "ope_ope": Color(0.35, 0.65, 1.0), "pika_pika": Color(1.0, 0.9, 0.25), "riki_riki": Color(0.75, 0.55, 0.35),
-	"ryu_ryu_brachiosaurus": Color(0.55, 0.7, 0.35), "ryu_ryu_pachycephalosaurus": Color(0.6, 0.65, 0.4), "ryu_ryu_pteranodon": Color(0.5, 0.75, 0.55),
-	"soru_soru": Color(0.9, 0.9, 0.5), "suna_suna": Color(0.85, 0.75, 0.45), "supa_supa": Color(0.75, 0.85, 0.9), "tori_tori_phoenix": Color(0.3, 0.7, 1.0),
-	"uo_uo_seiryu": Color(0.2, 0.6, 0.9), "ushi_ushi_giraffe": Color(0.9, 0.75, 0.4), "uta_uta": Color(1.0, 0.75, 0.9), "yami_yami": Color(0.45, 0.15, 0.6),
-	"zushi_zushi": Color(0.7, 0.35, 1.0),
+	"ryu_ryu_brachiosaurus": Color("8fa05f"), "ryu_ryu_pachycephalosaurus": Color("a35f93"), "ryu_ryu_pteranodon": Color("d2704f"),
+	"soru_soru": Color("df7861"), "suna_suna": Color(0.85, 0.75, 0.45), "supa_supa": Color("c9d0d2"), "tori_tori_phoenix": Color(0.3, 0.7, 1.0),
+	"uo_uo_seiryu": Color("39c6ff"), "ushi_ushi_giraffe": Color(0.9, 0.75, 0.4), "uta_uta": Color("ff8fb8"), "yami_yami": Color(0.45, 0.15, 0.6),
+	"zushi_zushi": Color("8f5cff"),
 }
+## Cores atualizadas em 12/12/2026 com as paletas das folhas do Codex (art_src/codex_frutas/) — identidade própria sem mudar mecânica.
 ## Forma da onda de choque: a assinatura da fruta (o resto é círculo).
 const FORMA := {
-	"zushi_zushi": PoderVfx.Forma.TRIANGULO, "hie_hie": PoderVfx.Forma.TRIANGULO, "tori_tori_phoenix": PoderVfx.Forma.TRIANGULO, "ryu_ryu_pteranodon": PoderVfx.Forma.TRIANGULO,
+	"hie_hie": PoderVfx.Forma.TRIANGULO, "tori_tori_phoenix": PoderVfx.Forma.TRIANGULO, "ryu_ryu_pteranodon": PoderVfx.Forma.TRIANGULO, "soru_soru": PoderVfx.Forma.TRIANGULO, "bisu_bisu": PoderVfx.Forma.QUADRADO, "kage_kage": PoderVfx.Forma.TRIANGULO, "aro_aro": PoderVfx.Forma.TRIANGULO, "supa_supa": PoderVfx.Forma.TRIANGULO,
 	"ope_ope": PoderVfx.Forma.QUADRADO, "goro_goro": PoderVfx.Forma.QUADRADO, "kiro_kiro": PoderVfx.Forma.QUADRADO, "riki_riki": PoderVfx.Forma.QUADRADO,
 	"mori_mori": PoderVfx.Forma.QUADRADO, "suna_suna": PoderVfx.Forma.QUADRADO, "batto_batto": PoderVfx.Forma.QUADRADO, "imu": PoderVfx.Forma.QUADRADO,
 }
@@ -186,12 +187,13 @@ static func ativacao(ator: Node3D, fruta: String, custo := 200.0) -> void:
 	if ator == null or not is_instance_valid(ator) or not COR.has(fruta):
 		return
 	var pe := _pe(ator)
-	var raio := clampf(3.0 + custo / 150.0, 3.0, 10.0)
+	var raio := clampf(0.8 + custo / 1500.0, 0.8, 1.6)      # 13/12: anel de 3–10 m tomava a cena e igualava as frutas (revisão do Codex)
 	VfxFrutaMinePiece.onda_de_choque(ator, pe, raio, cor(fruta), 0.55)
+	preload("res://src/combat/apresentacao/apresentacao_de_golpe.gd").clarao(ator, fruta)
 	if custo >= 400.0:
 		ator.get_tree().create_timer(0.12, false).timeout.connect(func() -> void:
 			if is_instance_valid(ator):
-				VfxFrutaMinePiece.onda_de_choque(ator, _pe(ator), raio * 1.5, cor(fruta), 0.7))
+				VfxFrutaMinePiece.onda_de_choque(ator, _pe(ator), minf(raio * 1.5, 2.0), cor(fruta), 0.7))
 
 
 ## O chão sob o jogador: o pé do modelo (o pivô do corpo fica no meio da cápsula).
@@ -273,6 +275,10 @@ static func assinatura(ator: Node3D, fruta: String, numero: int) -> void:
 		_pilar(ator, cor(fruta))                     # Forgive Me / Doppelman: coluna de luz/sombra sobre quem usa
 	elif (fruta == "riki_riki" and numero == 24) or (fruta == "kiro_kiro" and numero == 26):
 		_aura_ascendente(ator, cor(fruta))           # Stone Throwing / Weight Manipulation: anéis que sobem pelo corpo
+	elif fruta == "bisu_bisu" and numero == 22:
+		_pretzel(ator)                               # Crash Pretzel: o pretzel dourado se forma no punho e esfarela
+	elif fruta == "bisu_bisu" and numero == 25:
+		_fornada_de_biscoitos(ator)                  # Biscuit: os biscoitos saltam em volta de quem os cria
 	elif fruta == "mochi_mochi" and numero in [22, 23]:
 		_bracos_de_mochi(ator, numero == 22)         # Punch Mochi (punho QUADRADO, Kaku Mochi) / Elephant Gun: braços da mão e de cada rosquinha até o alvo
 	elif fruta == "mochi_mochi" and numero == 24:
@@ -284,11 +290,91 @@ static func assinatura(ator: Node3D, fruta: String, numero: int) -> void:
 		_pilar(ator, cor(fruta))
 
 
+## Para onde o ATACANTE olha: a câmera só vale para o próprio jogador; para os outros (no servidor e nos clientes), a direção do corpo replicada.
 static func _direcao_da_mira(ator: Node3D) -> Vector3:
 	var cam := ator.get_viewport().get_camera_3d()
 	var d := (-cam.global_basis.z) if cam != null else Vector3.FORWARD
+	if ator.get("_is_authority") == false:
+		d = RosaDosVentos.frente(ator.get("net_facing"))
 	d.y = 0.0
 	return d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+
+
+## Peça de massa assada (dourado fosco com um pouco de brilho próprio, para aparecer contra o céu).
+static func _massa(raiz: Node, malha: Mesh, pos: Vector3, cor_: Color) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	no.mesh = malha
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor_
+	mat.emission_enabled = true
+	mat.emission = cor_
+	mat.emission_energy_multiplier = 0.45
+	no.material_override = mat
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(no)
+	no.global_position = pos
+	return no
+
+
+## Três argolas trançadas a 1 m do peito: crescem em 0,12 s, giram e estouram em migalhas. Fica no alcance do braço (não sugere alcance que o golpe não tem).
+static func _pretzel(ator: Node3D) -> void:
+	var raiz := VfxGoroMinePiece._raiz(ator)
+	if raiz == null:
+		return
+	var d := _direcao_da_mira(ator)
+	var centro := _pe(ator) + Vector3.UP * 1.2 + d * 1.0
+	var no := Node3D.new()
+	raiz.add_child(no)
+	no.global_position = centro
+	no.look_at(centro + d.rotated(Vector3.UP, deg_to_rad(40.0)), Vector3.UP)      # três quartos: a silhueta abre para quem está atrás
+	var argola := TorusMesh.new()
+	argola.inner_radius = 0.2
+	argola.outer_radius = 0.34
+	argola.rings = 16
+	argola.ring_segments = 8
+	for onde: Vector3 in [Vector3(-0.24, 0.12, 0), Vector3(0.24, 0.12, 0), Vector3(0, -0.2, 0)]:
+		_massa(no, argola, no.to_global(onde), Color(0.82, 0.52, 0.2)).rotation.x = PI * 0.5
+	no.scale = Vector3.ONE * 0.2
+	var tw := no.create_tween()
+	tw.tween_property(no, "scale", Vector3.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(no, "rotation:z", TAU * 0.5, 0.34)
+	tw.tween_interval(0.12)
+	tw.tween_callback(func() -> void:
+		for i in 10:
+			var lasca := BoxMesh.new()
+			lasca.size = Vector3.ONE * 0.11
+			var m := _massa(raiz, lasca, centro, Color(0.95, 0.72, 0.36))
+			var a := TAU * i / 10.0
+			var fim := centro + d * randf_range(0.2, 0.7) + d.cross(Vector3.UP) * cos(a) * 0.7 + Vector3.UP * sin(a) * 0.7
+			var t2 := m.create_tween()
+			t2.tween_property(m, "global_position", fim, 0.22).set_ease(Tween.EASE_OUT)
+			t2.parallel().tween_property(m, "scale", Vector3.ONE * 0.1, 0.22)
+			t2.tween_callback(m.queue_free)
+		no.queue_free())
+
+
+## Oito biscoitos saltam do chão em volta de quem cria, giram no ar e somem.
+static func _fornada_de_biscoitos(ator: Node3D) -> void:
+	var raiz := VfxGoroMinePiece._raiz(ator)
+	if raiz == null:
+		return
+	var disco := CylinderMesh.new()
+	disco.top_radius = 0.2
+	disco.bottom_radius = 0.2
+	disco.height = 0.08
+	disco.radial_segments = 10
+	var pe := _pe(ator)
+	for i in 8:
+		var a := TAU * i / 8.0
+		var fora := Vector3(cos(a), 0.0, sin(a))
+		var m := _massa(raiz, disco, pe + fora * 0.4 + Vector3.UP * 0.2, Color(0.9, 0.66, 0.3))
+		var tw := m.create_tween()
+		tw.tween_interval(0.02 * i)
+		tw.tween_property(m, "global_position", pe + fora * 1.1 + Vector3.UP * 1.7, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(m, "rotation", Vector3(PI * 1.5, a, 0.0), 0.5)
+		tw.tween_property(m, "global_position", pe + fora * 1.25 + Vector3.UP * 0.9, 0.28).set_ease(Tween.EASE_IN)
+		tw.tween_property(m, "scale", Vector3.ONE * 0.05, 0.1)
+		tw.tween_callback(m.queue_free)
 
 
 ## Yaki Mochi: esfera de mochi que INFLA no antebraço (0,12 → 0,6 m em 0,35 s, pulsando) e ESTOURA (anel + clarão). Referência: One Piece Wiki, Mochi Mochi no Mi.
@@ -418,7 +504,7 @@ static func _pauta(ator: Node3D, c: Color) -> void:
 	var lado := d.cross(Vector3.UP).normalized()
 	for i in 5:
 		var y := Vector3.UP * (0.25 * i)
-		VfxFrutaMinePiece.feixe(ator, base + d * 1.0 + y, base + d * 7.0 + y, 0.4, c, 0.6)
+		VfxFrutaMinePiece.feixe(ator, base + d * 1.0 + y, base + d * 7.0 + y, 0.07, c, 0.6)      # fino: com 0,4 as cinco linhas viravam uma placa
 	VfxFrutaMinePiece.onda_de_choque(ator, ator.global_position - Vector3.UP * 0.9 + d * 4.0, 2.2, c, 0.5)
 
 

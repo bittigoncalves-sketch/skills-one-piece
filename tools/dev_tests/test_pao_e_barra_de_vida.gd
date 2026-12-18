@@ -1,5 +1,5 @@
 extends SceneTree
-## Drop de pão ao derrotar inimigos + a vida de volta na barra acima da energia, sem corações (12/11/2026).
+## Sem drop de pão/água (17/12) + a vida de volta na barra acima da energia, sem corações (12/11/2026).
 ##   "$(./find_godot.sh)" --headless --path . --script tools/dev_tests/test_pao_e_barra_de_vida.gd
 var total := 0
 var falhas := 0
@@ -24,25 +24,8 @@ func rodar() -> void:
 	var Prov = load("res://src/historia/tripulantes/provisoes.gd")
 	var pao0: int = int(Prov.estado(prog).estoque.get("pao", 0))
 	var agua0: int = int(Prov.estado(prog).estoque.get("agua_potavel", 0))
-	var sem_pao := 0
-	var sem_agua := 0
-	var fora_da_faixa := 0
-	var aviso := ""
-	for i in 200:
-		var p0: int = int(Prov.estado(prog).estoque.get("pao", 0))
-		var a0: int = int(Prov.estado(prog).estoque.get("agua_potavel", 0))
-		aviso = m._sortear_provisoes()
-		var dp: int = int(Prov.estado(prog).estoque.get("pao", 0)) - p0
-		var da: int = int(Prov.estado(prog).estoque.get("agua_potavel", 0)) - a0
-		if dp < 1: sem_pao += 1
-		if da < 1: sem_agua += 1
-		if dp > 2 or da > 2: fora_da_faixa += 1
-	ok(sem_pao == 0 and sem_agua == 0, "TODO inimigo solta pão E água (22/11): em 200 inimigos, %d sem pão e %d sem água" % [sem_pao, sem_agua])
-	ok(fora_da_faixa == 0, "sempre de 1 a 2 de cada")
-	var pao1: int = int(Prov.estado(prog).estoque.get("pao", 0)) - pao0
-	var agua1: int = int(Prov.estado(prog).estoque.get("agua_potavel", 0)) - agua0
-	ok(pao1 >= 200 and pao1 <= 400 and agua1 >= 200 and agua1 <= 400, "foram para as provisões (+%d pães, +%d águas)" % [pao1, agua1])
-	ok(aviso.contains("pã") and aviso.contains("águ"), "o aviso fala dos dois (\"%s\")" % aviso.strip_edges())
+	ok(not m.has_method("_sortear_provisoes"), "abater inimigo não dá mais pão nem água (17/12)")
+	ok(int(Prov.estado(prog).estoque.get("pao", 0)) == pao0 and int(Prov.estado(prog).estoque.get("agua_potavel", 0)) == agua0, "provisões inalteradas")
 	# beber água dobra a regeneração de ENERGIA (e só dela)
 	var vida = get_first_node_in_group("player")._vida
 	var f0: float = vida.fator_da_agua()

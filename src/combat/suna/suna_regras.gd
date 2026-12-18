@@ -40,10 +40,15 @@ const Z_ERGUER := 8.0                  # m/s para cima em quem a lâmina acerta
 const Z_RAIO := 0.9                    # meia largura da lâmina (fina)
 const Z_EMPURRAO := 6.0
 # ---- X: Sables
-const X_DURACAO := 3.2
-const X_VELOCIDADE := 4.0
+## 06/12/2026 (dono: "X sugar e carregar"): quem entra no raio é SUGADO por uma mola até o eixo e CARREGADO junto com o tornado (que anda mais
+## e dura mais), erguido a X_ALTURA_CARGA m. Antes só levava um empurrão de lerp que a IA do inimigo desfazia e ficava para trás.
+const X_DURACAO := 4.0
+const X_VELOCIDADE := 6.0
 const X_RAIO := 3.4
-const X_PUXAO := 9.0                   # m/s horizontal para o eixo
+const X_PUXAO := 9.0                   # m/s horizontal para o eixo (só quem ainda não foi sugado)
+const X_MOLA := 6.0                    # 1/s: velocidade até o eixo = distância × mola
+const X_VEL_MAXIMA := 16.0             # m/s: teto da velocidade horizontal de quem é carregado
+const X_ALTURA_CARGA := 3.2            # m acima do chão onde o preso fica girando
 const X_LEVANTAR := 7.5                # m/s para cima
 const X_ALTURA_MAXIMA := 5.0
 const X_DANO_TIQUE := 10.0
@@ -56,7 +61,7 @@ const C_RAIO := 11.2                   # DOBRADO em 30/11 (era 5,6 no Unreal e 3
 const C_AFUNDAR := 0.45                # m que o corpo desce na areia movediça
 const C_PULOS_PARA_SAIR := 3
 const C_IMUNIDADE := 2.5               # s sem afundar de novo depois de sair
-const C_PUXAO := 5.0
+const C_PUXAO := 8.0                    # m/s para o CENTRO (06/12/2026: o C passou a sugar de fato)
 const C_LENTO := 0.25                  # fator de velocidade de quem está dentro
 const C_DANO_TIQUE := 6.0
 const C_TIQUE := 0.5

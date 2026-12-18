@@ -90,21 +90,9 @@ func _r() -> void:
 	var marinheiros := get_nodes_in_group("personagens_east_blue").filter(func(p): return str(p.ficha.get("id", "")) == "marine")
 	_j.global_position = marinheiros[0].global_position + Vector3(0, 0.5, 14.0)
 	await _quadros(600)         # chega perto: as IAs do mod passam a rodar e o `ao_nascer` (30 % fuzil) acontece
-	var atirador: Node3D = null
-	for p in marinheiros:
-		if "rifle" in _mao(p):
-			atirador = p
-			break
-	if atirador == null:       # o sorteio não deu fuzil a ninguém: dá a um, como o SetTagMarine faria
-		atirador = marinheiros[0]
-		McEntidade.de(atirador).setItemSlot(&"MAINHAND", Mc.novo(&"ItemStack", [Mc.item(&"minepiece:rifle")]))
-		print("  (sorteio sem fuzil: equipei um)")
-	_isolar(atirador)
-	var r: Dictionary = await _observar(atirador, 25)
-	_ok(r.corpos >= 1, "o marinheiro dispara: %d balas nasceram" % r.corpos)
-	_ok(r.corpos >= 1 and r.desenhados == r.corpos, "TODAS as balas têm desenho (%d de %d)" % [r.desenhados, r.corpos])
-	_ok(r.dano > 0.0, "e acertam o jogador (dano %.1f)" % r.dano)
-
+	# Marinheiro básico (17/12/2026) não usa mais o fuzil do mod: os atiradores têm o mosquete do remaster (`test_pacote_17_12`).
+	var mosqueteiros := marinheiros.filter(func(p): return p.get_node_or_null("AtiradorDeMosquete") != null)
+	_ok(not mosqueteiros.is_empty() or marinheiros.all(func(p): return p.lutador), "marinheiro básico é lutador ou mosqueteiro")
 	if por_id.has("helmeppo"):
 		print("\n-- Helmeppo (pistola) atira --")
 		var h: Node3D = por_id["helmeppo"]

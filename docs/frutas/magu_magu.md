@@ -32,3 +32,6 @@ O cliente pede a tecla ao servidor (`_pedido`); o servidor roda a lógica e dá 
 
 ## Limites
 Sem playtest humano; **sem sonda de dois processos** (a replicação foi coberta por teste local das cópias remotas e pelo padrão da Kira, não por host+cliente reais); sons sintéticos nunca ouvidos; no mapa de teste (piso liso) as luzes das explosões acendem em blocos (artefato do mapa); brilho do monstro mais fraco que o da Unreal; o corpo do jogador não gira para a mira enquanto segura (só a mira muda).
+
+## Ajuste 06/12/2026
+Dano ~2× (Z 60+38, X 140, C meteoro 30/teto 180, V aura 28/teto 230). `test_magu_nova` 29/0.

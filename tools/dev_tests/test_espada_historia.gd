@@ -66,7 +66,7 @@ func _executar() -> void:
 	await quadros(5)
 	verificar(prog.item_em_uso() == "espada" and prog.espada_equipada, "botão equipa e ativa")
 	verificar(prog.itens_da_barra().has("espada") and jogador.capacidades.can_attack, "barra e capacidade de atacar")
-	verificar(ex.estilo.id == &"espada" and ex.estilo.validar().is_empty(), "ficha de espada válida: " + str(ex.estilo.validar()))
+	verificar(ex.estilo.id == &"esgrima" and ex.estilo.validar().is_empty(), "ficha de espada válida: " + str(ex.estilo.validar()))
 	verificar(not jogador.capacidades.can_use_skills, "não libera técnicas da arena")
 	if tela:
 		await quadros(20)

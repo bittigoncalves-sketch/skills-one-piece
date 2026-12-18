@@ -18,6 +18,8 @@ extends Node3D
 # ============================================================================
 
 signal animal_abatido(animal: AnimalDaIlha)
+## Um chefe OPCIONAL viu o jogador de perto (o Gorila-rei, 05/12/2026): é aí que a missão dele aparece — não ao chegar na ilha.
+signal chefe_avistado(animal: AnimalDaIlha)
 
 const ANIMADO_ATE := 35.0
 const VISIVEL_ATE := 80.0
@@ -36,19 +38,37 @@ const CHEFES_QUE_NASCEM := ["gorila_rei"]
 const ESPECIES_PELA_ILHA_TODA := ["beagle", "cat", "bird_2", "bird-h5izaudltz", "chicken", "chick", "duck"]
 const QUANTIDADE_NA_ILHA_TODA := 2.0
 const TENTATIVAS_ILHA_TODA := 48
+## Nas proximidades de quem oferece missões, não fazer animais nascerem nem renascerem.
+const ILHA_DAWN := "ilha_vila_comercio"
+const DISTANCIA_DE_NPC_DE_MISSAO := 20.0
+const NOVA_TENTATIVA_DE_NASCIMENTO := 10.0
 
 var jogador: Node3D = null
 var animais: Array[AnimalDaIlha] = []
 var _areas: Array[Dictionary] = []    # {id, especie, quantidade, centro, meio, base}
 var _terrenos := {}                   # id -> peça terreno (para saber se o ponto é rio)
 var _relogio_detalhe := 0.0
+var _caixas := {}                     # ilha -> Rect2 da placa (limite de passeio/fuga; ver `AnimalDaIlha._na_ilha`)
 
 
 ## Liga as áreas do mapa montado. `jogador` pode chegar depois (`definir_jogador`).
 ## Pode ser chamada VÁRIAS vezes (uma por ilha, na carga por distância): só as áreas novas são povoadas. `ilha` marca os animais
 ## para `descarregar_ilha`.
+## A ficha da espécie com a "forca" da área (vida, dano e XP multiplicados). 1 = a própria ficha (sem cópia).
+static func ficha_com_forca(ficha: Dictionary, forca: float) -> Dictionary:
+	if is_equal_approx(forca, 1.0) or ficha.is_empty():
+		return ficha
+	var f := ficha.duplicate(true)
+	for campo in ["vida", "dano", "xp"]:
+		if f.has(campo):
+			f[campo] = float(f[campo]) * forca
+	return f
+
+
 func ligar(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelos, ilha := "", caixa_da_ilha := Rect2()) -> void:
 	var novas: Array[Dictionary] = []
+	if caixa_da_ilha.has_area():
+		_caixas[ilha] = caixa_da_ilha
 	for p: Dictionary in mapa["pecas"]:
 		if p["tipo"] == "terreno":
 			_terrenos[p["id"]] = p
@@ -67,7 +87,8 @@ func ligar(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelos, ilha := "",
 		var nova := {"id": p["id"], "especie": esp, "quantidade": p["quantidade"],
 			"centro": p["posicao"], "meio": (p["tamanho"] as Vector3) * 0.5,
 			"base": Basis.from_euler((p["rotacao_graus"] as Vector3) * (PI / 180.0)),
-			"ficha": bib.ficha_de_animal(esp), "ilha": ilha, "seguro": p["posicao"], "tentativas": TENTATIVAS_DE_PONTO}
+			"ficha": ficha_com_forca(bib.ficha_de_animal(esp), float(p.get("forca", 1.0))), "ilha": ilha, "seguro": p["posicao"],
+			"tentativas": TENTATIVAS_DE_PONTO, "caixa_da_ilha": caixa_da_ilha}
 		if ESPECIES_PELA_ILHA_TODA.has(esp) and caixa_da_ilha.has_area():
 			expandir_para_a_ilha(nova, caixa_da_ilha)
 		_areas.append(nova)
@@ -121,7 +142,7 @@ func _povoar(bib: BibliotecaDeModelos, areas: Array[Dictionary]) -> void:
 			continue
 		for i in int(area["quantidade"]):
 			var animal := AnimalDaIlha.new()
-			if area["especie"] == "harpia_-_animated_low_poly":
+			if area["especie"] in ["harpia_-_animated_low_poly", "fauna_harpia"]:     # fauna_harpia: a voxel do lote H (04/12/2026)
 				animal.free()
 				animal = load("res://src/historia/bosses/harpia/harpia_da_ilha.gd").new()
 			elif area["especie"] == "gorila_rei":
@@ -129,18 +150,30 @@ func _povoar(bib: BibliotecaDeModelos, areas: Array[Dictionary]) -> void:
 				animal = load("res://src/historia/bosses/gorila_rei/gorila_rei_da_ilha.gd").new()
 			animal.montar(bib, area["especie"], area["ficha"], area)
 			add_child(animal)
-			animal.global_position = sortear_ponto(area, animal)
-			animal.ponto_de_origem = animal.global_position
 			animal.alvo = jogador
 			animal.populacao = self
 			animal.set_meta("ilha", str(area.get("ilha", "")))
 			animal.morreu.connect(_ao_morrer)
 			animais.append(animal)
+			var ponto := sortear_ponto(area, animal)
+			if ponto == Vector3.INF:
+				# Não deixar um bicho vivo no ponto de origem da cena enquanto espera.
+				animal.estado = AnimalDaIlha.Estado.MORTO
+				animal.visible = false
+				animal.collision_layer = 0
+				animal.collision_mask = 0
+				animal.ligar_hurtbox(false)
+				animal.remove_from_group("enemy")
+				animal.remove_from_group(AlvosDeGolpe.GRUPO)
+				_tentar_renascer(animal, true)
+			else:
+				animal.global_position = ponto
+				animal.ponto_de_origem = ponto
 
 
 ## Ponto do CHÃO dentro da área: raio de cima para baixo até um bloco de terreno,
 ## sem cair dentro de casa nem de pedra (a cápsula do bicho tem que caber ali).
-## Voador nasce já no ar. Sem lugar livre depois das tentativas: o centro da área.
+## Voador nasce já no ar. Na Dawn, INF indica que nenhum ponto seguro foi encontrado.
 func sortear_ponto(area: Dictionary, animal: AnimalDaIlha = null) -> Vector3:
 	var espaco := get_world_3d().direct_space_state
 	var meio: Vector3 = area["meio"]
@@ -150,6 +183,8 @@ func sortear_ponto(area: Dictionary, animal: AnimalDaIlha = null) -> Vector3:
 	for _t in int(area.get("tentativas", TENTATIVAS_DE_PONTO)):
 		var local := Vector3(randf_range(-meio.x, meio.x), 0, randf_range(-meio.z, meio.z))
 		var p := centro + base * local
+		if not _longe_de_npc_de_missao(area, p):
+			continue
 		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 300, p.z), Vector3(p.x, -50, p.z), 1)
 		var h := espaco.intersect_ray(q)
 		if h.is_empty():
@@ -165,7 +200,34 @@ func sortear_ponto(area: Dictionary, animal: AnimalDaIlha = null) -> Vector3:
 		if animal != null and not _cabe(espaco, chao, animal):
 			continue
 		return chao + Vector3.UP * 0.05
-	return (area.get("seguro", centro) as Vector3) + Vector3.UP * (float(area["ficha"].get("altura_voo", 0.0)) + 1.0)
+	var reserva := (area.get("seguro", centro) as Vector3) + Vector3.UP * (float(area["ficha"].get("altura_voo", 0.0)) + 1.0)
+	return reserva if _longe_de_npc_de_missao(area, reserva) else Vector3.INF
+
+
+## Distância no plano: uma ave sobre o NPC também não nasce imediatamente acima dele.
+func _longe_de_npc_de_missao(area: Dictionary, ponto: Vector3) -> bool:
+	if str(area.get("ilha", "")) != ILHA_DAWN:
+		return true
+	for no in get_tree().get_nodes_in_group("npc"):
+		if not (no is NpcDaIlha) or no.is_queued_for_deletion() or (no as NpcDaIlha).missao().is_empty():
+			continue
+		var pos := (no as Node3D).global_position
+		if Vector2(ponto.x - pos.x, ponto.z - pos.z).length_squared() < DISTANCIA_DE_NPC_DE_MISSAO * DISTANCIA_DE_NPC_DE_MISSAO:
+			return false
+	return true
+
+
+## Reavalia depois se uma área inteira ficou dentro da zona protegida; parar ao descarregar a ilha.
+func _tentar_renascer(animal: AnimalDaIlha, primeira_vez := false) -> void:
+	if not is_instance_valid(animal) or animal.is_queued_for_deletion() or not animal.is_inside_tree() or animal.estado != AnimalDaIlha.Estado.MORTO:
+		return
+	var ponto := animal.ponto_de_origem if animal.boss() and not primeira_vez else sortear_ponto(animal.area, animal)
+	if ponto != Vector3.INF and _longe_de_npc_de_missao(animal.area, ponto):
+		if primeira_vez:
+			animal.ponto_de_origem = ponto
+		animal.reviver(ponto)
+		return
+	get_tree().create_timer(NOVA_TENTATIVA_DE_NASCIMENTO).timeout.connect(_tentar_renascer.bind(animal, primeira_vez))
 
 
 ## Serve de destino de passeio? Chão de terreno (não telhado nem pedra), seco e com
@@ -243,11 +305,54 @@ func retirar_domado(animal: AnimalDaIlha) -> void:
 	var espera := boss_renasce_em if animal.boss() else renasce_em
 	get_tree().create_timer(espera).timeout.connect(func():
 		if is_instance_valid(animal):
-			animal.reviver(sortear_ponto(animal.area, animal)))
+			_tentar_renascer(animal, true))
+
+
+## Bicho de EVENTO (04/12/2026, eventos da Dawn — src/historia/dawn/eventos/): nasce num ponto do chão perto de `centro`, vive numa área
+## própria de `raio` m e passa pelo mesmo abate (XP, baú de chefe) — mas NÃO renasce: morto, some; o evento o tira com `remover_de_evento`.
+## `ficha_extra` sobrescreve campos da ficha (ex.: bicho da fazenda que vira "presa" no estouro). `roteiro` = script filho de AnimalDaIlha.
+func criar_de_evento(bib: BibliotecaDeModelos, especie: String, centro: Vector3, raio: float, ficha_extra := {}, roteiro: Script = null,
+		ilha := "") -> AnimalDaIlha:
+	var ficha := bib.ficha_de_animal(especie)
+	if ficha.is_empty():
+		push_error("[Animais] evento: \"%s\" não é animal da loja" % especie)
+		return null
+	ficha = ficha.duplicate()
+	ficha.merge(ficha_extra, true)
+	var area := {"id": "evento_%s_%d" % [especie, Time.get_ticks_usec()], "especie": especie, "quantidade": 1, "centro": centro,
+		"meio": Vector3(raio, 6.0, raio), "base": Basis.IDENTITY, "ficha": ficha, "ilha": ilha, "seguro": centro, "tentativas": TENTATIVAS_DE_PONTO,
+		"caixa_da_ilha": _caixas.get(ilha, Rect2())}
+	var animal: AnimalDaIlha = roteiro.new() if roteiro != null else AnimalDaIlha.new()
+	animal.montar(bib, especie, ficha, area)
+	animal.set_meta("evento", true)
+	animal.set_meta("ilha", ilha)
+	add_child(animal)
+	var ponto := sortear_ponto(area, animal)
+	if ponto == Vector3.INF:
+		animal.queue_free()
+		return null
+	animal.global_position = ponto
+	animal.ponto_de_origem = animal.global_position
+	animal.alvo = jogador
+	animal.populacao = self
+	animal.morreu.connect(_ao_morrer)
+	animais.append(animal)
+	return animal
+
+
+## `animal` sem tipo (04/12/2026): o temporizador da morte (2,5 s) pode chegar depois de o evento já tê-lo liberado.
+func remover_de_evento(animal) -> void:
+	if not is_instance_valid(animal):
+		return
+	animais.erase(animal)
+	animal.queue_free()
 
 
 func _ao_morrer(animal: AnimalDaIlha) -> void:
 	animal_abatido.emit(animal)
+	if bool(animal.get_meta("evento", false)):
+		get_tree().create_timer(2.5).timeout.connect(remover_de_evento.bind(animal))
+		return
 	var espera := boss_renasce_em if animal.boss() else renasce_em
 	get_tree().create_timer(minf(1.5, espera * 0.5)).timeout.connect(func():
 		if is_instance_valid(animal) and not animal.vivo():
@@ -255,9 +360,8 @@ func _ao_morrer(animal: AnimalDaIlha) -> void:
 	get_tree().create_timer(espera).timeout.connect(func():
 		if not is_instance_valid(animal):
 			return
-		# Chefe volta ao covil (onde nasceu); os outros, a um ponto novo da área.
-		var ponto := animal.ponto_de_origem if animal.boss() else sortear_ponto(animal.area, animal)
-		animal.reviver(ponto))
+		# Chefe volta ao covil; os outros sorteiam outro ponto, se houver lugar seguro.
+		_tentar_renascer(animal))
 
 
 func _process(delta: float) -> void:

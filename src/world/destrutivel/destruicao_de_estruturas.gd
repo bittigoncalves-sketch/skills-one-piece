@@ -75,10 +75,22 @@ func _process(delta: float) -> void:
 		return
 	_t = 0.0
 	_limpar()
-	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 	var limite := RAIO_DE_DESTRUICAO + FOLGA
+	var jogadores: Array[Node3D] = []
+	for n in get_tree().get_nodes_in_group("player"):
+		if n is Node3D and is_instance_valid(n) and not n.is_queued_for_deletion():
+			jogadores.append(n as Node3D)
+	var local: Node3D = jogador_de.call() if jogador_de.is_valid() else null
+	if is_instance_valid(local) and local.is_inside_tree() and not jogadores.has(local):
+		jogadores.append(local)
+	if jogadores.is_empty():
+		return                                  # ausência transitória não significa que todos se afastaram
 	for e in _abertas.duplicate():
-		var longe := j == null or _distancia(_caixa(e.corpo), j.global_position) > limite
+		var longe := true
+		for j in jogadores:
+			if _distancia(_caixa(e.corpo), j.global_position) <= limite:
+				longe = false
+				break
 		if longe:
 			restaurar(e)
 

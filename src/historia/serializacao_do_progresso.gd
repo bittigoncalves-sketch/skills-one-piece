@@ -1,5 +1,32 @@
 extends RefCounted
 ## Validação e migração do save; extraída para manter progressao.gd abaixo de 900 linhas.
+
+## Saves abaixo desta versão recomeçam do zero (17/12/2026, decisão do dono: a economia e os níveis mudaram).
+const VERSAO_DO_REINICIO := 4
+const SUFIXO_DA_COPIA := ".v3.bak"
+
+
+## O que está no arquivo `caminho` (já lido em `d`). Save de antes do reinício: copia o arquivo para `caminho + SUFIXO_DA_COPIA` (nunca
+## sobrescreve uma cópia que já exista), mantém só raça, corpo, tom de pele e aparência e grava o personagem novo. Se a cópia falhar,
+## NADA é apagado: o save antigo é carregado como estava.
+static func de_arquivo(d: Variant, caminho: String) -> ProgressaoDoPersonagem:
+	var antigo := de_dict(d)
+	if not (d is Dictionary) or d.get("formato") != ProgressaoDoPersonagem.FORMATO or not d.has("versao") or _inteiro(d["versao"]) >= VERSAO_DO_REINICIO:
+		return antigo
+	var copia := caminho + SUFIXO_DA_COPIA
+	if not FileAccess.file_exists(copia):
+		var erro := DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), ProjectSettings.globalize_path(copia))
+		if erro != OK:
+			push_warning("[Progressão] não foi possível copiar %s (%s): o save NÃO foi reiniciado" % [caminho, error_string(erro)])
+			return antigo
+	var novo := ProgressaoDoPersonagem.new()
+	novo.raca = antigo.raca
+	novo.corpo = antigo.corpo
+	novo.tom_de_pele = antigo.tom_de_pele
+	novo.aparencia = antigo.aparencia.duplicate()
+	if novo.salvar(caminho) != OK:
+		push_warning("[Progressão] o save reiniciado não pôde ser gravado em %s" % caminho)
+	return novo
 static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	var p := ProgressaoDoPersonagem.new()
 	if not (d is Dictionary) or d.get("formato") != ProgressaoDoPersonagem.FORMATO:
@@ -18,10 +45,10 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 		for id in iv:
 			if ProgressaoDoPersonagem.Ilhas.existe(str(id)) and not str(id) in p.ilhas_visitadas:
 				p.ilhas_visitadas.append(str(id))
-	p.nivel = maxi(_inteiro(d.get("nivel", 1)), 1)      # sem teto (A3)
+	p.nivel = clampi(_inteiro(d.get("nivel", 1)), 1, ProgressaoDoPersonagem.Status.NIVEL_MAXIMO)
+	p.pontos_de_status = ProgressaoDoPersonagem.Status.sanear(d.get("pontos_de_status"), p.nivel)
 	p.xp = maxi(_inteiro(d.get("xp", 0)), 0)
 	# Save sem o campo (antes de 27/10/2026): o início do mod (10.000).
-	p.limite_de_recompensa = maxf(float(_inteiro(d.get("limite_de_recompensa", 10000))), 10000.0)
 	# Conquistas do mod: só ids que existem, só critérios que a conquista tem (id inventado à mão some).
 	var cm: Variant = d.get("conquistas_mod", {})
 	if cm is Dictionary:
@@ -82,6 +109,11 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 			p.pets[str(id)] = {"especie": especie,
 				"nome": nome if not nome.is_empty() else CatalogoDePets.nome(especie),
 				"modo": StringName(str(modo)) if ModoDoPet.valido(modo) else CatalogoDePets.modo_inicial(especie)}
+			var ficha := FichaDeAnimal.normalizar(dados.get("ficha"))
+			if not ficha.is_empty():
+				p.pets[str(id)]["ficha"] = ficha
+			if dados.get("aquatico") == true:
+				p.pets[str(id)]["aquatico"] = true
 	var recebidos: Variant = d.get("pets_do_mapa_recebidos", {})
 	if recebidos is Dictionary:
 		var forma_origem := RegEx.create_from_string("^[A-Za-z0-9_-]{1,96}$")
@@ -117,12 +149,19 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	p.espada_equipada = p.lamina_ef != ""
 	var sec := LaminasEpicFight.resolver(str(d.get("lamina_ef_sec", "")))
 	p.lamina_ef_sec = sec if p.lamina_ef != "" and p.equipamentos.has(sec) and LaminasEpicFight.pode_dual(p.lamina_ef, sec) else ""
+	for nome in d.get("espadas_compradas", []) if d.get("espadas_compradas") is Array else []:
+		if ItensDoRemaster.ESPADAS.has(str(nome)) and not p.espadas_compradas.has(str(nome)):
+			p.espadas_compradas.append(str(nome))
+	var escolhida := str(d.get("espada_modelo", ""))
+	p.espada_modelo = escolhida if p.espadas_compradas.has(escolhida) else ""
 	if p.item_ativo in ["espada", "machado"]:
 		p.item_ativo = "luta"
 	p.madeira = maxi(0, _inteiro(d.get("madeira", 0)))
 	if d.get("inventario") is Dictionary:
 		p.inventario = InventarioMinecraft.de_dict(d["inventario"])
 		p.inventario.mudou.connect(func(): p.itens_do_mod_mudaram.emit())
+		p.inventario.descartou.connect(p.ao_descartar)
+		p.inventario.mudou.connect(p.sincronizar_vestes)
 		# Frutas que saíram do jogo (a Hie antiga): o item do inventário vira a fruta nova, senão ela equipa "vazia" (sem técnica nem HUD).
 		for velho: String in CatalogoFrutasMinePiece.LEGADAS:
 			for prefixo: String in [ItensDeFruta.AKUMA, ItensDeFruta.POMAR]:
@@ -235,6 +274,46 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 			p.local_salvo = {"ilha": str(ls["ilha"]), "x": float(xyz[0]), "y": float(xyz[1]), "z": float(xyz[2])}
 	# Arquivo com XP acima do requisito (editado à mão): acerta o nível já.
 	p._subir_o_que_der()
+	# 10/12/2026: quem entregou a despedida do Coby antes de Orange Town existir ganha a rota agora (o prêmio só era dado na entrega).
+	if p.estado_da_missao("a_despedida_do_coby") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_quinta"] = true
+	if p.estado_da_missao("rumo_a_syrup") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_sexta"] = true
+	if p.estado_da_missao("o_going_merry") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_setima"] = true
+		if not p.desbloqueios["navio_merry"]:     # 18/12/2026: quem já tinha entregue ganha o Merry uma vez
+			p.desbloqueios["navio_merry"] = true
+			p.barcos["navio_going_merry"] = true
+	if p.estado_da_missao("rumo_ao_all_blue") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_oitava"] = true
+	if p.estado_da_missao("a_navegadora") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_nona"] = true
+	if p.estado_da_missao("a_tempestade") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima"] = true
+	if p.estado_da_missao("o_log_pose") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_primeira"] = true
+	if p.estado_da_missao("rumo_a_alabasta") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_segunda"] = true
+	if p.estado_da_missao("rumo_a_drum") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_terceira"] = true
+	if p.estado_da_missao("rumo_a_alabasta_de_novo") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_quarta"] = true
+	if p.estado_da_missao("a_liberdade_de_alabasta") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_quinta"] = true
+	if p.estado_da_missao("rumo_ao_ceu") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_sexta"] = true
+	if p.estado_da_missao("rumo_ao_mar_azul") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_setima"] = true
+	if p.estado_da_missao("rumo_a_nova_aventura") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_oitava"] = true
+	if p.estado_da_missao("rumo_ao_mar_livre") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_decima_nona"] = true
+	if p.estado_da_missao("rumo_a_luz_do_sol") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_vigesima"] = true
+	if p.estado_da_missao("rumo_ao_fundo_do_mar") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_vigesima_primeira"] = true
+	if p.estado_da_missao("rumo_ao_mar_aberto") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
+		p.desbloqueios["ilha_vigesima_segunda"] = true
 	return p
 
 

@@ -3,6 +3,82 @@ const Catalogo := preload("res://src/player/aparencia_historia.gd")
 const Tons := preload("res://src/player/tons_de_pele.gd")
 
 
+## Onde o cabelo fica no nó Head. Os GLBs foram feitos para uma cabeça .50×.50×.74 com pivô no topo; a campanha tem cabeça .48 cúbica e
+## Head na base.
+static func transformacao_do_cabelo() -> Transform3D:
+	return Transform3D(Basis.from_scale(Vector3(.48 / .50, .48 / .50, .48 / .74)), Vector3(0, .48, 0))
+
+
+## B16 (05/12/2026, jogadores de teste: "cabelo do jogador bugando, fica meio que piscando"): 13 cabelos tinham faces EXATAMENTE sobre as
+## faces do cubo da cabeça — z-fighting, pisca conforme a câmera anda (`tools/dev_tests/medir_cabelo_zfight.gd`). Escala uniforme não resolve
+## (os cabelos têm camadas a vários mm da cabeça; sempre alguma cai no plano). Aqui só os vértices a ≤ 3 mm do plano de uma face, dentro do
+## quadrado dela, vão 4 mm para FORA. A forma do cabelo não muda a olho; a malha ajustada é guardada por malha original (carrega uma vez).
+const MEIA_CABECA := .24
+const ALTURA_DA_CABECA := .48
+const PERTO_DA_FACE := .003
+const AFASTAR := .004
+static var _malhas_afastadas := {}
+
+
+static func afastar_da_cabeca(cabelo: Node3D) -> void:
+	for no in cabelo.find_children("*", "MeshInstance3D", true, false):
+		var mi := no as MeshInstance3D
+		if not mi.mesh is ArrayMesh:
+			continue
+		var t := cabelo.transform * _ate(mi, cabelo)
+		var chave := "%d|%s" % [mi.mesh.get_instance_id(), t]
+		if not _malhas_afastadas.has(chave):
+			_malhas_afastadas[chave] = _malha_afastada(mi.mesh as ArrayMesh, t)
+		mi.mesh = _malhas_afastadas[chave]
+
+
+static func _malha_afastada(orig: ArrayMesh, t: Transform3D) -> ArrayMesh:
+	var inv := t.affine_inverse()
+	var nova := ArrayMesh.new()
+	for sup in orig.get_surface_count():
+		var arr := orig.surface_get_arrays(sup)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i in vs.size():
+			var h := t * vs[i]
+			var mudou := false
+			for eixo in 3:
+				var planos := [0.0, ALTURA_DA_CABECA] if eixo == 1 else [-MEIA_CABECA, MEIA_CABECA]
+				for k in 2:
+					var valor: float = planos[k]
+					if absf(h[eixo] - valor) > PERTO_DA_FACE or not _no_quadrado(h, eixo):
+						continue
+					h[eixo] = valor + (AFASTAR if k == 1 else -AFASTAR)      # para FORA do cubo
+					mudou = true
+			if mudou:
+				vs[i] = inv * h
+		arr[Mesh.ARRAY_VERTEX] = vs
+		nova.add_surface_from_arrays(orig.surface_get_primitive_type(sup), arr)
+		nova.surface_set_material(sup, orig.surface_get_material(sup))
+		nova.surface_set_name(sup, orig.surface_get_name(sup))
+	return nova
+
+
+static func _no_quadrado(h: Vector3, eixo: int) -> bool:
+	for o in 3:
+		if o == eixo:
+			continue
+		var lo := 0.0 if o == 1 else -MEIA_CABECA
+		var hi := ALTURA_DA_CABECA if o == 1 else MEIA_CABECA
+		if h[o] < lo - PERTO_DA_FACE or h[o] > hi + PERTO_DA_FACE:
+			return false
+	return true
+
+
+static func _ate(no: Node3D, raiz: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n: Node = no
+	while n != null and n != raiz:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
 static func aplicar(raiz: Node3D, tipo: String, tom: String, a: Dictionary) -> void:
 	var cabeca := raiz.find_child("Head", true, false) as Node3D
 	if Catalogo.PORTES.has(a.porte):
@@ -14,8 +90,8 @@ static func aplicar(raiz: Node3D, tipo: String, tom: String, a: Dictionary) -> v
 		var cena: PackedScene = load("res://assets/models/cabelos/" + str(a.cabelo) + ".glb")
 		var cabelo := cena.instantiate() as Node3D
 		cabelo.name = "CabeloPersonalizado"
-		cabelo.position = Vector3(0, .48, 0)
-		cabelo.scale = Vector3(.48 / .50, .48 / .50, .48 / .74)
+		cabelo.transform = transformacao_do_cabelo()
+		afastar_da_cabeca(cabelo)
 		Acessorios._fixar_ao_rig(cabelo)
 		Acessorios._converter_materiais(cabelo, false, Catalogo.cor_cabelo(a))
 		cabelo.set_meta("cabelo_historia", a.cabelo)
@@ -250,8 +326,10 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"mascara_covid": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
 	"capa_marinha": {"no": "Chest", "pos": Vector3(0, .24, .056), "escala": Vector3(.8, .8, .8), "fem": {"pos_z": -.03}},
 	"luffy_camisa": {"no": "Chest", "pos": Vector3(0, .24, 0), "escala": Vector3(.78, .75, .55), "fem": {"escala_z": .9, "pos_z": -.07}},
-	"espadas_zoro": {"no": "Torso", "pos": Vector3(-.29, .12, .04), "escala": Vector3(.8, .8, .8)},
-	"cauda_raposa": {"no": "Torso", "pos": Vector3(0, .03, 0), "escala": Vector3(.75, .75, .75)},
+	# B14 (05/12/2026, "espadas do Zoro bugando"): a bainha ficava DENTRO da coxa (x −.33..−.17 contra a coxa até −.24) e atravessava a perna a cada
+	# passo. Agora fica do lado de fora da coxa e inclinada ~30° com as pontas para trás, como o Zoro carrega — a passada não alcança.
+	"espadas_zoro": {"no": "Torso", "pos": Vector3(-.36, .14, .02), "rot": Vector3(-30, 0, -6), "escala": Vector3(.8, .8, .8)},
+	"cauda_raposa": {"no": "Torso", "pos": Vector3(0, .10, -.02), "rot": Vector3(-45, 0, 0), "escala": Vector3(.75, .75, .75)},          # B15: sai das costas, não das pernas
 	"ombreira_armadura": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"cachecol_longo_vermelho": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"luvas_couro_garras": {"no": "Hand_*", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
@@ -271,9 +349,34 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"katana_wakizashi_cintura_direita": {"no": "Torso", "pos": Vector3(.29, .12, .04), "escala": Vector3(.8, .8, .8)},
 	"espada_katana": {"no": "Torso", "pos": Vector3(-.29, .12, .04), "escala": Vector3(.8, .8, .8)},
 	"bandana_faixa": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"bandana_zoro": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},           # Shells Town, só NPC (05/12/2026)
 	"mascara_gas_respirador": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
 	"barba_cheia_bigode": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
-	"cauda_dragao_lagarto": {"no": "Torso", "pos": Vector3(0, .03, 0), "escala": Vector3(.75, .75, .75)},
+	# Só NPC (Higuma, 03/12/2026 — tools/blender/higuma_visual.py; liberadas em aparencia_historia.gd EXCLUSIVAS_DE_NPC).
+	"cavanhaque_higuma": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"peito_aberto_higuma": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	# Só NPC (Vila Syrup, 10/12/2026 — tools/blender/syrup_visual.py).
+	"nariz_usopp": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"bigode_merry": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"bandana_usopp": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"chifres_merry": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"alcas_usopp": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	"jabot_merry": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	# Só NPC (Orange Town, 10/12/2026 — tools/blender/orange_town_visual.py).
+	"elmo_boodle": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"bigode_boodle": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"couraca_boodle": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	# Só NPC (Baratie, 10/12/2026 — tools/blender/baratie_visual.py).
+	"rosto_sanji": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"bigode_zeff": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"toque_zeff": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"paleto_sanji": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	"dolma_zeff": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
+	# Só NPC (Vila Cocoyasi, 10/12/2026 — tools/blender/arlong_visual.py).
+	"rosto_genzo": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
+	"quepe_genzo": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"faixa_nojiko": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"cauda_dragao_lagarto": {"no": "Torso", "pos": Vector3(0, .10, -.02), "rot": Vector3(-45, 0, 0), "escala": Vector3(.75, .75, .75)},          # B15: sai das costas, não das pernas
 	"tentaculos_bracos_extras": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"aureola_asas_anjo": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"asas_morcego_grandes": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(.7, .7, .7)},
@@ -283,7 +386,7 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"machado_batalha_costas": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"cajado_mago_mao": {"no": "Hand_R", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1), "brilha": true},
 	"orelhas_coelho": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
-	"cauda_pompom": {"no": "Torso", "pos": Vector3(0, .03, 0), "escala": Vector3(1, 1, 1)},
+	"cauda_pompom": {"no": "Torso", "pos": Vector3(0, .06, 0), "escala": Vector3(1, 1, 1)},          # B15: um pouco acima do cinto
 	"tiara_joias": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"chapeu_panama_palha": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"polainas_arco_iris": {"no": "Shin_*", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
@@ -323,7 +426,7 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"orelhas_lobo": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"chifres_cervo": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"coroa_flores": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
-	"cauda_lobo": {"no": "Torso", "pos": Vector3(0, .03, 0), "escala": Vector3(.8, .8, .8)},
+	"cauda_lobo": {"no": "Torso", "pos": Vector3(0, .10, -.02), "rot": Vector3(-45, 0, 0), "escala": Vector3(.8, .8, .8)},          # B15: sai das costas, não das pernas
 	"asas_borboleta": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(.8, .8, .8)},
 	"cinto_bussola_mapas": {"no": "Torso", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"aureola_neon": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA, "brilha": true},
@@ -349,7 +452,7 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"presas_vampiro": {"no": "Head", "pos": Vector3(0, .24, -.24), "escala": ESCALA_DA_CABECA},
 	"capa_vampiro": {"no": "Chest", "pos": Vector3(0, .24, .056), "escala": Vector3(.8, .8, .8), "fem": {"pos_z": -.03}},
 	"chifres_diabinho": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
-	"cauda_diabo": {"no": "Torso", "pos": Vector3(0, .03, 0), "escala": Vector3(.9, .9, .9)},
+	"cauda_diabo": {"no": "Torso", "pos": Vector3(0, .08, -.02), "rot": Vector3(-25, 0, 0), "escala": Vector3(.9, .9, .9)},      # B15
 	"peruca_arco_iris": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"chapeu_bardo": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"alaude_costas": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
@@ -414,6 +517,7 @@ const ENCAIXE_DE_ACESSORIOS := {
 	"manto_musgo": {"no": "Chest", "pos": Vector3(0, .24, .056), "escala": Vector3(.8, .8, .8), "fem": {"pos_z": -.03}},
 	"guitarra_costas": {"no": "Chest", "pos": Vector3(0, 0, 0), "escala": Vector3(1, 1, 1)},
 	"oculos_escuros_grandes": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
+	"oculos_coby": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},            # Shells Town, só NPC (05/12/2026)
 	"kabuto_espectral": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"chapeu_sushi": {"no": "Head", "pos": Vector3(0, .48, 0), "escala": ESCALA_DA_CABECA},
 	"tornozeleira_flores": {"no": "Shin_*", "pos": Vector3(0, -.2, 0), "escala": Vector3(1, 1, 1)},
@@ -477,6 +581,7 @@ static func _acessorio(raiz: Node3D, tipo: String, id: String) -> void:
 		peca.name = "Acessorio_" + id
 		peca.set_meta("acessorio_historia", id)
 		peca.position = enc.pos
+		peca.rotation_degrees = enc.get("rot", Vector3.ZERO)
 		peca.scale = enc.escala
 		if tipo == "feminino" and enc.has("fem"):
 			peca.scale.z *= float(enc.fem.get("escala_z", 1.0))

@@ -51,7 +51,8 @@ func _executar() -> void:
 	_ok("antes de chegar, a principal ainda não começou", prog.estado_da_missao("rei_da_selva") == Missoes.DISPONIVEL)
 	cena.call("ir_a_ilha", "ilha_dos_macacos")
 	await q(400)
-	_ok("pisar na ilha aceita sozinha \"O Rei da Selva\"", prog.estado_da_missao("rei_da_selva") == Missoes.ACEITA)
+	# 05/12/2026 (pedido do dono): o Gorila-rei é OPCIONAL — chegar NÃO dá a missão dele (antes era a primeira dada).
+	_ok("pisar na ilha NÃO aceita \"O Rei da Selva\" (o chefe é opcional)", prog.estado_da_missao("rei_da_selva") == Missoes.DISPONIVEL)
 
 	# o cais rústico: de pé no meio do piso, o jogador não cai (colisão da malha do modelo) e fica a ~0,6 m do mar
 	var pecas_cais: Dictionary = {}
@@ -125,6 +126,7 @@ func _executar() -> void:
 	_ok("aceitar o fruto dourado agora", prog.aceitar_missao("fruto_dourado"))
 	props.coletar("macacos_sitio_fruto_dourado")
 	_ok("fruto dourado colhido: pronta e entregue", prog.estado_da_missao("fruto_dourado") == Missoes.PRONTA and prog.entregar_missao("fruto_dourado"))
+	_ok("as 5 missões da vila fecham a história da ilha SEM o Gorila-rei: a vila de comércio foi liberada", bool(prog.desbloqueios.get("ilha_comercio", false)) and prog.estado_da_missao("rei_da_selva") == Missoes.DISPONIVEL)
 	_ok("os props feitos ficam no save (%d)" % prog.dados_de("macacos_props").get("feitos", []).size(), prog.dados_de("macacos_props").get("feitos", []).size() == 11)       # 6 cachos + 4 totens + 1 fruto
 
 	# o Gorila-rei
@@ -137,16 +139,33 @@ func _executar() -> void:
 		var c: Vector3 = gorila.global_position
 		var trono := Vector3(1500.0 + 62.0, 10.0, -60.0)
 		_ok("dentro do covil (a %.0f m do centro do Trono)" % Vector2(c.x - trono.x, c.z - trono.z).length(), Vector2(c.x - trono.x, c.z - trono.z).length() < 26.0 and absf(c.y - trono.y) < 6.0)
-		_ok("é chefe de 1100 de vida com o cérebro de golpes", gorila.boss() and gorila.max_health == 1100.0 and gorila.get("combate") != null)
+		_ok("é chefe (1100 de vida na ficha, escalada ao topo da faixa da ilha) com o cérebro de golpes", gorila.boss() and gorila.max_health >= 1100.0 and gorila.get("combate") != null)
 		var baus: Node3D = cena.get("baus_de_chefe")
 		var antes_baus: int = baus.baus.size()
 		var xp1 := prog.xp
 		var ouro1 := prog.ouro
+		# (a) derrubado SEM a missão aceita (o jogador longe, nunca o encontrou): o prêmio vem do mesmo jeito
+		j.global_position = Vector3(1500.0 - 128.0 + 6.0, 6.0, 4.0)
+		await q(5)
+		_ok("longe do Trono a missão continua sem aparecer", prog.estado_da_missao("rei_da_selva") == Missoes.DISPONIVEL)
 		gorila.health = 1.0
 		gorila.take_damage(1000.0, j.global_position)
 		await q(30)
-		_ok("derrotado: a principal \"O Rei da Selva\" se entrega sozinha", prog.estado_da_missao("rei_da_selva") == Missoes.ENTREGUE)
+		_ok("derrotado sem a missão: ela é aceita e entregue na hora", prog.estado_da_missao("rei_da_selva") == Missoes.ENTREGUE)
 		_ok("recompensa: ouro +800 (%d → %d) e XP subiu (%d → %d)" % [ouro1, prog.ouro, xp1, prog.xp], prog.ouro >= ouro1 + 800 and prog.xp > xp1)
 		_ok("o chefe solta um baú (%d → %d)" % [antes_baus, baus.baus.size()], baus.baus.size() > antes_baus)
+		# (b) o ENCONTRO oferece a missão opcional (save novo simulado: missão de volta a disponível; o chefe revive)
+		prog.missoes.erase("rei_da_selva")
+		gorila.reviver(c)
+		await q(5)
+		_ok("revivido e o jogador longe: nada aparece", prog.estado_da_missao("rei_da_selva") == Missoes.DISPONIVEL)
+		j.global_position = gorila.global_position + Vector3(20.0, 2.0, 0.0)
+		await q(10)
+		_ok("a 20 m do Gorila-rei a missão opcional aparece", prog.estado_da_missao("rei_da_selva") == Missoes.ACEITA)
+		_ok("opcional e paralela: não trava as missões da vila", not Missoes.ha_em_andamento(prog))
+		gorila.health = 1.0
+		gorila.take_damage(1000.0, j.global_position)
+		await q(30)
+		_ok("derrotado com a missão aceita: entregue", prog.estado_da_missao("rei_da_selva") == Missoes.ENTREGUE)
 	print("\nMISSOES_MACACOS %d conferem | %d divergem" % [_ok_n, _falhas])
 	quit(1 if _falhas > 0 else 0)

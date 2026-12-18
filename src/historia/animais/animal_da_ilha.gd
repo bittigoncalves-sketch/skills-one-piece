@@ -28,13 +28,14 @@ enum Estado { PARADO, PASSEANDO, FUGINDO, PERSEGUINDO, VOLTANDO, MORTO }
 const GRAVIDADE := 32.0
 const GIRO := 5.0                 # rad/s
 const LONGE_DE_CASA := 70.0
-const MARGEM_DA_ILHA := 236.0     # não passeia além disto do centro (a praia acaba)
+const MARGEM_DA_ILHA := 236.0     # não passeia além disto do centro (a praia acaba) — só a ilha da ORIGEM, sem caixa (ver `_na_ilha`)
+const MARGEM_DA_PLACA := 20.0     # com a caixa da ilha: fica a 20 m da borda da placa (a borda é mar)
 const PERSEGUE_NO_MAXIMO := 12.0  # s de fôlego do territorial antes de desistir
 
 var especie := ""
-## Dano dos animais hostis ao jogador ×2 (10/11/2026, pedido do dono: "aumenta o dano dos mobs"). Búfalo 4 → 8, urso 5 → 10, gorila 7 → 14
-## (antes da metade da campanha e da armadura do jogador).
-const ESCALA_DE_DANO := 2.0   # 10/11/2026: 2,0 restaurado às 20:17 (ver `JogadorDoMod.ESCALA_DO_GOLPE_DE_MOB`)
+## `ficha.dano` → golpe (18/12/2026, aprovado pelo dono). Com `ESCALA_DA_VIDA` (×5) dá ×1,5 sobre a ficha: lobo 9, urso 15, crocodilo 16
+## dos 100 de vida no mesmo nível. O ×2 de 10/11/2026 era da vida antiga (tirava 60–140).
+const ESCALA_DE_DANO := 0.3
 var ficha: Dictionary = {}
 ## Área de origem: {centro: Vector3, meio: Vector3 (meio-tamanho), base: Basis}.
 var area: Dictionary = {}
@@ -115,6 +116,22 @@ var _empurrao := Vector3.ZERO
 var _desvio_yaw := 0.0
 
 
+## Corpos do Codex (18/12/2026, `tools/mine_piece/montar_remaster_fauna.py`): mesmo esqueleto, clipes e altura do bicho do catálogo, que continua
+## valendo para medidas e ficha. Espécie com mais de um arquivo sorteia o visual (só aparência). Sem os arquivos, fica o modelo anterior.
+const CORPOS_DO_REMASTER := {
+	"dawn_animal_javali": ["fauna_javali", "fauna_javali", "fauna_javali", "fauna_javali_filhote"],
+	"dawn_animal_javali_rei": ["fauna_javali_rei"], "dawn_animal_tigre": ["fauna_tigre"], "dawn_animal_cervo": ["fauna_cervo"],
+	"dawn_animal_gaivota": ["fauna_gaivota"], "gorila_rei": ["fauna_gorila_rei"],
+	"fauna_macaco": ["fauna_macaco_coletor", "fauna_macaco_lutador", "fauna_macaco_atirador", "fauna_macaco_sentinela"],
+}
+
+
+static func _corpo_do_remaster(id: String) -> Node3D:
+	var opcoes: Array = CORPOS_DO_REMASTER.get(id, [])
+	var cena := ItensDoRemaster.cena(str(opcoes.pick_random())) if not opcoes.is_empty() else null
+	return cena.instantiate() as Node3D if cena != null else null
+
+
 ## Monta o bicho a partir da loja. `escala` = tamanho padrão / tamanho do arquivo.
 func montar(bib: BibliotecaDeModelos, id: String, a_ficha: Dictionary, a_area: Dictionary) -> void:
 	especie = id
@@ -138,7 +155,9 @@ func montar(bib: BibliotecaDeModelos, id: String, a_ficha: Dictionary, a_area: D
 	_visual = Node3D.new()
 	_visual.name = "Visual"
 	add_child(_visual)
-	_modelo = bib.instanciar(id)
+	_modelo = _corpo_do_remaster(id)
+	if _modelo == null:
+		_modelo = bib.instanciar(id)
 	if _modelo == null:
 		_modelo = Node3D.new()
 	_modelo.name = "Modelo"
@@ -331,6 +350,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_process_corpo(delta: float) -> void:
+	if PresoNoCombo.preso(self) and estado != Estado.MORTO:
+		return
 	if (has_meta("captura_vento") and is_instance_valid(get_meta("captura_vento"))) or (has_meta("arremesso_vento") and is_instance_valid(get_meta("arremesso_vento"))):
 		return
 	# Lentidão de skill do Builder (Noro Noro, 06/10/2026): cérebro, golpe e animação no
@@ -461,6 +482,19 @@ func _sortear_passeio(voa: bool) -> Vector3:
 	# Solto, mas não perdido para sempre: longe demais de casa, puxa de volta.
 	if _plano(destino - centro).length() > LONGE_DE_CASA:
 		destino = global_position.lerp(centro, 0.5) + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8))
+	return _na_ilha(destino)
+
+
+## Prende um destino à ILHA do bicho (04/12/2026): a placa da ilha (`caixa_da_ilha` da área, dada pela população) menos uma margem.
+## Antes era sempre ±`MARGEM_DA_ILHA` em volta da ORIGEM do mundo — certo só para a ilha da origem: na Dawn (x = 2250) todo passeio
+## virava x = 236 e os bichos tentavam atravessar o mar para oeste (medido: 4 de 4 destinos com x = 236,0). Sem caixa: a regra antiga.
+func _na_ilha(destino: Vector3) -> Vector3:
+	var caixa: Rect2 = area.get("caixa_da_ilha", Rect2())
+	if caixa.has_area():
+		var dentro := caixa.grow(-MARGEM_DA_PLACA) if caixa.size.x > MARGEM_DA_PLACA * 4.0 and caixa.size.y > MARGEM_DA_PLACA * 4.0 else caixa
+		destino.x = clampf(destino.x, dentro.position.x, dentro.end.x)
+		destino.z = clampf(destino.z, dentro.position.y, dentro.end.y)
+		return destino
 	destino.x = clampf(destino.x, -MARGEM_DA_ILHA, MARGEM_DA_ILHA)
 	destino.z = clampf(destino.z, -MARGEM_DA_ILHA, MARGEM_DA_ILHA)
 	return destino
@@ -492,8 +526,7 @@ func _fugir_de(origem: Vector3) -> void:
 	# Foge PARA LONGE; se dali é rio ou parede, tenta de lado (±50°, ±100°).
 	for desvio in [0.0, 0.87, -0.87, 1.75, -1.75]:
 		_destino = global_position + fora.normalized().rotated(Vector3.UP, desvio) * dist
-		_destino.x = clampf(_destino.x, -MARGEM_DA_ILHA, MARGEM_DA_ILHA)
-		_destino.z = clampf(_destino.z, -MARGEM_DA_ILHA, MARGEM_DA_ILHA)
+		_destino = _na_ilha(_destino)
 		if FichaDeAnimal.voa(ficha) or populacao == null \
 				or populacao.destino_valido(_destino, global_position, _joelho(), get_rid()):
 			break
@@ -540,7 +573,7 @@ func _acertar(quem: Node3D, conferir: bool) -> void:
 			return
 	var dir := _plano(quem.global_position - global_position).normalized()
 	if quem.has_method("take_damage"):
-		CombatResolver.aplicar(quem, float(ficha.get("dano", 1)) * ESCALA_DE_DANO * float(get_meta("fator_dano_nivel", 1.0)), 0, 0, global_position, dir * 4.0 + Vector3.UP * 2.0, 0.2, 0, false, null, self)
+		CombatResolver.aplicar(quem, float(ficha.get("dano", 1)) * ESCALA_DE_DANO * float(get_meta("fator_dano_nivel", 1.0)) * preload("res://src/historia/tripulantes/companheiros.gd").fator_do_aliado(self), 0, 0, global_position, dir * 4.0 + Vector3.UP * 2.0, 0.2, 0, false, null, self)
 
 
 ## Vivo e na cena (jogador, pet ou bicho).
@@ -607,6 +640,12 @@ func _mover(delta: float) -> Vector3:
 		velocity = Vector3.ZERO
 	else:
 		EscaladaDeMob.ajudar(self, delta * _passos)       # sobe o relevo (degrau ou bloco inteiro); antes do passo múltiplo
+		# Encalhado na QUINA de um degrau de blocos (04/12/2026, macaco da Ilha dos Macacos): a cápsula apoia na aresta, o contato tem
+		# normal horizontal (parede, não chão), `is_on_floor` nunca vem e a gravidade acumula (−23 m/s) sem mover nada. "Caindo" rápido
+		# e encostado numa parede sem chão: afasta 5 cm da parede para a cápsula escorregar da aresta. Numa queda de penhasco real só
+		# o afasta um pouco da encosta.
+		if not FichaDeAnimal.voa(ficha) and not nadando and not is_on_floor() and is_on_wall() and velocity.y < -15.0:
+			global_position += _plano(get_wall_normal()).normalized() * 0.05
 		# Passo triplo da meia distância: a física anda `velocity × delta do quadro`.
 		velocity *= _passos
 		move_and_slide()

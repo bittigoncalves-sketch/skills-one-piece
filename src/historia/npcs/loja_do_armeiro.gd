@@ -17,7 +17,7 @@ func fala() -> String:
 func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	for id: String in ItensDePolvora.IDS:
-		var preco := int(ItensDePolvora.PRECOS[id])
+		var preco := ItensDePolvora.preco_de(id)
 		var detalhe := str(DETALHES[id])
 		if detalhe.contains("%d"):
 			detalhe = detalhe % int(ItensDePolvora.PACOTE[id])

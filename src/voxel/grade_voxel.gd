@@ -60,6 +60,8 @@ var alvo_de := Callable()
 var raio_secoes := 8
 ## Material da malha DISTANTE (o relevo antigo, só desenho): recebe o furo onde as seções de blocos já cobrem (`furo_caixa` do cel shader).
 var material_longe: ShaderMaterial
+## Caixa (x0, z0, x1, z1) dos blocos prontos ao redor do jogador; zero = nenhum. Lida por `ModelosDeArvoreNoAnel`.
+var furo_pronto := Vector4.ZERO
 var _prontas := {}                               # Vector3i → true: malha aplicada (mesmo vazia) e não suja
 var _relogio_seguir := 0.0
 var _furo_ativo := false
@@ -75,6 +77,13 @@ var _secoes := {}                                # Vector3i (seção) → Packed
 var _nos := {}                                   # Vector3i → StaticBody3D (só seções com face)
 var _sujas := {}                                 # Vector3i → true (em ordem de chegada)
 var _tarefas := {}                               # Vector3i → {id, resultado}
+## Destruição de fruta: seção → {célula: valor anterior}. Alterações posteriores
+## feitas pelo jogador invalidam só a célula alterada, sem apagar a construção.
+const RAIO_DE_REPOSICAO := 50.0
+const INTERVALO_DE_REPOSICAO := 1.0
+const MAX_BLOCOS_REPOSTOS := 2048
+var _blocos_de_fruta := {}
+var _tempo_de_reposicao := 0.0
 
 
 func _init() -> void:
@@ -111,6 +120,7 @@ static func _material_de_blocos(translucido: bool) -> Material:
 
 func _ready() -> void:
 	add_to_group(GRUPO)
+	GramaInterativa.garantir(self)
 
 
 func _exit_tree() -> void:
@@ -118,11 +128,15 @@ func _exit_tree() -> void:
 	for sc: Vector3i in _tarefas.keys():
 		WorkerThreadPool.wait_for_task_completion((_tarefas[sc] as Dictionary).id)
 	_tarefas.clear()
-	GramaInterativa.garantir(self)
 
 
 func _process(dt: float) -> void:
 	processar()
+	if not _blocos_de_fruta.is_empty():
+		_tempo_de_reposicao -= dt
+		if _tempo_de_reposicao <= 0.0:
+			_tempo_de_reposicao = INTERVALO_DE_REPOSICAO
+			repor_blocos_distantes()
 	if alvo_de.is_null() or gerador == null:
 		return
 	# O alvo mudou de seção (andou, ou teletransportou): refaz as contas já, não daqui a 0,2 s.
@@ -179,6 +193,7 @@ func definir(c: Vector3i, valor: int) -> void:
 	var k := _indice(l)
 	if dados[k] == valor:
 		return
+	_esquecer_bloco_de_fruta(c, sc)
 	dados[k] = valor
 	_sujas[sc] = true
 	# Bloco na borda: a face dele para a seção vizinha mudou também.
@@ -187,6 +202,151 @@ func definir(c: Vector3i, valor: int) -> void:
 			_sujar_vizinha(sc, eixo, -1)
 		elif l[eixo] == LADO - 1:
 			_sujar_vizinha(sc, eixo, 1)
+
+
+## Remove e lembra exatamente o que havia, inclusive estado de laje/escada e
+## blocos colocados pelo jogador. Remoções repetidas do ar não apagam o registro.
+func destruir_por_fruta(c: Vector3i) -> bool:
+	var original := obter(c)
+	if original == AR:
+		return false
+	definir(c, AR)
+	var sc := secao_de(c)
+	if not _blocos_de_fruta.has(sc):
+		_blocos_de_fruta[sc] = {}
+	(_blocos_de_fruta[sc] as Dictionary)[c] = original
+	return true
+
+
+func _esquecer_bloco_de_fruta(c: Vector3i, sc: Vector3i) -> void:
+	if not _blocos_de_fruta.has(sc):
+		return
+	var registros: Dictionary = _blocos_de_fruta[sc]
+	registros.erase(c)
+	if registros.is_empty():
+		_blocos_de_fruta.erase(sc)
+
+
+## Uma transformação temporária que existia antes da destruição terminou:
+## a reposição deve devolver o bloco anterior a ela, não a transformação vencida.
+func atualizar_original_de_fruta(c: Vector3i, esperado: int, original: int) -> void:
+	var registros: Dictionary = _blocos_de_fruta.get(secao_de(c), {})
+	if registros.has(c) and int(registros[c]) == esperado:
+		registros[c] = original
+
+
+func blocos_de_fruta_pendentes() -> int:
+	var total := 0
+	for registros: Dictionary in _blocos_de_fruta.values():
+		total += registros.size()
+	return total
+
+
+## Nenhum jogador pode estar a 50 m da seção; a caixa da seção (não só o centro)
+## dá uma margem conservadora também quando há mais de um jogador conectado.
+func _secao_longe_de_todos(sc: Vector3i, jogadores: Array[Vector3]) -> bool:
+	var x0 := float(sc.x * LADO) * BLOCO
+	var z0 := float(sc.z * LADO) * BLOCO
+	var lado := float(LADO) * BLOCO
+	for p in jogadores:
+		var dx := maxf(maxf(x0 - p.x, p.x - (x0 + lado)), 0.0)
+		var dz := maxf(maxf(z0 - p.z, p.z - (z0 + lado)), 0.0)
+		if dx * dx + dz * dz <= RAIO_DE_REPOSICAO * RAIO_DE_REPOSICAO:
+			return false
+	return true
+
+
+## Chamado periodicamente pela grade. Sem jogador carregado não presume distância.
+## A malha e a colisão são refeitas pelo mesmo caminho de qualquer edição.
+func repor_blocos_distantes() -> int:
+	if not is_inside_tree() or _blocos_de_fruta.is_empty():
+		return 0
+	var jogadores: Array[Vector3] = []
+	for n in get_tree().get_nodes_in_group("player"):
+		if n is Node3D and is_instance_valid(n) and not n.is_queued_for_deletion():
+			jogadores.append((n as Node3D).global_position)
+	if jogadores.is_empty():
+		return 0
+	var refeitas := {}
+	var secoes := {}
+	for sc: Vector3i in _blocos_de_fruta.keys():
+		if not _secao_longe_de_todos(sc, jogadores):
+			continue
+		var registros: Dictionary = _blocos_de_fruta[sc]
+		for c: Vector3i in registros.keys():
+			var original := int(registros[c])
+			if obter(c) == AR:
+				definir(c, original)
+				refeitas[c] = true
+				secoes[sc] = true
+			else:
+				_esquecer_bloco_de_fruta(c, sc)
+			if refeitas.size() >= MAX_BLOCOS_REPOSTOS:
+				break
+		if refeitas.size() >= MAX_BLOCOS_REPOSTOS:
+			break
+	if not refeitas.is_empty():
+		_tirar_corpos_dos_blocos(refeitas)
+	for sc: Vector3i in secoes:
+		compactar(sc)
+	return refeitas.size()
+
+
+## A reconstrução pode alcançar um NPC ou animal no buraco. Sobe o corpo até
+## espaço livre para seu colisor, preservando a origem (centro do Player ou pé de NPC).
+func _tirar_corpos_dos_blocos(refeitas: Dictionary) -> void:
+	var vistos := {}
+	var candidatos := get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group(AlvosDeGolpe.GRUPO) + get_tree().get_nodes_in_group("npc")
+	for n in candidatos:
+		if not (n is CharacterBody3D) or not is_instance_valid(n) or n.is_queued_for_deletion() or vistos.has(n):
+			continue
+		vistos[n] = true
+		var corpo := n as CharacterBody3D
+		var raio := 0.01
+		var altura := 0.01
+		var fundo := 0.0
+		for filho in corpo.get_children():
+			if not (filho is CollisionShape3D) or (filho as CollisionShape3D).shape == null or (filho as CollisionShape3D).disabled:
+				continue
+			var cs := filho as CollisionShape3D
+			var escala := cs.global_basis.get_scale().abs()
+			if cs.shape is CapsuleShape3D:
+				raio = (cs.shape as CapsuleShape3D).radius * maxf(escala.x, escala.z)
+				altura = (cs.shape as CapsuleShape3D).height * escala.y
+			elif cs.shape is BoxShape3D:
+				var dimensao := (cs.shape as BoxShape3D).size * escala
+				raio = maxf(dimensao.x, dimensao.z) * 0.5
+				altura = dimensao.y
+			else:
+				continue
+			fundo = cs.global_position.y - corpo.global_position.y - altura * 0.5
+			break
+		var pos := corpo.global_position
+		var cmin := celula_em(Vector3(pos.x - raio + 0.01, pos.y + fundo + 0.01, pos.z - raio + 0.01))
+		var cmax := celula_em(Vector3(pos.x + raio - 0.01, pos.y + fundo + maxf(altura - 0.01, 0.01), pos.z + raio - 0.01))
+		var maior := -2147483648
+		for x in range(cmin.x, cmax.x + 1):
+			for z in range(cmin.z, cmax.z + 1):
+				for y in range(cmin.y, cmax.y + 1):
+					if refeitas.has(Vector3i(x, y, z)):
+						maior = maxi(maior, y)
+		if maior == -2147483648:
+			continue
+		var destino := maior + 1
+		var blocos_altura := maxi(1, ceili(altura / BLOCO))
+		while destino < 4096:
+			var livre := true
+			for x in range(cmin.x, cmax.x + 1):
+				for z in range(cmin.z, cmax.z + 1):
+					for y in range(destino, destino + blocos_altura):
+						if obter(Vector3i(x, y, z)) != AR:
+							livre = false
+			if livre:
+				break
+			destino += 1
+		if destino < 4096:
+			corpo.global_position.y = float(destino) * BLOCO - fundo + 0.05
+			corpo.velocity.y = maxf(corpo.velocity.y, 0.0)
 
 
 func _sujar_vizinha(sc: Vector3i, eixo: int, sinal: int) -> void:
@@ -309,6 +469,7 @@ func seguir() -> void:
 	elif material_longe != null and _furo_ativo:
 		material_longe.set_shader_parameter("furo_caixa", Vector4.ZERO)
 		_furo_ativo = false
+		furo_pronto = Vector4.ZERO
 
 
 ## Sem faixas: só o anel do alvo, de perto para longe (a ordem de `_sujas` é a de chegada).
@@ -427,6 +588,8 @@ func _atualizar_furo(sc0: Vector3i, y0: int, y1: int) -> void:
 		pronto = r
 	var lado := LADO * BLOCO
 	_furo_ativo = pronto >= 0
+	furo_pronto = Vector4((sc0.x - pronto) * lado, (sc0.z - pronto) * lado, (sc0.x + pronto + 1) * lado, (sc0.z + pronto + 1) * lado) \
+		if pronto >= 0 else Vector4.ZERO
 	if pronto < 0:
 		material_longe.set_shader_parameter("furo_caixa", Vector4.ZERO)
 	else:
@@ -449,7 +612,10 @@ func processar(limite := -1) -> int:
 		WorkerThreadPool.wait_for_task_completion(t.id)
 		_tarefas.erase(sc)
 		_aplicar(sc, t.resultado)
-		trocas += 1
+		# Malha VAZIA (seção de ar ou maciça cercada) não custa nada: não gasta o orçamento de trocas (as ilhas fundas têm centenas delas).
+		var r: Dictionary = t.resultado
+		if not (r.get("vertices", PackedVector3Array()).is_empty() and r.get("vertices_t", PackedVector3Array()).is_empty() and r.get("colisao", PackedVector3Array()).is_empty()):
+			trocas += 1
 	for sc: Vector3i in _sujas.keys():
 		if _tarefas.size() >= MAX_TAREFAS:
 			break
@@ -489,6 +655,8 @@ static func _calcular(posicoes: Array[Vector3i], copias: Array, base: GeradorDeR
 		elif base != null:
 			a = base.gerar(posicoes[q])
 		arrays.append(a)
+		if q == 0 and a.is_empty():
+			return malhar(a, [], posicoes[0])           # seção de ar: nada a malhar, então nem gera as seis vizinhas
 	var viz: Array[PackedInt32Array] = [arrays[1], arrays[2], arrays[3], arrays[4], arrays[5], arrays[6]]
 	return malhar(arrays[0], viz, posicoes[0])
 
@@ -544,6 +712,7 @@ func _aplicar(sc: Vector3i, r: Dictionary) -> void:
 		_superficie(m, vt, r["normais_t"], r["cores_t"], r["uv_t"], r["uv2_t"], material_translucido)
 	mi.mesh = m
 	mi.visible = alvo_de.is_null() or maxi(absi(sc.x - _sc_alvo.x), absi(sc.z - _sc_alvo.z)) <= raio_secoes
+	GramaInterativa.aplicar(mi, r.get("grama", PackedFloat32Array()), r.get("grama_longe", PackedFloat32Array()))      # filha da malha: segue o liga/desliga do anel do jogador
 	if col.is_empty():
 		cs.shape = null
 	else:
@@ -582,6 +751,9 @@ class Saida:
 	var uvt := PackedVector2Array()
 	var uv2t := PackedVector2Array()
 	var col := PackedVector3Array()
+	var origem := Vector3i.ZERO                       # seção que está sendo malhada (a grama usa para o hash determinístico)
+	var grama := PackedFloat32Array()                 # tufos de grama interativa (`GramaInterativa.semear`)
+	var grama_longe := PackedFloat32Array()           # cartões da grama distante (mesmo `semear`)
 
 	## Retângulo (q0..q3 em volta) virado para `normal`, na ordem que a Godot desenha de frente. `capa` = camada da textura
 	## (−1: só cor); o UV sai em unidades de bloco (ver `_uv_do_ponto`).
@@ -630,7 +802,12 @@ static func _uv_do_ponto(p: Vector3, normal: Vector3) -> Vector2:
 ## (`*_t`) e a lista de triângulos de colisão (`colisao`: só o que colide — água e afins ficam de fora).
 static func malhar(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array], origem := Vector3i.ZERO) -> Dictionary:
 	var s := Saida.new()
+	s.origem = origem
 	if centro.is_empty():
+		return _resultado(s)
+	# Caminho rápido (16/12/2026): seção MACIÇA de cubos opacos cuja vizinha de cada lado também é maciça na camada de contato não tem face alguma.
+	# Com as ilhas fundas (camada de pedra) a maioria das seções é assim — e o mesher passava 5 832 células em GDScript para devolver nada.
+	if _macica_e_cercada(centro, vizinhas):
 		return _resultado(s)
 	# Cópia com 1 bloco de borda (as seções vizinhas), para olhar o vizinho sem ramificar.
 	var p := PackedInt32Array()
@@ -661,9 +838,28 @@ static func malhar(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array], 
 	return _resultado(s)
 
 
+static func _macica_e_cercada(centro: PackedInt32Array, vizinhas: Array[PackedInt32Array]) -> bool:
+	var tab := TiposDeBloco.cubo_opaco
+	for v in centro:
+		if v <= 0 or v >= tab.size() or tab[v] == 0:
+			return false
+	for q in 6:
+		if vizinhas[q].is_empty():
+			return false
+	for a in LADO:
+		for b in LADO:
+			var i: Array[int] = [(LADO - 1) + LADO * (a + LADO * b), 0 + LADO * (a + LADO * b), a + LADO * ((LADO - 1) + LADO * b),
+				a + LADO * (0 + LADO * b), a + LADO * (b + LADO * (LADO - 1)), a + LADO * (b + LADO * 0)]
+			for q in 6:
+				var v := vizinhas[q][i[q]]
+				if v <= 0 or v >= tab.size() or tab[v] == 0:
+					return false
+	return true
+
+
 static func _resultado(s: Saida) -> Dictionary:
 	return {"vertices": s.v, "normais": s.n, "cores": s.c, "vertices_t": s.vt, "normais_t": s.nt, "cores_t": s.ct,
-		"uv": s.uv, "uv2": s.uv2, "uv_t": s.uvt, "uv2_t": s.uv2t, "colisao": s.col, "grama": s.grama}
+		"uv": s.uv, "uv2": s.uv2, "uv_t": s.uvt, "uv2_t": s.uv2t, "colisao": s.col, "grama": s.grama, "grama_longe": s.grama_longe}
 
 
 ## Cubos, lajes, escadas e blocos de octantes: tudo é uma grade de OCTANTES (32³ por seção, meio bloco de lado).
@@ -702,7 +898,6 @@ static func _octantes(s: Saida, p: PackedInt32Array) -> void:
 				var mascara := TiposDeBloco.octantes(v)
 				# bit de nível do octante (oy) desta célula: 2·yp − 1 + oy
 				for oz in 2:
-	GramaInterativa.aplicar(mi, r.get("grama", PackedFloat32Array()))      # filha da malha: segue o liga/desliga do anel do jogador
 					var zi := 2 * zp - 1 + oz
 					if zi < 0 or zi >= largura:
 						continue
@@ -722,6 +917,15 @@ static func _octantes(s: Saida, p: PackedInt32Array) -> void:
 						cols[c] |= bits
 						if not transl:
 							opaco[c] |= bits
+	var agua := PackedInt64Array()                    # colunas ocupadas por materiais translúcidos (a grama não nasce debaixo d'água)
+	var com_grama := GramaInterativa.ligada and por_material.has(TiposDeBloco.material_do[GRAMA])
+	if com_grama:
+		agua.resize(largura * largura)
+		for mat: int in por_material:
+			if TiposDeBloco.translucido[mat] == 1:
+				var cs: PackedInt64Array = por_material[mat]
+				for c in largura * largura:
+					agua[c] |= cs[c]
 	for mat: int in por_material:
 		var cols: PackedInt64Array = por_material[mat]
 		var transl := TiposDeBloco.translucido[mat] == 1
@@ -741,8 +945,6 @@ static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedIn
 	var cor := TiposDeBloco.cor[mat]
 	var transl := TiposDeBloco.translucido[mat] == 1
 	var colide := TiposDeBloco.colide[mat] == 1
-	var origem := Vector3i.ZERO                       # seção que está sendo malhada (a grama usa para o hash determinístico)
-	var grama := PackedFloat32Array()                 # tufos de grama interativa (`GramaInterativa.semear`)
 	var meio := BLOCO * 0.5
 	var linhas := PackedInt64Array()
 	linhas.resize(OCT)
@@ -777,6 +979,8 @@ static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedIn
 					capas |= f
 		if capas == 0:
 			continue
+		if d == 3 and not agua.is_empty() and mat == TiposDeBloco.material_do[GRAMA]:
+			GramaInterativa.semear(s.grama, s.grama_longe, faces, agua, largura, OCT, s.origem, meio)      # topo exposto da grama: os tufos
 		# eixos do retângulo (u, v) e o que é a fatia
 		var eu: int
 		var ev: int
@@ -791,7 +995,6 @@ static func _faces_do_material(s: Saida, cols: PackedInt64Array, cobre: PackedIn
 			var tem := false
 			if eixo == 1:
 				var bit := fatia + 1
-	s.origem = origem
 				for z in OCT:
 					var linha := 0
 					for x in OCT:
@@ -883,15 +1086,6 @@ static func _caixas(s: Saida, p: PackedInt32Array, idx: int, t: int, v: int, ori
 	var cor := TiposDeBloco.cor[t]
 	var transl := TiposDeBloco.translucido[t] == 1
 	var colide := TiposDeBloco.colide[t] == 1
-	var agua := PackedInt64Array()                    # colunas ocupadas por materiais translúcidos (a grama não nasce debaixo d'água)
-	var com_grama := GramaInterativa.ligada and por_material.has(TiposDeBloco.material_do[GRAMA])
-	if com_grama:
-		agua.resize(largura * largura)
-		for mat: int in por_material:
-			if TiposDeBloco.translucido[mat] == 1:
-				var cs: PackedInt64Array = por_material[mat]
-				for c in largura * largura:
-					agua[c] |= cs[c]
 	var k := BLOCO / 16.0
 	for cx: Array in TiposDeBloco.caixas(v):
 		for d in 6:
@@ -923,5 +1117,3 @@ static func _caixas(s: Saida, p: PackedInt32Array, idx: int, t: int, v: int, ori
 			q2[eixo] = plano; q2[eu] = u1; q2[ev] = v1
 			q3[eixo] = plano; q3[eu] = u0; q3[ev] = v1
 			s.quad(q0, q1, q2, q3, normal, cor, transl, colide, TexturasDeBloco.camada(t, d, v >> TiposDeBloco.BITS_TIPO))
-		if d == 3 and not agua.is_empty() and mat == TiposDeBloco.material_do[GRAMA]:
-			GramaInterativa.semear(s.grama, faces, agua, largura, OCT, s.origem, meio)      # topo exposto da grama: os tufos

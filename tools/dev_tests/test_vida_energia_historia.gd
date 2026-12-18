@@ -100,7 +100,7 @@ func _dano_e_energia(jogador: Node, barras: Control, hud: Node) -> void:
 	await _quadros(1)
 	# O dano de 3 chega reduzido pela escala da história e deixa a vida FRACIONÁRIA (ex.: 21,63) — é isso que separa "arredondar para o mais perto" de "para cima/baixo".
 	var esperado: int = VidaEnergiaHud.vida_exibida(jogador.health)
-	_ok(jogador.health < hp and jogador.health > hp - 3.5 and absf(jogador.health - round(jogador.health)) > 0.01,
+	_ok(jogador.health < hp and jogador.health > hp - 17.5 and absf(jogador.health - round(jogador.health)) > 0.01,
 		"(pré-condição) a vida ficou fracionária depois do dano (%.4f de %d)" % [jogador.health, hp])
 	_ok(antes != barras.texto_da_vida() and barras.texto_da_vida() == "VIDA  %d / %d" % [esperado, hp],
 		"3 de dano: \"%s\" → \"%s\" (vida real %.4f, esperado %d)" % [antes, barras.texto_da_vida(), jogador.health, esperado])

@@ -217,7 +217,7 @@ func _historia() -> void:
 	_ok(salvo.reanimacoes_ms.size() == 1 and absi(salvo.reanimacoes_ms[0] - ReanimacaoDoCoracao.agora()) < 120000,
 		"a reanimação foi gravada no save (%s)" % str(salvo.reanimacoes_ms))
 	var json := JSON.parse_string(FileAccess.get_file_as_string(caminho)) as Dictionary
-	_ok(int(json.get("versao", 0)) == 3 and json.has("reanimacoes"), "formato do save v3 com o campo `reanimacoes`")
+	_ok(int(json.get("versao", 0)) == 4 and json.has("reanimacoes"), "formato do save v4 com o campo `reanimacoes`")
 	_ok(salvo.reanimacoes_na_janela(ReanimacaoDoCoracao.agora(), ReanimacaoDoCoracao.JANELA_MS) == 1,
 		"relido do disco, ainda conta 1 ressurreição na janela de 30 min")
 	_ok(ProgressaoDoPersonagem.new().reanimacoes_ms.is_empty(), "campanha nova (reiniciar) começa sem reanimações")

@@ -82,7 +82,7 @@ func _cortar(p: Vector3) -> void:
 			if topo <= _base_y + 0.2 or fundo >= _base_y + SunaRegras.Z_ALTURA_LAMINA:
 				break                                                   # abaixo do fio (é chão) ou acima da altura da lâmina
 			var centro := (Vector3(t) + Vector3(0.5, 0.5, 0.5)) * GradeVoxel.BLOCO
-			g.definir(t, GradeVoxel.AR)
+			g.destruir_por_fruta(t)
 			cortados += 1
 			SunaVisual.jato(get_tree(), centro, 14, 5.0, 0.1, 1.1, 60.0)       # estilhaços do bloco
 			SunaVisual.som(get_tree(), "suna_corte", centro, 0.0)
@@ -110,9 +110,11 @@ func _physics_process(dt: float) -> void:
 			if _acertados.has(a.get_instance_id()):
 				continue
 			var d := a.global_position - global_position
-			var altura := d.y
 			d.y = 0.0
-			if d.length() <= SunaRegras.Z_RAIO + 0.35 and absf(altura) < 2.5:
+			# 09/12/2026 ("Z está ruim de atingir o inimigo quando é forte"): a distância era até a ORIGEM do alvo; inimigo grande/forte (corpo largo, escalado) passava ao lado
+			# da lâmina sem ser acertado. Agora mede até o CORPO (hurtbox), como Magu/Moku, num ponto à altura do fio.
+			var ponto_do_fio := global_position + Vector3.UP * 0.5
+			if AlvosDeGolpe.distancia_ao_corpo(a, ponto_do_fio) <= SunaRegras.Z_RAIO + 0.35 or d.length() <= SunaRegras.Z_RAIO + 0.35 and absf(a.global_position.y - global_position.y) < 2.5:
 				_acertados[a.get_instance_id()] = true
 				var lado := dir.cross(Vector3.UP) * signf(d.dot(dir.cross(Vector3.UP)) + 0.001)
 				SunaAcerto.ferir(dono, a, SunaRegras.Z_DANO, global_position, dir * SunaRegras.Z_EMPURRAO * 0.5 + lado * SunaRegras.Z_EMPURRAO * 0.3)

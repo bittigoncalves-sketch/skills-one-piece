@@ -14,6 +14,9 @@ extends RefCounted
 #  (como o gráfico "rápido" do Minecraft): a malha corta a face entre folhas vizinhas, e o furo do `cutout` mostraria
 #  o outro lado da copa.
 #
+#  TERRA e LADO DA GRAMA (16/12/2026, pedido do dono) são arte própria gerada em código (`_terra_propria`, `_lado_da_grama_proprio`): poucas cores, manchas
+#  de 2×2 px, nada do vanilla; funcionam mesmo sem a pasta local. GATILHO para trocar por arquivo pintado: o dono entregar a arte.
+#
 #  A tabela é lida em THREAD (a malha roda em `WorkerThreadPool`): depois de `iniciar()` só leitura.
 # ============================================================================
 
@@ -143,6 +146,15 @@ static func _imagem(arquivo: String, tinta: String) -> Image:
 		grama.resize(LADO_PX, LADO_PX, Image.INTERPOLATE_LANCZOS)
 		grama.generate_mipmaps()
 		return grama
+	# Terra e lado da grama: arte PRÓPRIA gerada em código (16/12/2026, pedido do dono: estavam parecidas demais com as do Minecraft).
+	if arquivo == "dirt":
+		return _terra_propria()
+	if arquivo == "stone":
+		return _pedra_propria(false)
+	if arquivo == "iron_ore":
+		return _pedra_propria(true)
+	if arquivo == "grass_block_side":
+		return _lado_da_grama_proprio()
 	var caminho := ProjectSettings.globalize_path(PASTA + arquivo + ".png")
 	if not FileAccess.file_exists(caminho):
 		return null
@@ -155,12 +167,9 @@ static func _imagem(arquivo: String, tinta: String) -> Image:
 		img = img.get_region(Rect2i(0, 0, img.get_width(), img.get_width()))
 	if img.get_width() != LADO_PX:
 		img.resize(LADO_PX, LADO_PX, Image.INTERPOLATE_NEAREST)
-	if arquivo == "grass_block_side":
-		_sobrepor(img, "grass_block_side_overlay", TINTA_GRAMA)
 	match tinta:
 		"grama":
-			if arquivo != "grass_block_side":
-				_tingir(img, TINTA_GRAMA, false)
+			_tingir(img, TINTA_GRAMA, false)
 		"folha":
 			_tingir(img, TINTA_FOLHA, true)
 		"agua":
@@ -186,19 +195,88 @@ static func _tingir(img: Image, tinta: Color, opaca: bool) -> void:
 			img.set_pixel(x, y, c)
 
 
-## O vanilla desenha a franja verde da grama (`..._side_overlay`, cinza + alfa) tingida por cima do lado de terra.
-static func _sobrepor(img: Image, arquivo: String, tinta: Color) -> void:
-	var caminho := ProjectSettings.globalize_path(PASTA + arquivo + ".png")
-	if not FileAccess.file_exists(caminho):
-		return
-	var topo := Image.load_from_file(caminho)
-	if topo == null or topo.is_empty():
-		return
+# ------------------------------------------------------------------ terra e grama próprias
+## POUCAS cores, sem ruído pixel a pixel: manchas de 2×2 px (8×8 células, repete sem emenda) em três tons de marrom e uma pedrinha rara. Lê-se de
+## longe como terra lisa e macia, e não como o ruído fino do vanilla. Uma textura só serve ao bloco de terra, à base e ao lado da grama.
+const TERRA_BASE := Color("#7a5434")
+const TERRA_ESCURA := Color("#654428")
+const TERRA_CLARA := Color("#8e643f")
+const TERRA_PEDRA := Color("#a98462")
+
+
+static func _h(x: int, y: int, semente: int) -> int:
+	return ((x * 73856093) ^ (y * 19349663) ^ (semente * 83492791)) & 0x7fffffff
+
+
+static func _cor_da_terra(x: int, y: int) -> Color:
+	var cx := (x >> 1) & 7
+	var cy := (y >> 1) & 7
+	var r := _h(cx, cy, 1) % 100
+	if r < 16:
+		return TERRA_ESCURA
+	if r < 30:
+		return TERRA_CLARA
+	if _h(x & 15, y & 15, 2) % 100 < 3:
+		return TERRA_PEDRA
+	return TERRA_BASE
+
+
+static func _terra_propria() -> Image:
+	var img := Image.create(LADO_PX, LADO_PX, true, Image.FORMAT_RGBA8)
+	for y in LADO_PX:
+		for x in LADO_PX:
+			img.set_pixel(x, y, _cor_da_terra(x, y))
+	img.generate_mipmaps()
+	return img
+
+
+## Lado da grama: a terra de cima a baixo com uma capa verde de 4 a 6 px cuja borda de baixo é irregular (de 2 em 2 colunas) e um tom mais
+## escuro na linha de contato. O verde vem da MÉDIA do topo (`grama_anime.png`), então topo e lado combinam sem constante duplicada.
+static func _lado_da_grama_proprio() -> Image:
+	var topo := GRAMA_PERSONALIZADA.get_image().duplicate() as Image
 	topo.convert(Image.FORMAT_RGBA8)
-	for y in mini(img.get_height(), topo.get_height()):
-		for x in mini(img.get_width(), topo.get_width()):
-			var o := topo.get_pixel(x, y)
-			if o.a > 0.0:
-				var b := img.get_pixel(x, y)
-				var c := Color(o.r * tinta.r, o.g * tinta.g, o.b * tinta.b, 1.0)
-				img.set_pixel(x, y, b.lerp(c, o.a))
+	topo.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+	var verde := topo.get_pixel(0, 0)
+	verde.a = 1.0
+	var img := Image.create(LADO_PX, LADO_PX, true, Image.FORMAT_RGBA8)
+	for x in LADO_PX:
+		var fundo := 4 + _h(x >> 1, 0, 3) % 3
+		for y in LADO_PX:
+			var c := _cor_da_terra(x, y)
+			if y < fundo:
+				c = verde.lightened(0.07) if _h(x >> 1, y >> 1, 4) % 100 < 22 else verde
+			elif y == fundo:
+				c = verde.darkened(0.30)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	return img
+
+
+# ------------------------------------------------------------------ pedra e minério próprios
+## PEDRA de baixa resolução (16/12/2026, pedido do dono): grade nativa 8×8 ampliada a 16×16 (cada "pixel" de arte tem 2×2), três tons de cinza e nada
+## de rachadura — lê-se limpa de longe e custa o mesmo que qualquer camada do array. O MINÉRIO é a mesma pedra com quatro pintas de ferro (bege-alaranjado).
+const PEDRA_BASE := Color("#8d8f95")
+const PEDRA_ESCURA := Color("#797b82")
+const PEDRA_CLARA := Color("#a1a3a8")
+const FERRO := Color("#cf9a6c")
+const FERRO_ESCURO := Color("#a8734a")
+const PINTAS_DE_FERRO := [Vector2i(1, 1), Vector2i(5, 2), Vector2i(2, 5), Vector2i(6, 6)]
+
+
+static func _pedra_propria(com_ferro: bool) -> Image:
+	var img := Image.create(LADO_PX, LADO_PX, true, Image.FORMAT_RGBA8)
+	for y in 8:
+		for x in 8:
+			var r := _h(x, y, 11) % 100
+			var c := PEDRA_ESCURA if r < 22 else (PEDRA_CLARA if r < 40 else PEDRA_BASE)
+			if com_ferro:
+				for p: Vector2i in PINTAS_DE_FERRO:
+					var dx := x - p.x
+					var dy := y - p.y
+					if dx >= 0 and dx <= 1 and dy >= 0 and dy <= 1 and not (dx == 1 and dy == 1):
+						c = FERRO_ESCURO if dx == 0 and dy == 0 else FERRO
+			for oy in 2:
+				for ox in 2:
+					img.set_pixel(x * 2 + ox, y * 2 + oy, c)
+	img.generate_mipmaps()
+	return img

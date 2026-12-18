@@ -122,8 +122,10 @@ func _no_jogo() -> void:
 	var parados: bool = ini["entidades"].all(func(n): return not n.visible and n.process_mode == Node.PROCESS_MODE_DISABLED)
 	_ok(parados, "NPCs e bandidos somem e param de processar")
 
-	print("\n   bem longe (x = 2300, depois dos macacos)")
-	_por(jogador, Vector3(2300, AguaDoMundo.nivel_em(2300, 0) - 0.3, 0))
+	# 04/12/2026: era (2300, 0), mas desde 03/12 ali é TERRA da Dawn (placa de 512 m em 2250, 0): o jogador nascia dentro do relevo.
+	# z = 400 é mar aberto ao sul da Dawn, ainda a ~2,3 km da inicial e a ~0,9 km dos macacos.
+	print("\n   bem longe (x = 2300, z = 400: mar ao sul da Dawn)")
+	_por(jogador, Vector3(2300, AguaDoMundo.nivel_em(2300, 400) - 0.3, 400))
 	await _quadros(40)
 	_ok(lod.estado_de("ilha_inicial") == Lod.Estado.OCULTA and lod.estado_de("ilha_dos_macacos") == Lod.Estado.LONGE,
 		"a 2 km a inicial some (OCULTA); a dos macacos fica LONGE")
@@ -135,7 +137,7 @@ func _no_jogo() -> void:
 	_por(jogador, Vector3(152, 6, 20))
 	await _quadros(40)
 	_ok(lod.estado_de("ilha_inicial") == Lod.Estado.PERTO and _todos(ini["chao"], true) and _todos(ini["grandes"], true)
-		and _todos(ini["arvores"], true) and not (ini["blocos"] as Node3D).visible, "PERTO de novo: tudo como era, sem blocos")
+		and _todos(ini["arvores"], not load("res://src/historia/ilhas/relevo_das_ilhas.gd").voxel) and not (ini["blocos"] as Node3D).visible, "PERTO de novo: tudo como era, sem blocos (o modelo antigo de árvore não volta, 17/12/2026)")
 	var voltaram := true
 	for n in ini["entidades"]:
 		if n != npc:

@@ -12,7 +12,8 @@ const PERIODO := 0.1
 const PERIODO_CHEIO := 5.0                              # retrato COMPLETO a cada tanto: quem entra no meio e as entidades paradas (que nunca "mudam") ficam conhecidas
 const LOTE := 8                                        # entidades por pacote: ~90 bytes cada (chave+pos+tipo+vida+espécie), < 1 MTU (~1,4 KB). Com 20 o pacote fragmentava e sob perda/jitter fragmentos se perdiam (medido: 141 de 220 após 60 s a 5 % de perda)
 const LIMIAR := 0.02                                   # m: menos que isso não vale um pacote
-const GRUPOS: Array[String] = ["enemy", "npc", "alvo_de_golpe"]
+# 17/12/2026: os barcos da frota e os companheiros também são espelhados (o convidado vê o casco, a vida dele e quem segue o anfitrião).
+const GRUPOS: Array[String] = ["enemy", "npc", "alvo_de_golpe", "barcos_historia", "pets_historia", "perigo_do_mar"]
 
 ## A raiz do mapa deste lado (servidor: a da história; convidado: a da cena enxuta).
 var raiz: Node3D
@@ -21,6 +22,7 @@ var _t := 0.0
 var _t_cheio := 0.0
 var _vistos := {}                                      # servidor: caminho → true
 var _ultimo := {}                                      # servidor: caminho → [pos, yaw]
+var _t_hora := 0.0
 var _alvos := {}                                       # convidado: caminho → [pos, yaw]
 var _cache := {}                                       # convidado: caminho → nó
 var _vidas_pendentes := {}                             # convidado: caminho → vida recebida antes de o nó existir
@@ -38,6 +40,13 @@ func _physics_process(dt: float) -> void:
 
 
 func _servidor(dt: float) -> void:
+	_t_hora -= dt
+	if _t_hora <= 0.0:      # o céu e o mar do convidado seguem a hora do anfitrião
+		_t_hora = 2.0
+		var ciclo := get_tree().get_first_node_in_group("ciclo_dia_noite") as CicloDiaNoite
+		if ciclo != null:
+			var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
+			_hora_do_anfitriao.rpc(ciclo.hora, Vector3(clima.rumo, clima.forca, clima.chuva) if clima != null else Vector3.ZERO)
 	_t += dt
 	if _t < PERIODO:
 		return
@@ -83,8 +92,7 @@ func _servidor(dt: float) -> void:
 				giro.append(y)
 				tipos.append(0 if no.is_in_group("enemy") else (1 if no.is_in_group("npc") else 2))      # 0 inimigo, 1 NPC, 2 outro: a cor do marcador
 				vidas.append(vida)
-				var esp: Variant = no.get("especie") if no.is_in_group("animais") else null      # animais: o convidado monta o MESMO bicho (modelo da biblioteca) em vez da cápsula
-				visuais.append(String(esp) if esp is String else "")
+				visuais.append(_descrever(no))
 				_ultimo[chave] = [p, y, vida]
 	var sumidos := PackedStringArray()
 	for k in _vistos:
@@ -118,10 +126,27 @@ func _convidado(dt: float) -> void:
 		no.global_rotation.y = lerp_angle(no.global_rotation.y, float(alvo[1]), k)
 
 
+## O que o convidado precisa para montar o MESMO corpo: espécie do animal, "navio|modelo|x,y,z|vida máx" ou "aliado|modelo|nome|vida máx".
+static func _descrever(no: Node) -> String:
+	if no.is_in_group("barcos_historia"):
+		var t: Vector3 = no.get_meta("tamanho_pedido", Vector3.ZERO)
+		return "navio|%s|%f,%f,%f|%d" % [no.get("modelo_id"), t.x, t.y, t.z, roundi(float(no.get("max_health")))]
+	if no.has_meta("efeito_coop"):
+		return "efeito|%s" % no.get_meta("efeito_coop")
+	if no.has_meta("casco_pirata"):
+		return "pirata|galeao_pirata|12,14,26|%d" % roundi(float(no.get("max_health")))
+	if no.has_meta("visual_coop"):
+		return "aliado|%s|%d" % [no.get_meta("visual_coop"), roundi(float(no.get("max_health")))]
+	var esp: Variant = no.get("especie") if no.is_in_group("animais") or no.is_in_group("pets_historia") else null
+	return String(esp) if esp is String else ""
+
+
 ## Convidado: as entidades que o servidor já mostrou (nós válidos), para o clique achar em quem bater.
 func alvos_conhecidos() -> Array[Node3D]:
 	var saida: Array[Node3D] = []
 	for chave in _alvos.keys():
+		if _e_do_anfitriao(chave):
+			continue
 		var no := _achar(chave)
 		if no == null:
 			no = _vivo(_marcadores.get(chave))
@@ -130,12 +155,18 @@ func alvos_conhecidos() -> Array[Node3D]:
 	return saida
 
 
+## Navio e companheiros do anfitrião são para VER: o golpe do convidado não os escolhe.
+func _e_do_anfitriao(chave: String) -> bool:
+	var descricao := str((_alvos[chave] as Array)[3])
+	return descricao.begins_with("navio|") or descricao.begins_with("aliado|") or descricao.begins_with("efeito|")
+
+
 ## Fantoches de inimigos e animais que podem receber VFX de combate no cliente.
 ## O servidor continua decidindo quem é atingido e aplicando qualquer dano.
 func alvos_visuais_de_combate() -> Array[Node3D]:
 	var saida: Array[Node3D] = []
 	for chave in _alvos.keys():
-		if int((_alvos[chave] as Array)[2]) == 1:
+		if int((_alvos[chave] as Array)[2]) == 1 or _e_do_anfitriao(chave):
 			continue
 		var no := _achar(chave)
 		if no == null:
@@ -177,7 +208,20 @@ func _mostrar_vida(chave: String, vida: float) -> void:
 		rotulo.outline_size = 12
 		rotulo.position = Vector3(0.0, 2.3, 0.0)
 		no.add_child(rotulo)
-	rotulo.text = "❤ %d" % int(ceil(vida))
+	var maxima := 0
+	var descricao := str((_alvos.get(chave, ["", "", "", ""]) as Array)[3]).split("|")
+	if descricao.size() >= 3 and descricao[0] in ["navio", "aliado", "pirata"]:
+		maxima = int(descricao[descricao.size() - 1])
+		if descricao[0] != "aliado":
+			rotulo.position.y = float(no.get_meta("altura_do_rotulo", 14.0))
+			rotulo.pixel_size = 0.03
+			rotulo.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	# convidado: o número de dano sai da queda da vida que o servidor informa (navio e companheiros do anfitrião são aliados)
+	var antes := float(no.get_meta("vida_coop", -1.0))
+	if antes > vida and no.is_inside_tree() and not (descricao[0] in ["navio", "aliado"]):
+		DanoFlutuante.mostrar(get_tree(), no.global_position + Vector3.UP * 1.8, antes - vida)
+	no.set_meta("vida_coop", vida)
+	rotulo.text = ("❤ %d / %d" % [int(ceil(vida)), maxima]) if maxima > 0 else "❤ %d" % int(ceil(vida))
 	_vidas_pendentes.erase(chave)
 
 
@@ -230,11 +274,77 @@ func _fantoche_de_animal(especie: String) -> Node3D:
 	return bicho
 
 
+## Só o casco (sem física, sem leme): quem move é o espelho.
+func _fantoche_de_navio(descricao: String) -> Node3D:
+	var p := descricao.split("|")
+	var no := Node3D.new()
+	var medidas := p[2].split(",")
+	var tamanho := Vector3(float(medidas[0]), float(medidas[1]), float(medidas[2]))
+	var bib := MapaMontador.biblioteca_em_uso()
+	if bib != null and bib.tem(p[1]):
+		var modelo := bib.instanciar(p[1])
+		var perfil: Dictionary = preload("res://src/historia/navios/perfil_barco.gd").criar(bib, p[1], tamanho)
+		var orientacao := Node3D.new()
+		orientacao.rotation.y = perfil["yaw_modelo"]
+		no.add_child(orientacao)
+		modelo.scale = perfil["escala"]
+		modelo.position = -perfil["origem_arquivo"] * perfil["escala"]
+		orientacao.add_child(modelo)
+		var topo := float((perfil["tamanho_casco"] as Vector3).y)
+		for m: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+			var caixa := m.get_aabb()
+			var t := m.transform
+			var pai := m.get_parent()
+			while pai != no and pai is Node3D:
+				t = (pai as Node3D).transform * t
+				pai = pai.get_parent()
+			topo = maxf(topo, (t * caixa).end.y)
+		no.set_meta("altura_do_rotulo", topo + 2.5)
+	return no
+
+
+func _fantoche_de_aliado(descricao: String) -> Node3D:
+	var p := descricao.split("|")
+	var no := Node3D.new()
+	var corpo: Node3D = VariantesDeHumanoide.objeto_de_cena(p[1], true) if p[1].begins_with("pi_") else null
+	var bib := MapaMontador.biblioteca_em_uso()
+	if corpo == null and bib != null and bib.tem(p[1]):
+		corpo = preload("res://src/historia/navios/tripulacao.gd").ajustar_ao_chao(bib.instanciar(p[1]), EscalaDoJogador.ALTURA_NO_MODO_HISTORIA)
+	if corpo == null:                                           # sem arte: cápsula, nunca invisível
+		var mi := MeshInstance3D.new()
+		mi.mesh = CapsuleMesh.new()
+		mi.position.y = 0.9
+		corpo = mi
+	no.add_child(corpo)
+	var nome := Label3D.new()
+	nome.name = "Nome"
+	nome.text = p[2]
+	nome.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	nome.font_size = 40
+	nome.outline_size = 10
+	nome.pixel_size = 0.0035
+	nome.position.y = 1.9
+	no.add_child(nome)
+	return no
+
+
 ## Marcador (cápsula colorida) para uma entidade do servidor sem nó correspondente aqui: vermelho = inimigo, verde = NPC, cinza = outro.
 func _marcador(chave: String, tipo: int, onde: Vector3, visual := "") -> Node3D:
 	var m := _vivo(_marcadores.get(chave))
 	if is_instance_valid(m):
 		return m
+	if visual.begins_with("navio|") or visual.begins_with("aliado|") or visual.begins_with("pirata|") or visual.begins_with("efeito|"):
+		var copia: Node3D
+		if visual.begins_with("efeito|"):
+			copia = preload("res://src/historia/mar/perigos_do_mar.gd").so_o_visual(visual.get_slice("|", 1))
+		else:
+			copia = _fantoche_de_aliado(visual) if visual.begins_with("aliado|") else _fantoche_de_navio(visual)
+		copia.name = "marcador_" + chave.replace("/", "_").replace("@", "_").replace("~", "t")
+		copia.set_meta("chave_coop", chave)
+		raiz.add_child(copia)
+		copia.global_position = onde
+		_marcadores[chave] = copia
+		return copia
 	if visual != "":
 		var bicho := _fantoche_de_animal(visual)
 		if bicho != null:
@@ -276,6 +386,18 @@ func _receber(chaves: PackedStringArray, pos: PackedVector3Array, giro: PackedFl
 		var no := _achar(chaves[i])
 		if no != null and no.global_position.distance_to(pos[i]) > 6.0:
 			no.global_position = pos[i]                    # muito longe (primeiro pacote, teleporte): encaixa na hora
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _hora_do_anfitriao(hora: float, vento: Vector3) -> void:
+	var ciclo := get_tree().get_first_node_in_group("ciclo_dia_noite") as CicloDiaNoite
+	if ciclo != null and not multiplayer.is_server():
+		ciclo.definir_hora(hora)
+	var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
+	if clima != null and not multiplayer.is_server():
+		clima.rumo = vento.x
+		clima.forca = vento.y
+		clima.chuva = vento.z
 
 
 @rpc("authority", "call_remote", "reliable")

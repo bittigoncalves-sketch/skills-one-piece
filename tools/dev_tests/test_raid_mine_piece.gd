@@ -4,8 +4,8 @@ extends SceneTree
 #
 #    "$(./find_godot.sh)" --headless --path . --script tools/dev_tests/test_raid_mine_piece.gd
 #
-#  Na cena real (mapa vivo, save de teste), no East Blue: bandeira + segurar Z inicia a
-#  raid 1 (Higuma); nunca mais de 5 vivos; o Higuma nasce por último; vencer marca o
+#  Na cena real (mapa vivo, save de teste), no East Blue: bandeira + Z NÃO inicia mais (04/12/2026: só o cartaz,
+#  `iniciar_estagio`); a raid 2 fica bloqueada antes da 1; a raid 1 (Higuma) começa; nunca mais de 5 vivos; o Higuma nasce por último; vencer marca o
 #  estágio e o próximo é o 2; afastar-se cancela e tira os inimigos; na Grand Line avisa.
 # ============================================================================
 
@@ -49,15 +49,15 @@ func _rodar() -> void:
 	ok(raid.mar_em(jogador.global_position) == "east_blue" and raid.proximo_estagio("east_blue") == 1,
 		"no East Blue o próximo estágio é o 1")
 
-	print("\n-- bandeira + segurar Z --")
-	prog.ativar_item("luta")
-	await _segurar_z(1.3)
-	ok(not raid.ativa, "sem a bandeira, segurar Z não inicia")
+	print("\n-- só pelo cartaz (04/12/2026) --")
 	prog.ativar_item("bandeira")
-	await _segurar_z(0.4)
-	ok(not raid.ativa, "toque curto (0,4 s) não inicia")
 	await _segurar_z(1.3)
-	ok(raid.ativa and raid.estagio == 1 and raid.restantes + raid.vivos.size() == 15, "segurar Z 1 s inicia a raid 1 com 15 inimigos")
+	ok(not raid.ativa, "bandeira + segurar Z não inicia mais a raid")
+	await quadros(600)
+	ok(not raid.ativa and raid.get("proxima_em") == null, "sem relógio: 10 s parado e nenhuma raid começa (e não há mais `proxima_em`)")
+	ok(not raid.iniciar_estagio("east_blue", 2).is_empty() and not raid.ativa, "a raid 2 está bloqueada antes de vencer a 1")
+	ok(raid.iniciar_estagio("east_blue", 1).is_empty(), "o cartaz da raid 1 a inicia")
+	ok(raid.ativa and raid.estagio == 1 and raid.restantes + raid.vivos.size() == 15, "raid 1 em curso com 15 inimigos")
 
 	print("\n-- ondas --")
 	var xp0 := prog.xp + prog.nivel * 1000000
@@ -102,7 +102,7 @@ func _rodar() -> void:
 	ok(prog.xp + prog.nivel * 1000000 > xp0, "os abates deram XP")
 
 	print("\n-- cancelar --")
-	await _segurar_z(1.3)
+	ok(raid.iniciar_estagio("east_blue", 2).is_empty(), "vencida a 1, o cartaz da 2 a inicia")
 	ok(raid.ativa and raid.estagio == 2, "a raid 2 começa")
 	await quadros(90)
 	var antes: Array = raid.vivos.duplicate()

@@ -2,7 +2,7 @@ extends Node
 # ============================================================================
 #  RAID DO MINE PIECE (18/10/2026, docs/MINE_PIECE_SISTEMAS_PLANO.md, F8).
 #
-#  Pedido do dono: "o sistema de raid que poderá ser iniciado ao selecionar a bandeira
+#  Pedido original do dono (18/10, SUBSTITUÍDO pelos cartazes em 04/12): "o sistema de raid que poderá ser iniciado ao selecionar a bandeira
 #  preta e segurar Z"; decisão dele: "como no mod". Porta de `RaidFlagRightclicked`,
 #  `RaidGetLevel`, `RaidStartEastBlue`, `RaidEastBlue1..8/20`, `RaidFinish` (mod v14):
 #    • o ESTÁGIO é o primeiro do mar ainda não vencido; com os 8 vencidos, o EX (20), repetível;
@@ -13,26 +13,18 @@ extends Node
 #  renascem; os comuns derrotados têm a escolha recrutar/finalizar, como qualquer humanoide.
 #  Grand Line: os personagens dessas raids ainda não foram extraídos do mod — a raid avisa.
 #
-#  RAID OBRIGATÓRIA (18/11/2026, pedido do dono: "ao invés de o jogador apenas iniciar a raid quando quer, ele terá uma raid obrigatória a cada 10 minutos"):
-#    • o relógio `proxima_em` (10 min de jogo) corre sempre que NÃO há raid e o jogador está vivo; avisos aos 60, 30 e 10 s e a contagem fica no topo da tela;
-#    • zerou → a raid do estágio do mar onde ele está COMEÇA, queira ou não. Só se ADIA (e avisa o motivo) com o jogador num menu, a nado, de barco ou a bordo
-#      de viagem: nascer inimigos no mar não funciona (`_ponto_de_nascer`) e o jogador nem poderia reagir. Adiada = tenta de novo a cada quadro;
-#    • o relógio recomeça a CADA fim de raid (vencida, cancelada, jogador caído) e a cada raid iniciada à mão (bandeira + Z): quem acabou de lutar não ganha outra
-#      na cara. A raid manual continua existindo ("ao invés de apenas" = além dela).
-#    • NÃO vai para o save (abrir o jogo recomeça os 10 min). GATILHO: se virar exploit (fechar o jogo para fugir da raid), gravar `proxima_em` em `sistemas`.
+#  CARTAZES DE PROCURADO (04/12/2026, pedido do dono): saíram a raid obrigatória a cada 10 min (18/11) e o início manual (bandeira + Z). "Retirar o
+#  tempo e a possibilidade de iniciar uma raid quando o jogador quiser": a raid só começa pelo CARTAZ do estágio (`CartazesDeProcurado` → `iniciar_estagio`),
+#  e os cartazes só aparecem com 1000 de honra ou recompensa (`Reputacao`). A ordem continua a do mod: o estágio N pede o N−1 vencido (`liberado`).
 #  Gatilho: extrair os personagens da Grand Line → preencher `ESTAGIOS["grand_line"]`.
 # ============================================================================
 
 signal mudou
 
 const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
-const SEGURAR := 1.0
 const MAX_VIVOS := 5
 const INTERVALO := 0.8
 const DISTANCIA_MAXIMA := 120.0
-## Raid obrigatória: intervalo (s) e os instantes (s restantes) em que o jogador é avisado.
-const INTERVALO_OBRIGATORIA := 600.0
-const AVISOS_DA_CONTAGEM := [10, 30, 60]        # do menor para o maior: avisa o MENOR que já vale
 const NASCER_ENTRE := Vector2(8.0, 16.0)
 ## Decisão do dono (15/11/2026): o ATIRADOR nasce mais longe que o espadachim (e atira de mais longe: fuzil até 48 m). Começa onde o anel do
 ## espadachim termina, para a classe de arma seguir a distância (`ArmaUnica.DISTANCIA_DO_FUZIL`).
@@ -63,26 +55,16 @@ var caixas := {}                      # ilhas → Rect2 (DetectorDeIlha)
 var ao_derrotar: Callable             # XP e aviso de cada abate (ModoHistoria)
 
 var ativa := false
-## Liga/desliga a raid obrigatória (testes e modos sem raid); `proxima_em` = segundos até ela (testes escrevem aqui).
-var obrigatoria := true
-var proxima_em := INTERVALO_OBRIGATORIA
 ## Motivo do adiamento em curso ("" = nenhum), para o rótulo e o teste.
-var adiada_por := ""
-var _ultimo_aviso := 1 << 30
-var _vermelho := false
 var mar := ""
 var estagio := 0
 var centro := Vector3.ZERO
 var restantes := 0                    # ainda por nascer
 var vivos: Array[Node] = []
-var _segurando := 0.0
 var _relogio := 0.0
 var _rng := RandomNumberGenerator.new()
 var _painel: CanvasLayer
 var _rotulo: Label
-## Contagem para a próxima raid (sem raid em curso): à esquerda das barras de fome/sede, longe do contador de ressurreição e da barra de chefe.
-var _contagem_rotulo: Label
-var _barra: ProgressBar
 
 
 func _ready() -> void:
@@ -126,15 +108,41 @@ func mar_em(p: Vector3) -> String:
 	return Ilhas.mar(melhor)
 
 
-## Começa a raid onde o jogador está. Devolve "" ou o motivo de não começar.
+## O estágio `n` do mar `m` pode ser lutado? O 1º sempre; os outros pedem o anterior vencido (a ordem do mod). O EX (20) pede os 8.
+func liberado(m: String, n: int) -> bool:
+	var tabela: Dictionary = ESTAGIOS.get(m, {})
+	if not tabela.has(n):
+		return false
+	var anteriores: Array = tabela.keys().filter(func(k: int) -> bool: return k < n)
+	return anteriores.all(func(k: int) -> bool: return vencidos(m).has(k))
+
+
+## Começa a raid do próximo estágio do mar onde o jogador está (testes e F8). Devolve "" ou o motivo de não começar.
 func iniciar() -> String:
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
-	if j == null or ativa:
-		return "Já há uma raid em andamento." if ativa else ""
+	if j == null:
+		return ""
 	var m := mar_em(j.global_position)
 	var n := proximo_estagio(m)
 	if n == 0:
 		return "Raid da Grand Line: os personagens dela ainda não foram trazidos do Mine Piece."
+	return iniciar_estagio(m, n)
+
+
+## Começa o estágio `n` do mar `m` onde o jogador está (o CARTAZ de procurado chama isto). Devolve "" ou o motivo de não começar.
+func iniciar_estagio(m: String, n: int) -> String:
+	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
+	if j == null:
+		return ""
+	if ativa:
+		return "Já há uma raid em andamento."
+	if not ESTAGIOS.get(m, {}).has(n):
+		return "Raid desconhecida."
+	if not liberado(m, n):
+		return "Vença antes a raid anterior (%s)." % _nome_do_estagio(m, _anterior(m, n))
+	var motivo := motivo_de_adiar(j)
+	if not motivo.is_empty():
+		return "Agora não: " + motivo
 	var e: Dictionary = ESTAGIOS[m][n]
 	ativa = true
 	mar = m
@@ -143,12 +151,29 @@ func iniciar() -> String:
 	restantes = int(e["total"])
 	vivos.clear()
 	_relogio = 0.0
-	proxima_em = INTERVALO_OBRIGATORIA
-	adiada_por = ""
 	_avisar("RAID · %s · %s — %d inimigos" % [_nome_do_mar(m), str(e["nome"]), restantes])
 	_atualizar_painel()
 	mudou.emit()
 	return ""
+
+
+func _anterior(m: String, n: int) -> int:
+	var antes := 0
+	for k: int in ESTAGIOS.get(m, {}).keys():
+		if k < n and k > antes:
+			antes = k
+	return antes
+
+
+func _nome_do_estagio(m: String, n: int) -> String:
+	var e: Dictionary = ESTAGIOS.get(m, {}).get(n, {})
+	return "%s %s" % ["EX" if n == 20 else str(n), str(e.get("nome", ""))]
+
+
+## O chefe principal do estágio (o último a nascer: é ele quem fecha a raid) — o rosto do cartaz.
+static func chefe_principal(m: String, n: int) -> String:
+	var chefes: Array = ESTAGIOS.get(m, {}).get(n, {}).get("chefes", [])
+	return str(chefes[chefes.size() - 1]) if not chefes.is_empty() else ""
 
 
 func cancelar(motivo: String) -> void:
@@ -159,16 +184,14 @@ func cancelar(motivo: String) -> void:
 			v.queue_free()
 	vivos.clear()
 	ativa = false
-	_reiniciar_contagem()
 	_avisar("RAID CANCELADA · " + motivo)
 	_atualizar_painel()
 	mudou.emit()
 
 
 func _process(delta: float) -> void:
-	_entrada(delta)
 	if not ativa:
-		_contagem(delta)
+		_atualizar_painel()
 		return
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 	if j == null or float(j.get("health")) <= 0.0:
@@ -187,46 +210,7 @@ func _process(delta: float) -> void:
 	_atualizar_painel()
 
 
-func _reiniciar_contagem() -> void:
-	proxima_em = INTERVALO_OBRIGATORIA
-	adiada_por = ""
-	_ultimo_aviso = 1 << 30
-
-
-## O relógio da raid obrigatória (só sem raid em andamento; jogador vivo).
-func _contagem(delta: float) -> void:
-	_atualizar_painel()
-	if not obrigatoria or progressao == null:
-		return
-	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
-	if j == null or float(j.get("health")) <= 0.0:
-		return
-	if proxima_em > 0.0:
-		proxima_em = maxf(proxima_em - delta, 0.0)
-		for marca: int in AVISOS_DA_CONTAGEM:
-			if proxima_em <= float(marca):
-				if marca >= _ultimo_aviso:
-					break
-				_ultimo_aviso = marca
-				_avisar("RAID obrigatória em %d s — prepare-se" % marca)
-				break
-	if proxima_em > 0.0:
-		return
-	var motivo := motivo_de_adiar(j)
-	if not motivo.is_empty():
-		if motivo != adiada_por:
-			_avisar("RAID adiada: " + motivo)
-		adiada_por = motivo
-		return
-	var recusa := iniciar()
-	if not recusa.is_empty():                       # Grand Line sem personagens: avisa e tenta daqui a 10 min
-		_avisar(recusa)
-		_reiniciar_contagem()
-	elif ativa:
-		_avisar("RAID OBRIGATÓRIA!")
-
-
-## Por que a raid obrigatória não pode começar agora ("" = pode): menu aberto, a nado, de barco ou numa viagem.
+## Por que a raid não pode começar agora ("" = pode): menu aberto, a nado, de barco ou numa viagem.
 func motivo_de_adiar(j: Node3D) -> String:
 	if hud != null and hud.has_method("is_menu_open") and hud.is_menu_open():
 		return "menu aberto"
@@ -237,26 +221,6 @@ func motivo_de_adiar(j: Node3D) -> String:
 	if not is_nan(agua) and j.global_position.y < agua - 0.3:
 		return "você está na água"
 	return ""
-
-
-## "09:41" (o que o rótulo e os testes leem).
-func contagem_em_texto() -> String:
-	var t := ceili(proxima_em)
-	return "%02d:%02d" % [t / 60, t % 60]
-
-
-## Bandeira na mão + Z segurado por `SEGURAR` segundos.
-func _entrada(delta: float) -> void:
-	var pronto: bool = not ativa and progressao != null and progressao.item_em_uso() == "bandeira" \
-		and Input.is_physical_key_pressed(KEY_Z) and not (hud != null and hud.has_method("is_menu_open") and hud.is_menu_open())
-	_segurando = _segurando + delta if pronto else 0.0
-	_barra.visible = _segurando > 0.0
-	_barra.value = clampf(_segurando / SEGURAR, 0.0, 1.0)
-	if _segurando >= SEGURAR:
-		_segurando = 0.0
-		var motivo := iniciar()
-		if not motivo.is_empty():
-			_avisar(motivo)
 
 
 func _nascer(j: Node3D) -> void:
@@ -270,6 +234,7 @@ func _nascer(j: Node3D) -> void:
 	if ficha.is_empty():
 		push_warning("[Raid] sem ficha: " + modelo)
 		return
+	ficha["faccao_original"] = str(ficha.get("faccao", ""))      # a reputação conta o que ele ERA (marinheiro da raid 153 = marinheiro)
 	ficha["faccao"] = "raid:" + mar
 	ficha["alcance_de_perseguicao"] = DISTANCIA_MAXIMA
 	var p := PersonagemMinePiece.new()
@@ -323,7 +288,6 @@ func _vencer() -> void:
 		lista.append(estagio)
 	dados[mar] = lista
 	progressao.gravar_dados("raids", dados)
-	_reiniciar_contagem()
 	_avisar("RAID VENCIDA! · %s" % str(ESTAGIOS[mar][estagio]["nome"]))
 	_atualizar_painel()
 	mudou.emit()
@@ -356,44 +320,15 @@ func _montar_painel() -> void:
 	_rotulo.add_theme_constant_override("outline_size", 6)
 	_rotulo.visible = false
 	_painel.add_child(_rotulo)
-	_contagem_rotulo = Label.new()
-	_contagem_rotulo.name = "ContagemDaRaid"
-	_contagem_rotulo.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_contagem_rotulo.offset_left = -640.0
-	_contagem_rotulo.offset_right = -(VidaEnergiaHud.LARGURA + VidaEnergiaHud.MARGEM + 12.0)
-	_contagem_rotulo.offset_top = 50.0
-	_contagem_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_contagem_rotulo.add_theme_font_size_override("font_size", 16)
-	_contagem_rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
-	_contagem_rotulo.add_theme_constant_override("outline_size", 5)
-	_contagem_rotulo.visible = false
-	_painel.add_child(_contagem_rotulo)
-	_barra = ProgressBar.new()
-	_barra.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_barra.offset_top = 60.0
-	_barra.offset_bottom = 74.0
-	_barra.offset_left = -90.0
-	_barra.offset_right = 90.0
-	_barra.max_value = 1.0
-	_barra.show_percentage = false
-	_barra.visible = false
-	_painel.add_child(_barra)
 
 
 func _atualizar_painel() -> void:
 	var no_menu: bool = hud != null and hud.has_method("is_menu_open") and hud.is_menu_open()
 	if not ativa:
 		_rotulo.visible = false
-		_contagem_rotulo.visible = obrigatoria and progressao != null and not no_menu
-		_contagem_rotulo.text = "Raid adiada: %s" % adiada_por if not adiada_por.is_empty() else "Próxima raid  %s" % contagem_em_texto()
-		var urgente := proxima_em <= 60.0
-		if urgente != _vermelho or not _contagem_rotulo.has_theme_color_override("font_color"):
-			_vermelho = urgente
-			_contagem_rotulo.add_theme_color_override("font_color", Color("#ff5a4a") if urgente else Color(1, 1, 1, 0.8))
 		return
-	_contagem_rotulo.visible = false
+	_rotulo.visible = not no_menu
 	_rotulo.add_theme_color_override("font_color", Color("#ff5a4a"))
 	_rotulo.offset_top = 52.0
-	_rotulo.visible = true
 	_rotulo.text = "RAID · %s %s · %s\nrestam %d" % [_nome_do_mar(mar), "EX" if estagio == 20 else str(estagio),
 		str(ESTAGIOS[mar][estagio]["nome"]), restantes + vivos.size()]

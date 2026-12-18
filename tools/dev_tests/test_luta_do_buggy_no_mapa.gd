@@ -47,6 +47,8 @@ func _rodar() -> void:
 		await physics_frame
 		if d.etapa == 3: break
 	ok("chegar perto abre a fala da luta", d.etapa == 3 and hud.caixa_de_fala().ativa())
+	ok("PLATEIA: os moradores vêm assistir (%d chamados)" % d.plateia.size(), not d.plateia.is_empty() and d.plateia.all(func(n): return n.fora_de_casa()))
+	var plateia1: Array = d.plateia.duplicate()
 	hud.caixa_de_fala().pular()
 	for i in 300:
 		await physics_frame
@@ -112,6 +114,7 @@ func _rodar() -> void:
 		if not d.luta_ativa(): break
 	ok("derrota: palco desmontado e nada pago", not d.luta_ativa() and d.etapa == 2 and progs.ouro == ouro_d and progs.estado_da_missao(R.MISSAO_LUTA) == "aceita" and R.fase(progs) == R.ACEITOU)
 	ok("derrota: o barril continua trancado", not RegrasDaAlvida.venceu_o_buggy(progs))
+	ok("derrota: a plateia é dispensada e volta para casa", d.plateia.is_empty() and plateia1.all(func(n): return not is_instance_valid(n) or n.correndo() or not n.fora_de_casa()))
 	ok("derrota: o jogador não está no ringue nem congelado", not bool(p.get_meta("is_frozen", false)) and d.chegada.mesa.visible)
 	# de novo: o E perto do Buggy reabre a luta
 	d.hud.caixa_de_fala().pular()
@@ -128,6 +131,8 @@ func _rodar() -> void:
 		if d.luta_ativa(): break
 	luta = d.luta
 	ok("a segunda luta começa com 11 x 11", d.luta_ativa() and luta.regras.vida_jogador == 11 and luta.regras.vida_buggy == 11)
+	ok("revanche: a plateia volta a assistir", not d.plateia.is_empty())
+	var plateia2: Array = d.plateia.duplicate()
 	for i in 120:
 		await physics_frame
 		if luta.fase == LutaDoBuggy.Fase.ESPERANDO: break
@@ -145,6 +150,7 @@ func _rodar() -> void:
 		if not d.luta_ativa(): break
 	ok("a luta acabou e o palco foi desmontado", not d.luta_ativa() and d.etapa == 2 and luta.ringue == null)
 	ok("a mesa voltou e o ringue sumiu", d.chegada.mesa.visible)
+	ok("vitória: a plateia é dispensada e volta para casa", d.plateia.is_empty() and plateia2.all(func(n): return not is_instance_valid(n) or n.correndo() or not n.fora_de_casa()))
 	ok("350 moedas pagas", progs.ouro == ouro0 + 350 or progs.ouro >= 350)
 	ok("a missão da luta foi entregue e a fase é luta_vencida", progs.estado_da_missao(R.MISSAO_LUTA) == "entregue" and R.fase(progs) == R.LUTA_VENCIDA)
 	ok("o barril da Alvida está liberado (venceu o Buggy)", RegrasDaAlvida.venceu_o_buggy(progs))

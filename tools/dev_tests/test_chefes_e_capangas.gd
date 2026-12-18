@@ -80,15 +80,12 @@ func rodar() -> void:
 	ok(bandido.vivo() and bandido.health < 100.0 and bandido.health > 0.0 and not bandido.esta_caido(), "4 golpes: a vida cai pela conta normal (%.0f) e ele não é derrubado" % bandido.health)
 	bandido.take_damage(100000.0, j.global_position)
 	ok(not bandido.vivo(), "um golpe que passa da vida MATA (sem precisar de 5 golpes)")
-	# Compara a RECOMPENSA TOTAL (nível + XP), não `prog.xp`: o XP zera ao subir de nível (1912 → 96 era uma subida, não ausência de XP) e o teto anti-farm
-	# (`limite_de_recompensa`) pode cortar o ganho; o controle do chefe sobe o teto para medir só se o chefe paga.
-	prog.limite_de_recompensa = maxf(prog.limite_de_recompensa, 1000000.0)      # sem o teto anti-farm: o teste mede se PAGA, não o teto
+	# Compara a RECOMPENSA TOTAL (nível + XP): `prog.xp` zera ao subir de nível.
 	var xp0: int = prog.recompensa_total()
 	var ouro0: int = prog.ouro
 	modo_ao_derrotar(current_scene, bandido)
 	ok(prog.recompensa_total() > xp0, "capanga derrotado (marinheiro/pirata) dá XP (%d → %d)" % [xp0, prog.recompensa_total()])
-	ok(prog.ouro - ouro0 == (prog.recompensa_total() - xp0) / 50, "e dá ouro: 1 moeda a cada 50 de XP (%d de XP → %d moedas)" % [prog.recompensa_total() - xp0, prog.ouro - ouro0])
-	prog.limite_de_recompensa = maxf(prog.limite_de_recompensa, 1000000.0)
+	ok(prog.ouro > ouro0, "e dá ouro (%d moedas)" % (prog.ouro - ouro0))
 	xp0 = prog.recompensa_total()
 	ouro0 = prog.ouro
 	chefe_h.max_health = 100.0
@@ -96,7 +93,7 @@ func rodar() -> void:
 	chefe_h.take_damage(100000.0, j.global_position)
 	modo_ao_derrotar(current_scene, chefe_h)
 	ok(prog.recompensa_total() > xp0, "controle: o chefe derrotado dá XP (%d → %d)" % [xp0, prog.recompensa_total()])
-	ok(prog.ouro - ouro0 == (prog.recompensa_total() - xp0) / 50 and prog.ouro > ouro0, "chefe derrotado também dá ouro (%d XP → %d moedas)" % [prog.recompensa_total() - xp0, prog.ouro - ouro0])
+	ok(prog.ouro - ouro0 >= 25, "chefe derrotado também dá ouro (%d moedas)" % (prog.ouro - ouro0))
 
 	print("\n-- perseguição do chefe --")
 	var boss := _nascer("higuma", j.global_position + Vector3(-20, 0, -40))

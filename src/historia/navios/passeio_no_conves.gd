@@ -26,6 +26,7 @@ var dono: Node3D                  # quem anda (filho do barco)
 var barco: CharacterBody3D
 var velocidade := 0.9             # m/s
 var parado := false
+var ordem := Vector3.INF          # posto de trabalho (referencial do barco); INF = passeia
 var pausa := Vector2(1.5, 5.0)    # s parado em cada ponto
 var distancia_percorrida := 0.0
 var _destino := Vector3.INF
@@ -43,6 +44,17 @@ func _physics_process(delta: float) -> void:
 		return
 	if parado:
 		_andar_a(0.0)
+		return
+	if ordem != Vector3.INF:
+		var ate := ordem - dono.position
+		ate.y = 0.0
+		if ate.length() <= maxf(velocidade * delta, 0.2):
+			_andar_a(0.0)
+		else:
+			dono.position += ate.normalized() * velocidade * 1.6 * delta      # com serviço, anda apressado
+			distancia_percorrida += velocidade * 1.6 * delta
+			_virar(ate.normalized(), delta)
+			_andar_a(velocidade * 1.6)
 		return
 	if _destino == Vector3.INF:
 		_espera -= delta

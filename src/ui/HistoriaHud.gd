@@ -35,6 +35,7 @@ extends CanvasLayer
 const MainMenuClass := preload("res://src/ui/MainMenu.gd")
 
 const DURACAO_DO_AVISO := 4.0
+const MOSTRAR_AVISOS := false        # faixa amarela do topo desligada (17/12/2026, pedido do dono); o texto segue sendo registrado
 
 var _menu: Control = null
 var _toque: ToqueHud = null
@@ -53,13 +54,12 @@ var _npcs: NpcsDaIlha = null
 var _interagiveis: Array[Node] = []
 var _loja: JanelaDeLoja = null
 var _fala_cinema: CaixaDeFalaCinematografica = null
+var _conversa: ConversaComNpc = null      # enquadra toda conversa com NPC: teleporta, câmera, imortal (04/12/2026)
 var _dica_montaria: Label
 var _relogio_montaria := 0.0
 var _menu_pets: MenuDeComportamento = null
 ## A janela única do M: hospeda o status, o inventário e a tripulação (antes M, N e B).
 var _central: CentralDeJanelas = null
-var _hud_mc: HudMinecraft = null
-var _catalogo: CatalogoDeBlocos = null
 var _conquistas: JanelaDeConquistas = null
 ## A pokébola: cubo na mão e arremesso (liga o `ModoHistoria`).
 var _captura: CapturaDeInimigos = null
@@ -143,6 +143,13 @@ func ligar_agua(na_agua: JogadorNaAgua) -> void:
 
 
 ## Liga o status do personagem: cria a janela (fechada) e os avisos de nível.
+func _alguma_missao_entregue(prog: ProgressaoDoPersonagem) -> bool:
+	for id in prog.missoes:
+		if str((prog.missoes[id] as Dictionary).get("estado", "")) == "entregue":
+			return true
+	return false
+
+
 func ligar_progressao(prog: ProgressaoDoPersonagem) -> void:
 	if _barras_de_criaturas != null:
 		_barras_de_criaturas.progressao = prog
@@ -153,15 +160,10 @@ func ligar_progressao(prog: ProgressaoDoPersonagem) -> void:
 	add_child(_barra)
 	_barra.ligar(prog)
 	_barra.trocou.connect(func(id: String): avisar("%s ativa" % _barra.nome_do_item(id)))
-	if HudMinecraft.disponivel():
-		# Corações, fome e XP do Minecraft acima da hotbar (12/11/2026). A barra de vida antiga some; a de energia fica.
-		_hud_mc = HudMinecraft.new()
-		_hud_mc.name = "HudMinecraft"
-		_hud_mc.barra = _barra
-		_hud_mc.progressao = prog
-		add_child(_hud_mc)
-		_barra.subir_nome(56.0)
-		# sem `usar_coracoes()`: a vida fica na barra de cima, acima da energia (pedido do dono, 12/11/2026)
+	# Barra de XP/nível do `HudMinecraft` RETIRADA (16/12/2026, pedido do dono: parecida demais com o Minecraft e redundante, o nível já aparece
+	# em outro lugar). O nome do item sobe só o bastante para sair de cima dos slots. GATILHO para religar: o dono pedir a barra de volta
+	# (instanciar `HudMinecraft` com `barra` e `progressao`, e voltar `subir_nome` para 56).
+	_barra.subir_nome(26.0)
 	_central = CentralDeJanelas.new()
 	_central.name = "CentralDeJanelas"
 	add_child(_central)
@@ -219,16 +221,35 @@ func _comer_devagar(provisoes: GDScript, jogador: Node, alimentacao: Node) -> bo
 			provisoes.aplicar_refeicao(prog, id)
 			var vida: Object = jogador.get("_vida")
 			if vida != null and vida.has_method("premiar_comida"): vida.premiar_comida(float(bonus.fator), float(bonus.duracao))
+			var cura: float = provisoes.cura_de(id)                # mel, receitas com ervas (04/12/2026)
+			if cura > 0.0 and jogador.get("max_health") != null:
+				jogador.set("health", minf(float(jogador.get("max_health")), float(jogador.get("health")) + float(jogador.get("max_health")) * cura))
 			avisar("%s  ·  regeneração acelerada por %d s" % [str(provisoes.ITENS[id].nome), roundi(float(bonus.duracao))]),
 		func(): provisoes.devolver(prog, id))
 	return true
+
+
+## Um ato de reputação (`ModoHistoria.registrar_ato`): aviso curto e a linha do painel pisca; trocou de lado → aviso próprio.
+func mostrar_ato(r: Dictionary) -> void:
+	var painel := get_node_or_null("PainelDeReputacao") as PainelDeReputacao
+	if painel != null:
+		painel.piscar(str(r.get("campo", "")))
+	var valor := int(r.get("valor", 0))
+	var ganho := "+%s de recompensa" % Reputacao.em_berries_texto(valor) if r.get("campo") == "recompensa" else "+%d de honra" % valor
+	if str(r.get("lado_antes", "")) != str(r.get("lado_depois", "")):
+		ganho += "  ·  agora você é " + {"pirata": "PIRATA", "marinha": "da MARINHA"}.get(str(r["lado_depois"]), "CIVIL")
+	# Aviso do mesmo ato acabou de sair (ex.: "Marinheiro derrotado · +40 XP"): junta, em vez de apagar o XP.
+	if _aviso != null and _aviso.visible and _tempo_do_aviso > DURACAO_DO_AVISO - 0.05:
+		avisar(_aviso.text + "  ·  " + ganho)
+	else:
+		avisar("%s  ·  %s" % [r.get("texto", ""), ganho])
 
 
 func avisar(texto: String) -> void:
 	if _aviso == null:
 		return
 	_aviso.text = texto
-	_aviso.visible = true
+	_aviso.visible = MOSTRAR_AVISOS
 	_tempo_do_aviso = DURACAO_DO_AVISO
 
 
@@ -280,6 +301,13 @@ func ligar_captura(captura: CapturaDeInimigos) -> void:
 	_captura = captura
 
 
+## O localizador de vendedores (04/12/2026): o botão direito com ele na mão passa ao próximo vendedor.
+var _localizador: Node = null
+
+func ligar_localizador(localizador: Node) -> void:
+	_localizador = localizador
+
+
 func ligar_pets(companhia: Node, prog: ProgressaoDoPersonagem, mao: FrutaNaMao = null) -> void:
 	_mao = mao
 	# 19/11/2026, pedido do dono: o inventário (frutas, pesca, armas, materiais) deixou de ser uma aba e passou para a MOCHILA (E). A página
@@ -304,13 +332,7 @@ func ligar_pets(companhia: Node, prog: ProgressaoDoPersonagem, mao: FrutaNaMao =
 	_mochila.largura_reservada = InventarioDaHistoria.LARGURA_NA_MOCHILA + 10.0
 	_central.adicionar_pagina("mochila", pagina)
 	_mochila.ligar(prog.inventario, prog)
-	_catalogo = CatalogoDeBlocos.new()
-	_central.adicionar_pagina("blocos", _catalogo)
-	_catalogo.ligar(prog)
-	if not BancadaEpicFight.ids().is_empty():
-		var bancada := BancadaDeArmas.new()          # fabricação das armas do Epic Fight (só com as receitas do mod extraídas)
-		_central.adicionar_pagina("bancada", bancada)
-		bancada.ligar(prog)
+	# Abas BLOCOS e BANCADA retiradas (16/12/2026, pedido do dono); as classes `CatalogoDeBlocos` e `BancadaDeArmas` seguem no projeto.
 	_menu_pets = MenuDeComportamento.new()
 	_menu_pets.name = "MenuDeComportamento"
 	_menu_pets.visible = false
@@ -402,6 +424,10 @@ func ligar_npcs(npcs: NpcsDaIlha, prog: ProgressaoDoPersonagem, bib: BibliotecaD
 	_fala_cinema = CaixaDeFalaCinematografica.new()      # conversa em cena de filme (21/11/2026): tarjas + legenda acima do XP; vem DEPOIS da loja (desenha por cima)
 	_fala_cinema.barra = _barra
 	add_child(_fala_cinema)
+	_conversa = ConversaComNpc.new()
+	_conversa.name = "ConversaComNpc"
+	_conversa.hud = self
+	add_child(_conversa)
 	npcs.pediu_loja.connect(_conversar_com)
 	# Missões em andamento no canto da tela (08/10/2026).
 	# 17/10/2026: abaixo das barras de vida e energia (era o canto superior direito).
@@ -454,6 +480,7 @@ func loja_aberta() -> bool:
 
 ## O NPC com `dialogo()` fala primeiro em legendas e só então abre a janela; sem diálogo (ou já em cena), vai direto à janela como sempre.
 func _conversar_com(npc: Node) -> void:
+	_comecar_conversa(npc)                               # ANTES da missão que intercepta: ela também é uma conversa (jogador à frente, imortal)
 	var loja: Variant = npc.call("loja") if npc.has_method("loja") else null
 	if loja != null and loja.has_method("intercepta") and loja.intercepta():
 		return                                           # uma missão tomou a conversa (ex.: a Alvida, no vendedor de navios)
@@ -466,11 +493,38 @@ func _conversar_com(npc: Node) -> void:
 	abrir_loja(npc)
 
 
+## Bancada, fornalha ou baú colocados no chão: abre a janela direto, SEM enquadrar o jogador (não é conversa com NPC).
+func abrir_estacao(o: ObjetoColocado) -> void:
+	if _loja == null or o == null or not o.tem_janela() or (_menu != null and _menu.is_open()):
+		return
+	_loja.abrir(o)
+	_mouse_dos_paineis()
+
+
 func abrir_loja(npc: Node) -> void:
 	if _loja == null or (_menu != null and _menu.is_open()):
 		return
+	_comecar_conversa(npc)                               # quem abre a loja direto (fim de cutscene da Alvida, Buggy…) também enquadra
 	_loja.abrir(npc)
 	_mouse_dos_paineis()
+
+
+func _comecar_conversa(npc: Node) -> void:
+	if _conversa != null:
+		_conversa.comecar(_jogador_local() as Node3D, npc)
+
+
+func conversa() -> ConversaComNpc:
+	return _conversa
+
+
+## A conversa com o NPC segue aberta? Fala (fora de cutscene), loja, ou uma cutscene que a missão tocou no meio da conversa.
+func conversa_aberta() -> bool:
+	if loja_aberta():
+		return true
+	if _fala_cinema != null and _fala_cinema.ativa() and not _fala_cinema.em_cena():
+		return true
+	return CenaCinematografica.alguma_rodando(get_tree())
 
 
 func fechar_loja() -> void:
@@ -536,6 +590,12 @@ func menu_de_pets_aberto() -> bool:
 
 func central() -> CentralDeJanelas:
 	return _central
+
+
+## Há um campo de texto com o foco? (aí o E é uma letra, não "fechar")
+func _digitando() -> bool:
+	var f := get_viewport().gui_get_focus_owner()
+	return f is LineEdit or f is TextEdit
 
 
 func central_aberta() -> bool:
@@ -659,7 +719,13 @@ func _input(evento: InputEvent) -> void:
 		_barra.rolar(1.0 if roda.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
 		get_viewport().set_input_as_handled()
 		return
-	# Pokébola (item da barra), como o arco: BOTÃO DIREITO segurado puxa, solto atira (ver `CapturaDeInimigos`).
+	# Localizador (04/12/2026): botão direito = próximo vendedor da fila.
+	if evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_RIGHT and evento.pressed and _localizador != null \
+			and _localizador.call("ativo") and not is_menu_open():
+		_localizador.call("proximo")
+		get_viewport().set_input_as_handled()
+		return
+	# Carta de captura (antiga pokébola; id "pokebola"), como o arco: BOTÃO DIREITO segurado puxa, solto atira (ver `CapturaDeInimigos`).
 	if evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_RIGHT and _captura != null:
 		if evento.pressed:
 			if _barra != null and _barra.progressao != null and _barra.progressao.item_em_uso() == "pokebola" \
@@ -721,11 +787,14 @@ func _input(evento: InputEvent) -> void:
 	if k.physical_keycode == KEY_M and not k.ctrl_pressed and not (_menu != null and _menu.is_open()):
 		alternar_central()
 		get_viewport().set_input_as_handled()
-	elif k.physical_keycode == KEY_E and central_aberta() and _central.aba == "mochila":
-		alternar_central()                       # o E também FECHA a mochila (como no Minecraft)
+	elif k.physical_keycode == KEY_E and central_aberta() and not _digitando():
+		alternar_central()                       # o E FECHA a central em qualquer aba, não só na mochila (16/12/2026); digitando num campo, o E é letra
 		get_viewport().set_input_as_handled()
 	elif k.physical_keycode == KEY_F8 and _ferramentas != null:
 		alternar_ferramentas()
+		get_viewport().set_input_as_handled()
+	elif k.physical_keycode == KEY_F7 and not is_menu_open():
+		destravar_jogador()
 		get_viewport().set_input_as_handled()
 	elif k.keycode == KEY_ESCAPE and central_aberta():
 		alternar_central()
@@ -761,6 +830,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 	# `can_use_skills`, que fica falso), então a tecla é do Blast Off.
 	# Kit do Builder com skill no F (06/10/2026): o F é dela — aperta e solta como Z/X/C/V.
 	var fruta_atual := str(jogador.get("current_fruit_id"))
+	if (k.keycode == KEY_F or k.physical_keycode == KEY_F) and not AkumaRegras.golpe(fruta_atual, "F").is_empty():
+		var akuma_c := jogador.get_node_or_null("FrutaMinePiece")
+		if k.pressed and not k.echo and not is_menu_open() and akuma_c != null and akuma_c.has_method("usar_tecla"):
+			akuma_c.usar_tecla("F", true)
+		get_viewport().set_input_as_handled()
+		return
 	if (k.keycode == KEY_F or k.physical_keycode == KEY_F) and fruta_atual == "moku_moku":
 		# Moku nova (02/12/2026): F = Corpo de Fumaça (o corpo vira fumaça e voa livre). Liga/desliga no aperto.
 		var moku_c := jogador.get_node_or_null("FrutaMinePiece")
@@ -849,6 +924,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if slot.is_empty():
 		return
 	var espada := jogador.get_node_or_null("EspadaDaHistoria")
+	if espada != null and espada.ativa and is_instance_valid(espada.tecnicas) and espada.tecnicas.disponivel():
+		if k.pressed and not k.echo and not is_menu_open():
+			espada.tecnicas.usar(slot)
+		get_viewport().set_input_as_handled()
+		return
 	if espada != null and espada.ativa and is_instance_valid(espada.habilidades_da_lamina) and espada.habilidades_da_lamina.disponivel():
 		# Lâmina EF de madeira (21/11/2026): Z corta, X lança a meia-lua.
 		if k.pressed and not k.echo and not is_menu_open():
@@ -896,6 +976,12 @@ func _process(delta: float) -> void:
 		_vida_energia.visible = false
 	_indicador_m.position = Vector2(0.0, _vida_energia.position.y + _vida_energia.size.y + 10.0)
 	_indicador_m.visible = _jogador_local() != null
+	# Depois da primeira missão entregue o quadrado mostra "E" (16/12/2026, pedido do dono): o E abre a mochila quando não há com quem falar.
+	# O M continua abrindo a central; só a letra exibida muda. GATILHO: o dono pedir outro critério (ex.: primeira missão específica).
+	var prog_ind: ProgressaoDoPersonagem = _barra.progressao if _barra != null else null
+	var letra := "E" if prog_ind != null and _alguma_missao_entregue(prog_ind) else "M"
+	if _indicador_m.text != letra:
+		_indicador_m.text = letra
 	if _itens_do_mod != null:                       # o contador de itens acompanha o M, logo abaixo dele
 		_itens_do_mod.position = Vector2(0.0, _indicador_m.position.y + _indicador_m.custom_minimum_size.y + 4.0)
 	# O menu das técnicas aparece com a fruta ATIVA na barra (03/10/2026) ou com a Luta, que só
@@ -903,7 +989,11 @@ func _process(delta: float) -> void:
 	var jogador := _jogador_local()
 	var espada := jogador.get_node_or_null("EspadaDaHistoria") if jogador != null else null
 	var machado := jogador.get_node_or_null("MachadoDaHistoria") if jogador != null else null
-	if espada != null and espada.ativa and is_instance_valid(espada.habilidades_da_lamina) and espada.habilidades_da_lamina.disponivel():
+	if _barra != null and _barra.progressao != null:
+		_tecnicas.definir_icone(ItensDoJogo.textura(_barra.progressao.item_em_uso(), _barra.progressao))
+	if espada != null and espada.ativa and is_instance_valid(espada.tecnicas) and espada.tecnicas.disponivel():
+		_tecnicas.atualizar_lamina(espada.tecnicas, "esgrima", "Esgrima", TecnicasDeEsgrima.NOMES)
+	elif espada != null and espada.ativa and is_instance_valid(espada.habilidades_da_lamina) and espada.habilidades_da_lamina.disponivel():
 		_tecnicas.atualizar_lamina(espada.habilidades_da_lamina)
 	elif espada != null and espada.ativa and is_instance_valid(espada.giro) and espada.giro.ligado:
 		_tecnicas.atualizar_espada(espada.giro.ativo, jogador)
@@ -925,7 +1015,15 @@ func _process(delta: float) -> void:
 	# frente ele caía em cima da linha de Raça e Nível; atrás, vazava pelo fundo
 	# translúcido. A janela já mostra o nível novo.
 	if _aviso:
-		_aviso.visible = _tempo_do_aviso > 0.0 and not status_aberto()
+		_aviso.visible = MOSTRAR_AVISOS and _tempo_do_aviso > 0.0 and not status_aberto()
+
+
+## F7 ou o botão "Destravar" do menu de pausa (05/12/2026): volta ao ponto de renascimento da ilha (`Destravar`). Devolve true se levou.
+func destravar_jogador() -> bool:
+	var j := _jogador_local() as Node3D
+	var motivo := Destravar.destravar(j, Time.get_ticks_msec() / 1000.0)
+	avisar("Destravado: de volta ao ponto de chegada da ilha" if motivo.is_empty() else motivo)
+	return motivo.is_empty()
 
 
 func _jogador_local() -> Node:

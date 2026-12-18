@@ -38,7 +38,10 @@ var _empurrado := {}
 
 
 func sincronizar_equipamento() -> void:
-	if prog == null or _ent == null or not _ent.valida():
+	if prog == null:
+		return
+	get_parent().set_meta("armadura_veste", prog.pontos_de_armadura())      # trocar uma peça na mochila muda a defesa na hora
+	if _ent == null or not _ent.valida():
 		return
 	var inv := prog.inventario
 	for par in ESPACOS_DO_INVENTARIO:
@@ -56,9 +59,13 @@ func sincronizar_equipamento() -> void:
 func religar(p: ProgressaoDoPersonagem) -> void:
 	if prog != null and prog.inventario.mudou.is_connected(sincronizar_equipamento):
 		prog.inventario.mudou.disconnect(sincronizar_equipamento)
+	if prog != null and prog.vestes_mudaram.is_connected(_ao_mudar_vestes):
+		prog.vestes_mudaram.disconnect(_ao_mudar_vestes)
 	prog = p
 	prog.inventario.mudou.connect(sincronizar_equipamento)
+	prog.vestes_mudaram.connect(_ao_mudar_vestes)
 	var jogador := get_parent()
+	jogador.set_meta("armadura_veste", prog.pontos_de_armadura())
 	jogador.set_meta("conquistas_do_mod", p.conquistas_mod)
 	_ent = McEntidade.de(jogador)
 	_ent.religar_conquistas()
@@ -66,6 +73,16 @@ func religar(p: ProgressaoDoPersonagem) -> void:
 	_v.PlayerBountyOld = -1.0                       # 1ª passada: concede as grades que a recompensa já merece, sem mensagem
 	_primeira = true
 	_ent.conquistas_do_jogador().conceder_as_de_tick()
+
+
+## Roupa-armadura tirada/vestida (`Vestes`): a defesa de couro acompanha e, se a roupa mudou, o corpo é remontado com a aparência nova.
+func _ao_mudar_vestes(visual: bool) -> void:
+	var jogador := get_parent()
+	if jogador == null or prog == null:
+		return
+	jogador.set_meta("armadura_veste", prog.pontos_de_armadura())
+	if visual and jogador.has_method("refazer_visual_historia"):
+		jogador.refazer_visual_historia(prog.aparencia)
 
 
 func _physics_process(delta: float) -> void:
@@ -89,6 +106,11 @@ var _em_evento := false
 var _fonte_do_golpe: McFonteDeDano
 
 
+## O golpe que chega agora é uma REAPLICAÇÃO feita por um handler do mod? Então já passou pelas escalas do jogo (`Player.take_damage`).
+func reaplicando() -> bool:
+	return _em_evento
+
+
 func ao_receber_dano(quantidade: float, de_quem: Node3D) -> float:
 	if _em_evento or _ent == null or not _ent.valida():
 		return quantidade
@@ -105,8 +127,11 @@ func ao_receber_dano(quantidade: float, de_quem: Node3D) -> float:
 	return q
 
 
-## Quanto o dano final de uma criatura do mod é multiplicado ao chegar no jogador (ver `dano_final`).
-const ESCALA_DO_GOLPE_DE_MOB := 3.0   # 10/11/2026: 3,0 RESTAURADO às 20:17 (o "voltar o dano" das 16:27 foi lido ao contrário: o dono queria o dano ALTO de volta; com 1,0 o golpe de raid tirava ~6 %)
+## ×3 dos golpes de criaturas REMOVIDO (18/12/2026, aprovado pelo dono): era da vida antiga e, somado ao ×5 de `ESCALA_DA_VIDA`, matava num golpe.
+
+
+## Chefes do mod batem ×1,5 (18/12/2026): sem isto o golpe forte da Alvida tirava ~20 de 100; o alvo aprovado para chefe é 25–35.
+const ESCALA_DO_GOLPE_DE_CHEFE := 1.5
 
 
 func dano_final(quantidade: float) -> float:
@@ -123,12 +148,27 @@ func dano_final(quantidade: float) -> float:
 			return 0.0
 		q = e.quantidade
 	# Golpe de uma criatura do mod: o pipeline do mod reaplica ~0,4–3 de dano (medido contra 32 de vida: ~4 % por golpe), pequeno demais para
-	# a luta da história. ×`ESCALA_DO_GOLPE_DE_MOB` (10/11/2026, pedido do dono). Queda, fome, afogamento etc. (sem atacante) NÃO escalam.
+	# a luta da história. Queda, fome, afogamento etc. (sem atacante) NÃO escalam.
 	var atq = _fonte_do_golpe.atacante if _fonte_do_golpe != null else null
 	if atq != null and atq.valida() and not atq.no.is_in_group("player"):
-		q *= ESCALA_DO_GOLPE_DE_MOB
-		if atq.no.has_meta("fator_dano_nivel"):
+		# A fauna nova da Dawn já calcula o dano e o fator de nível no próprio
+		# AnimalDaIlha (inclusive os golpes do Javali-Rei). Aplicar aqui a escala
+		# de mobs do mod triplicava esse valor e aplicava o nível pela segunda vez.
+		if atq.no is AnimalDaIlha and (atq.no as AnimalDaIlha).especie.begins_with("dawn_animal_"):
+			return q
+		# O Senhor dos Mares usa o corpo de uma besta marinha antiga, mas sua
+		# missão da Dawn tem dano calibrado próprio (inclusive o compressor).
+		if bool(atq.no.get_meta("dano_dawn_calibrado", false)):
+			return q * float(atq.no.get_meta("fator_dano_nivel", 1.0))
+		if NivelDosInimigos.e_chefe(atq.no):
+			q *= ESCALA_DO_GOLPE_DE_CHEFE
+		if atq.no is PersonagemMinePiece:
+			q *= float((atq.no as PersonagemMinePiece).ficha.get("escala_do_golpe", 1.0))     # a Doll (mini-chefe) usa golpes mais fortes que o posto dela
+		# Bichos e chefes-animais (`AnimalDaIlha`) já multiplicam o fator de nível no próprio golpe.
+		if atq.no.has_meta("fator_dano_nivel") and not (atq.no is AnimalDaIlha):
 			q *= float(atq.no.get_meta("fator_dano_nivel"))          # `NivelDosInimigos`: inimigo de nível alto bate mais forte
+		if atq.no is PersonagemMinePiece and not atq.no.has_node("AtiradorDeMosquete") and ArmaUnica.armas_nas_maos(atq.no).values().has("fogo"):      # o mosquete já reduz na bala
+			q *= preload("res://src/historia/status_do_jogador.gd").fator_de_tiro(preload("res://src/ui/barras_de_criaturas.gd").nivel_de(atq.no))
 	return q
 
 

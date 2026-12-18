@@ -7,12 +7,17 @@ extends "res://src/historia/missoes/loja_de_missao.gd"
 # ============================================================================
 
 
+var barril := Callable()      # posto pela `MissaoDaAlvida` enquanto o barril está disponível
+
+
 func fala() -> String:
 	return "Peixe fresco? Compro todos: %s cada. E a vara é de graça!" % moedas(PRECO)
 
 
 func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = super.linhas(prog, _bib)
+	if barril.is_valid():
+		saida.append(linha("barril", "Barril da Alvida", "ir ao mar dentro dele", [botao("Pegar", "pegar_barril")]))
 	if prog.equipamentos.has("vara_de_pesca"):
 		saida.append(linha("vara", "Vara de pesca", "você já tem  ·  equipe no N › PESCA", []))
 	else:
@@ -37,6 +42,9 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: String, id: String) -> String:
 	if acao in ["aceitar", "entregar"]: return super.executar(prog, _bib, acao, id)
 	match acao:
+		"pegar_barril":
+			if barril.is_valid() and barril.call():
+				return "Pescador: Entre no barril!"
 		"pegar_vara":
 			if prog.ganhar_equipamento("vara_de_pesca"):
 				prog.contar_abate("vara_inicial")
@@ -65,3 +73,8 @@ func _peixes(prog: ProgressaoDoPersonagem) -> Array[String]:
 			ids.append(id)
 	ids.sort_custom(func(a: String, b: String): return TabelaDePeixes.nome(a) < TabelaDePeixes.nome(b))
 	return ids
+
+
+## Comércio (compra os peixes): entra no localizador, apesar da conversa de missão herdada.
+func vende() -> bool:
+	return true

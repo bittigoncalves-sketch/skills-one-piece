@@ -98,7 +98,15 @@ static func aquecer() -> int:
 			if not _procedures.has(StringName(n)):
 				novas += 1
 			proc(StringName(n))
+		# As da IA e dos golpes (18/12/2026): compiladas fora da thread principal; o `load()` de `proc` espera se uma ainda não ficou pronta.
+		for n in d.get("em_segundo_plano", []):
+			if not _procedures.has(StringName(n)):
+				ResourceLoader.load_threaded_request(_caminho_da_procedure(StringName(n)), "GDScript")
 	return novas
+
+
+static func _caminho_da_procedure(nome: StringName) -> String:
+	return String(OTIMIZADAS.get(nome, AJUSTADAS.get(nome, PROCEDURES + String(nome) + ".gd")))
 
 
 ## Procedures AJUSTADAS de propósito (13/11/2026, HTCS): NÃO são equivalentes à gerada — mudam mecânica/leitura de um poder (cada arquivo diz o que mudou e por quê).
@@ -106,6 +114,9 @@ const AJUSTADAS := {
 	&"FujitoraMeteorSmallProcedure": "res://src/minecraft/ajustadas/FujitoraMeteorSmallProcedure.gd",
 	&"LogicLogiaAvoidProcedure": "res://src/minecraft/ajustadas/LogicLogiaAvoidProcedure.gd",   # imunidade física das logias DESLIGADA (interruptor IMUNIDADE_LOGIA) — dono, 02/12/2026
 	&"LogicRifleProcedure": "res://src/minecraft/ajustadas/LogicRifleProcedure.gd",       # atirador alcança 48 m (era 24) — decisão do dono, 15/11/2026
+	# Invólucro SEM mudança de mecânica (05/12/2026): observa o cubo de dano para o aviso vermelho dos inimigos fortes (`AvisosDeTecnica`).
+	&"RangeAttackProcedure": "res://src/minecraft/ajustadas/RangeAttackProcedure.gd",
+	&"WhiteOutProcedure": "res://src/minecraft/ajustadas/WhiteOutProcedure.gd",           # névoa do chão do White Out mais rala para NÃO-jogadores (lag do Smoker, 09/12/2026)
 }
 
 
@@ -124,7 +135,7 @@ const OTIMIZADAS := {
 static func proc(nome: StringName) -> GDScript:
 	if not _procedures.has(nome):
 		var t_load := Cronometro.ini()
-		_procedures[nome] = load(String(OTIMIZADAS.get(nome, AJUSTADAS.get(nome, PROCEDURES + String(nome) + ".gd"))))
+		_procedures[nome] = load(_caminho_da_procedure(nome))
 		if Cronometro.ligado:
 			Cronometro.fim(StringName("proc_load:" + String(nome)), t_load)
 	return _procedures[nome]

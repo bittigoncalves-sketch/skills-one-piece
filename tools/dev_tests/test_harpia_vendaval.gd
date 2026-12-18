@@ -4,6 +4,7 @@ extends SceneTree
 const TORNADO := "res://src/historia/bosses/harpia/tornado_vendaval.gd"
 const HARPIA := "res://src/historia/bosses/harpia/harpia_da_ilha.gd"
 const ID := "harpia_-_animated_low_poly"
+const REGRAS_DE_ALIADOS := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 var falhas := 0
 var j: CharacterBody3D
 var bib: BibliotecaDeModelos
@@ -21,6 +22,10 @@ func quadros(n: int) -> void:
 	for i in n: await physics_frame
 
 func rodar() -> void:
+	# Os pets antigos ficam desativados no jogo; este teste cobre explicitamente
+	# a integração deles e liga a opção apenas durante a própria execução.
+	var pets_antes := REGRAS_DE_ALIADOS.PETS_ANTIGOS_ATIVOS
+	REGRAS_DE_ALIADOS.PETS_ANTIGOS_ATIVOS = true
 	modo = load("res://src/historia/ModoHistoria.gd")
 	modo.mapa_forcado = "res://tools/dev_tests/fixtures/mapa_baseplate.json"
 	modo.progresso_forcado = "user://test_harpia_vendaval.json"
@@ -45,6 +50,7 @@ func rodar() -> void:
 	modo.mapa_forcado = ""
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(modo.progresso_forcado))
 	modo.progresso_forcado = ""
+	REGRAS_DE_ALIADOS.PETS_ANTIGOS_ATIVOS = pets_antes
 	print("HARPIA_VENDAVAL_RESULTADO falhas=%d" % falhas)
 	quit(1 if falhas else 0)
 
@@ -201,15 +207,17 @@ func montaria() -> void:
 	await preparar_jogador()
 	var companhia: Node = current_scene.get_node("Companhia")
 	var montarias: Node = current_scene.get_node("Montarias")
-	ok(companhia.chamar("caranguejo"), "invoca montaria existente")
+	# Um jogo novo não recebe mais caranguejo por padrão: concede um só ao fixture.
+	var id: String = current_scene.progressao.adicionar_pet("caranguejo", "Caranguejo de teste")
+	ok(companhia.chamar(id), "invoca montaria existente")
 	await quadros(20)
-	var pet: CharacterBody3D = companhia.pet_fora("caranguejo")
+	var pet: CharacterBody3D = companhia.pet_fora(id)
 	if pet == null: return
 	j.global_position = pet.global_position + Vector3(2, .9, 0)
 	await quadros(3)
 	ok(montarias.montar(pet), "monta pelo controlador real")
 	if not montarias.ativa():
-		companhia.recolher("caranguejo"); return
+		companhia.recolher(id); return
 	var origem := j.global_position
 	var t := tornado(Vector3(origem.x, pet.global_position.y, origem.z - 1))
 	var pegou_j := false
@@ -222,7 +230,7 @@ func montaria() -> void:
 	t.cancelar()
 	await quadros(360)
 	ok(livre(j) and livre(pet) and j.montaria == null, "cancelamento não deixa montaria ou cavaleiro travados")
-	companhia.recolher("caranguejo")
+	companhia.recolher(id)
 
 func piloto() -> void:
 	await preparar_jogador()
@@ -286,6 +294,7 @@ func morte_da_conjuradora() -> void:
 	var t := tornado(Vector3(0, 0, -1))
 	await quadros(10)
 	ok(capturado(j), "captura ativa antes de matar a conjuradora")
+	boss.set_meta(VidaEmBarras.META_MORTE_ABSOLUTA, true) # teste de cancelamento, não de esgotar dez barras
 	boss.take_damage(boss.max_health + 1.0, j.global_position)
 	await quadros(3)
 	ok(not is_instance_valid(t) and livre(j), "morte da Harpia remove tornado e liberta o jogador")

@@ -18,6 +18,7 @@ extends LojaDeNpc
 # ============================================================================
 
 const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
+const Recrutador := preload("res://src/historia/npcs/loja_do_recrutador.gd")
 const ACAO_RETIRAR := "retirar"
 const ACAO_COMPRAR := "comprar"
 const ACAO_GIRAR := "girar"
@@ -35,6 +36,7 @@ const SIMBOLO_DA_HABILIDADE := {"pulo_duplo": "pulo", "dash": "dash"}
 ## Injetável: o teste fixa o sorteio.
 var rng := RandomNumberGenerator.new()
 var _giro := {}
+var _recrutador: LojaDeNpc = Recrutador.new()      # as mesmas ofertas, preço e regras do recrutador do cais
 ## chave de `desbloqueios` → nome mostrado e custo de energia (texto).
 const HABILIDADES := {
 	"pulo_duplo": {"nome": "Geppo (pulo no ar)", "energia": ProgressaoDoPersonagem.CUSTO_PULO_NO_AR},
@@ -99,7 +101,7 @@ func Missoes_da_vez() -> String:
 
 
 func _fala_das_lojas() -> String:
-	return "Gwahaha! Tiro a fruta do seu corpo de graça, ensino o Geppo, pulos no ar enquanto durar a energia, por %s e o dash por %s." \
+	return "Gwahaha! Tiro a fruta do seu corpo de graça, arrumo gente para o seu bando, ensino o Geppo, pulos no ar enquanto durar a energia, por %s e o dash por %s." \
 		% [moedas(ProgressaoDoPersonagem.preco_da_habilidade("pulo_duplo")), moedas(ProgressaoDoPersonagem.preco_da_habilidade("dash"))]
 
 
@@ -137,6 +139,7 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 		saida.append(linha(chave, str(h["nome"]), texto, [botao("Aprender" if not comprada else "Aprendida", ACAO_COMPRAR,
 			not comprada and prog.ouro >= ProgressaoDoPersonagem.preco_da_habilidade(chave))],
 			ProgressaoDoPersonagem.preco_da_habilidade(chave), COR_DA_HABILIDADE[chave], SIMBOLO_DA_HABILIDADE[chave]))
+	saida.append_array(_recrutador.linhas(prog, _bib))
 	# Do mais barato ao mais caro (a retirada grátis no topo); empate fica na ordem acima.
 	var indexada: Array[Dictionary] = []
 	for i in saida.size():
@@ -168,6 +171,8 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 		return "%s retirada  ·  a fruta se perdeu" % nome
 	if acao == ACAO_GIRAR and id == ID_ROLETA:
 		return _girar(prog) if Regras.ROLETA_ATIVA else ""
+	if not Recrutador.oferta(id).is_empty():
+		return _recrutador.executar(prog, _bib, acao, id)
 	if acao != ACAO_COMPRAR or not HABILIDADES.has(id):
 		return ""
 	if bool(prog.desbloqueios[id]):

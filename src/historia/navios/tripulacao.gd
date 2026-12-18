@@ -4,7 +4,7 @@ extends RefCounted
 #  A TRIPULAÇÃO DA VIAGEM (15/10/2026) — quem pode ir no barco e se basta.
 #
 #  Pedido do dono: ao entrar no barco o jogo pergunta se vai navegar; sim → escolher
-#  de 3 a 6 aliados; menos que 3 (ou "não") → volta para a costa. Aqui só a REGRA e os
+#  até 6 aliados (mínimo 1 desde 17/12/2026; o bote aceita 0); abaixo do mínimo (ou "não") → volta para a costa. Aqui só a REGRA e os
 #  dados (a janela é `JanelaDaTripulacao`, quem executa é `comando.gd`).
 #
 #  Aliados = os pets do progresso (gaivota, caranguejo, cavalo, domados) + os humanos
@@ -19,8 +19,9 @@ extends RefCounted
 #    HUMANO   fica no convés e ajuda (Nami: rumo da ilha mais próxima, ver `comando.gd`).
 # ============================================================================
 
-const MINIMO := 3
+const MINIMO := 1
 const MAXIMO := 6
+const BARCO_SEM_TRIPULACAO := "boat"      # o bote zarpa sozinho (17/12/2026, pedido do dono); os navios pedem `MINIMO`
 
 enum Categoria { AVE, MARINHA, TERRESTRE, HUMANO }
 const NOMES_DA_CATEGORIA := {
@@ -46,12 +47,27 @@ static func tripulante_de(id: String) -> String:
 	return id.trim_prefix(PREFIXO_HUMANO)
 
 
+## A ficha salva de um recruta, validada. Leva junto o `visual` (corpo em caixas: morador capturado, Zoro) e o `perfil` de combate
+## quando existem — antes de 05/12/2026 os dois eram descartados aqui, e o morador capturado voltava com o modelo genérico.
+## Quem tem `visual` pode não ter `modelo` (o Zoro não tem modelo na biblioteca).
 static func ficha_recrutada(prog: ProgressaoDoPersonagem, chave: String) -> Dictionary:
 	var bruto: Variant = prog.dados_de("recrutas").get(chave, {})
-	if not bruto is Dictionary or not bruto.get("modelo") is String or str(bruto.modelo).is_empty(): return {}
+	if not bruto is Dictionary:
+		return {}
+	var visual: Variant = bruto.get("visual")
+	var tem_visual: bool = visual is Dictionary and not (visual as Dictionary).is_empty()
+	var modelo: Variant = bruto.get("modelo", "")
+	if not modelo is String or (str(modelo).is_empty() and not tem_visual): return {}
 	var vida: Variant = bruto.get("vida", 100.0)
 	if not (vida is int or vida is float) or not is_finite(float(vida)): return {}
-	return {"modelo": bruto.modelo, "nome": str(bruto.get("nome", chave)).left(64), "vida": clampf(float(vida), 1, 1000000)}
+	var ficha := {"modelo": modelo, "nome": str(bruto.get("nome", chave)).left(64), "vida": clampf(float(vida), 1, 1000000)}
+	if tem_visual:
+		ficha["visual"] = (visual as Dictionary).duplicate(true)
+	if bruto.get("perfil") is String:
+		ficha["perfil"] = bruto["perfil"]
+	if bruto.get("classe") is String:
+		ficha["classe"] = bruto["classe"]
+	return ficha
 
 
 ## O aliado `id` (pet ou humano) como `{id, nome, especie, categoria}`; `{}` se não é do jogador.
@@ -109,9 +125,14 @@ static func _vivo(prog: ProgressaoDoPersonagem, id: String) -> bool:
 	return not bool(d.get("membros", {}).get(id, {}).get("morto", false)) and not bool(d.get("historico_membros", {}).get(id, {}).get("morto", false))
 
 
-## A seleção basta para zarpar? (3 a 6 ids distintos e todos disponíveis.)
-static func suficiente(ids: Array, prog: ProgressaoDoPersonagem) -> bool:
-	return validos(ids, prog).size() >= MINIMO
+## Quantos aliados o barco `barco_id` (id da frota) exige para zarpar.
+static func minimo(barco_id: String) -> int:
+	return 0 if barco_id == BARCO_SEM_TRIPULACAO else MINIMO
+
+
+## A seleção basta para zarpar? (até 6 ids distintos e todos disponíveis.)
+static func suficiente(ids: Array, prog: ProgressaoDoPersonagem, barco_id := "") -> bool:
+	return validos(ids, prog).size() >= minimo(barco_id)
 
 
 ## Só os ids que existem no progresso, sem repetição e no máximo `MAXIMO`.

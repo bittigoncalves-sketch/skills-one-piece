@@ -66,9 +66,29 @@ const COR_DA_CAPA_DE_CHUVA := "e8b214"
 const COR_DA_CALCA_BRANCA := "ececec"
 ## Partes de cima desenhadas como MALHA (não entram no atlas de textura; a camisa de baixo fica original).
 const ROUPAS_EM_MALHA := ["sobretudo", "moletom", "jaqueta", "casaco_naval", "kimono", "armadura", "capa_chuva", "vestido", "pirata", "motoqueiro", "terno", "escolar", "sueter", "furisode", "casaco_pelo", "ladino", "astronauta", "chef", "roupao", "marinheiro_listrado", "pijama", "macacao", "dino", "smoking", "capitao_vermelho", "samurai", "hakama", "ninja", "medico", "marinha_branco", "monge", "aventureiro", "vestido_verao", "tee_estrela", "bailarina", "jeans_jaqueta", "jeans_rasgado", "elfico", "oficial_vermelho", "bardo", "kamishimo", "sacerdote", "piloto", "enfermeira", "lenhador", "junina", "gato_preto", "mergulhador", "safari", "bombeiro", "abelha", "cientista", "fantasma", "gelo", "yukata", "viking_peles", "noel", "noiva", "cauboi_neon", "esquiador", "surfista", "basquete", "flamenco", "ballet", "sari", "karate", "hanbok", "egipcio", "astronauta_retro", "kilt", "quiton", "toga", "futebol", "samurai_fem", "sailor", "punk", "hiphop", "lolita", "steampunk", "mago_sombrio", "druida", "pirata_sereia", "leao", "coelha_pascoa", "robo_retro", "esqueleto", "mumia", "mecanico_espacial", "aviador", "pintor", "garcom", "caminhoneiro", "rockstar", "baile_azul", "princesa_guerreira", "rei_elfo", "samurai_espectral", "sushi", "fada", "cacador", "detetive", "bombeiro_resgate", "cirurgiao", "agente", "cacafantasma", "polar", "pirata_neve", "ciclista", "yoga", "goleiro", "fazendeiro", "patinador", "dj", "escoteiro", "piloto_comercial", "formatura", "pescador", "campista"]
-const CORES_CABELO := {"original": "35251f", "preto": "201e25", "castanho": "67402c", "loiro": "d9b661", "ruivo": "ad4e2d", "branco": "deddd5", "azul": "365f99", "rosa": "c76a94"}
-const CORES_ROUPA := {"azul": "326a9b", "vermelho": "ad4845", "verde": "47775b", "roxo": "73528e", "preto": "34343c", "creme": "d6c5a0"}
+const CORES_CABELO := {"original": "35251f", "preto": "201e25", "castanho": "67402c", "loiro": "d9b661", "ruivo": "ad4e2d", "branco": "deddd5", "azul": "365f99", "rosa": "c76a94",
+	"verde": "3f8f3a"}     # verde: só NPC (EXCLUSIVAS_DE_NPC — o Zoro, folha do Codex de 04/12/2026)
+const CORES_ROUPA := {"azul": "326a9b", "vermelho": "ad4845", "verde": "47775b", "roxo": "73528e", "preto": "34343c", "creme": "d6c5a0",
+	"bordo": "6e2226"}     # bordô: só NPC (EXCLUSIVAS_DE_NPC — o casaco do Higuma)
 const CORES_OLHOS := {"castanho": "6c4934", "azul": "427cac", "verde": "457c58", "mel": "a87e33", "cinza": "74838a"}
+
+
+## Peças feitas para UM personagem da história (03/12/2026): fora de OPCOES de propósito — não aparecem no menu do jogador nem passam pelo
+## `normalizar` de um save —, mas um NPC pode usá-las (`VisualDeMorador`). Chave → ids aceitos.
+const EXCLUSIVAS_DE_NPC := {"cabelo": ["cabelo_higuma", "cabelo_usopp", "cabelo_merry", "cabelo_sanji"], "acc_rosto": ["cavanhaque_higuma", "oculos_coby", "nariz_usopp", "bigode_merry", "bigode_boodle", "rosto_sanji", "bigode_zeff", "rosto_genzo"],
+	"acc_pescoco": ["peito_aberto_higuma", "alcas_usopp", "jabot_merry", "paleto_sanji", "dolma_zeff"], "acc_tronco": ["couraca_boodle"],     # Baratie: tools/blender/baratie_visual.py
+	     # Vila Syrup (10/12/2026): tools/blender/syrup_visual.py
+	"cor_roupa": ["bordo"], "cor_cabelo": ["verde"], "acc_cabeca": ["bandana_zoro", "bandana_usopp", "chifres_merry", "elmo_boodle", "toque_zeff", "quepe_genzo", "faixa_nojiko"]}     # Shells Town (05/12/2026): Zoro e Coby, tools/blender/shells_town_visual.py
+
+
+## `normalizar` + as peças de EXCLUSIVAS_DE_NPC presentes em `valor` (o corpo do NPC).
+static func normalizar_com_exclusivas(valor: Variant) -> Dictionary:
+	var a := normalizar(valor)
+	if valor is Dictionary:
+		for chave: String in EXCLUSIVAS_DE_NPC:
+			if str(valor.get(chave, "")) in EXCLUSIVAS_DE_NPC[chave]:
+				a[chave] = valor[chave]
+	return a
 
 
 static func normalizar(valor: Variant) -> Dictionary:
@@ -87,7 +107,7 @@ static func original(valor: Dictionary) -> bool:
 
 
 static func cor_cabelo(valor: Dictionary) -> Color:
-	return Color(CORES_CABELO[normalizar(valor).cor_cabelo])
+	return Color(CORES_CABELO[normalizar_com_exclusivas(valor).cor_cabelo])      # com as exclusivas: o verde do Zoro
 
 
 ## Id de estampa = exatamente 16 caracteres hexadecimais minúsculos. É o ÚNICO formato que vira caminho de arquivo (`EstampasHistoria`): nada vindo de save ou
@@ -103,17 +123,17 @@ static func id_de_estampa_valido(id: Variant) -> bool:
 
 ## Cor do sobretudo: a "cor da roupa" escolhida, ou o cinza-escuro da referência.
 static func cor_do_sobretudo(valor: Dictionary) -> Color:
-	var a := normalizar(valor)
+	var a := normalizar_com_exclusivas(valor)
 	return Color(COR_DO_SOBRETUDO) if a.cor_roupa == "original" else Color(CORES_ROUPA[a.cor_roupa])
 
 
 static func cor_do_conjunto(valor: Dictionary, original: String) -> Color:
-	var a := normalizar(valor)
+	var a := normalizar_com_exclusivas(valor)
 	return Color(original) if a.cor_roupa == "original" else Color(CORES_ROUPA[a.cor_roupa])
 
 
 static func cor_do_moletom(valor: Dictionary) -> Color:
-	var a := normalizar(valor)
+	var a := normalizar_com_exclusivas(valor)
 	return Color(COR_DO_MOLETOM) if a.cor_roupa == "original" else Color(CORES_ROUPA[a.cor_roupa])
 
 

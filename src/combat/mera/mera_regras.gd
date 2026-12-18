@@ -44,6 +44,13 @@ const INC_RAIO_DANO := 1.6       # m ao redor da peça acesa que fere
 const INC_CHAO_FOCOS := 16       # focos de fogo no chão dentro do círculo
 const INC_BRASA_APOS := 4.0      # s que a peça fica carbonizada depois de apagar; depois o mapa volta ao normal
 const C_SEGMENTOS := 20
+# BLOCOS DE FOGO (09/12/2026, relatório de teste: "C precisa colocar fogo em todo o ambiente, literalmente dando origem a blocos de fogo ao redor que causam dano"):
+# o fogo vira blocos de verdade na grade voxel, sobre o chão, espalhando-se do círculo para fora e DANDO dano a quem encosta.
+const INC_BLOCOS_MAX := 160            # blocos de fogo ao mesmo tempo (custo de malha das seções)
+const INC_BLOCOS_DENSIDADE := 0.62     # fração das colunas que ganham fogo (o resto fica falhado, como fogo de verdade)
+const INC_BLOCOS_ALCANCE := 9.0        # m além do muro até onde o fogo de blocos se espalha
+const INC_BLOCOS_VIDA := 9.0           # s até os blocos de fogo se apagarem (depois do muro)
+const C_DPS_BLOCO := 16.0              # dano por segundo de quem está dentro de um bloco de fogo
 
 # V — Dai Enkai: Entei: segura para crescer o sol; solta para lançar.
 const V_CARGA_MAX := 3.0

@@ -76,6 +76,14 @@ func rodar() -> void:
 	ok(longe == 0, "golpe a 200 m do jogador não quebra nada (%d)" % longe)
 
 	print("\n-- afastar-se restaura --")
+	var convidado := Node3D.new()
+	convidado.add_to_group("player")
+	raiz.add_child(convidado)
+	convidado.global_position = Vector3(4, 0, 0)
+	g._t = 99.0
+	g._process(0.1)
+	ok(g.abertas() == 1, "convidado próximo mantém a construção quebrada")
+	convidado.global_position = Vector3(200, 0, 0)
 	g._t = 99.0
 	g._process(0.1)
 	await quadros(3)

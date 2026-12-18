@@ -20,6 +20,22 @@ static var _lang: Dictionary = {}
 static var _texturas := {}
 
 
+## Itens que NÃO existem no jogo de blocos (decisão do dono, 16/12/2026): ferramentas e espadas de madeira e de pedra. Só há as de ferro (mestre ferreiro).
+## `InventarioMinecraft.inserir` os descarta e `limpar_excluidos` tira os que saves antigos tinham.
+const EXCLUIDOS_PREFIXOS := ["wooden_", "stone_"]
+const EXCLUIDOS_SUFIXOS := ["pickaxe", "axe", "shovel", "hoe", "sword"]
+
+
+static func e_excluido(id: String) -> bool:
+	if id.contains(":") and id.get_slice(":", 0) != "minecraft":
+		return false
+	var n := nome_curto(id)
+	for pre: String in EXCLUIDOS_PREFIXOS:
+		if n.begins_with(pre) and EXCLUIDOS_SUFIXOS.has(n.trim_prefix(pre)):
+			return true
+	return false
+
+
 static func nome_curto(id: String) -> String:
 	return id.get_slice(":", 1) if id.contains(":") else id
 
@@ -29,8 +45,12 @@ static func limite(id: String) -> int:
 		return BauTesouros.LIMITE
 	if id == BauMisteriosoItem.ID:
 		return 1                                   # item de missão: sempre um só
+	if Vestes.e_de(id):
+		return 1                                   # roupa vestida: uma peça
 	if ItensDePolvora.e_de(id):
 		return ItensDePolvora.limite(id)           # mosquete (1), pólvora e bala (64)
+	if ItensDeOficio.e_de(id):
+		return ItensDeOficio.limite(id)            # bancada, fogueira, fornalha, baú (4), cabana, bote, martelo (1)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.LIMITE                 # Akuma no Mi e fruta do pomar: pilha de até 64
 	if ItensDoJogo.e_do_jogo(id):
@@ -73,6 +93,8 @@ static func _base_do_mod(n: String) -> String:
 
 ## 0 cabeça, 1 peito, 2 pernas, 3 pés; −1 se não é armadura.
 static func peca_de_armadura(id: String) -> int:
+	if Vestes.e_de(id):
+		return Vestes.peca_de(id)                  # roupa vestida = armadura de couro (16/12/2026)
 	var n := nome_curto(id)
 	if n.ends_with("_helmet") or n == "carved_pumpkin" or n.ends_with("_head") or n.ends_with("_skull"):
 		return 0
@@ -90,8 +112,12 @@ static func nome(id: String) -> String:
 		return "Baú de tesouros · colecionável"
 	if id == BauMisteriosoItem.ID:
 		return BauMisteriosoItem.NOME
+	if Vestes.e_de(id):
+		return Vestes.nome(id)
 	if ItensDePolvora.e_de(id):
 		return ItensDePolvora.nome(id)
+	if ItensDeOficio.e_de(id):
+		return ItensDeOficio.nome(id)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.nome(id)
 	if ItensDoJogo.e_do_jogo(id):
@@ -136,12 +162,19 @@ static func fantasma(nome: String) -> Texture2D:
 
 ## Textura do ícone (item, bloco ou do mod), ou null.
 static func icone(id: String) -> Texture2D:
+	var do_remaster := ItensDoRemaster.icone(id)
+	if do_remaster != null:
+		return do_remaster
 	if id == BauTesouros.ID:
 		return BauTesouros.icone()
 	if id == BauMisteriosoItem.ID:
 		return BauMisteriosoItem.icone()
+	if Vestes.e_de(id):
+		return Vestes.icone(id)
 	if ItensDePolvora.e_de(id):
 		return ItensDePolvora.icone(id)
+	if ItensDeOficio.e_de(id):
+		return ItensDeOficio.icone(id)
 	if ItensDeFruta.e_de(id):
 		return ItensDeFruta.icone(id)
 	if ItensDoJogo.e_do_jogo(id):

@@ -121,6 +121,13 @@ static func _casa(alternativas: Array, id: String) -> bool:
 
 ## `grade`: 4 pilhas (linha 0: 0,1 · linha 1: 2,3). Devolve {id, count} ou {}.
 static func achar(grade: Array) -> Dictionary:
+	var r := _achar_bruto(grade)
+	if not r.is_empty() and RegrasDeItens.e_excluido(str(r.id)):
+		return {}                                         # picareta/espada de madeira ou pedra não existe (16/12/2026)
+	return r
+
+
+static func _achar_bruto(grade: Array) -> Dictionary:
 	_carregar()
 	var ids: Array = []
 	var n := 0

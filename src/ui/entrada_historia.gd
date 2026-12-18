@@ -4,6 +4,7 @@ signal escolheu(tipo: String)
 const Corpo := preload("res://src/player/corpo_historia.gd")
 const Tons := preload("res://src/player/tons_de_pele.gd")
 const Escolha := preload("res://src/ui/escolha_corpo_historia.gd")
+const Prontos := preload("res://src/historia/prontos/prontos.gd")
 var corpo := ""
 var tom_de_pele := Tons.PADRAO
 var aparencia: Dictionary = {}
@@ -11,6 +12,7 @@ var _conteudo: Control
 var _previa: PreviaDoPersonagem
 var _jogar: Button
 var _customizar: Button
+var _prontos: Array[Button] = []      # botões dos personagens prontos
 var _aviso: Label
 var _resumo: Label
 var _editor: CanvasLayer
@@ -57,6 +59,15 @@ func _ready() -> void:
 	esquerda.add_child(_jogar)
 	_customizar = _botao_colorido("Customizar", Color("df5656"), _abrir_customizacao)
 	esquerda.add_child(_customizar)
+	for p: GDScript in Prontos.LISTA:                 # um botão por personagem pronto
+		var botao := _botao_colorido("Jogar com personagem pronto: %s" % p.TITULO, Color("3573c4"), _ao_jogar_pronto.bind(p.ID))
+		botao.name = "PersonagemPronto" if _prontos.is_empty() else "PersonagemPronto_%s" % p.ID
+		botao.tooltip_text = p.NOTA
+		esquerda.add_child(botao)
+		_prontos.append(botao)
+		var nota := EstiloDaHistoria.rotulo(p.NOTA, EstiloDaHistoria.TEXTO_2, 14)
+		nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		esquerda.add_child(nota)
 	var voltar := EstiloDaHistoria.botao("Voltar ao menu", func(): escolheu.emit(""))
 	voltar.name = "Voltar"
 	voltar.focus_mode = Control.FOCUS_ALL
@@ -137,7 +148,18 @@ func _ao_jogar() -> void:
 		return
 	_jogar.disabled = true
 	_customizar.disabled = true
+	for botao in _prontos:
+		botao.disabled = true
 	escolheu.emit(corpo)
+
+
+func _ao_jogar_pronto(id: String) -> void:
+	if _prontos[0].disabled: return
+	_jogar.disabled = true
+	_customizar.disabled = true
+	for botao in _prontos:
+		botao.disabled = true
+	escolheu.emit(id)
 
 
 func _abrir_customizacao() -> void:
@@ -174,3 +196,5 @@ func mostrar_erro() -> void:
 	_aviso.text = "Não foi possível salvar. Tente Jogar novamente."
 	_jogar.disabled = false
 	_customizar.disabled = false
+	for botao in _prontos:
+		botao.disabled = false

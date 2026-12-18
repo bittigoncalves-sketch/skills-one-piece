@@ -7,6 +7,100 @@ O objetivo aqui não é o conserto — é a **causa**. Erro sem causa documentad
 
 ---
 
+## 2026-12-04 — Barba Negra (NPC) com os pés 49 cm DENTRO do chão
+
+**Sintoma:** `test_conversa_com_npc` mediu a sola do Barba Negra em y −0,49 m com a origem do NPC no chão; os demais NPCs ficam entre −0,03 e +0,03 m.
+
+**Causa:** o `NpcDaIlha` põe o corpo a `CENTRO_DO_CORPO` (0,8 m) acima da origem — medida do corpo-base do jogador. O Barba Negra usa o rig próprio
+(`"rig": "blackbeard"`, que o rig já faz 1,5× maior) e não passa pela regra do `tamanho`, então o centro dele ficou na altura de um corpo de 1,5 m.
+Ninguém media a sola de NPC de rig próprio (o `test_npcs_e_lojas` só cobre pescador, domador e vendedor).
+
+**Correção:** `NpcDaIlha._apoiar_os_pes` mede a malha visível mais baixa do corpo e corrige o `_corpo` quando passa de 5 cm; `assentar_no_chao`
+corrige a ORIGEM contra o chão real (até 0,6 m, para não derrubar NPC de píer sem colisão). Teste: "pés no chão" para as 17 fichas.
+
+---
+
+## 2026-12-04 — Raio "tem parede?" batia na hurtbox do próprio jogador
+
+**Sintoma:** a câmera da conversa parecia ter parede entre ela e o NPC sem parede nenhuma (batida num `StaticBody3D` "Hurtbox").
+
+**Causa:** o Player tem um `StaticBody3D` FILHO (`HurtboxDeCombate`, a caixa que o combate acerta). Excluir só o RID do Player deixa a hurtbox
+visível para qualquer raio. A origem do Player também não é o pé: o colisor sobe com a escala e o pé fica 0,8 m abaixo (`Player._aplicar_escala`).
+
+**Correção:** `ConversaComNpc._rids` exclui o corpo E os corpos-filhos; `_pes`/`_meia_altura` leem a cápsula e o deslocamento do colisor.
+Regra geral: raio que ignora o jogador tem de ignorar a hurtbox dele.
+
+## 2026-12-04 — Debandada: a manada corria para o lado errado e depois ficava parada
+
+**Sintoma:** no `test_eventos_ilhas_1_e_2`, a manada da Debandada andou 5 m para o OESTE; depois do 1º conserto, 0,0 m.
+
+**Causa:** (1) a ficha de "presa" foge do JOGADOR (`animal_da_ilha.gd`, reação dos estados calmos) e o `_fugir_de` sorteia desvios e prende o destino
+à ilha — com o jogador no caminho, a manada fugia dele. (2) Ditando `estado = FUGINDO` e `_destino` a cada quadro, o relógio de 5 s caía na regra
+do FUGINDO "`d > alerta × 2,2 and _relogio < 6`" (com alerta 0 é sempre verdade): todo quadro físico o bicho voltava a passear e o evento o
+empurrava de novo — não saía do lugar.
+
+**Correção:** `evento_debandada.gd` dita destino a leste e `_relogio = 8` (≥ 6). Regra geral: quem pilota um `AnimalDaIlha` de fora tem de respeitar
+os limiares do estado que impõe. Teste: "a manada correu para o leste (19 m em 4 s)" e "quem fica no caminho é atropelado".
+
+---
+
+## 2026-12-04 — "previously freed" / "Cannot convert argument 1 from Object to Object" ao encerrar evento
+
+**Sintoma:** `SCRIPT ERROR: Invalid type in function '_liberar' … (previously freed)` e `Error calling from signal 'timeout' … remover_de_evento`.
+
+**Causa:** bicho de evento que morre agenda `remover_de_evento` em 2,5 s (e entra na fila `_soltar` da `ZonaDeCombate`); se o evento encerra antes e o
+libera, o temporizador e a fila entregam um objeto liberado a um parâmetro TIPADO — o Godot recusa a conversão antes de o `is_instance_valid` do corpo rodar.
+
+**Correção:** os dois parâmetros ficaram sem tipo (`remover_de_evento(animal)`, `_liberar(no)`); o corpo já checava a validade.
+
+---
+
+## 2026-12-04 — `test_animais` seção B passava com objetos nulos (falhas=0 com erros de script)
+
+**Sintoma:** `ANIMAIS_RESULTADO falhas=0`, mas a saída tinha `Nonexistent function 'tamanho_da_hitbox' in base 'Nil'` e vários "on a base object of type 'Nil'".
+
+**Causa:** `_um(pop, especie)` devolvia `null` calado quando a espécie não nascia; a seção seguinte morria em erro de script, que não conta falha.
+As espécies saíram aos poucos: `cow`/`dog`/`beagle` em 27/11 (`FaunaRemovida`), chefes desligados em 02/12 e, em 04/12, rabbit/bear/bufalo trocados por voxel.
+
+**Correção:** coelho/urso/búfalo apontam aos ids voxel; `_um` conta falha quando a espécie não nasce. Ficam 5 falhas VISÍVEIS (cow ×2, dog, beagle,
+gorila low poly) — seções obsoletas a reescrever com espécies atuais (gatilho: a próxima mudança em `animal_da_ilha.gd` que essas seções cobrem).
+
+---
+
+## 2026-12-04 — Prévias do Blender pretas/escuras na fauna das ilhas
+
+**Sintoma:** as 12 prévias de `animais_ilhas.py` saíram quase pretas.
+
+**Causa:** `fotografar` só criava céu e sol quando `cena.world is None`; a cena limpa do gerador mantinha um mundo vazio (sem luz) — nunca entrava no ramo.
+
+**Correção:** cria céu + sol quando não existe o objeto "sol" (`animais_dawn.py`).
+
+---
+
+## 2026-12-03 — Cutscene genérica de missão: o jogador ia parar em cima de estrutura e a câmera ficava dentro da casa
+
+**Sintoma:** na captura da entrega da Alvida (vendedor de navios), o jogador apareceu alto e cortado no plano "MISSÃO CUMPRIDA" e o último plano
+mostrou só grama vista de dentro de uma estrutura.
+
+**Causa:** a `CenaDeMissao` herdou da cena do Baú a regra "jogador a 3 m do NPC, na direção em que ele já estava". Com o Barba Negra isso funcionava
+por acaso (campo aberto); o vendedor fica junto do píer/casa, e o `_chao` (raio de 3 m acima até 6 m abaixo) acertava o telhado/varanda: o ponto
+"no chão" era em cima da estrutura, e a câmera lateral caía do lado da parede. NPC de mapa fica onde o mapa quiser — a cena não pode supor espaço livre.
+
+**Correção:** `_direcao_livre` gira a direção (0°, ±30°, ±60°, ±90°, ±135°, 180°) até achar, a 3 m, chão na altura do NPC (±0,6 m), nada entre os dois e
+espaço para o corpo; `_lado_livre` põe as câmeras de lado do lado sem parede. Teste: `test_cenas_de_missao.gd` ("o jogador NÃO foi posto atrás da parede").
+
+---
+
+## 2026-12-03 — Teste da cutscene da Missão 3 imprimia "Identifier not found: GameFlow" / "Failed to load script" (e ainda assim rodava)
+
+**Sintoma:** depois de trocar o vídeo da Missão 3 pela cena no motor, `test_cutscene_missao3.gd` passou a abrir com 9 `SCRIPT ERROR` de compilação (`MainMenu.gd`, `TecnicasHud.gd`: GameFlow/FruitNet não encontrados) e "Failed to load script … Compilation failed" — mas os 49 casos rodavam e passavam.
+
+**Causa:** `ResgateDoBau` declarava `var hud: HistoriaHud`. Citar o TIPO da HUD faz um script de teste (`extends SceneTree`) compilar a cadeia HistoriaHud → MainMenu → autoloads ANTES de os autoloads existirem. Antes a ordem de compilação (o tocador de vídeo era resolvido primeiro) escondia o problema; ao remover `CutsceneDeVideo` ele apareceu. Bisseção: `print(HistoriaHud)` sozinho num SceneTree já dá o erro; `print(ResgateDoBau)` com `hud: Node` dá zero.
+
+**Correção:** `var hud: Node` (comentário com o tipo real), o mesmo remédio que `MissaoDoHiguma` já usava. Regra: script que pode ser carregado por teste SceneTree não cita `HistoriaHud` (nem Player.gd) como tipo de campo.
+
+---
+
 ## 2026-10-23 — Medidor e teste da IA do mod usavam o jogador INVULNERÁVEL: a IA largava o alvo e quase nenhuma técnica saía
 
 **Sintoma:** `medir_ia_mine_piece.gd` mostrava só 1 partícula e 1 som em 600 ticks para 24 personagens; com os eventos do Forge ligados, `test_ia_do_mod` deixou de ver o Arlong sacar a Kiribachi.
@@ -6669,3 +6763,269 @@ alvida 32 → 25,8; arlong → 12,8; marinha → 20,1. Teste: `tools/dev_tests/t
 - **Correção:** `ModoHistoriaConvidado._physics_process` confere a cada 0,25 s (`precisa_reequipar`) e reequipa os jogadores
   remotos pelo mesmo caminho. Achado pela sonda `net_historia_moku_*_probe` (`SOP_TECLA=CEGO`).
 - **Pendente:** o lado do SERVIDOR quando um CONVIDADO troca de fruta no meio da sessão (o servidor teria de validar a troca).
+
+## 03/12/2026 — W andava para o lado depois do teleporte de teste (abrir_na_dawn.gd)
+Sintoma: ao abrir o jogo na Dawn pelo script de teste, W levava o personagem para a direita.
+Causa: o script fazia `p.look_at()` no CORPO do jogador. O `CameraRig` é filho do corpo e gira em espaço local (`rotation = (pitch, yaw, 0)`),
+mas o movimento usa `_yaw` no espaço do mundo; o giro do corpo somava ~90° à vista e não ao movimento. O jogo nunca gira o corpo (gira o `_char_model`).
+Correção: virar a vista com `_yaw` (+ `_char_model.rotation.y`) e manter `rotation` do corpo em zero. Regra: script/ferramenta não deve girar o corpo do jogador.
+
+## 04/12/2026 — test_cavalo_e_estrada_dawn: "monta no cavalo" falha (jogador congelado)
+Sintoma: 3 falhas (montar, andar montado, desmontar); a montaria avisa "Termine a ação atual para montar".
+Causa (medida: `is_frozen = true` no instante de montar; montaria/barco/pose/parkour/vida normais): a `CenaDeMissao` genérica
+(src/historia/missoes/cena_de_missao.gd, trabalho de 03/12 ainda não commitado) toca a cena da missão `o_bandido_higuma` quando o
+teste a entrega e congela o jogador (`is_frozen`) enquanto ela dura; o teste tenta montar no meio da cena. Não vem dos eventos/fauna de 04/12.
+Correção: o teste espera a cena acabar (`is_frozen`/`em_cena` falsos) antes de montar. O teste agora imprime o aviso da montaria e o estado do jogador.
+
+## 04/12/2026 — bichos das ilhas fora da origem passeavam/fugiam rumo a x = 236 (atravessando o mar)
+Sintoma: na captura do Estouro da Fazenda os fugitivos não "fugiam"; medido no mapa real: 4 de 4 animais da Dawn com destino de passeio x = 236,0
+(a Dawn fica em x = 2250). Causa: `AnimalDaIlha._sortear_passeio` e `_fugir_de` limitavam o destino a ±`MARGEM_DA_ILHA` (236 m) em volta da
+ORIGEM do mundo — regra do tempo de uma ilha só; nunca revista quando vieram as ilhas em outras posições (Macacos, Dawn, Arlong...).
+Os bichos só não sumiam porque empacavam e o "longe de casa" os puxava de volta. Correção: `_na_ilha()` limita à placa da ilha
+(`caixa_da_ilha` que a `PopulacaoDeAnimais` já recebia, menos 20 m); sem caixa, a regra antiga. Remedido: destinos a 1–7 m dos bichos, dentro da fazenda.
+Teste: `test_eventos_dawn` (3 verificações de `_na_ilha`).
+
+## 04/12/2026 — test_animais: "113 de 122 nasceram" era o TESTE contando errado; macaco preso numa quina (anterior, não corrigido)
+- Esperado: espécies removidas da "ilha toda" (FaunaRemovida, 27/11) caíam em `maxi(ceil(0 × 2), 1) = 1` → +7; gorila e harpia contavam
+  apesar de `CHEFES_NASCEM = false` (02/12) → +2. Corrigido no teste (usa `PopulacaoDeAnimais.chefe_nasce`; só dobra quem nasce): 113 de 113.
+- Macaco (`macacos_animais_sudoeste`) a 5 cm do chão com queda acumulando (−23 m/s) sem `is_on_floor`: preso numa quina que não conta
+  como chão. Já falhava com o `animal_da_ilha.gd` do HEAD (conferido). Não corrigido (Ilha dos Macacos, fora da meta); o teste imprime o caso.
+- As 5 falhas restantes do test_animais são contagens fixas de 01/10 (30 animais, "chefes = gorila e harpia", ~70 na ilha): desatualizadas.
+
+## 04/12/2026 — convidado do co-op: descarga de ilha parava no meio (lambda com 1 argumento)
+`ModoHistoriaConvidado` punha `_streaming.ao_desligar = func(_id): pass`, mas `StreamingDeIlhas.descarregar` chama `ao_desligar.call(id, ids, nos)`.
+Erro "Expected 1 argument(s)" → a função abortava: os nós da ilha descarregada não eram liberados e `ilha_descarregada` não era emitido
+(vazamento de memória no convidado a cada troca de ilha). Achado pela sonda `net_eventos_dawn_*_probe`. Correção: lambda com os 3 parâmetros.
+  Consequência descoberta na mesma sonda: com a descarga completa, o `EspelhoDeEntidades` do convidado guardava em cache nós já liberados e
+  `cache.get(k) as Node3D` dava "Trying to cast a freed object" (14 308 erros). Correção: `_vivo()` confere `is_instance_valid` ANTES do cast.
+
+## 04/12/2026 — macaco encalhado na quina de um degrau de blocos (corrigido) e test_animais com contagens de outras ilhas
+- Macaco (`macacos_animais_sudoeste`): cápsula apoiada na ARESTA de um degrau do relevo em blocos; contato com normal horizontal (−Z) =
+  parede, `is_on_floor` nunca vinha e a gravidade acumulava (−23 m/s) sem mover. Já falhava com o HEAD. Correção em `AnimalDaIlha`: sem chão,
+  encostado em parede e "caindo" a mais de 15 m/s → afasta 5 cm da parede. Rejeitado: mexer em `floor_max_angle`/forma (afeta 50 espécies e a escalada).
+- 5 contagens do test_animais (30 animais, chefes gorila+harpia, tabela de comportamentos, ~70 na ilha) contavam também a Dawn e o
+  Gorila-rei: o teste declara o escopo "só a Ilha Inicial" e agora exclui `dawn_animal_*`, `gorila_rei` e áreas `dw_` → todas passam (a tabela aprovada segue intacta).
+- Restam 8 "SCRIPT ERROR" no test_animais (eram 13 no HEAD): o teste procura espécies retiradas em 27/11 (FaunaRemovida) e recebe null — teste
+  desatualizado, não o jogo. `test_ilha_dos_macacos` tem 1 falha ("grupo ilha_dos_macacos com relevo, praia, porto e animais") também igual no HEAD.
+
+## 04/12/2026 — Escalada das árvores da Dawn travava a cabeça na copa
+- **Sintoma:** `test_escalar_arvore` — o jogador subia o tronco e parava ~1,4 m abaixo do topo, para sempre em "escalando".
+- **Causa:** o canal deixado na laje da copa (para sair por cima) tinha a largura do tronco (1,0 m) e a cápsula do jogador tem
+  raio 0,5 m (1,0 m de largura): com a margem de colisão, a cápsula raspava nas bordas e a cabeça batia embaixo da laje.
+- **Correção:** `colisao_escalavel` em `tools/blender/plantas_dawn.py` — canal de `CANAL_LARG` 1,6 m × `CANAL` 1,4 m,
+  independente do tronco.
+- **Armadilha de teste junto:** peça de mapa (`DocumentoMapa.peca_modelo`) é posicionada pelo **centro** da caixa; com
+  `posicao.y = 0` a árvore fica meio enterrada (topo medido = metade da altura). Base no chão = `tamanho.y / 2`.
+
+## 04/12/2026 — Prévias do Blender derrubavam o processo (core dump)
+- **Sintoma:** `blender -b ... --previa` exportava o .glb e caía ao renderizar (`/tmp/<id>.crash.txt`), também em `animais_dawn.py`.
+- **Causa:** Workbench/EEVEE usam a GPU e o driver NVIDIA está descasado da biblioteca (pendente de reiniciar a máquina).
+- **Correção:** prévia em Cycles na CPU (12 amostras, transformação "Standard": o AgX padrão desbotava o que brilha).
+
+## 04/12/2026 — Moradores da Dawn criados antes do relevo da ilha
+- **Sintoma:** no teste, nenhum morador estava no chão perto do jogador ("0 de 0").
+- **Causa:** a chegada à Dawn é pela borda oeste, a ~300 m da vila, e por economia os moradores ficam parados longe do jogador. Além disso, o relevo em seções nasce DEPOIS de os moradores serem criados, então o raio de chão da criação pode não achar nada (y = 0).
+- **Correção:** na 1ª ativação, o morador refaz o raio e se assenta no chão real (`MoradorDaDawn._assentado`). O teste leva o jogador até a praça.
+
+## 04/12/2026 — Script de depuração headless "travava" sem saída
+- **Sintoma:** `--script` ficava rodando até o `timeout` sem imprimir nada.
+- **Causa:** o SCRIPT ERROR (`Recompensa` não é `class_name`; é `preload` de `recompensa_mine_piece.gd`) interrompe a função antes do `quit()`, e o SceneTree segue aberto.
+- **Correção:** `const Recompensa := preload(...)` nos cartazes. Em depuração, ler o log cru (sem filtro): o erro aparece nas primeiras linhas.
+
+## 04/12/2026 — test_status_recrutamento travava até o timeout
+- **Sintoma:** `SCRIPT ERROR ... key 'Z'` na linha 177, e o teste ficava aberto até o `timeout` (sem resultado).
+- **Causa:** o teste comia a Pika. Desde a refatoração das logias (24/11) ela é PARALELA: técnicas por nome, `perfil.slots()` vazio, e a HUD não tem mais a linha "Z".
+- **Correção:** o trecho de cadeado/energia usa o `rocket` (técnicas por tecla). Agora o teste termina: 30/31.
+- **Pendente (outra área):** "botão direito consome exatamente um pão" falha porque comer virou ação de segurar com duração (`Provisoes.TEMPO_DE_COMER_*`) e o teste só envia o clique. Atualizar quando o dono confirmar a regra de comer.
+
+## 04/12/2026 — Depois da missão da Alvida o jogador aparecia "no meio do nada"
+- **Sintoma (playtest do dono):** terminado o duelo, o jogador surgia longe de tudo.
+- **Causa:**
+  - `MissaoDaAlvida._ir_para_a_ilha` apagava o navio, pedia `ir_a_ilha("ilha_dos_macacos")` e esperava só **8 s** pelo jogador "a leste de x = 1300". No jogo com janela a ilha monta bem mais devagar que no teste headless; estourado o prazo, a cena de chegada tocava e `_encerrar` soltava o jogador onde estava o NAVIO, no mar.
+  - Quando dava certo, o ponto de chegada genérico da ilha é a ponta do cais (borda oeste, y ≈ 0,4), de frente para o mar.
+  - O teste só conferia `x > 1300`.
+- **Correção:**
+  - A volta espera o jogador DE FATO na ilha (`ilha_de`, até 90 s, tela preta e congelado).
+  - Depois o põe na vila, diante da Cozinheira (`_levar_para_a_vila`).
+  - O teste confere a ilha, a distância da Cozinheira, o chão embaixo e o caso de a ilha demorar mais de 8 s.
+
+## 04/12/2026 — "Trazer ao cais" mandava o barco a uma vaga mais longe que a de reabrir
+- **Causa:** `Navegacao.lancar` recolhe o barco anterior com `queue_free`, mas ele só sai da física no fim do quadro. A busca de vaga (`Cais.vaga`, raios de fundo e volume) ainda batia no casco dele e escolhia outra vaga.
+- **Como apareceu:** com o navio pirata pequeno comprado antes, a ordem das vagas mudou e `test_vendedor_de_barcos` ("voltou à mesma vaga do cais") falhou.
+- **Correção:** os RIDs dos barcos recolhidos entram no `excluir` da busca.
+- **Pendência antiga, não corrigida:** o assert "o vendedor de barcos está no porto" espera 1 `npc_vendedor_barcos`, mas a Dawn tem um segundo (`dw_personagem_cais_1`).
+
+## 04/12/2026 — NPCs flutuando 1 a 3,5 m acima do chão (print do dono: Guarda da vila, Barba Negra)
+- **Causa:** `NpcDaIlha._apoiar_os_pes`, que entrou hoje para acertar os pés do Barba Negra, mede a malha visível mais baixa do corpo (`mais_baixo`). O rig tem uma malha VAZIA (AABB zero) pendurada num `Node` simples. Sem herdar a posição do corpo, ela fica na origem do mundo, alguns metros abaixo dos pés, e virava a "sola": o corpo subia esse tanto. A plaquinha de nome ficava no chão, porque o nó do NPC estava certo.
+- **Por que o teste não pegou:** o diagnóstico conferia só o nó do NPC contra o chão, não a sola do corpo desenhado.
+- **Correção:** `mais_baixo` ignora malha sem volume e só desce por filhos `Node3D`.
+- **Teste novo:** `test_npcs_pes_no_chao` (75/75), que confere nó e sola em três ilhas.
+
+## 04/12/2026 — O localizador contava NPCs de missão como vendedores
+- **Causa:** `LojaDeNpc.vende()` devolve true por padrão. A meta do localizador sobrescreveu só a corrida e o treino. A `LojaDeMissao` (a "?" amarela: Cozinheira, Guarda, prefeito Woop Slap, Dadan...) só conversa, mas herdava o true. O botão direito passava por gente que não vende nada.
+- **Como apareceu:** no bloco 1 da Dawn, ao pôr o prefeito e a Dadan com a loja de missão, conferi o que entra na fila.
+- **Por que o teste não pegou:** `test_localizador_e_cartas` conferia que a corrida e o treino ficam de fora, mas não os NPCs de missão.
+- **Correção:**
+  - `LojaDeMissao.vende()` devolve false.
+  - Quem herda dela e faz comércio continua na fila: bar (bebidas), pescador (compra peixes) e ferreiro.
+
+## 04/12/2026 — No teste, o Senhor dos Mares "não morria" com um golpe de 99999
+- **Não era defeito:** chefe tem 10 barras (`VidaEmBarras`). Um golpe derruba no máximo a barra atual, e depois de cada barra há 1 s sem perder vida. Com quadros rápidos no modo headless, 300 golpes em sequência caíam quase todos dentro dessa janela.
+- **No teste:** golpes a cada 0,3 s de relógio. A fera caiu com 37.
+- **Lição:** para matar chefe em teste, usar intervalo de relógio ou a meta `VidaEmBarras.META_MORTE_ABSOLUTA`, nunca um golpe só.
+
+## 04/12/2026 — `get_node("Bussola")` pegava a bússola errada
+- **Causa:** três bússolas usam o mesmo `bussola_hud.gd`, e todas se chamam "Bussola" no `_ready`: a de ilha, a de missão e a do localizador. O Godot renomeia as repetidas, e o nome não identifica qual é qual.
+- **Correção (teste):** achar a de ilha pela caixa (`caixa.has_area()`).
+- **GATILHO:** se mais algum código precisar da bússola de ilha pelo nome, guardar a referência na HUD (`ligar_bussola` já a devolve).
+
+## 04/12/2026 — Incêndio do Gray Terminal reacendia no mesmo quadro em que o tempo acabava
+- **Causa:** ao acabar o tempo, o fogo apagava e zerava a contagem. No quadro seguinte, "missão aceita e jogador perto" valia de novo, e ele reacendia na hora, sem o jogador perceber que tinha perdido.
+- **Correção:** `_esperando_sair`. Depois de perder, o fogo só volta numa NOVA chegada: o jogador sai a mais de `CHEGADA + 15` m e volta.
+- **Teste:** "parado ali, não reacende sozinho" (`test_dawn_blocos_2_3`).
+
+## 04/12/2026 — Teste: o jogador "não tomava dano" das chamas (falso negativo)
+- **Causa:** a cutscene genérica de missão (`CenaDeMissao`, ao entregar a missão anterior) guarda a imunidade do jogador e a DEVOLVE ao acabar. O teste tirou o `damage_immune` no meio da cena; no fim, ela recolocou o valor antigo, true.
+- **No jogo não acontece:** ninguém mexe na imunidade durante a cena.
+- **Correção (teste):** esperar `CenaCinematografica.alguma_rodando()` ficar false antes de tirar a imunidade.
+- **Lição:** teste que mede dano no jogador depois de entregar missão precisa esperar as cutscenes.
+
+## 04/12/2026 — A vegetação de Shells Town não cabia no mapa (teto de 5000 peças)
+- **Sintoma:** `decorar_ilhas.gd --so=marinha_153` recusou gravar: "5368 peças; o teto é 5000".
+- **Causa:** `MapaArquivo.MAX_PECAS` é uma proteção contra arquivo corrompido. O mapa legítimo da história já tinha 4902 peças, e a 4ª ilha com placa de 512 m levou ao limite.
+- **Correção:** teto em 6000, seguindo o próprio comentário do código ("se um mapa legítimo bater aqui, suba o número e meça o custo").
+- **Medição:** abrir a história, 11,5 → 12,7 s (headless, cache quente), com uns +0,25 s nas etapas que a ilha afeta (relevo e fundo do mar). Montar a ilha, 133 → 135 ms (ela é montada perto, `StreamingDeIlhas`).
+- **Gatilho:** perto de 6000 peças → um arquivo por ilha.
+- **Achado junto (já existia):** o critério de 3 s para abrir o Modo História (`MapaMontador`) já estava estourado antes desta mudança (11,5 s no headless).
+
+## 04/12/2026 — Testes de ilhas com expectativas velhas (achados ao gerar Shells Town)
+- **`test_lod_das_ilhas`:** estourava o tempo, com erros "!v.is_finite()". O passo "bem longe" punha o jogador "no mar" em (2300, 0), mas desde 03/12 esse ponto é TERRA da Dawn (placa de 512 m em 2250, 0), e ele nascia dentro do relevo. Agora o ponto é (2300, 400), mar ao sul da Dawn.
+- **`test_streaming_de_ilhas`:** esperava 11 ilhas, mas o mapa tem 12 desde a Arlong (02/12). Comprovado: o backup de antes de Shells Town também tinha 12.
+- **`test_ilhas_mine_piece`:** esperava 30 vendedores do Mine Piece. O backup de antes já tinha 27, porque a Foosha virou a Dawn. Shells Town tirou mais 3 (a loja da Marinha 153).
+  - Perda real corrigida: os 3 vendedores (ferreiro, comida, frutas) voltaram no mercado de Shells Town.
+  - O teste agora espera 24, com o motivo no comentário.
+- **Lição:** ao mudar o tamanho ou o lugar de uma ilha, procurar nos testes coordenadas fixas e contagens do mapa vivo (grep pela posição e por "ilhas").
+
+## 04/12/2026 — NPCs novos de Shells Town nasciam como a Makino
+- **Sintoma:** Coby, Rika e a mãe da Rika apareciam no mapa como `npc_makino` (outro nome, outra loja). O teste do arco não os achava.
+- **Causa:** a entrada do catálogo foi copiada da `npc_makino` e trouxe `"comportamento": "npc_makino"`. É esse campo, e não o `id`, que decide o NPC vivo (`NpcsDaIlha`).
+- **Correção:** `comportamento` = o próprio id nas três entradas.
+- **Lição:** ao clonar uma entrada do catálogo, trocar `id`, `arquivo`, `nome` E `comportamento`.
+
+## 04/12/2026 — Roupa dos moradores ignorada (o "bug da roupa azul")
+- **Sintoma:** todo morador aparecia com a mesma camisa e calça padrão. A Rika e a mãe dela ficavam iguais, apesar de `capa`/`calca` diferentes na ficha.
+- **Causa:** `VisualDeMorador.vestir` pintava com `set_surface_override_material`. As malhas do corpo em caixas já têm `material_override`, que no Godot tem prioridade sobre o material por superfície. A cor ficava gravada (um teste que lê a superfície passa), mas nunca era desenhada.
+- **Correção:** quando a malha tem `material_override`, a cor vai num duplicado dele.
+- **Lição:** para conferir a cor de uma malha, ler o material que de fato vale (`material_override` primeiro, depois a superfície, depois a malha), não só o que o código gravou.
+- **Testes afetados:**
+  - `test_moradores_quadrados` lia a cor no lugar errado (a superfície) e por isso aprovava o defeito. Agora lê o material que vale.
+  - Ele também esperava escala 1,0, mas desde 02/12 o morador segue `EscalaDoJogador.escala()` (1,37). Essas 20 falhas já existiam antes desta correção.
+  - Resultado: TUDO OK (81).
+  - `test_npcs_e_lojas` tem 3 divergências antigas, todas no exportador da aba NPCs da loja. Elas aparecem também sem esta correção; não investigado.
+
+## 05/12/2026 — Zoro com 6–9 m de altura (montado fora da árvore)
+- **Sintoma:** o Zoro em caixas (`TripulanteHumano` com `visual`) nascia gigante na vitrine e no arco.
+- **Causa:** `TripulanteHumano.montar` foi chamado antes de `add_child`. A escala do corpo depende de `EscalaDoJogador.escala()` e dos nós já na árvore; fora dela a conta saía errada.
+- **Correção:** `VisualDoZoro.montar` adiciona o nó ao pai primeiro, como o `AliadoDaTripulacao` já fazia.
+- **Lição:** montar corpo/rig sempre depois de entrar na árvore.
+
+## 05/12/2026 — Recruta capturado perdia o visual ao ser lido do save
+- **Sintoma (achado ao fazer o Zoro tripulante):** o morador da Dawn capturado guardava `visual` no save (desde 04/12), mas a bordo e em campo voltava com o modelo genérico da biblioteca.
+- **Causa:** `Tripulacao.ficha_recrutada` validava e devolvia só `modelo`, `nome` e `vida`; descartava `visual`. O teste de 04/12 (`test_reputacao_moradores_cartazes`) montava o tripulante direto do dicionário salvo, sem passar por `ficha_recrutada`, então não pegou.
+- **Correção:** `ficha_recrutada` devolve também `visual` (cópia) e `perfil`; quem tem `visual` pode não ter `modelo`.
+- **Teste:** `test_shells_town_arco` 4b confere a ficha LIDA do save (Zoro e um morador com modelo + visual).
+- **Lição:** testar o caminho real de leitura (a função que o jogo chama), não o dado bruto.
+
+## 05/12/2026 — `dados_de` devolve cópia: gravação perdida no recrutamento do Zoro
+- **Sintoma:** com a tripulação cheia, o Zoro ficava `pendente`; ao abrir vaga ele entrava, mas `pendente` continuava true e, tirado pelo jogador, voltava sozinho.
+- **Causa:** `ProgressaoDoPersonagem.dados_de` devolve `duplicate(true)`. Alterar o dicionário devolvido não muda o progresso; na 1ª chamada funcionava só porque o mesmo objeto tinha acabado de ser gravado em `sistemas`.
+- **Correção:** toda mudança volta por `prog.gravar_dados("recrutas", dados)`.
+- **Lição:** `dados_de` é só leitura; escrever sempre por `gravar_dados`.
+
+## 05/12/2026 — Cor lisa da ficha cobria a roupa do catálogo
+- **Sintoma:** depois do conserto da "roupa azul", o sobretudo bordô do Higuma e o sailor do Coby viravam cor lisa da `capa`.
+- **Causa:** `vestir` pintava peito/abdome/manga com a `capa` sem saber se o NPC vestia roupa do catálogo.
+- **Correção:** `VisualDeMorador.vestir(modelo, f, aparencia)` pula a `capa` quando há `roupa` e a `calca` quando há `calca`/`cor_calca`. `test_moradores_quadrados` passou a conferir os dois casos.
+
+## 05/12/2026 — `test_tripulacao`: 5 falhas antigas (não investigadas)
+- Falham "a tripulação registrada tem os 3 ([])", gaivota/terrestres no convés, soltar o leme, passeio do Sanji, e um SCRIPT ERROR em `test_tripulacao.gd:221` (`position` de Nil).
+- Confirmado ANTES da mudança de 05/12: com `tripulacao.gd` do HEAD as mesmas 5 falhas e o mesmo erro aparecem. Suspeita (não verificada): as alterações não commitadas em `comando.gd`/`provisoes.gd` (zarpar não registra a tripulação).
+
+## 05/12/2026 — Ilha dos Macacos: Cabaji, Zoro, Buggy… nasciam na ilha
+- **Sintoma (relato do dono):** na Ilha dos Macacos apareciam personagens fortes (Cabaji, Zoro) além de macacos, marinheiros e piratas.
+- **Causa:** o spawn natural do mod (`SpawnNaturalMinePiece`) sorteia todos os personagens com ficha pela regra do mar da ilha (east_blue). Só a Ilha Inicial tinha `elenco_mp`; os Macacos, sem elenco, aceitavam todo o East Blue. Além disso, as áreas da selva de 04/12 puseram serpente, javali e caranguejo (territoriais, atacam).
+- **Correção:** `Ilhas.TABELA[MACACOS].elenco_mp = ["marine", "pirate"]`; as três áreas saíram do gerador e do mapa (só as peças, via `MapaArquivo`).
+- **Teste:** `test_inimigos_ilha_macacos` (480 ciclos forçados: só marine/pirate; controle na Shells Town mostra os outros nascendo) e `test_ilha_dos_macacos` (nenhum bicho que ataca além dos macacos).
+
+## 05/12/2026 — Ferramenta fora de `tools/dev_tests/` parava na tela de entrada
+- **Sintoma:** `tools/mine_piece/medir_avisos_de_tecnica.gd` esperava 3 min e não achava o jogador.
+- **Causa:** `GameFlow.executando_teste_automatizado()` só reconhece scripts em `tools/dev_tests/` ou `src/tests/`; fora disso o Modo História abre a tela Jogar/Customizar e fica esperando clique (headless). Pôr `corpo` no progresso não basta.
+- **Correção:** a ferramenta mora em `tools/dev_tests/`. Armadilha extra: com `--fixed-fps` os quadros passam mais rápido que a carga (que é em tempo real) — esperar o jogador por relógio, não por quadros.
+
+## 05/12/2026 — Medição das técnicas: o golpe arremessava o jogador e o inimigo parava de atacar
+- **Sintoma:** 20 personagens fortes deram só 15 técnicas com dano; o Cabaji usou 651/655 no jogo e só o 1357 foi medido.
+- **Causa:** o golpe arremessa o alvo para longe (no teste, até 57 m); o mod perde o alvo e nenhuma técnica nova sai.
+- **Correção:** a medição (e o teste) seguram o jogador no lugar a cada tick.
+
+## 05/12/2026 — `test_ilha_dos_macacos`: grupo `macacos_porto` ausente (antigo, não investigado)
+- Falha "grupo ilha_dos_macacos com relevo, praia, porto e animais dentro": o mapa não tem o grupo `macacos_porto` — nem no HEAD. Não vem das mudanças de 05/12 (só tiraram 3 peças de área). Suspeita (não verificada): algum salvamento do mapa descarta grupo sem peças.
+
+## 05/12/2026 — `CerebroMinePiece._mover`: "Left operand of 'is' is a previously freed instance" (antigo, corrigido)
+- Apareceu 71 vezes na medição dos avisos, quando a ferramenta apaga um personagem (`queue_free`) e cria o próximo: `cerebro_mine_piece.gd:242` testa `is` num nó já liberado (o alvo ou o corpo guardado). Não afeta a medição. Causa: `dono is Node3D and is_instance_valid(dono)` — o `is` vinha ANTES da validação, e `is` em nó liberado é erro. Correção: validar primeiro.
+
+## 05/12/2026 — Aviso de técnica: Buggy/Zoro "sem técnicas" na medição
+- Sintoma: a medição registrava 0 golpes do Buggy e do Zoro; o Kuro dava um disco de 78 m.
+- Causas: (1) o gancho estava só no `StartTechniqueEntityProcedure`, mas 32 IAs chamam o `CalculateAttackProcedure` direto e 40 gravam
+  `skill` direto — o início do golpe passava por fora; (2) a área juntava TODOS os cubos da técnica (a corrida do Kuro dura segundos) e
+  projéteis de golpes anteriores; (3) o `zoro_east_blue` é neutro (só revida) e nunca mirava o jogador na medição.
+- Correção: detectar pela mudança do `skill` no `IaDoMod.um_tick`; medir só 1 s depois do 1º impacto, com percentis 10/90; ignorar projétil
+  mais velho que o golpe; achar o dono por `OWNER_UUID`; a medição provoca o neutro (`foi_atacado`).
+
+## 05/12/2026 — Bugs dos jogadores de teste (plano em `docs/PLANO_BUGS_TESTE_05_12.md`)
+- **Recruta invisível (B7):** a captura gravava o tripulante com o `modelo` da ficha (`pi_*`), mas `biblioteca.tem()` dava falso para a variante
+  e a captura era recusada ou o tripulante nascia sem corpo; e se a animação de captura saía no meio, o alvo ficava `visible=false` para sempre.
+  Correção: usar `modelo_visual_id` quando o `.glb` existe (`TripulanteHumano.modelo_desenhavel`) e restaurar o alvo no `tree_exited` da animação.
+- **Jogador no chão ao iniciar missão (B8):** `CenaDeMissao._preparar` punha `global_position` (o CENTRO da cápsula) na altura do chão →
+  0,75 m enterrado; apertar teclas na hora soltava o corpo já dentro do terreno. Correção: somar a meia altura + 5 cm.
+- **Raízes atravessáveis (B10):** a colisão das árvores era só o cilindro de 8 lados do tronco (`preparar_natureza.py`); as raízes visíveis
+  ficavam fora dele. Correção: volume convexo das raízes a partir do corte das faces de tronco por faixas de altura. Armadilhas no caminho:
+  a altura das faixas tem de ser a da árvore inteira (o pinheiro tem tronco curto e as faixas sumiam); medir o "raio visível" pelos vértices
+  dos triângulos exagera (usar o corte das arestas no caminho da cápsula); ~1.900 pontos por árvore × 2 mil árvores pesavam na carga →
+  calcular o casco uma vez por modelo (`Mesh.create_convex_shape`, 20 pontos).
+- **Tela preta no fim da Alvida (B11):** dois tweens no alfa do véu (a saída de 3,8 s ainda corria quando a chegada clareava) e espera longa
+  no escuro. Correção: matar o tween anterior em `_fade`; desfecho guardado por etapa.
+- **Imunidade na luta da Alvida:** a luta guardava a imunidade "de antes" e a devolvia no fim — o teste (ou outra cena) que deixara o jogador
+  imune o mantinha imune na luta. Correção: a luta sempre tira a imunidade ao começar.
+- **Cabelo piscando (B16):** 13 dos 57 cabelos tinham faces exatamente no plano das faces do cubo da cabeça → z-fighting. Escala uniforme não
+  resolve (outra camada cai no plano). Correção: afastar 4 mm só os vértices a ≤ 3 mm de uma face da cabeça (`medir_cabelo_zfight.gd`).
+- **Espadas do Zoro (B14):** a bainha ficava dentro do volume da coxa (x −0,33..−0,17 contra a coxa até −0,24) → a perna a atravessava a cada passo.
+- **`test_tripulacao` quebrado (antigo, não corrigido):** o caranguejo/gaivota de pet ("c1") não existe mais desde a restrição de pets de
+  26/11 (`PETS_ANTIGOS_ATIVOS` desligado) → `_executar:221` acessa `position` de nulo e o teste para por tempo. Conferido com
+  `tripulante_humano.gd`/`recrutamento.gd` do HEAD: falha igual. Gatilho: ligar `PETS_ANTIGOS_ATIVOS` no teste ou reescrevê-lo para pirata/marinheiro.
+- **`test_recrutar_mine_piece` desatualizado pelo B7:** esperava o recruta com `mp_marine`; agora guarda a variante vista (`pi_marine_m2`). Teste ajustado (40/40).
+
+## Orange Town (10/12/2026)
+- **Modelo ausente virava erro a cada quadro:** o cenário do arco tentava `_modelo()` de novo enquanto o nó fosse nulo (`mp_chouchou.glb`
+  está no catálogo sem arquivo; o Chouchou de verdade é `pi_chouchou.glb`). Correção: tentar uma vez só e carregar o `pi_`.
+- **Teste de dano falhava logo após entregar missão:** a cena de entrega deixa o jogador imune (`em_cena`). Esperar a cena acabar antes de medir.
+- **`ArcoDoMorgan`:** `global_position` em marcador fora da árvore gerava "!is_inside_tree()"; usar `position`.
+- **Falhas antigas vistas na regressão (não corrigidas):** `test_npcs_e_lojas` — o exportador de NPCs pede `assets/models/base_v2/base_v2_runtime.glb`,
+  que não existe (0 de 30 modelos e `SCRIPT ERROR` em `capa`); `test_ilhas_mine_piece` — jogador a y=10,7 no navio da Alvida (convés 21,8).
+  Gatilho: antes de mexer no exportador de NPCs ou no navio da Alvida.
+- `test_localizador_e_cartas` pegava o ÚLTIMO vendedor de cartas (o dos Macacos); agora filtra a Ilha Inicial.
+- **`WhenEntityDieProcedure.gd:84` (antigo, não corrigido):** no sorteio raro de baú do tesouro na morte de um inimigo, `Mc.novo(&"ItemEntity")`
+  devolve nulo → `SCRIPT ERROR setPickUpDelay`. O tradutor não tem `ItemEntity`; o baú simplesmente não cai. Gatilho: implementar loot no chão.
+
+## 10/12/2026 — Placa de ilha afundada baixou o mar do mundo inteiro (Baratie)
+- **Sintoma:** em volta do Baratie aparecia terreno seco; o mar não cobria o fundo.
+- **Causa:** `oceano_historia.gd` define o nível do mar pelo topo MAIS BAIXO entre todas as `baseplate*`; a placa do navio-ilha ficou em
+  topo −2 e puxou o oceano de todo o mapa 2 m para baixo.
+- **Correção:** só bases que emergem (`topo > -1,0`) contam como terra (nível e costa); as afundadas ainda geram fundo do mar.
+- **Lição:** peça com prefixo `baseplate` tem efeito GLOBAL. Teste de arco não vê isso — só a captura no jogo mostrou.
+
+## 11/12/2026 — laje verde no mar das ilhas com costa recortada
+- **Sintoma:** faixa/laje verde plana ao lado da praia (Orange Town, Vila Syrup, Loguetown), vista só em captura no jogo.
+- **Causa:** a placa-base (caixa, topo em y = 0) fica 0,65 m ACIMA do mar; onde o gerador recorta a costa para dentro dela, o
+  terreno mergulha e a caixa aparece.
+- **Correção:** com `recorte > 0` a placa desce para topo −0,98; `oceano_historia.gd` usa `max(topo, 0)` no nível do mar.
+- **Lição:** conferir a costa de ilha nova por captura do alto E do porto; mexer em placa-base muda o mar do mundo.

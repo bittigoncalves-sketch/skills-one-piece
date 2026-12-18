@@ -53,6 +53,7 @@ var _entradas: Array = []          # só as que podem nascer (ficha no jogo, bio
 var _vivos: Array[PersonagemMinePiece] = []
 var _relogio := 0.0
 var _ciclos := 0
+var _doll := SpawnDaDoll.new()
 ## Povoamento por ilha (10/11/2026): só nasce na ilha em que o jogador está. "" = sem restrição (testes, mapas sem ilhas).
 var ilha_unica := ""
 var nascidos_por_ilha := {}        # ilha → total que já nasceu (verificação)
@@ -97,6 +98,10 @@ func _physics_process(delta: float) -> void:
 	_sumir(jogador.global_position)
 	if ligado:
 		ciclo(jogador.global_position)
+		var doll := _doll.ciclo(_raiz, Ilhas.ilha_em(_caixas, jogador.global_position, 0.0), jogador.global_position, rng)
+		if doll != null:
+			nascidos_por_ilha[doll.get_meta("ilha_do_spawn")] = int(nascidos_por_ilha.get(doll.get_meta("ilha_do_spawn"), 0)) + 1
+			nasceu.emit(doll)
 
 
 ## Um ciclo de tentativas (público para o teste chamar sem esperar o relógio).
@@ -186,6 +191,9 @@ func _tem_espaco(pe: Vector3, ficha: Dictionary) -> bool:
 
 func _nascer(ficha: Dictionary, pe: Vector3, ilha: String, categoria: String) -> void:
 	var pers := PersonagemMinePiece.new()
+	# capitão só quando ele E a tropa cabem no teto de vivos
+	if _quantos(categoria) + TropaDoCapitao.TAMANHO < int(TETO.get(categoria, 0)) and TropaDoCapitao.sorteado(str(ficha.get("id", "")), ilha, rng.randi()):
+		pers.set_meta("capitao", true)
 	pers.montar(ficha, str(ficha.get("modelo", "")))
 	pers.renasce = false
 	pers.name = "MPN_%s_%d" % [ficha["id"], Time.get_ticks_usec()]
@@ -198,6 +206,18 @@ func _nascer(ficha: Dictionary, pe: Vector3, ilha: String, categoria: String) ->
 	_raiz.add_child(pers)
 	_vivos.append(pers)
 	nascidos_por_ilha[ilha] = int(nascidos_por_ilha.get(ilha, 0)) + 1
+	if pers.has_meta("capitao"):
+		for soldado in TropaDoCapitao.comandados(ficha, pers):
+			var chao: float = (_relevos[ilha] as RelevoEmBlocos).altura(soldado.position.x, soldado.position.z)
+			if is_nan(chao) or chao < RelevoEmBlocos.MEIO:
+				soldado.position = pers.position            # fora da terra: fica junto do capitão
+			else:
+				soldado.position.y = chao
+			soldado.ponto_de_origem = soldado.position
+			soldado.set_meta("spawn_natural", categoria)
+			soldado.set_meta("ilha_do_spawn", ilha)
+			_raiz.add_child(soldado)
+			_vivos.append(soldado)
 	print("SPAWN_NATURAL %s em %s (%s)" % [ficha["id"], ilha, categoria])
 	nasceu.emit(pers)
 

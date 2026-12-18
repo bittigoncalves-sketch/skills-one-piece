@@ -69,7 +69,7 @@ func _executar() -> void:
 		grupos.append({"id": g, "pai": "ilha_dos_macacos"})
 	mapa["grupos"] = grupos
 	mapa["pecas"] = _pecas
-	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})))
+	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)
@@ -157,7 +157,11 @@ func _vila() -> void:
 	_npc("macacos_vila_npc_cozinheira", "npc_macaco_cozinheira", v + Vector2(-4, 8), v)
 	var frente_torre := torre + Vector2(sin(deg_to_rad(yaw_t)), cos(deg_to_rad(yaw_t))) * 6.0
 	_npc("macacos_vila_npc_vigia", "npc_macaco_vigia", frente_torre, torre)
-	_contagem["vila"] = 8
+	# Comércio (05/12/2026, jogadores de teste): vendedor de cartas (a mesma loja da Vila Inicial) e o recrutador de companheiros,
+	# lado a lado do outro lado da fogueira, de frente para o centro da vila.
+	_npc("macacos_vila_npc_vendedor_cartas", "npc_vendedor_cartas", v + Vector2(6, -6), v)
+	_npc("macacos_vila_npc_recrutador", "npc_recrutador", v + Vector2(9, -2.5), v)
+	_contagem["vila"] = 10
 
 
 func _cais() -> void:

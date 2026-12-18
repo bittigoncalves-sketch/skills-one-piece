@@ -2,12 +2,12 @@ class_name LutaDoBuggy
 extends Node
 # ============================================================================
 #  A LUTA DO BUGGY NO RINGUE (22/11/2026) — minigame de teclas na MESMA estrutura do treino (`TreinoDeSoco`): máquina de estados por enum, um nó só, jogador congelado,
-#  câmera própria ao lado dos dois, teclas lidas em `_input` e consumidas. As contas (11 vidas, 0,6 s, Z/X/C ataca, F defende, 350 moedas + 6500 XP) estão em
+#  câmera própria ao lado dos dois, teclas lidas em `_input` e consumidas. As contas (11 vidas, 0,6 s, Z/X/C ataca, F defende, 1200 moedas + 6500 XP) estão em
 #  `RegrasDaLutaDoBuggy`; quem MONTA o palco (ringue, Buggy, jogador) e DESFAZ depois é o `DesafioDoBuggy`. Aqui: luvas vermelhas nos dois, ringue, golpes, UI.
 #
 #  Rodada: sai UMA tecla. Z/X/C = ataque do jogador (acertou: soco no Buggy, −1 de vida dele). F = o Buggy ataca e o jogador DEFENDE (acertou: bloqueia; errou ou
 #  estourou o tempo: −1 de vida do jogador). 11 acertos = vitória; 11 defesas falhas = o Buggy vence.
-#  GATILHO: o clipe de soco/câmera/UI repetem o `TreinoDeSoco`; um 3º minigame de teclas → extrair `CameraDeCena`, `PoseDeClipe` e `PainelDeTecla` dos dois.
+#  GATILHO: o clipe de soco/câmera repetem o `TreinoDeSoco`; extrair `CameraDeCena` e `PoseDeClipe` quando um 3º minigame precisar deles (o `PainelDeTecla` já saiu, 05/12/2026).
 # ============================================================================
 signal aviso(texto: String)
 signal terminou(resultado: Dictionary)
@@ -66,20 +66,10 @@ var _buggy_base := Transform3D.IDENTITY
 var _reacao: Tween
 var _luvas: Array[Node] = []
 var _imune_antes := false
-var _ui: CanvasLayer
-var _pips_jogador: Array[ColorRect] = []
-var _pips_buggy: Array[ColorRect] = []
-var _caixa: PanelContainer
-var _rotulo_tecla: Label
-var _rotulo_dica: Label
-var _barra: ProgressBar
-var _fill: StyleBoxFlat
-var _rotulo_feedback: Label
+var _ui: PainelDeTecla                # a tela (vidas, tecla, tempo, retorno, fala): comum com o duelo da Alvida desde 05/12/2026
 var _rng := RandomNumberGenerator.new()
 var _pago := false
 var _falas := {}
-var _rotulo_fala: Label
-var _selo_f: TextureRect
 var _fala_ate := 0.0
 
 
@@ -109,17 +99,13 @@ static func fala_do_buggy(situacao: String, semente := -1) -> String:
 ## Mostra a fala do Buggy num balão no topo (some sozinho em ~2,4 s). Respeita o intervalo; `forcar` ignora (a entrada e o fim).
 func _falar(situacao: String, forcar := false) -> void:
 	var agora := Time.get_ticks_msec() / 1000.0
-	if _rotulo_fala == null or (not forcar and agora < _fala_ate):
+	if _ui == null or (not forcar and agora < _fala_ate):
 		return
 	var texto := fala_do_buggy(situacao)
 	if texto.is_empty():
 		return
 	_fala_ate = agora + INTERVALO_DE_FALA
-	_rotulo_fala.text = "Buggy: " + texto
-	_rotulo_fala.modulate.a = 1.0
-	var t := _rotulo_fala.create_tween()
-	t.tween_interval(1.6)
-	t.tween_property(_rotulo_fala, "modulate:a", 0.0, 0.8)
+	_ui.fala("Buggy: " + texto)
 
 
 ## Começa a luta. `centro_chao` = o ponto no chão onde o ringue é montado. Devolve "" se começou, ou o motivo.
@@ -225,128 +211,25 @@ func _preparar_camera() -> void:
 
 # ------------------------------------------------------------------ UI
 func _montar_ui() -> void:
-	_ui = CanvasLayer.new()
-	_ui.layer = 30
+	_ui = PainelDeTecla.new()
+	_ui.name = "PainelDaLuta"
 	add_child(_ui)
-	var raiz := Control.new()
-	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
-	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.add_child(raiz)
-	_pips_jogador = _barra_de_vida(raiz, "VOCÊ", Vector2(-420, 150), Color(0.2, 0.75, 0.3), false)
-	_pips_buggy = _barra_de_vida(raiz, "BUGGY", Vector2(40, 150), Color(0.9, 0.2, 0.2), true)
-	_caixa = PanelContainer.new()
-	_caixa.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_caixa.position = Vector2(-72, 236)
-	_caixa.custom_minimum_size = Vector2(144, 124)
-	raiz.add_child(_caixa)
-	_rotulo_tecla = Label.new()
-	_rotulo_tecla.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rotulo_tecla.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_rotulo_tecla.add_theme_font_size_override("font_size", 84)
-	_rotulo_tecla.add_theme_color_override("font_color", Color(0.12, 0.12, 0.16))
-	_caixa.add_child(_rotulo_tecla)
-	_selo_f = TextureRect.new()                                      # o escudo do Codex ao lado da tecla F
-	_selo_f.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_selo_f.position = Vector2(-150, 244)
-	_selo_f.custom_minimum_size = Vector2(64, 64)
-	_selo_f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_selo_f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_selo_f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var selo: Texture2D = null
 	if ResourceLoader.exists("res://assets/textures/luta_do_buggy/luta_selo_f.png"):
-		_selo_f.texture = load("res://assets/textures/luta_do_buggy/luta_selo_f.png") as Texture2D
-	raiz.add_child(_selo_f)
-	_rotulo_dica = Label.new()
-	_rotulo_dica.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_rotulo_dica.position = Vector2(-160, 202)
-	_rotulo_dica.custom_minimum_size = Vector2(320, 30)
-	_rotulo_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rotulo_dica.add_theme_font_size_override("font_size", 24)
-	raiz.add_child(_rotulo_dica)
-	_barra = ProgressBar.new()
-	_barra.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_barra.position = Vector2(-190, 378)
-	_barra.custom_minimum_size = Vector2(380, 22)
-	_barra.size = Vector2(380, 22)
-	_barra.show_percentage = false
-	_barra.min_value = 0.0
-	_barra.max_value = Regras.TEMPO_DO_PROMPT
-	_barra.add_theme_stylebox_override("background", _estilo(Color(0.12, 0.13, 0.17), Color(0.9, 0.9, 0.92), 11, 3, 0))
-	_fill = _estilo(Color(1.0, 0.82, 0.12), Color(1.0, 0.82, 0.12), 8, 0, 0)
-	_barra.add_theme_stylebox_override("fill", _fill)
-	raiz.add_child(_barra)
-	_rotulo_fala = Label.new()
-	_rotulo_fala.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_rotulo_fala.position = Vector2(-380, -250)
-	_rotulo_fala.custom_minimum_size = Vector2(760, 40)
-	_rotulo_fala.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rotulo_fala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rotulo_fala.add_theme_font_size_override("font_size", 24)
-	_rotulo_fala.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
-	_rotulo_fala.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	_rotulo_fala.add_theme_constant_override("outline_size", 8)
-	_rotulo_fala.modulate.a = 0.0
-	raiz.add_child(_rotulo_fala)
-	_rotulo_feedback = Label.new()
-	_rotulo_feedback.set_anchors_preset(Control.PRESET_CENTER)
-	_rotulo_feedback.position = Vector2(-220, -40)
-	_rotulo_feedback.custom_minimum_size = Vector2(440, 60)
-	_rotulo_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rotulo_feedback.add_theme_font_size_override("font_size", 46)
-	raiz.add_child(_rotulo_feedback)
+		selo = load("res://assets/textures/luta_do_buggy/luta_selo_f.png") as Texture2D        # o escudo do Codex ao lado da tecla F
+	_ui.montar("VOCÊ", "BUGGY", Regras.VIDA, Regras.TEMPO_DO_PROMPT, selo)
 	_atualizar_ui()
 
 
-## Nome + 11 quadradinhos de vida. `a_direita`: o Buggy, que esvazia da esquerda para a direita (o lado de dentro).
-func _barra_de_vida(raiz: Control, nome: String, pos: Vector2, cor: Color, a_direita: bool) -> Array[ColorRect]:
-	var caixa := VBoxContainer.new()
-	caixa.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	caixa.position = pos
-	raiz.add_child(caixa)
-	var titulo := Label.new()
-	titulo.text = nome
-	titulo.add_theme_font_size_override("font_size", 22)
-	titulo.add_theme_color_override("font_color", cor)
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if a_direita else HORIZONTAL_ALIGNMENT_LEFT
-	caixa.add_child(titulo)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 3)
-	caixa.add_child(linha)
-	var pips: Array[ColorRect] = []
-	for i in Regras.VIDA:
-		var p := ColorRect.new()
-		p.custom_minimum_size = Vector2(26, 20)
-		p.color = cor
-		linha.add_child(p)
-		pips.append(p)
-	return pips
-
-
-func _estilo(fundo: Color, borda: Color, raio: int, largura_borda: int, sombra_baixo: int) -> StyleBoxFlat:
-	var e := StyleBoxFlat.new()
-	e.bg_color = fundo
-	e.border_color = borda
-	e.set_corner_radius_all(raio)
-	e.set_border_width_all(largura_borda)
-	e.border_width_bottom = largura_borda + sombra_baixo
-	return e
-
-
 func _atualizar_ui() -> void:
-	if _rotulo_tecla == null:
+	if _ui == null:
 		return
-	for i in Regras.VIDA:
-		_pips_jogador[i].modulate.a = 1.0 if i < regras.vida_jogador else 0.15
-		_pips_buggy[i].modulate.a = 1.0 if i < regras.vida_buggy else 0.15
-	var esperando := fase == Fase.ESPERANDO
-	var defesa := tipo_atual == Regras.Tipo.DEFESA
-	_caixa.visible = esperando
-	_barra.visible = esperando
-	_rotulo_dica.visible = esperando
-	_rotulo_tecla.text = tecla_atual if esperando else ""
-	_selo_f.visible = esperando and defesa
-	_rotulo_dica.text = "DEFENDA!" if defesa else "ATAQUE!"
-	_rotulo_dica.add_theme_color_override("font_color", Color(0.45, 0.75, 1.0) if defesa else Color(1.0, 0.82, 0.2))
-	_caixa.add_theme_stylebox_override("panel", _estilo(Color(0.78, 0.9, 1.0) if defesa else Color(0.96, 0.94, 0.89), Color(0.13, 0.13, 0.17), 14, 4, 12))
+	_ui.atualizar_vidas(regras.vida_jogador, regras.vida_buggy)
+	if fase == Fase.ESPERANDO:
+		_ui.pedir(tecla_atual, tipo_atual == Regras.Tipo.DEFESA)
+		_ui.tempo(_tempo_restante)
+	else:
+		_ui.esconder_pedido()
 
 
 # ------------------------------------------------------------------ fluxo
@@ -356,14 +239,13 @@ func _ir_para(nova: Fase) -> void:
 	match nova:
 		Fase.ENTRANDO:
 			_falar("entrada", true)
-			_rotulo_feedback.text = "LUTA!"
-			_rotulo_feedback.modulate = Color(1.0, 0.85, 0.3)
+			_ui.retorno("LUTA!", Color(1.0, 0.85, 0.3))
 		Fase.ESPERANDO:
 			var r := regras.proxima(_rng.randf(), _rng.randf())
 			tipo_atual = r["tipo"]
 			tecla_atual = r["tecla"]
 			_tempo_restante = Regras.TEMPO_DO_PROMPT
-			_rotulo_feedback.text = ""
+			_ui.retorno("", Color.WHITE)
 			if tipo_atual == Regras.Tipo.DEFESA:
 				_golpe_do_buggy = Regras.TECLAS_DE_ATAQUE[_rng.randi() % Regras.TECLAS_DE_ATAQUE.size()]
 				_telegrafar_buggy()                  # o Buggy arma o golpe (Z/X/C) durante a janela: é o aviso da defesa
@@ -393,8 +275,7 @@ func _process(delta: float) -> void:
 				_ir_para(Fase.ESPERANDO)
 		Fase.ESPERANDO:
 			_tempo_restante -= delta
-			_barra.value = maxf(_tempo_restante, 0.0)
-			_fill.bg_color = Color(1.0, 0.82, 0.12) if _tempo_restante > Regras.TEMPO_DO_PROMPT * 0.3 else Color(0.95, 0.25, 0.2)
+			_ui.tempo(_tempo_restante)
 			if _tempo_restante <= 0.0:
 				_resolver(false, "TEMPO!")
 		Fase.GOLPE:
@@ -436,14 +317,12 @@ func _resolver(acertou: bool, texto: String, letra := "") -> void:
 	_bloqueou = bool(efeito["bloqueou"])
 	_tecla_do_golpe = letra
 	if tipo == Regras.Tipo.ATAQUE:
-		_rotulo_feedback.text = texto
-		_rotulo_feedback.modulate = Color(0.4, 1.0, 0.4) if acertou else Color(1.0, 0.35, 0.3)
+		_ui.retorno(texto, Color(0.4, 1.0, 0.4) if acertou else Color(1.0, 0.35, 0.3))
 		if acertou:
 			_ir_para(Fase.GOLPE)
 			return
 	else:
-		_rotulo_feedback.text = "DEFENDEU!" if acertou else ("TEMPO!" if texto == "TEMPO!" else "LEVOU!")
-		_rotulo_feedback.modulate = Color(0.45, 0.75, 1.0) if acertou else Color(1.0, 0.35, 0.3)
+		_ui.retorno("DEFENDEU!" if acertou else ("TEMPO!" if texto == "TEMPO!" else "LEVOU!"), Color(0.45, 0.75, 1.0) if acertou else Color(1.0, 0.35, 0.3))
 		_ir_para(Fase.GOLPE)                         # o golpe do Buggy acontece de qualquer jeito: defendido ou não
 		return
 	_tremor = maxf(_tremor, 0.15)
@@ -625,18 +504,15 @@ func _encerrar() -> void:
 	_resultado = {"venceu": venceu, "acertos": regras.acertos, "defesas": regras.defesas, "erros": regras.erros,
 		"vida_jogador": regras.vida_jogador, "vida_buggy": regras.vida_buggy}
 	_tirar_pose()
-	_rotulo_tecla.text = ""
 	if venceu:
 		_falar("derrota", true)
-		_rotulo_feedback.text = "VOCÊ VENCEU!"
-		_rotulo_feedback.modulate = Color(1.0, 0.9, 0.3)
+		_ui.retorno("VOCÊ VENCEU!", Color(1.0, 0.9, 0.3))
 		if _anim != null:
 			_anim.gesto("death", true)             # fica caído até `soltar()` (quem desmonta o palco)
 		_derrubar_buggy()
 	else:
 		_falar("vitoria", true)
-		_rotulo_feedback.text = "O BUGGY VENCEU"
-		_rotulo_feedback.modulate = Color(1.0, 0.4, 0.35)
+		_ui.retorno("O BUGGY VENCEU", Color(1.0, 0.4, 0.35))
 		_anim_do_buggy("clap")
 	_atualizar_ui()
 

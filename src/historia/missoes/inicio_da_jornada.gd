@@ -21,6 +21,10 @@ static func ligar(modo: Node) -> void:
 	var status := preload("res://src/ui/SobrevivenciaHud.gd").new()
 	status.progressao = prog
 	hud.add_child(status)
+	var reputacao := PainelDeReputacao.new()      # recompensa × honra na lateral direita, abaixo de fome/sede (04/12/2026)
+	reputacao.progressao = prog
+	reputacao.abaixo_de = status
+	hud.add_child(reputacao)
 	# Saves anteriores: entradas das missões antigas (cadeia da vara, retirada em 20/11/2026) ficam no arquivo mas são ignoradas (`Missoes.dados` devolve {}).
 	# `RegrasDoTreino.migrar_save_acima_do_limite(prog)` está DESLIGADA de propósito: grava em save real e a decisão do dono (o que fazer com quem já passou do nível 3 sem a missão) está pendente.
 	# Ligar aqui, uma linha, quando ele decidir (a função e o teste isolado continuam em `regras_do_treino.gd`).

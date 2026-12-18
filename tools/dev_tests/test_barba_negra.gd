@@ -44,10 +44,10 @@ func _progressao() -> void:
 	var c := p.capacidades()
 	# Pulo e dash são do jogo, não do mod: 30 / 20 na proporção da energia de antes (100 por nível), escalados
 	# pela energia do mod (27/10/2026): nível 1 = ×6.
-	var f_custo := ProgressaoDoPersonagem.RegrasDosAtributos.fator_de_custo_fora_do_mod(p.nivel)
+	var f_custo := 1.0      # barra base de 100
 	_ok("capacidades: custos 30 / 20 × proporção da energia do mod (%.1f) e SEM recarga (20/11/2026)" % f_custo,
 		is_equal_approx(c.custo_pulo_no_ar, 30.0 * f_custo) and is_equal_approx(c.custo_dash_no_ar, 20.0 * f_custo) and is_equal_approx(c.recarga_dash_no_ar, 0.0))
-	_ok("preços: pulo no ar 10, dash 10 (20/11/2026)", ProgressaoDoPersonagem.preco_da_habilidade("pulo_duplo") == 10 and ProgressaoDoPersonagem.preco_da_habilidade("dash") == 10)
+	_ok("preços: pulo no ar 50, dash 50 (17/12/2026)", ProgressaoDoPersonagem.preco_da_habilidade("pulo_duplo") == 50 and ProgressaoDoPersonagem.preco_da_habilidade("dash") == 50)
 	p.ouro = 9
 	_ok("9 moedas não compram o pulo", not p.comprar_habilidade("pulo_duplo", 10) and p.ouro == 9)
 	p.ouro = 2500
@@ -62,13 +62,13 @@ func _loja() -> void:
 	print("— loja do Barba Negra")
 	var loja := load("res://src/historia/npcs/loja_do_barba_negra.gd").new() as LojaDeNpc
 	var p := ProgressaoDoPersonagem.new()
-	var l := loja.linhas(p, null)
+	var l := loja.linhas(p, null).filter(func(x: Dictionary) -> bool: return not ["pirata", "marinheiro"].has(x["id"]))      # o recrutamento entrou na loja (18/12)
 	# Por preço: retirar (0), pulo e dash (10, empate pela ordem da lista). A roleta de tripulantes saiu em 26/11/2026 (aliados são só pirata e marinheiro básicos).
 	_ok("3 linhas por preço: retirar fruta (0), pulo no ar (10), dash no ar (10), sem roleta", l.size() == 3 and l[0]["id"] == "retirar_fruta" and l[1]["id"] == "pulo_duplo" and l[2]["id"] == "dash")
 	_ok("sem fruta: Retirar desativado", not bool(l[0]["botoes"][0]["ativo"]))
 	_ok("sem ouro: comprar desativado", not bool(l[1]["botoes"][0]["ativo"]) and not bool(l[2]["botoes"][0]["ativo"]))
 	p.comer_fruta("rocket")
-	p.ouro = 10
+	p.ouro = 50
 	l = loja.linhas(p, null)
 	_ok("com fruta: Retirar ativo", bool(l[0]["botoes"][0]["ativo"]))
 	var aviso := loja.executar(p, null, "retirar", "retirar_fruta")
@@ -85,10 +85,9 @@ func _atributo_energia() -> void:
 	# 23/10/2026 (pedido do dono): energia por NÍVEL, 100 cada; o atributo Energia saiu.
 	print("— energia por nível")
 	var p := ProgressaoDoPersonagem.new()
-	_ok("Energia não é mais atributo", not ProgressaoDoPersonagem.ATRIBUTOS.has("energia"))
-	_ok("nível 1: 600 de energia, a do mod (cabe o pulo no ar)", p.energia_maxima() == 600 and p.energia_maxima() >= ProgressaoDoPersonagem.CUSTO_PULO_NO_AR)
+	_ok("energia base 100, sem subir sozinha com o nível", p.energia_maxima() == 100)
 	p.nivel = 3
-	_ok("energia do mod: nível 3 = 200 × round(5 / 1,1) = 1000", p.energia_maxima() == 1000)
+	_ok("6 pontos no nível 3, em energia = 106", p.gastar_pontos("energia", 99) == 6 and p.energia_maxima() == 106)
 	for a in ProgressaoDoPersonagem.ATRIBUTOS:
 		_ok("status explica '%s' na linha" % a, JanelaDeStatus.RESUMOS.has(a) and JanelaDeStatus.NOMES.has(a) and JanelaDeStatus.DICAS.has(a))
 
@@ -246,7 +245,7 @@ func _no_jogo() -> void:
 	prog.desbloquear("pulo_duplo", true)
 	prog.desbloquear("dash", true)
 	await process_frame
-	var pulo: float = 30.0 * ProgressaoDoPersonagem.RegrasDosAtributos.fator_de_custo_fora_do_mod(int(j.get_meta("nivel_historia", 1)))
+	var pulo: float = 30.0
 	_ok("o corpo recebeu os custos (%.0f / dash)" % pulo, is_equal_approx(j.capacidades.custo_pulo_no_ar, pulo))
 	var pk = j._parkour
 	j.energy = pulo - 1.0

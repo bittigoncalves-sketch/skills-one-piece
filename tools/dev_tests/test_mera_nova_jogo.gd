@@ -89,6 +89,8 @@ func rodar() -> void:
 	await quadros(30)
 	var arvore_falsa: StaticBody3D
 	var rocha: StaticBody3D
+	var grade_fogo: GradeVoxel
+	var cy_fogo := 0
 	var mi: MeshInstance3D
 	for t: String in ["X", "C", "V"]:
 		jogador.global_position = inicio
@@ -100,6 +102,12 @@ func rodar() -> void:
 			alvo.global_position = inicio + horiz * 8.0 + horiz * MeraRegras.C_RAIO
 		# Peças do mapa postas ANTES do golpe (o incêndio lê o mapa quando o muro nasce).
 		if t == "C":
+			# Grade de blocos (09/12/2026): o fogo vira BLOCOS de verdade sobre o chão.
+			grade_fogo = GradeVoxel.new()
+			current_scene.add_child(grade_fogo)
+			var cc := GradeVoxel.celula_em(inicio + horiz * 8.0)
+			cy_fogo = GradeVoxel.celula_em(inicio).y - 1
+			grade_fogo.preencher(Vector3i(cc.x - 22, cy_fogo, cc.z - 22), Vector3i(cc.x + 22, cy_fogo, cc.z + 22), GradeVoxel.GRAMA)
 			arvore_falsa = StaticBody3D.new()
 			arvore_falsa.add_to_group("assets_transformaveis")
 			arvore_falsa.name = "arvore_teste"
@@ -155,6 +163,20 @@ func rodar() -> void:
 			# Dano CONSTANTE e fogo no mapa (02/12/2026): peça inflamável dentro do círculo acende; o alvo paga dps*tempo, sem teto.
 			var incendios := current_scene.get_children().filter(func(no): return no.get_script() != null and no.get_script().get_global_name() == "MeraIncendio")
 			conferir(incendios.size() == 1, "C: o muro cria um incêndio no mapa")
+			var fogo_id := BlocosExtras.id_de("fogo_vivo")
+			var n_fogo: int = incendios[0].blocos_de_fogo() if incendios.size() == 1 else 0
+			conferir(fogo_id != 0 and n_fogo > 40, "C: o fogo vira BLOCOS na grade voxel (%d blocos de fogo)" % n_fogo)
+			var no_ar := 0
+			for cel in incendios[0].get("_fogo").celulas():
+				if grade_fogo.obter(cel) == fogo_id and grade_fogo.obter(Vector3i(cel.x, cel.y - 1, cel.z)) == GradeVoxel.GRAMA:
+					no_ar += 1
+			conferir(no_ar >= n_fogo - 2 and n_fogo > 0, "C: cada bloco de fogo está SOBRE o chão de grama (%d de %d)" % [no_ar, n_fogo])
+			var cel_f: Vector3i = incendios[0].get("_fogo").celulas()[0]
+			var no_bloco := criar_alvo((Vector3(cel_f) + Vector3(0.5, 0.0, 0.5)) * GradeVoxel.BLOCO)
+			no_bloco.global_position.y = (float(cel_f.y) + 0.1) * GradeVoxel.BLOCO
+			await quadros(50)
+			conferir(no_bloco.recebido >= MeraRegras.C_DPS_BLOCO * 0.4, "C: quem encosta num bloco de fogo é ferido (%.1f)" % no_bloco.recebido)
+			no_bloco.queue_free()
 			await quadros(5)
 			var r1 := alvo.recebido
 			await quadros(60)
@@ -174,6 +196,15 @@ func rodar() -> void:
 			await quadros(500)
 			var restos := current_scene.get_children().filter(func(no): return (no.get_script() != null and no.get_script().get_global_name() == "MeraEfeito" and no.tecla == "C") or (no.get_script() != null and no.get_script().get_global_name() == "MeraIncendio"))
 			conferir(restos.is_empty(), "C: muro e incêndio somem no fim (nada preso no mapa)")
+			var sobrou := 0
+			for cx in range(-22, 23):
+				for cz in range(-22, 23):
+					for dy in [1, 2]:
+						var cl := Vector3i(GradeVoxel.celula_em(inicio + horiz * 8.0).x + cx, cy_fogo + dy, GradeVoxel.celula_em(inicio + horiz * 8.0).z + cz)
+						if grade_fogo.obter(cl) == fogo_id:
+							sobrou += 1
+			conferir(sobrou == 0, "C: os blocos de fogo se APAGAM e o ar volta (sobraram %d)" % sobrou)
+			grade_fogo.queue_free()
 			conferir(mi.material_overlay == null, "C: o mapa volta ao normal (sem carbonização presa)")
 			arvore_falsa.queue_free()
 			rocha.queue_free()

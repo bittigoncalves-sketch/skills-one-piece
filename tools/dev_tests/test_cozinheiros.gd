@@ -72,7 +72,8 @@ func _executar() -> void:
 			"posicao": Vector3(i * 2.2 - 4.4, tam.y * 0.5, -5), "tamanho": tam,
 			"rotacao_graus": Vector3.ZERO, "cor": Color.WHITE, "material": "liso", "colisao": true})
 		var encontradas: Array = vivo["pecas"].filter(func(p: Dictionary): return p.get("modelo", "") == id)
-		_ok(encontradas.size() == 1, id + " exatamente uma peça na cidade")
+		var esperadas := 0 if id == "cozinheiro_otto" else 1      # 17/12/2026: o lugar do Otto é o do Chef (npc_comida), que vende as provisões
+		_ok(encontradas.size() == esperadas, "%s: %d peça(s) na cidade" % [id, esperadas])
 		if encontradas.size() == 1:
 			var p: Dictionary = encontradas[0]
 			var pos: Vector3 = p["posicao"]

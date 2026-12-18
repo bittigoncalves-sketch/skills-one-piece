@@ -92,6 +92,11 @@ func _ready() -> void:
 	var continuar := EstiloDaHistoria.botao("Continuar", close_menu, true)
 	continuar.name = "Continuar"
 	coluna.add_child(continuar)
+	# Preso no chão/numa parede (05/12/2026, jogadores de teste): volta ao ponto de chegada da ilha. Recusado em cena e luta de chefe (`Destravar`).
+	var destravar := EstiloDaHistoria.botao("Destravar (F7)", _destravar, false)
+	destravar.name = "Destravar"
+	destravar.tooltip_text = "Preso no chão ou numa parede? Volta ao ponto de chegada desta ilha."
+	coluna.add_child(destravar)
 	var sair := EstiloDaHistoria.botao("Salvar e sair", salvar_e_sair, false)
 	sair.name = "SalvarESair"
 	coluna.add_child(sair)
@@ -132,6 +137,11 @@ func _sincronizar() -> void:
 
 ## Grava o progresso e fecha o jogo. Devolve true se gravou (os testes não fecham o programa: `fechar_o_jogo = false`).
 var fechar_o_jogo := true
+
+
+func _destravar() -> void:
+	if _hud_ref != null and _hud_ref.has_method("destravar_jogador") and bool(_hud_ref.call("destravar_jogador")):
+		close_menu()
 
 
 func salvar_e_sair() -> bool:

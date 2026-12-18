@@ -17,7 +17,8 @@ const Y_PASSO := 120.0
 const ZOOM_MIN := 0.2
 const ZOOM_MAX := 2.2
 const ZOOM_TEXTO := 0.5                 # abaixo disto os títulos somem (a árvore vira mapa)
-const PULSO_HZ := 20.0                  # o brilho corre; redesenhar a cada quadro não compensa
+const PULSO_HZ := 15.0                  # o brilho corre; redesenhar a cada quadro não compensa
+const FOLGA_DO_CORTE := 60.0            # px lógicos além da borda da vista que ainda se desenham (brilhos e arcos passam do raio)
 
 ## Dificuldade: moldura do mod → {nome, cor, forma}. `moldura` desconhecida cai em Fácil.
 const NIVEIS := {
@@ -44,6 +45,14 @@ class No:
 	var raio := 15.0
 	var curva := PackedVector2Array()    # a raiz que chega neste nó (lógico), vazia no tronco
 	var fase := 0.0                      # 0..1, deslocamento do brilho
+	# Cache da geometria (16/12/2026): não muda entre quadros, só com `reconstruir`; antes era recriada a cada desenho.
+	var contorno := PackedVector2Array()
+	var contorno_fechado := PackedVector2Array()
+	var miolo_feito := PackedVector2Array()
+	var miolo_vazio := PackedVector2Array()
+	var curva_luz := PackedVector2Array() # a raiz deslocada para o realce de casca
+	var largura := 2.5                   # espessura da raiz que chega
+	var caixa := Rect2()                 # a raiz e o nó, para o corte fora da tela
 
 var nos: Array[No] = []
 var raiz: No = null
@@ -57,6 +66,9 @@ var _vista_pronta := false
 var _acumulo := 0.0
 var _fonte: Font
 var _titulo_cache := {}                  # id → texto traduzido
+var _contagem := {}                      # cache de `contagem()`; refeito em `atualizar`
+
+signal contagem_mudou(c: Dictionary)
 
 
 func _ready() -> void:
@@ -136,9 +148,28 @@ func reconstruir() -> void:
 	for n in nos:
 		if n.pai != null:
 			n.curva = _raiz_entre(n.pai, n)
+		_guardar_geometria(n)
 	atualizar()
 	_vista_pronta = false
 	_ao_redimensionar()
+
+
+## Calcula UMA vez o que o desenho reaproveita: polígonos do nó, realce da raiz, espessura e a caixa usada no corte.
+func _guardar_geometria(n: No) -> void:
+	var forma := NIVEIS[n.nivel]["forma"] as int
+	if n.def != null:
+		n.contorno = _forma(n.pos, n.raio, forma)
+		n.contorno_fechado = _fechada(n.contorno)
+		n.miolo_feito = _forma(n.pos, n.raio * 0.55, forma)
+		n.miolo_vazio = _forma(n.pos, n.raio * 0.5, forma)
+	var r := Rect2(n.pos, Vector2.ZERO).grow(n.raio * 2.4)
+	if not n.curva.is_empty():
+		n.largura = 2.5 + sqrt(float(n.folhas)) * 1.7
+		n.curva_luz = _deslocada(n.curva, Vector2(-n.largura * 0.22, 0))
+		for v in n.curva:
+			r = r.expand(v)
+		r = r.grow(n.largura * 1.2)
+	n.caixa = r
 
 
 ## Filhos com mais descendentes primeiro, depois pelo título: o galho grosso fica de um lado e o resultado é estável.
@@ -199,11 +230,17 @@ func atualizar() -> void:
 		var certos: int = n.def.criterios.filter(func(c): return feitos.has(c)).size() if total > 0 else 0
 		n.feita = total > 0 and certos >= total
 		n.fracao = float(certos) / float(total) if total > 0 else 0.0
+	_contagem = _contar()
+	contagem_mudou.emit(_contagem)
 	queue_redraw()
 
 
 ## Contagem por dificuldade: {nivel: [feitas, total]} só das conquistas que o jogador faz (sem o tronco nem as categorias).
 func contagem() -> Dictionary:
+	return _contagem
+
+
+func _contar() -> Dictionary:
 	var c := {}
 	for nv in ORDEM_DOS_NIVEIS:
 		c[nv] = [0, 0]
@@ -320,17 +357,22 @@ func _draw() -> void:
 	_desenhar_fundo()
 	if raiz == null:
 		return
-	draw_set_transform(_desloc, 0.0, Vector2(_zoom, _zoom))
+	# Só o que cai na vista (mais uma folga) é desenhado: com zoom alto sobra uma fração da árvore.
+	var vista := Rect2(-_desloc / _zoom, size / _zoom).grow(FOLGA_DO_CORTE)
+	var visiveis: Array[No] = []
 	for n in nos:
+		if n.caixa.intersects(vista):
+			visiveis.append(n)
+	draw_set_transform(_desloc, 0.0, Vector2(_zoom, _zoom))
+	for n in visiveis:
 		if not n.curva.is_empty():
 			_desenhar_raiz(n)
-	for n in nos:
+	for n in visiveis:
 		_desenhar_no(n)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _zoom >= ZOOM_TEXTO:
-		for n in nos:
+		for n in visiveis:
 			_desenhar_titulo(n)
-	_desenhar_legenda()
 	if _sobre != null:
 		_desenhar_dica(_sobre)
 
@@ -349,10 +391,10 @@ func _desenhar_fundo() -> void:
 
 
 func _desenhar_raiz(n: No) -> void:
-	var largura := 2.5 + sqrt(float(n.folhas)) * 1.7
+	var largura := n.largura
 	var cor: Color = NIVEIS[n.nivel]["cor"]
 	draw_polyline(n.curva, COR_CASCA, largura, true)
-	draw_polyline(_deslocada(n.curva, Vector2(-largura * 0.22, 0)), Color(COR_CASCA_LUZ, 0.55), maxf(largura * 0.32, 1.0), true)
+	draw_polyline(n.curva_luz, Color(COR_CASCA_LUZ, 0.55), maxf(largura * 0.32, 1.0), true)
 	if n.feita:
 		draw_polyline(n.curva, Color(cor, 0.9), maxf(largura * 0.42, 1.5), true)
 		var t := fposmod(_tempo * 0.28 + n.fase, 1.0)
@@ -376,19 +418,19 @@ func _desenhar_no(n: No) -> void:
 		return
 	var info: Dictionary = NIVEIS[n.nivel]
 	var cor: Color = info["cor"]
-	var contorno := _forma(n.pos, n.raio, int(info["forma"]))
+	var contorno := n.contorno
 	var foco := n == _sobre
 	if n.feita:
 		var pulso := 0.5 + 0.5 * sin(_tempo * 2.2 + n.fase * TAU)
 		draw_circle(n.pos, n.raio * (1.9 + 0.25 * pulso), Color(cor, 0.10))
 		draw_circle(n.pos, n.raio * 1.45, Color(cor, 0.16))
 		draw_colored_polygon(contorno, cor.lerp(Color.WHITE, 0.15))
-		draw_colored_polygon(_forma(n.pos, n.raio * 0.55, int(info["forma"])), cor.lerp(Color.WHITE, 0.72))
+		draw_colored_polygon(n.miolo_feito, cor.lerp(Color.WHITE, 0.72))
 	else:
 		draw_colored_polygon(contorno, Color(0.045, 0.05, 0.06))
-		draw_colored_polygon(_forma(n.pos, n.raio * 0.5, int(info["forma"])), Color(cor, 0.12))
+		draw_colored_polygon(n.miolo_vazio, Color(cor, 0.12))
 	var aro := Color(cor, 1.0 if n.feita or foco else 0.55)
-	draw_polyline(_fechada(contorno), aro, 2.5 if foco else 2.0, true)
+	draw_polyline(n.contorno_fechado, aro, 2.5 if foco else 2.0, true)
 	if not n.feita and n.fracao > 0.0:        # progresso parcial: arco por fora do aro
 		draw_arc(n.pos, n.raio * 1.28, -PI * 0.5, -PI * 0.5 + TAU * n.fracao, 24, cor, 3.0, true)
 	if foco:
@@ -441,26 +483,6 @@ func _desenhar_titulo(n: No) -> void:
 	var pos := Vector2(centro.x - largura * 0.5, centro.y + tamanho)
 	draw_multiline_string_outline(_fonte, pos, texto_do(n), HORIZONTAL_ALIGNMENT_CENTER, largura, tamanho, 2, 4, Color(0, 0, 0, 0.85))
 	draw_multiline_string(_fonte, pos, texto_do(n), HORIZONTAL_ALIGNMENT_CENTER, largura, tamanho, 2, cor)
-
-
-func _desenhar_legenda() -> void:
-	var caixa := Rect2(10, 10, 168, 18 + ORDEM_DOS_NIVEIS.size() * 22)
-	draw_rect(caixa, Color(0.0, 0.0, 0.0, 0.45))
-	draw_rect(caixa, Color(COR_TRONCO, 0.4), false, 1.0)
-	if _fonte == null:
-		return
-	var cont := contagem()
-	var y := caixa.position.y + 18.0
-	draw_string(_fonte, Vector2(caixa.position.x + 10, y - 2), "DIFICULDADE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, EstiloDaHistoria.TEXTO_3)
-	for nv: String in ORDEM_DOS_NIVEIS:
-		y += 22.0
-		var info: Dictionary = NIVEIS[nv]
-		var c: Color = info["cor"]
-		var centro := Vector2(caixa.position.x + 20, y - 5)
-		var forma := _forma(centro, 7.0, int(info["forma"]))
-		draw_colored_polygon(forma, c)
-		var f: Array = cont[nv]
-		draw_string(_fonte, Vector2(caixa.position.x + 36, y), "%s  %d/%d" % [info["nome"], f[0], f[1]], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, c.lerp(Color.WHITE, 0.35))
 
 
 func _desenhar_dica(n: No) -> void:

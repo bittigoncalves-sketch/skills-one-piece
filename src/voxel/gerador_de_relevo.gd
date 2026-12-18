@@ -18,8 +18,20 @@ const MEIO := RelevoEmBlocos.MEIO
 const LADO := GradeVoxel.LADO
 ## Materiais do terreno por PROFUNDIDADE, como o Minecraft (12/11/2026): grama no topo, 3 de terra, pedra no resto.
 ## (A cor única `TERRENO` do relevo antigo deixou de ser usada aqui.) A profundidade conta em blocos a partir do topo da coluna.
-const CAMADAS: Array[int] = [TiposDeBloco.GRAMA, TiposDeBloco.TERRA, TiposDeBloco.PEDRA]
+## Índice 3 (pedregulho) só aparece no TOPO de calçada; a estrada usa o índice 1 (terra) no topo (03/12/2026, `RelevoEmBlocos.topo_especial`).
+const CAMADAS: Array[int] = [TiposDeBloco.GRAMA, TiposDeBloco.TERRA, TiposDeBloco.PEDRA, TiposDeBloco.PEDREGULHO, TiposDeBloco.NEVE, TiposDeBloco.AREIA]
+const CAMADA_DO_TOPO_ESPECIAL: Array[int] = [0, 1, 3, 4, 5]     # TOPO_NORMAL → grama, TOPO_ESTRADA → terra, TOPO_CALCADA → pedregulho, TOPO_NEVE → neve (Drum Island, 11/12/2026), TOPO_DESERTO → areia (Alabasta)
 const PROFUNDIDADE_DA_TERRA := 3
+## MINÉRIO DE FERRO (16/12/2026): só dentro da pedra, a partir de `PROFUNDIDADE_DO_MINERIO` blocos abaixo do topo, em veios de 2×2×2 blocos
+## (`CHANCE_DE_VEIO` em mil células-veio; dentro do veio `PREENCHIMENTO_DO_VEIO` por cento). Determinístico (o mesmo bloco em toda leitura:
+## `gerar` e `valor_em` precisam concordar). Só substitui CUBO inteiro de pedra; laje e escada de pedra ficam como estão.
+const PROFUNDIDADE_DO_MINERIO := 7
+const CHANCE_DE_VEIO := 55
+const PREENCHIMENTO_DO_VEIO := 70
+static var _id_do_minerio := -1
+## Árvores em blocos (16/12/2026, `ArvoresEmBlocos`): sementes e o índice delas por seção. Só leitura depois de `definir_arvores` (thread-safe).
+var arvores: Array = []
+var _arvores_por_secao := {}
 
 var relevo: RelevoEmBlocos
 ## Caixa de blocos (inclusive) que o relevo cobre; fora dela é ar.
@@ -41,10 +53,69 @@ func _init(r: RelevoEmBlocos) -> void:
 		floori(float(r.origem.y + r.profundidade - 1) / 2.0))
 
 
+## Liga as árvores desta ilha (lista de `ArvoresEmBlocos.Semente`). Chamar na thread principal, antes de gerar seções.
+func definir_arvores(lista: Array) -> void:
+	arvores = lista
+	_arvores_por_secao = ArvoresEmBlocos.por_secao(lista)
+	for sm in lista:
+		var cx: Array[Vector3i] = ArvoresEmBlocos.caixa(sm)
+		caixa_min = Vector3i(mini(caixa_min.x, cx[0].x), mini(caixa_min.y, cx[0].y), mini(caixa_min.z, cx[0].z))
+		caixa_max = Vector3i(maxi(caixa_max.x, cx[1].x), maxi(caixa_max.y, cx[1].y), maxi(caixa_max.z, cx[1].z))
+
+
+## Tipo da árvore na célula (0 = nenhuma). Só chamado onde o terreno é ar.
+func _arvore_em(c: Vector3i) -> int:
+	var lista = _arvores_por_secao.get(GradeVoxel.secao_de(c))
+	if lista == null:
+		return TiposDeBloco.AR
+	for i in lista:
+		var t := ArvoresEmBlocos.tipo_em(arvores[i], c.x, c.y, c.z)
+		if t != TiposDeBloco.AR:
+			return t
+	return TiposDeBloco.AR
+
+
+## Escreve as árvores da seção `sc` em `dados` (só onde está ar). Devolve se escreveu algo.
+func _plantar(sc: Vector3i, dados: PackedInt32Array) -> bool:
+	var lista = _arvores_por_secao.get(sc)
+	if lista == null:
+		return false
+	var algum := false
+	var a := sc * LADO
+	for i in lista:
+		var sm: ArvoresEmBlocos.Semente = arvores[i]
+		var cx: Array[Vector3i] = ArvoresEmBlocos.caixa(sm)
+		for z in range(maxi(cx[0].z, a.z), mini(cx[1].z, a.z + LADO - 1) + 1):
+			for y in range(maxi(cx[0].y, a.y), mini(cx[1].y, a.y + LADO - 1) + 1):
+				for x in range(maxi(cx[0].x, a.x), mini(cx[1].x, a.x + LADO - 1) + 1):
+					var t := ArvoresEmBlocos.tipo_em(sm, x, y, z)
+					if t == TiposDeBloco.AR:
+						continue
+					var k := (x - a.x) + LADO * ((y - a.y) + LADO * (z - a.z))
+					if dados[k] == 0:
+						dados[k] = t
+						algum = true
+	return algum
+
+
+## O valor da célula `(cx, cy, cz)` já resolvido: pedra cúbica funda vira minério de ferro quando cai num veio.
+static func _com_minerio(valor: int, cx: int, cy: int, cz: int, prof: int) -> int:
+	if valor != TiposDeBloco.PEDRA or prof < PROFUNDIDADE_DO_MINERIO:
+		return valor
+	if _id_do_minerio <= 0:
+		return valor
+	var h := ((cx >> 1) * 73856093) ^ ((cy >> 1) * 19349663) ^ ((cz >> 1) * 83492791)
+	if (h & 0x7fffffff) % 1000 >= CHANCE_DE_VEIO:
+		return valor
+	var g := (cx * 2654435761) ^ (cy * 40503) ^ (cz * 69069)
+	return _id_do_minerio if (g & 0x7fffffff) % 100 < PREENCHIMENTO_DO_VEIO else valor
+
+
 ## Construída uma vez, na thread principal (a leitura depois é segura em qualquer thread).
 static func _tabela() -> void:
 	if not _valor_da_mascara.is_empty():
 		return
+	_id_do_minerio = BlocosExtras.id_de("minerio_de_ferro")      # resolvido aqui, na thread principal; as threads só leem
 	var t := PackedInt32Array()
 	t.resize(256 * CAMADAS.size())
 	for ci in CAMADAS.size():
@@ -139,13 +210,26 @@ func gerar(sc: Vector3i) -> PackedInt32Array:
 						if nivel < h3:
 							mascara |= 32 << (2 * oy)
 				if mascara != 0:
-					dados[lx + LADO * (ly + LADO * lz)] = _valor_da_mascara[camada_em(hmax, yy) * 256 + mascara]
+					var camada := camada_em(hmax, yy)
+					if camada == 0:
+						camada = CAMADA_DO_TOPO_ESPECIAL[r.topo_especial(k)]
+					var valor := _valor_da_mascara[camada * 256 + mascara]
+					if camada == 2:
+						valor = _com_minerio(valor, cx, sc.y * LADO + ly, cz, (hmax - yy - 1) / 2)
+					dados[lx + LADO * (ly + LADO * lz)] = valor
 					algum = true
+	if _plantar(sc, dados):
+		algum = true
 	return dados if algum else PackedInt32Array()
 
 
 ## Valor de UMA célula (para consultas pontuais que não valem montar a seção).
 func valor_em(c: Vector3i) -> int:
+	var v := _terreno_em(c)
+	return v if v != TiposDeBloco.AR else _arvore_em(c)
+
+
+func _terreno_em(c: Vector3i) -> int:
 	var sc := GradeVoxel.secao_de(c)
 	if not cobre(sc):
 		return TiposDeBloco.AR
@@ -165,4 +249,10 @@ func valor_em(c: Vector3i) -> int:
 		for q in 4:
 			if nivel < hs[q]:
 				mascara |= 1 << ((q & 1) + 2 * oy + 4 * (q >> 1))
-	return _valor_da_mascara[camada_em(hmax, 2 * c.y) * 256 + mascara]
+	var camada := camada_em(hmax, 2 * c.y)
+	if camada == 0:
+		camada = CAMADA_DO_TOPO_ESPECIAL[r.topo_especial(k)]
+	var valor := _valor_da_mascara[camada * 256 + mascara]
+	if camada == 2:
+		valor = _com_minerio(valor, c.x, c.y, c.z, (hmax - 2 * c.y - 1) / 2)
+	return valor

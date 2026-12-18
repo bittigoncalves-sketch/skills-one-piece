@@ -125,12 +125,15 @@ const GORO_MINE_PIECE := "goro_goro_mine_piece"
 ## Fruta fora da tabela (Builder, futuras) vale `PODER_PADRAO` até alguém classificá-la. GATILHO para rever: a economia de moedas mudar muito (hoje um baú de
 ## naufrágio paga 15–40) ou o jogador pedir ajuste fino de uma fruta.
 const NOMES_DO_PODER := ["Comum", "Incomum", "Rara", "Épica", "Lendária"]
-const PRECO_POR_PODER := [1000, 2500, 6000, 15000, 40000]
+# PREÇOS PELO MANGÁ (17/12/2026), na taxa 1 moeda = 5.000 berries: uma Akuma no Mi vale pelo menos 100 milhões (cap. 19, a fruta do Buggy) e a
+# Ope Ope, 5 bilhões (flashback de Dressrosa). Os três degraus do meio (300 mi, 600 mi, 1,5 bi) são interpolação nossa.
+const PRECO_POR_PODER := [20000, 60000, 120000, 300000, 1000000]
 const PODER_PADRAO := 2
 const PODER_DAS_FRUTAS := {
 	# 1 · Comum: utilidade e golpes simples
 	"bara_bara": 1, "buki_buki": 1, "suke_suke": 1, "bomu_bomu": 1, "noro_noro": 1, "riki_riki": 1, "kiro_kiro": 1, "bisu_bisu": 1,
 	"supa_supa": 1, "batto_batto": 1, "horo_horo": 1,
+	"atsu_atsu": 2, "susu_susu": 2, "gasu_gasu": 4, "yuki_yuki": 4,
 	# 2 · Incomum: zoans comuns e paramecias de controle
 	"kira_kira": 2, "mero_mero": 2, "soru_soru": 2, "uta_uta": 2, "inu_inu_wolf": 2, "ushi_ushi_giraffe": 2, "neko_neko_leopard": 2,
 	# 3 · Rara: zoans antigos, e paramecias/logias de nicho
@@ -144,6 +147,10 @@ const PODER_DAS_FRUTAS := {
 	"hito_hito_daibutsu": 5, "uo_uo_seiryu": 5, "inu_inu_okuchi_no_makami": 5,
 	"ope_ope_mine_piece": 5, "pika_pika_mine_piece": 5, "goro_goro_mine_piece": 5,
 }
+
+
+## FRUTAS DO CODEX a 1 moeda para o dono testar (pedido de 18/12/2026). GATILHO: tirar daqui antes de outras pessoas jogarem.
+const FRUTAS_DO_CODEX: Array[String] = ["atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki"]
 
 
 ## Poder (1–5) da fruta; o Kit do Builder não é fruta (não tem poder).
@@ -167,6 +174,8 @@ static func frutas_do_poder(poder: int) -> Array[String]:
 static func preco_na_loja(id: String) -> int:
 	if id == KitDoBuilder.ID:
 		return SkillsPublicadas.preco(id)
+	if FRUTAS_DO_CODEX.has(id):
+		return 1
 	return int(PRECO_POR_PODER[poder_da_fruta(id) - 1])
 
 static func imagem_na_loja(id: String) -> String:
@@ -184,6 +193,8 @@ static func imagem_na_loja(id: String) -> String:
 static func nome_da_fruta(id: String) -> String:
 	if CatalogoFrutasMinePiece.contem(id):
 		return str(CatalogoFrutasMinePiece.FICHAS[id].nome)
+	if FRUTAS_DO_CODEX.has(id):
+		return id.get_slice("_", 0).capitalize() + " " + id.get_slice("_", 1).capitalize() + " no Mi"
 	if frutas_so_do_mod().has(id):
 		return id.replace("_", " ").capitalize() + " (Mine Piece)"
 	if id == "tori_tori_phoenix": return "Tori Tori no Mi · Phoenix"

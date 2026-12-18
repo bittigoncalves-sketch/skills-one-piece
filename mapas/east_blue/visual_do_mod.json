@@ -399,6 +399,45 @@
     "n": "mc_ui_toast_challenge_complete",
     "v": 0.6
    }
+  ],
+  "minecraft:entity.hoglin.angry": [
+   "mc_mob_hoglin_angry1",
+   "mc_mob_hoglin_angry2",
+   "mc_mob_hoglin_angry3",
+   "mc_mob_hoglin_angry4",
+   "mc_mob_hoglin_angry5",
+   "mc_mob_hoglin_angry6"
+  ],
+  "minecraft:entity.wolf.howl": [
+   "mc_mob_wolf_howl1",
+   "mc_mob_wolf_howl2"
+  ],
+  "minecraft:block.note_block.basedrum": [
+   "mc_note_bd"
+  ],
+  "minecraft:entity.phantom.swoop": [
+   {
+    "n": "mc_mob_phantom_swoop1",
+    "v": 0.7
+   },
+   {
+    "n": "mc_mob_phantom_swoop2",
+    "v": 0.7
+   },
+   {
+    "n": "mc_mob_phantom_swoop3",
+    "v": 0.7
+   },
+   {
+    "n": "mc_mob_phantom_swoop4",
+    "v": 0.7
+   }
+  ],
+  "minecraft:entity.ravager.roar": [
+   "mc_mob_ravager_roar1",
+   "mc_mob_ravager_roar2",
+   "mc_mob_ravager_roar3",
+   "mc_mob_ravager_roar4"
   ]
  },
  "particulas": {

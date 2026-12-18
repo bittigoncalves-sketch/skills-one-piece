@@ -8,14 +8,14 @@ extends SceneTree
 #  estilo próprio — a `ESTILOS` abaixo —, sobre o solo de capim (`SOLO_PLANTAVEL`), fora de trilha, praia, água, barranco e das peças que já existem
 #  (construções, NPCs, personagens). Só mexe nas peças com prefixo `deco_<ilha>_`; rodar de novo troca tudo, sem duplicar. Cópia do mapa antes e NÃO grava
 #  se o arquivo mudou durante a execução (mesma proteção dos outros geradores).
-#  Estilo por ilha (decisão de design minha, a confirmar): East Blue = bosques de carvalho e bétula (hub aberto); Foosha/Shimotsuki = jardins de vila (arbustos, flores,
+#  Estilo por ilha (decisão de design minha, a confirmar): East Blue = bosques de carvalho e bétula (hub aberto); Shimotsuki = jardins de vila (arbustos, flores,
 #  pedras); Marinha 153 = gramado com pedras e poucos pinheiros; acampamentos = pinheiros, toras e pedras; Water Seven = palmeiras e arbustos; Wano = cerejeiras e pinheiros;
 #  Shandora = palmeiras gigantes e cogumelos.
 # ============================================================================
 const MAPA := "res://mapas/historia/baseplate.json"
 const BACKUPS := "res://art_src/backups/mapa_historia"
-const SOLO_PLANTAVEL := [0, 5]
-const SOLOS_DE_CAMINHO := [2, 3, 6]
+const SOLO_PLANTAVEL := [0, 5, 9]          # 9 = neve (Drum Island)
+const SOLOS_DE_CAMINHO := [2, 3, 6, 7, 8]          # 7/8 = estrada e calçada (Dawn Island, 03/12/2026)
 
 const CARVALHOS := ["floresta_tree_oak_medium_green", "floresta_tree_oak_large_green", "floresta_tree_birch_large_green", "floresta_tree_park_medium_green", "floresta_tree_elm_green"]
 const PINHEIROS := ["floresta_tree_pine_medium", "floresta_tree_pine_large", "floresta_tree_spruce_large", "floresta_tree_spruce_medium"]
@@ -35,20 +35,103 @@ const ESTILOS := {
 		{"paleta": ARBUSTOS, "qtd": 90, "escala": Vector2(1.0, 1.6), "arvore": false},
 		{"paleta": FLORES, "qtd": 80, "escala": Vector2(1.0, 1.6), "arvore": false},
 		{"paleta": PEDRAS, "qtd": 30, "escala": Vector2(1.0, 1.8), "arvore": false}]},
-	"baseplate_vila_foosha": {"centro": Vector2(2250, 600), "meia": 128.0, "grupos": [
-		{"paleta": ARBUSTOS, "qtd": 60, "escala": Vector2(1.0, 1.5), "arvore": false},
-		{"paleta": FLORES, "qtd": 90, "escala": Vector2(1.0, 1.8), "arvore": false},
-		{"paleta": PEDRAS, "qtd": 20, "escala": Vector2(0.8, 1.4), "arvore": false},
-		{"paleta": CARVALHOS, "qtd": 12, "escala": Vector2(1.6, 2.2), "arvore": true, "fator": 0.55}]},
+	# Dawn Island (03/12/2026, docs/DAWN_ISLAND_PLANO.md): mata fechada no Monte Colubo e na Floresta do Meio, jardins na Vila Foosha.
+	# `regiao` = [centro local, raio]: o grupo só planta dentro desse círculo (sem ela, na ilha inteira).
+	"baseplate_comercio": {"centro": Vector2(2250, 0), "meia": 256.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 170, "escala": Vector2(1.7, 2.6), "arvore": true, "fator": 0.45, "regiao": [Vector2(10, -40), 140.0]},
+		{"paleta": PINHEIROS, "qtd": 40, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.45, "regiao": [Vector2(20, -20), 90.0]},
+		{"paleta": ARBUSTOS, "qtd": 110, "escala": Vector2(1.0, 1.6), "arvore": false, "regiao": [Vector2(10, -40), 140.0]},
+		{"paleta": TORAS, "qtd": 25, "escala": Vector2(1.0, 1.6), "arvore": false, "regiao": [Vector2(10, -40), 140.0]},
+		{"paleta": FLORES, "qtd": 90, "escala": Vector2(1.0, 1.8), "arvore": false, "regiao": [Vector2(0, 160), 120.0]},
+		{"paleta": CARVALHOS, "qtd": 14, "escala": Vector2(1.6, 2.2), "arvore": true, "fator": 0.55, "regiao": [Vector2(0, 160), 120.0]},
+		{"paleta": PEDRAS, "qtd": 30, "escala": Vector2(1.0, 1.8), "arvore": false}]},
 	"baseplate_vila_shimotsuki": {"centro": Vector2(3750, 600), "meia": 128.0, "grupos": [
 		{"paleta": ARBUSTOS, "qtd": 60, "escala": Vector2(1.0, 1.5), "arvore": false},
 		{"paleta": FLORES, "qtd": 90, "escala": Vector2(1.0, 1.8), "arvore": false},
 		{"paleta": CEREJEIRAS, "qtd": 14, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.55},
 		{"paleta": PEDRAS, "qtd": 18, "escala": Vector2(0.8, 1.4), "arvore": false}]},
-	"baseplate_marinha_153": {"centro": Vector2(3000, -800), "meia": 128.0, "grupos": [
-		{"paleta": PEDRAS, "qtd": 30, "escala": Vector2(1.0, 1.8), "arvore": false},
-		{"paleta": PINHEIROS, "qtd": 14, "escala": Vector2(1.6, 2.2), "arvore": true, "fator": 0.55},
-		{"paleta": ARBUSTOS, "qtd": 40, "escala": Vector2(1.0, 1.4), "arvore": false}]},
+	# Shells Town (04/12/2026, docs/SHELLS_TOWN_PLANO.md): mata nos morros (serra ao norte, oeste, leste), jardins e poucas árvores na vila.
+	"baseplate_marinha_153": {"centro": Vector2(3000, -800), "meia": 256.0, "grupos": [
+		{"paleta": PINHEIROS, "qtd": 60, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.45, "regiao": [Vector2(0, -228), 110.0]},
+		{"paleta": CARVALHOS, "qtd": 70, "escala": Vector2(1.7, 2.6), "arvore": true, "fator": 0.45, "regiao": [Vector2(-175, -70), 80.0]},
+		{"paleta": CARVALHOS, "qtd": 70, "escala": Vector2(1.7, 2.6), "arvore": true, "fator": 0.45, "regiao": [Vector2(178, -55), 85.0]},
+		{"paleta": ARBUSTOS, "qtd": 120, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": FLORES, "qtd": 90, "escala": Vector2(1.0, 1.8), "arvore": false, "regiao": [Vector2(0, 130), 120.0]},
+		{"paleta": CARVALHOS, "qtd": 16, "escala": Vector2(1.6, 2.2), "arvore": true, "fator": 0.55, "regiao": [Vector2(0, 130), 120.0]},
+		{"paleta": PEDRAS, "qtd": 40, "escala": Vector2(1.0, 1.8), "arvore": false}]},
+	# Orange Town (10/12/2026, docs/ORANGE_TOWN_PLANO.md): bosques na borda, canteiros na praça; a cidade foi abandonada às pressas.
+	"baseplate_orange_town": {"centro": Vector2(3750, -1050), "meia": 192.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 45, "escala": Vector2(1.7, 2.6), "arvore": true, "fator": 0.45, "regiao": [Vector2(-140, -60), 80.0]},
+		{"paleta": CARVALHOS, "qtd": 45, "escala": Vector2(1.7, 2.6), "arvore": true, "fator": 0.45, "regiao": [Vector2(140, -70), 80.0]},
+		{"paleta": PINHEIROS, "qtd": 30, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.45, "regiao": [Vector2(0, -170), 90.0]},
+		{"paleta": ARBUSTOS, "qtd": 70, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": FLORES, "qtd": 40, "escala": Vector2(1.0, 1.6), "arvore": false, "regiao": [Vector2(0, 80), 80.0]},
+		{"paleta": TORAS, "qtd": 20, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 30, "escala": Vector2(1.0, 1.8), "arvore": false}]},
+	# Vila Syrup (10/12/2026, docs/SYRUP_VILLAGE_PLANO.md): vila no mato — bosques nos morros e atrás da mansão.
+	"baseplate_marineford": {"centro": Vector2(15500, 1200), "meia": 160.0, "solos": [0], "grupos": [
+		{"paleta": ARBUSTOS, "qtd": 25, "escala": Vector2(1.0, 1.6), "arvore": false}]},
+	"baseplate_amazon_lily": {"centro": Vector2(14700, 1200), "meia": 160.0, "solos": [0], "grupos": [
+		{"paleta": CARVALHOS, "qtd": 45, "escala": Vector2(1.6, 2.6), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 40, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_sabaody": {"centro": Vector2(13900, 1200), "meia": 160.0, "solos": [0], "grupos": [
+		{"paleta": CARVALHOS, "qtd": 30, "escala": Vector2(1.6, 2.6), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 30, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_thriller_bark": {"centro": Vector2(13100, 1200), "meia": 160.0, "solos": [8], "grupos": [
+		{"paleta": CARVALHOS, "qtd": 20, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 30, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_enies_lobby": {"centro": Vector2(12300, 1200), "meia": 160.0, "solos": [8], "grupos": [
+		{"paleta": CARVALHOS, "qtd": 25, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 40, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_water7": {"centro": Vector2(11500, 1200), "meia": 170.0, "solos": [8], "grupos": [
+		{"paleta": CARVALHOS, "qtd": 40, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 60, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_skypiea": {"centro": Vector2(10700, 1200), "meia": 170.0, "solos": [9], "grupos": [
+		{"paleta": PALMEIRAS, "qtd": 40, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 80, "escala": Vector2(1.2, 2.0), "arvore": false}]},
+	"baseplate_jaya": {"centro": Vector2(9900, 1200), "meia": 160.0, "grupos": [
+		{"paleta": PALMEIRAS, "qtd": 110, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": CARVALHOS, "qtd": 90, "escala": Vector2(1.6, 2.4), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 120, "escala": Vector2(1.2, 2.0), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 50, "escala": Vector2(1.0, 2.2), "arvore": false}]},
+	"baseplate_alabasta": {"centro": Vector2(9100, 1200), "meia": 192.0, "solos": [0, 6], "grupos": [
+		{"paleta": PALMEIRAS, "qtd": 50, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": PEDRAS, "qtd": 90, "escala": Vector2(1.0, 2.6), "arvore": false}]},
+	"baseplate_drum": {"centro": Vector2(8300, 1200), "meia": 160.0, "grupos": [
+		{"paleta": PINHEIROS, "qtd": 140, "escala": Vector2(1.6, 2.6), "arvore": true},
+		{"paleta": PEDRAS, "qtd": 50, "escala": Vector2(1.0, 2.2), "arvore": false},
+		{"paleta": TORAS, "qtd": 12, "escala": Vector2(1.0, 1.6), "arvore": false}]},
+	"baseplate_little_garden": {"centro": Vector2(7500, 1200), "meia": 150.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 260, "escala": Vector2(1.6, 2.6), "arvore": true},
+		{"paleta": PALMEIRAS, "qtd": 90, "escala": Vector2(1.4, 2.2), "arvore": true},
+		{"paleta": ARBUSTOS, "qtd": 160, "escala": Vector2(1.4, 2.4), "arvore": false},
+		{"paleta": COGUMELOS, "qtd": 40, "escala": Vector2(2.0, 3.5), "arvore": false},
+		{"paleta": TORAS, "qtd": 30, "escala": Vector2(2.0, 3.0), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 50, "escala": Vector2(1.0, 2.4), "arvore": false}]},
+	"baseplate_whiskey_peak": {"centro": Vector2(6700, 1200), "meia": 144.0, "grupos": [
+		{"paleta": ARBUSTOS, "qtd": 50, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": TORAS, "qtd": 16, "escala": Vector2(1.0, 1.5), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 60, "escala": Vector2(1.0, 2.4), "arvore": false}]},
+	"baseplate_cabo_gemeo": {"centro": Vector2(5900, 1200), "meia": 128.0, "grupos": [
+		{"paleta": PINHEIROS, "qtd": 14, "escala": Vector2(1.5, 2.2), "arvore": true, "fator": 0.45, "regiao": [Vector2(-80, -85), 50.0]},
+		{"paleta": ARBUSTOS, "qtd": 30, "escala": Vector2(1.0, 1.5), "arvore": false},
+		{"paleta": FLORES, "qtd": 20, "escala": Vector2(1.0, 1.4), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 50, "escala": Vector2(1.0, 2.4), "arvore": false}]},
+	"baseplate_loguetown": {"centro": Vector2(3050, 1200), "meia": 160.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 28, "escala": Vector2(1.7, 2.5), "arvore": true, "fator": 0.45, "regiao": [Vector2(-100, -100), 55.0]},
+		{"paleta": CARVALHOS, "qtd": 28, "escala": Vector2(1.7, 2.5), "arvore": true, "fator": 0.45, "regiao": [Vector2(105, -95), 55.0]},
+		{"paleta": ARBUSTOS, "qtd": 40, "escala": Vector2(1.0, 1.5), "arvore": false},
+		{"paleta": FLORES, "qtd": 30, "escala": Vector2(1.0, 1.5), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 18, "escala": Vector2(1.0, 1.7), "arvore": false}]},
+	"baseplate_syrup": {"centro": Vector2(4420, -1050), "meia": 224.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 55, "escala": Vector2(1.8, 2.7), "arvore": true, "fator": 0.45, "regiao": [Vector2(-160, 40), 90.0]},
+		{"paleta": CARVALHOS, "qtd": 55, "escala": Vector2(1.8, 2.7), "arvore": true, "fator": 0.45, "regiao": [Vector2(160, -20), 95.0]},
+		{"paleta": PINHEIROS, "qtd": 30, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.45, "regiao": [Vector2(-80, -160), 55.0]},
+		{"paleta": PINHEIROS, "qtd": 30, "escala": Vector2(1.6, 2.4), "arvore": true, "fator": 0.45, "regiao": [Vector2(80, -160), 55.0]},
+		{"paleta": ARBUSTOS, "qtd": 90, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": FLORES, "qtd": 55, "escala": Vector2(1.0, 1.6), "arvore": false, "regiao": [Vector2(-60, 40), 110.0]},
+		{"paleta": TORAS, "qtd": 18, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 45, "escala": Vector2(1.0, 2.0), "arvore": false}]},
 	"baseplate_acampamento_pirata": {"centro": Vector2(3750, -450), "meia": 96.0, "grupos": [
 		{"paleta": PINHEIROS, "qtd": 26, "escala": Vector2(1.7, 2.5), "arvore": true, "fator": 0.5},
 		{"paleta": TORAS, "qtd": 22, "escala": Vector2(1.0, 1.6), "arvore": false},
@@ -133,17 +216,28 @@ func _executar() -> void:
 		var ilha := base.trim_prefix("baseplate_")
 		if not so.is_empty() and not so.has("ilha_" + ilha) and not so.has(ilha):
 			continue
+		var antes := _novas.size()
 		_decorar(base, ilha)
-		meus["deco_" + ilha] = true
+		var anexo := ""                              # a decoração mora no mesmo arquivo da placa da ilha (ANEXOS do mapa)
+		for p: Dictionary in mapa["pecas"]:
+			if str(p["id"]) == base:
+				anexo = str(p.get("anexo", ""))
+		if not anexo.is_empty():
+			for i in range(antes, _novas.size()):
+				_novas[i]["anexo"] = anexo
+		meus["deco_" + ilha] = anexo
 	pecas.append_array(_novas)
 	for g: Dictionary in mapa["grupos"]:
 		if not meus.has(g["id"]):
 			grupos.append(g)
 	for id in meus:
-		grupos.append({"id": id, "pai": ""})
+		var g := {"id": id, "pai": ""}
+		if not str(meus[id]).is_empty():
+			g["anexo"] = meus[id]
+		grupos.append(g)
 	mapa["grupos"] = grupos
 	mapa["pecas"] = pecas
-	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})))
+	var validado := MapaArquivo.validar(JSON.parse_string(MapaArquivo.para_texto({"nome": mapa["nome"], "spawn": mapa["spawn"], "pecas": mapa["pecas"], "grupos": mapa["grupos"]})), MapaArquivo.TETO_JUNTO)
 	if not validado["ok"]:
 		push_error("mapa gerado não valida: %s" % str(validado["erros"]).left(600))
 		quit(1)
@@ -172,11 +266,15 @@ func _da_ilha_pedida(id: String, so: PackedStringArray) -> bool:
 	return false
 
 
+var _solos_ok: Array = SOLO_PLANTAVEL
+
+
 func _decorar(base: String, ilha: String) -> void:
 	_atual = ilha
 	_plantadas.clear()
 	_rng.seed = hash("deco_" + ilha)
 	var estilo: Dictionary = ESTILOS[base]
+	_solos_ok = estilo.get("solos", SOLO_PLANTAVEL)      # "solos" = onde esta ilha aceita plantas (Alabasta: areia)
 	var centro: Vector2 = estilo["centro"]
 	var meia: float = estilo["meia"]
 	var feitas := 0
@@ -190,6 +288,8 @@ func _decorar(base: String, ilha: String) -> void:
 			var modelo: String = paleta[_rng.randi() % paleta.size()]
 			var faixa: Vector2 = g["escala"]
 			var p := centro + Vector2(_rng.randf_range(-meia, meia), _rng.randf_range(-meia, meia))
+			if g.has("regiao"):
+				p = centro + (g["regiao"][0] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * float(g["regiao"][1]) * sqrt(_rng.randf())
 			if _plantar(modelo, p, _rng.randf_range(faixa.x, faixa.y) * (ESCALA_DE_ARVORE if bool(g["arvore"]) else 1.0), bool(g["arvore"]), float(g.get("fator", 1.0)), centro, meia):
 				n += 1
 		feitas += n
@@ -204,14 +304,14 @@ func _plantar(modelo: String, p: Vector2, escala: float, arvore: bool, fator: fl
 	var raio := largura * 0.5
 	var tronco := maxf(0.8, largura * 0.07) if arvore else largura * 0.4
 	var amostra := _chao_em(p)
-	if amostra.is_empty() or not int(amostra["solo"]) in SOLO_PLANTAVEL or bool(amostra["molhado"]):
+	if amostra.is_empty() or not int(amostra["solo"]) in _solos_ok or bool(amostra["molhado"]):
 		return false
 	var minimo: float = amostra["altura"]
 	var maximo := minimo
 	var margem := maxf(1.5, tronco * 1.4)
 	for i in 8:
 		var c := _chao_em(p + Vector2.from_angle(i * TAU / 8.0) * margem)
-		if c.is_empty() or bool(c["molhado"]) or int(c["solo"]) in SOLOS_DE_CAMINHO:
+		if c.is_empty() or bool(c["molhado"]) or (int(c["solo"]) in SOLOS_DE_CAMINHO and not int(c["solo"]) in _solos_ok):
 			return false
 		minimo = minf(minimo, float(c["altura"]))
 		maximo = maxf(maximo, float(c["altura"]))

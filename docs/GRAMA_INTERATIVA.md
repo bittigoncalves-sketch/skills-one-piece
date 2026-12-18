@@ -29,3 +29,9 @@ Respostas do dono: **todas as ilhas de relevo**, **lâminas finas em tufo**, **j
 - Aprovação visual e playtest do dono pendentes (altura dos tufos ~0,3–0,6 m, densidade e cor foram escolhas minhas).
 - Terra/areia/neve não ganham grama; só o material grama com o topo exposto. Detalhes (flores, tufos altos) ficam para depois.
 - Animais da fauna não dobram a grama (só `player`/`enemy`/`npc`).
+
+## Atualização 12/12 (noite): vento contínuo, mais grama, grama distante
+- **Vento instável (corrigido):** a fase da rajada era `dot(posição_no_mundo, direção)` e a direção derivava no tempo; longe da origem (x≈150) qualquer giro deslocava a fase em (distância × giro) → a rajada acelerava. Agora a frente de onda tem direção FIXA (`VentoDaGrama.onda()`), fase linear no tempo e duas harmônicas na mesma velocidade (`grama_vento.gdshaderinc`: λ≈7 m e 3,2 m; ≈1,7 m/s); só a inclinação deriva (±0,25 rad, ~3 min) e a força respira (~50 s, 0,8–1,0 do padrão 0,5). O desvio por tufo caiu para ±0,5 rad.
+- **Mais grama:** `DENSIDADE` 0,8 → 1,4 tufos por octante (≈ 7/m²); tufos 3D vão até 40 m (antes 38).
+- **Grama distante (LOD 2D):** cartões cruzados (`grama_longe.gdshader`, lâminas por ALPHA_SCISSOR procedural, sem textura) em outro MultiMesh por seção (`GramaLonge`): ≈ 1,5 cartões/m², crescem de 24 a 38 m (enquanto os tufos encolhem) e somem entre 98 e 114 m. Buffer de cartões ≈ 21% do de tufos por seção; 8 triângulos por cartão.
+- Gatilhos novos: se a memória dos buffers passar de ~60 MB, plantar tufos 3D só nas seções ≤ 4 do jogador; se o cartão aparecer "furado" no horizonte, subir `CARTOES` (0,3).

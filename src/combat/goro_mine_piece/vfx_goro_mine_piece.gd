@@ -16,7 +16,7 @@ extends RefCounted
 # ============================================================================
 
 const PASTA := "res://assets/mine_piece/goro/"
-const COR_RAIO := Color(0.55, 0.85, 1.0)
+const COR_RAIO := Color(0.5, 0.62, 1.0)        # halo azul-violeta (09/12/2026); o miolo do raio é branco-quente no shader
 const COR_NUCLEO := Color(0.92, 0.97, 1.0)
 static var _materiais: Dictionary = {}
 ## Orçamento de emissores vivos (medição renderizada com câmera fixa, 02/12/2026: Sango = +360 draw calls). Cada emissor é 1 draw call;
@@ -205,41 +205,113 @@ static func clarao(de: Node, onde: Vector3, raio: float, duracao := 0.15, cor :=
 	_durar(no, duracao + 0.05)
 
 
-## Polilinha luminosa (dois quadriláteros cruzados por trecho), some em `duracao`.
+## RAIO (09/12/2026, relatório de teste: "o modelo da eletricidade precisa ser trocado"). Antes: polilinha lisa de cor única. Agora: canal principal em zigue-zague com
+## RAMIFICAÇÕES finas (os "dedos" do raio), duas camadas — HALO largo violeta-azulado e NÚCLEO fino branco-quente — e shader que pisca e some em `duracao`.
+## O halo e o núcleo são malhas separadas porque a largura de cada um é diferente e o halo é bem mais fraco (cor da fruta; branco só no miolo).
+const RAIO_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+uniform vec4 cor : source_color = vec4(0.55, 0.7, 1.0, 1.0);
+uniform float vida = 1.0;
+uniform float nucleo = 0.0;      // 1 = camada do núcleo (branca, estreita), 0 = halo
+uniform float seed = 0.0;
+void fragment() {
+	float d = abs(UV.x - 0.5) * 2.0;
+	float miolo = exp(-d * d * (nucleo > 0.5 ? 7.0 : 2.6));
+	float pisca = 0.72 + 0.28 * sin(TIME * 95.0 + UV.y * 23.0 + seed);
+	vec3 c = mix(cor.rgb, vec3(1.0, 0.97, 0.9), nucleo > 0.5 ? 0.85 * miolo : 0.0);
+	ALBEDO = c * (nucleo > 0.5 ? 2.2 : 1.1);
+	ALPHA = miolo * vida * pisca * (nucleo > 0.5 ? 1.0 : 0.55);
+}
+"""
+static var _shader_raio: Shader
+
+
+static func _material_raio(cor: Color, nucleo: bool) -> ShaderMaterial:
+	if _shader_raio == null:
+		_shader_raio = Shader.new()
+		_shader_raio.code = RAIO_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _shader_raio
+	m.set_shader_parameter("cor", cor)
+	m.set_shader_parameter("nucleo", 1.0 if nucleo else 0.0)
+	m.set_shader_parameter("seed", randf() * 6.28)
+	return m
+
+
+## Dois quadriláteros cruzados por trecho, com UV (x = através da largura) para o shader.
+static func _fita(st: SurfaceTool, a: Vector3, b: Vector3, largura: float) -> void:
+	var eixo := b - a
+	if eixo.length_squared() < 0.0001:
+		return
+	var lado := eixo.cross(Vector3.UP)
+	if lado.length_squared() < 0.0001:
+		lado = eixo.cross(Vector3.RIGHT)
+	lado = lado.normalized() * largura * 0.5
+	var cima := eixo.cross(lado).normalized() * largura * 0.5
+	for d: Vector3 in [lado, cima]:
+		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+			for k: int in tri:
+				var v: Vector3 = [a - d, a + d, b + d, b - d][k]
+				st.set_uv(Vector2([0.0, 1.0, 1.0, 0.0][k], [0.0, 0.0, 1.0, 1.0][k]))
+				st.add_vertex(v)
+
+
+## Ramificações: de alguns pontos do canal sai um dedo curto de 2–3 trechos, para o lado e para baixo, mais fino que o canal.
+static func _ramos(pontos: PackedVector3Array, largura: float) -> Array:
+	var ramos: Array = []
+	if pontos.size() < 4 or largura < 0.25:
+		return ramos
+	for i in range(1, pontos.size() - 1):
+		if randf() > 0.38:
+			continue
+		var base := pontos[i]
+		var eixo := (pontos[pontos.size() - 1] - pontos[0]).normalized()
+		var lateral := eixo.cross(Vector3.UP)
+		if lateral.length_squared() < 0.01:
+			lateral = Vector3.RIGHT
+		lateral = lateral.normalized().rotated(eixo, randf() * TAU)
+		var comp := (pontos[i + 1] - base).length() * randf_range(0.7, 1.5)
+		var dir := (lateral * 0.8 + eixo * 0.5).normalized()
+		var ramo := PackedVector3Array([base])
+		for k in randi_range(2, 3):
+			var prox: Vector3 = ramo[ramo.size() - 1] + dir * comp * 0.55 + Vector3(randf_range(-1, 1), randf_range(-1, 0.3), randf_range(-1, 1)) * comp * 0.18
+			ramo.append(prox)
+			dir = (dir + Vector3(randf_range(-0.5, 0.5), -0.15, randf_range(-0.5, 0.5))).normalized()
+		ramos.append(ramo)
+	return ramos
+
+
+## Canal luminoso com ramificações; some em `duracao`. Sem pontos suficientes ou sem raiz, nada.
 static func relampago(de: Node, pontos: PackedVector3Array, largura := 0.35, duracao := 0.2,
 		cor := COR_RAIO) -> void:
 	var raiz := _raiz(de)
 	if raiz == null or pontos.size() < 2:
 		return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var halo := SurfaceTool.new()
+	halo.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nucleo := SurfaceTool.new()
+	nucleo.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in pontos.size() - 1:
-		var a := pontos[i]
-		var b := pontos[i + 1]
-		var eixo := (b - a)
-		if eixo.length_squared() < 0.0001:
-			continue
-		var lado := eixo.cross(Vector3.UP)
-		if lado.length_squared() < 0.0001:
-			lado = eixo.cross(Vector3.RIGHT)
-		lado = lado.normalized() * largura * 0.5
-		var cima := eixo.cross(lado).normalized() * largura * 0.5
-		for d in [lado, cima]:
-			st.add_vertex(a - d); st.add_vertex(a + d); st.add_vertex(b + d)
-			st.add_vertex(a - d); st.add_vertex(b + d); st.add_vertex(b - d)
-	var no := MeshInstance3D.new()
-	no.mesh = st.commit()
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = cor
-	no.material_override = mat
-	raiz.add_child(no)
-	no.create_tween().tween_property(mat, "albedo_color:a", 0.0, duracao)
-	_durar(no, duracao + 0.05)
+		_fita(halo, pontos[i], pontos[i + 1], largura * 2.6)
+		_fita(nucleo, pontos[i], pontos[i + 1], largura * 0.55)
+	for ramo: PackedVector3Array in _ramos(pontos, largura):
+		for k in ramo.size() - 1:
+			_fita(halo, ramo[k], ramo[k + 1], largura * 1.1)
+			_fita(nucleo, ramo[k], ramo[k + 1], largura * 0.24)
+	var camadas: Array = []
+	for par: Array in [[halo, false], [nucleo, true]]:
+		var no := MeshInstance3D.new()
+		no.mesh = (par[0] as SurfaceTool).commit()
+		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := _material_raio(cor, par[1])
+		no.material_override = mat
+		raiz.add_child(no)
+		camadas.append([no, mat])
+	for c: Array in camadas:
+		var tw := (c[0] as Node).create_tween()
+		tw.tween_property(c[1], "shader_parameter/vida", 0.0, duracao)
+		_durar(c[0], duracao + 0.05)
 
 
 ## Zigue-zague de `de_p` até `ate` (a entidade LightningBolt e o raio guiado do mod).
@@ -257,7 +329,7 @@ static func zigue_zague(de_p: Vector3, ate: Vector3, desvio: float, trechos: int
 ## LightningBolt: o raio do céu até `ate`, com clarão e trovão.
 static func raio_do_ceu(de: Node, ate: Vector3) -> void:
 	var topo := ate + Vector3(randf_range(-4, 4), 60.0, randf_range(-4, 4))
-	relampago(de, zigue_zague(topo, ate, 3.0, 14), 0.9, 0.35, COR_NUCLEO)
+	relampago(de, zigue_zague(topo, ate, 3.0, 14), 0.9, 0.35, COR_RAIO)
 	clarao(de, ate + Vector3.UP, 3.0, 0.25)
 	som(de, ate, "thunder_impact", 0.0)
 

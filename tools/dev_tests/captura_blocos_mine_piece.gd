@@ -58,7 +58,6 @@ func _rodar() -> void:
 	print("ILHA ", corpo.get_meta("ilha") if corpo else "?", " jogador=", base)
 	var r: RelevoEmBlocos = corpo.get_meta(RelevoEmBlocos.META)
 	var mundo := Mc.mundo(self)
-	mundo.relevo.tempo_para_refazer = 20 * 8
 	jogador.process_mode = Node.PROCESS_MODE_DISABLED
 	jogador.visible = false
 	cam = Camera3D.new()
@@ -115,7 +114,8 @@ func _rodar() -> void:
 	await quadros(120)
 	await foto("04_entulho_pousado")
 
-	# 4. a ilha se refaz
+	# 4. a ilha se refaz quando todos os jogadores se afastam
+	jogador.global_position = base + Vector3(150, 0, 150)
 	await rodar_ticks(mundo, 20 * 9)
 	var ate2 := Time.get_ticks_msec()
 	while mundo.relevo.ocupado() and Time.get_ticks_msec() - ate2 < 8000:

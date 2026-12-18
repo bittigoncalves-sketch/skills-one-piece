@@ -41,6 +41,7 @@ func _rodar() -> void:
 	root.add_child(gerente)
 	gerente.ligar(prog, hud, func() -> Node3D: return jogador)
 	gerente.rng.seed = 12345
+	Baus.chance_de_fruta = 1.0      # a raridade (3 %) é conferida à parte; aqui todo baú precisa nascer
 	var contagem := {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 	for i in 4000:
 		contagem[gerente.sortear_poder(3)] += 1

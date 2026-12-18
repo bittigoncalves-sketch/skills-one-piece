@@ -13,7 +13,11 @@ const COR_DA_CAUDA := {"mp_macaco_humanoide": Color(0.45, 0.30, 0.16), "mp_macac
 const PELES := {
 	"mp_macaco_humanoide": preload("res://assets/textures/macacos/pelagem_macaco.png"),
 	"mp_macaco_rei": preload("res://assets/textures/macacos/pelagem_macaco_rei.png"),
+	# HIGUMA chefe da raid (03/12/2026): a skin do mod recolorida pela referência do anime (`tools/mine_piece/gerar_skin_higuma.py`)
+	# + os mesmos volumes 3D do Higuma do duelo (cabelo longo com coque, cavanhaque, colar) — `_extras_do_higuma`.
+	"mp_higuma": preload("res://assets/textures/higuma/pele_higuma.png"),
 }
+const MACACOS := ["mp_macaco_humanoide", "mp_macaco_rei"]
 
 
 static func grupo_do_modelo(modelo_id: String) -> String:
@@ -100,7 +104,9 @@ static func _compor(base: StandardMaterial3D, grupo: String, armadura: bool) -> 
 ## Troca a textura do material "corpo" pela pele do modelo (mesmo UV do biped); o resto (animação, esqueleto) fica.
 static func _aplicar_pele(modelo: Node3D, modelo_id: String) -> void:
 	var torso := modelo.find_child("torso", true, false) as Node3D
-	if torso != null and torso.get_node_or_null("Cauda") == null:
+	if modelo_id == "mp_higuma":
+		_extras_do_higuma(modelo)
+	if torso != null and COR_DA_CAUDA.has(modelo_id) and torso.get_node_or_null("Cauda") == null:
 		var cor: Color = COR_DA_CAUDA[modelo_id]       # um tom abaixo do pelo do corpo (`gerar_skin_macaco.py`)
 		preload("res://src/historia/east_blue/cauda_de_macaco.gd").em(torso, cor)
 	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
@@ -109,7 +115,7 @@ static func _aplicar_pele(modelo: Node3D, modelo_id: String) -> void:
 			continue
 		for superficie in mi.mesh.get_surface_count():
 			var base := mi.mesh.surface_get_material(superficie) as StandardMaterial3D
-			if base != null and "cutlass" in base.resource_name:
+			if base != null and "cutlass" in base.resource_name and modelo_id in MACACOS:
 				mi.visible = false                       # o biped de origem traz um sabre embutido: macaco não usa arma
 				continue
 			if base == null or base.resource_name != "corpo":
@@ -120,8 +126,59 @@ static func _aplicar_pele(modelo: Node3D, modelo_id: String) -> void:
 				mat.albedo_texture = PELES[modelo_id]
 				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 				# Sob as copas da floresta o macaco lia cinza-azulado (sombra); um brilho próprio com a mesma textura devolve a pelagem sem lavar o desenho.
-				mat.emission_enabled = true
+				mat.emission_enabled = modelo_id in MACACOS
 				mat.emission_texture = PELES[modelo_id]
 				mat.emission_energy_multiplier = 0.5
 				_materiais[chave] = mat
 			mi.set_surface_override_material(superficie, _materiais[chave])
+
+
+## Volumes 3D do Higuma sobre o corpo biped do mod: as MESMAS peças do Higuma do duelo (tools/blender/higuma_visual.py), escaladas pela
+## caixa da cabeça/tronco do mod (convenção das peças: cabeça 0,50 larg × 0,50 alt × 0,74 prof; frente = −Z do Godot).
+const PECAS_DO_HIGUMA := {
+	"cabelo": "res://assets/models/cabelos/cabelo_higuma.glb",
+	"cavanhaque": "res://assets/models/acessorios/cavanhaque_higuma.glb",
+	"colar": "res://assets/models/acessorios/peito_aberto_higuma.glb",
+}
+const FRENTE_DO_MOD := Vector3(0, 0, -1)       # o rosto da skin do mod olha para −Z local (conferido em capturar_higuma_raid.gd, 03/12/2026)
+
+static func _extras_do_higuma(modelo: Node3D) -> void:
+	var cabeca := modelo.find_child("head", true, false) as MeshInstance3D
+	var tronco := modelo.find_child("torso", true, false) as MeshInstance3D
+	if cabeca == null or cabeca.get_node_or_null("ExtrasHiguma") != null:
+		return
+	var giro := Basis(Vector3.UP, PI) if FRENTE_DO_MOD.z > 0.0 else Basis()      # as peças olham para −Z
+	var c := cabeca.get_aabb()
+	var k := Vector3(c.size.x / 0.50, c.size.y / 0.50, c.size.z / 0.74)
+	var extras := Node3D.new()
+	extras.name = "ExtrasHiguma"
+	cabeca.add_child(extras)
+	var cabelo := _peca(PECAS_DO_HIGUMA["cabelo"], extras, Color(0.07, 0.065, 0.065))   # a peça é neutra (o catálogo do jogador tinge): preto
+	cabelo.transform = Transform3D(giro.scaled(k), Vector3(c.get_center().x, c.end.y, c.get_center().z))
+	var barba := _peca(PECAS_DO_HIGUMA["cavanhaque"], extras)
+	barba.transform = Transform3D(giro.scaled(Vector3(k.x, k.y, k.x)), c.get_center() + FRENTE_DO_MOD * c.size.z * 0.5)
+	if tronco != null:
+		var t := tronco.get_aabb()
+		var colar := _peca(PECAS_DO_HIGUMA["colar"], tronco)
+		colar.name = "ExtrasHigumaColar"
+		# a peça é feita para o nó Chest (anel do pescoço em y≈0,27, frente em ≈0,19 do centro); aqui o tronco do mod: topo do tronco e a sua frente.
+		var kt := Vector3(t.size.x / 0.56, 1.0, t.size.z / 0.38)
+		colar.transform = Transform3D(giro.scaled(kt), Vector3(t.get_center().x, t.end.y - 0.30, t.get_center().z))
+
+
+## `tinta`: pinta o material de nome "Cabelo" (a amarração do coque mantém a cor dela).
+static func _peca(caminho: String, pai: Node3D, tinta := Color.TRANSPARENT) -> Node3D:
+	var p := (load(caminho) as PackedScene).instantiate() as Node3D
+	pai.add_child(p)
+	for no in p.find_children("*", "MeshInstance3D", true, false):
+		var mi := no as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if tinta.a <= 0.0 or mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if base != null and base.resource_name == "Cabelo":
+				var m := base.duplicate() as StandardMaterial3D
+				m.albedo_color = tinta
+				mi.set_surface_override_material(i, m)
+	return p

@@ -130,6 +130,7 @@ func _executar() -> void:
 	var xp0 := _prog.xp
 	var nivel0 := _prog.nivel
 	if is_instance_valid(besta):
+		besta.set_meta(VidaEmBarras.META_MORTE_ABSOLUTA, true)      # a vida vem em 10 barras (10/11/2026): o teste mata de uma vez
 		besta.take_damage(1.0e6)
 	await _quadros(3)
 	_ok(_prog.xp != xp0 or _prog.nivel != nivel0, "abater a besta dá XP (%d → %d, nível %d → %d)" % [xp0, _prog.xp, nivel0, _prog.nivel])

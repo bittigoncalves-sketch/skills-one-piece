@@ -48,6 +48,7 @@ func rodar() -> void:
 		if eu != null and eu.perfil_de_frutas != null:
 			break
 	ok(eu != null and eu.perfil_de_frutas != null, "CONVIDADO: nasceu com a Gura equipada")
+	print("CONVIDADO AUTORIDADE jogador=%d sync=%d" % [eu.get_multiplayer_authority(), eu.get_node("Sync").get_multiplayer_authority()])
 	for i in 300:
 		await physics_frame
 	var ctrl = eu.get_node_or_null("FrutaMinePiece")
@@ -71,9 +72,31 @@ func rodar() -> void:
 		maximo = maxi(maximo, efeitos_visuais())
 		if tecla == "V" and i % 20 == 0:
 			quebrados = maxi(quebrados, vazias(base) - antes)
+		if tecla == "V" and i > 500 and maximo > 0 and quebrados > 0:
+			break
 	print("CONVIDADO: tecla %s, cópias visuais da Gura vistas (máx.) = %d, blocos quebrados no mundo local = %d (vazias antes %d)" % [tecla, maximo, quebrados, antes])
 	ok(maximo > 0, "CONVIDADO: os efeitos visuais da Gura chegaram pela rede (%d)" % maximo)
 	if tecla == "V":
 		ok(quebrados > 0 and quebrados <= 24, "CONVIDADO: os blocos quebrados pelo servidor sumiram também no mundo do convidado, com teto de 24 (%d)" % quebrados)
+		var registros: Array[Dictionary] = []
+		for no in get_nodes_in_group(GradeVoxel.GRUPO):
+			var grade := no as GradeVoxel
+			if grade == null:
+				continue
+			for celulas: Dictionary in grade._blocos_de_fruta.values():
+				for cel: Vector3i in celulas:
+					registros.append({"grade": grade, "celula": cel, "valor": int(celulas[cel])})
+		ok(not registros.is_empty(), "CONVIDADO: os blocos recebidos têm registros de reposição")
+		eu.global_position += Vector3(160, 30, 160)
+		eu.velocity = Vector3.ZERO
+		eu.set_physics_process(false)            # não cair/respawnar durante a medição de distância
+		for i in 1800:
+			await physics_frame
+			if i in [0, 300, 900, 1799]:
+				print("CONVIDADO REPOSIÇÃO i=%d registros=%d jogadores=%s" % [i, registros.size(), str(get_nodes_in_group("player").map(func(p): return [str(p.name), p.global_position]))])
+			if registros.all(func(r: Dictionary) -> bool: return is_instance_valid(r.grade) and r.grade.obter(r.celula) == int(r.valor)):
+				break
+		ok(not registros.is_empty() and registros.all(func(r: Dictionary) -> bool: return is_instance_valid(r.grade) and r.grade.obter(r.celula) == int(r.valor)),
+			"CONVIDADO: seus blocos voltam quando os jogadores se afastam")
 	print("net_historia_gura_client_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)

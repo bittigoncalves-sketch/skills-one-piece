@@ -47,7 +47,7 @@ func _init() -> void:
 		no.free()
 	# Spawn: elenco da Ilha Inicial
 	ok(Ilhas.elenco_mp(Ilhas.INICIAL) == ["pirate", "suzume", "chouchou"], "elenco da Ilha Inicial")
-	ok(Ilhas.elenco_mp(Ilhas.MACACOS).is_empty(), "Macacos sem restrição")
+	ok(Ilhas.elenco_mp(Ilhas.MACACOS) == ["marine", "pirate"], "Macacos: só marinheiro e pirata comuns (05/12/2026)")
 	var sp := Spawn.new()
 	sp._entradas = Spawn.entradas_que_nascem()
 	sp.rng.seed = 7
@@ -62,7 +62,7 @@ func _init() -> void:
 	var fora := {}
 	for i in 400:
 		for cat in ["MONSTER", "CREATURE"]:
-			var e := sp._sortear(cat, Ilhas.MACACOS)
+			var e := sp._sortear(cat, "ilha_marinha_153")        # os Macacos ganharam elenco em 05/12/2026; a Shells Town segue sem
 			if not e.is_empty():
 				fora[str(e["id"])] = true
 	ok(fora.size() > 3, "outras ilhas seguem sem restrição (%d ids)" % fora.size())

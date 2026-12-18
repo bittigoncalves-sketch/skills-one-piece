@@ -4,7 +4,7 @@ extends Resource
 @export_range(0.1, 2.0) var duracao_investida := 0.6
 @export_range(1.0, 60.0) var velocidade_investida := 40.0
 @export_range(0.1, 4.0) var raio_impacto := 1.2
-@export var dano_investida := 8.0
+@export var dano_investida := 28.0
 @export var arremesso_horizontal := 32.0
 @export var arremesso_vertical := 12.0
 @export var recuperacao := 1.0

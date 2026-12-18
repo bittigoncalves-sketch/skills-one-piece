@@ -28,6 +28,11 @@ func executar(_progressao: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, _a
 	return ""
 
 
+## Este NPC VENDE algo? O `LocalizadorDeVendedores` (04/12/2026) só aponta para quem vende; a corrida e o treino só inscrevem.
+func vende() -> bool:
+	return true
+
+
 ## A janela fecha depois do último `executar`? (a corrida de caranguejos, 06/10/2026,
 ## leva o jogador para longe: a janela não pode ficar aberta por cima da largada).
 func fecha_a_janela() -> bool:

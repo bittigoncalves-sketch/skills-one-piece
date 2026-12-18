@@ -21,6 +21,12 @@ var _botoes: Dictionary = {}
 var _abas: TabContainer
 var _zoom_rosto := false
 var _estado_estampa: Label
+var _cards: CardsDeAparencia
+var _botoes_de_card: Dictionary = {}       # chave → {id → Button}
+## Categorias mostradas como cards de imagem (boneco cinza vestindo a peça, 16/12/2026). As de cor continuam em lista.
+const COM_CARDS := ["porte", "cabelo", "nariz", "olhos", "sobrancelhas", "oculos", "roupa", "calca", "roupa_intima", "sapatos",
+	"acc_cabeca", "acc_rosto", "acc_costas", "acc_tronco", "acc_cintura", "acc_pescoco", "acc_peruca", "acc_tatuagem", "acc_ombro", "acc_orelhas",
+	"acc_bracos", "acc_maos", "acc_item", "acc_cauda", "acc_pernas", "acc_pes"]
 
 
 func _ready() -> void:
@@ -29,6 +35,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	tom_de_pele = Tons.normalizar(tom_de_pele)
 	aparencia = Catalogo.normalizar(aparencia)
+	_cards = CardsDeAparencia.new()
+	add_child(_cards)
+	_cards.pronto.connect(_ao_card_pronto)
 	# Personagem novo abre com masculino pré-selecionado (decisão do dono, 26/11/2026).
 	_selecionado = corpo_inicial if corpo_inicial in CorpoHistoria.TIPOS else CorpoHistoria.TIPOS[0]
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -213,8 +222,70 @@ func _opcao(pai: Control, chave: String, titulo: String) -> void:
 	lista.item_selected.connect(func(indice: int):
 		aparencia[chave] = str(lista.get_item_metadata(indice))
 		_atualizar_previa())
-	pai.add_child(lista)
 	_opcoes[chave] = lista
+	if chave in COM_CARDS:
+		lista.visible = false                 # segue existindo (estado e testes); quem o jogador vê são os cards
+		pai.add_child(lista)
+		pai.add_child(_grade_de_cards(chave, lista))
+	else:
+		pai.add_child(lista)
+
+
+## Grade de cards de uma categoria: imagem do boneco cinza + nome; clicar escolhe (igual a escolher na lista).
+func _grade_de_cards(chave: String, lista: OptionButton) -> Control:
+	var grade := HFlowContainer.new()
+	grade.name = "Cards_" + chave
+	grade.add_theme_constant_override("h_separation", 8)
+	grade.add_theme_constant_override("v_separation", 8)
+	var grupo := ButtonGroup.new()
+	var por_id := {}
+	for i in lista.item_count:
+		var id := str(lista.get_item_metadata(i))
+		var botao := Button.new()
+		botao.name = "Card_" + id
+		botao.toggle_mode = true
+		botao.button_group = grupo
+		botao.focus_mode = Control.FOCUS_ALL
+		botao.custom_minimum_size = Vector2(112, 176)
+		botao.tooltip_text = lista.get_item_text(i)
+		botao.button_pressed = aparencia[chave] == id
+		var coluna := VBoxContainer.new()
+		coluna.name = "Coluna"
+		coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coluna.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		coluna.add_theme_constant_override("separation", 2)
+		botao.add_child(coluna)
+		var imagem := TextureRect.new()
+		imagem.name = "Imagem"
+		imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		imagem.custom_minimum_size = Vector2(104, 112)
+		imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		coluna.add_child(imagem)
+		var nome := Label.new()
+		nome.name = "Nome"
+		nome.text = lista.get_item_text(i)
+		nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nome.add_theme_font_size_override("font_size", 12)
+		coluna.add_child(nome)
+		botao.pressed.connect(func():
+			lista.select(i)
+			lista.item_selected.emit(i))
+		grade.add_child(botao)
+		por_id[id] = botao
+		var pronta := _cards.pedir(_selecionado if not _selecionado.is_empty() else "masculino", chave, id)
+		if pronta != null:
+			imagem.texture = pronta
+	_botoes_de_card[chave] = por_id
+	return grade
+
+
+func _ao_card_pronto(chave: String, id: String, textura: Texture2D) -> void:
+	var botao: Button = (_botoes_de_card.get(chave, {}) as Dictionary).get(id)
+	if botao != null and is_instance_valid(botao):
+		(botao.get_node("Coluna/Imagem") as TextureRect).texture = textura
 
 
 ## ESTAMPA (19/11/2026): imagem do jogador sobre a roupa (dragão, serpente…). O arquivo é validado, reduzido e copiado por `EstampasHistoria`; a aparência guarda só o id.
@@ -283,7 +354,18 @@ func _selecionar(tipo: String) -> void:
 		(_botoes[id] as Button).set_pressed_no_signal(id == tipo)
 		EstiloDaHistoria.estilizar_botao(_botoes[id], id == tipo)
 	_aviso.text = texto_aviso
+	_refazer_cards()
 	_atualizar_previa()
+
+
+## Trocou o corpo (masculino/feminino): as fotos são do corpo antigo — pede as do novo.
+func _refazer_cards() -> void:
+	if _cards == null:
+		return
+	for chave: String in _botoes_de_card:
+		for id: String in _botoes_de_card[chave]:
+			var imagem := (_botoes_de_card[chave][id] as Button).get_node("Coluna/Imagem") as TextureRect
+			imagem.texture = _cards.pedir(_selecionado, chave, id)
 
 
 func _confirmar() -> void:

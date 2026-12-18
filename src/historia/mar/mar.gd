@@ -44,6 +44,13 @@ func montar(campo: RelevoMarinho, jogador: Callable, contexto: Dictionary = {}) 
 	encontros.name = "Encontros"
 	add_child(encontros)
 	encontros.ligar(contexto, relevo, jogador_de)
+	var perigos := preload("res://src/historia/mar/perigos_do_mar.gd").new()      # piratas, tsunami e furacão (17/12/2026)
+	perigos.name = "Perigos"
+	perigos.mar = self
+	perigos.progressao = contexto.get("progressao")
+	perigos.hud = contexto.get("hud")
+	perigos.bib = contexto.get("bib")
+	add_child(perigos)
 	cardumes = Cardumes.new()
 	cardumes.name = "Cardumes"
 	add_child(cardumes)

@@ -326,12 +326,76 @@ func _golpe_na_historia(chave: String) -> void:
 		cena.golpe_de_convidado(multiplayer.get_remote_sender_id(), chave)
 
 
+## O convidado começou/renovou/acabou uma conversa com NPC: o SERVIDOR confere se há NPC perto e só então o deixa imortal por um prazo curto.
+@rpc("any_peer", "call_remote", "reliable")
+func _conversa_na_historia(conversando: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("conversa_de_convidado"):
+		cena.conversa_de_convidado(multiplayer.get_remote_sender_id(), conversando)
+
+
 ## O servidor decidiu quanto XP o golpe do convidado rendeu: a cena do convidado soma e grava no PC dele.
 @rpc("authority", "call_remote", "reliable")
 func _xp_do_coop(xp: int) -> void:
 	var cena := get_tree().current_scene
 	if cena != null and cena.has_method("ganhar_xp"):
 		cena.ganhar_xp(xp)
+
+
+# ---- ITENS NO CHÃO no co-op (16/12/2026, `ItensNoChao`): o servidor cria/apaga e entrega; os convidados desenham e pedem para pegar ----
+func _itens_no_chao() -> Node:
+	var cena := get_tree().current_scene
+	return cena.get("itens_no_chao") if cena != null else null
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_criar(uid: int, id: String, n: int, dano: int, extra: Dictionary, de: Vector3, vel: Vector3, dono: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_criado(uid, id, n, dano, extra, de, vel, dono)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_remover(uid: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_removido(uid)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_quantidade(uid: int, n: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_quantidade(uid, n)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_entregar(id: String, n: int, dano: int, extra: Dictionary) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_entrega(id, n, dano, extra)
+
+
+## O convidado quer pegar o item `uid` e cabem `cabe` na mochila dele: o SERVIDOR confere e entrega.
+@rpc("any_peer", "call_remote", "reliable")
+func _item_chao_pegar(uid: int, cabe: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var g := _itens_no_chao()
+	if g != null:
+		g.atender_pedido(multiplayer.get_remote_sender_id(), uid, cabe)
+
+
+## O convidado abriu a cena e pede o que já está no chão.
+@rpc("any_peer", "call_remote", "reliable")
+func _item_chao_pedir_tudo() -> void:
+	if not multiplayer.is_server():
+		return
+	var g := _itens_no_chao()
+	if g != null:
+		g.enviar_tudo_a(multiplayer.get_remote_sender_id())
 
 
 ## Servidor antigo (sem a pergunta) ou sem resposta: o cliente já está na arena, então só encerra a espera.

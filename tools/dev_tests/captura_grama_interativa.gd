@@ -52,6 +52,11 @@ func _rodar() -> void:
 	cam.look_at(base + Vector3(0, 0.0, -2.0))
 	await q(8)
 	await foto("1_visao_geral")
+	# horizonte: a grama distante (cartões) deve continuar o gramado dos tufos sem corte visível
+	cam.global_position = base + Vector3(0, 2.6, 4.0)
+	cam.look_at(base + Vector3(-30.0, 0.8, -60.0))
+	await q(8)
+	await foto("1b_horizonte")
 	# rente ao chão, jogador parado
 	cam.global_position = base + Vector3(1.8, 1.0, 3.2)
 	cam.look_at(base + Vector3(0, 0.35, 0))

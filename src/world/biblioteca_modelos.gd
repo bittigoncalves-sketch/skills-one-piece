@@ -709,9 +709,10 @@ func forma_de_colisao(id: String, tamanho: Vector3) -> Shape3D:
 
 func _esquecer_formas(id: String) -> void:
 	for chave in _formas.keys():
-		if String(chave).begins_with(id + "|") or String(chave).begins_with("partes|" + id + "|"):
+		if String(chave).begins_with(id + "|") or String(chave).begins_with("partes|" + id + "|") or String(chave).begins_with("raizes|" + id + "|"):
 			_formas.erase(chave)
 	_partes.erase(id)
+	_raizes.erase(id)
 
 
 # ------------------------------------------------------- colisão em partes
@@ -794,6 +795,9 @@ func formas_de_colisao(id: String, tamanho: Vector3) -> Array[Shape3D]:
 	var partes := partes_de_colisao(id) if colisao_e_malha(id) else []
 	if partes.is_empty():
 		formas.append(forma_de_colisao(id, tamanho))
+		var raizes := forma_das_raizes(id, tamanho)
+		if raizes != null:
+			formas.append(raizes)
 		return formas
 	var chave := "partes|%s|%s" % [id, tamanho]
 	if _formas.has(chave):
@@ -807,6 +811,157 @@ func formas_de_colisao(id: String, tamanho: Vector3) -> Array[Shape3D]:
 		formas.append(convexa)
 	_formas[chave] = formas
 	return formas
+
+
+# ------------------------------------------------------- raízes das árvores
+## B10 (05/12/2026, jogadores de teste: "raízes das árvores da Ilha dos Macacos atravessáveis"). A colisão das árvores é o cilindro de 8 lados
+## SÓ do tronco (`tools/blender/preparar_natureza.py`: folhagem não colide, por custo); as raízes que se abrem na base ficavam de fora — o
+## jogador as atravessava. Agora a base ganha um volume CONVEXO das raízes: os vértices visíveis da faixa de baixo onde o desenho é bem mais
+## largo que o cilindro (perfil medido em faixas de 2 % da altura, teto 12 %, para nunca pegar a copa). Um convexo por árvore: barato.
+const RAIZ_FAIXA := 0.02                # fração da altura por faixa do perfil
+const RAIZ_TETO := 0.12                 # a zona das raízes nunca passa desta fração da altura
+const RAIZ_LARGURA := 1.3               # a faixa é "raiz" se o desenho for ≥ 1,3× o raio do cilindro
+var _raizes := {}                       # id -> PackedVector3Array (espaço do modelo; vazio = sem raízes)
+
+
+## Pontos da zona das raízes, no espaço do modelo. Só árvores com colisão própria (o cilindro); o resto devolve vazio.
+func pontos_das_raizes(id: String) -> PackedVector3Array:
+	if _raizes.has(id):
+		return _raizes[id]
+	var pts := PackedVector3Array()
+	if tem(id) and "arvores" in categorias_do_modelo(id):
+		var copia := instanciar(id)
+		if copia != null:
+			var m := medir(copia)
+			var tronco := _faces_do_tronco(copia)
+			copia.free()
+			pts = _so_o_casco(_zona_das_raizes(tronco if not tronco.is_empty() else m["faces"], m["faces_colisao"], m["faces"]))
+	_raizes[id] = pts
+	return pts
+
+
+## Só os pontos do casco convexo (o mapa tem ~2 mil árvores: com ~1.900 pontos cada, a física recalcularia o casco de cada uma na carga).
+## Calculado UMA vez por modelo; esticar para o tamanho da peça é afim e mantém o casco convexo.
+static func _so_o_casco(pts: PackedVector3Array) -> PackedVector3Array:
+	if pts.size() < 4:
+		return pts
+	var tri := pts.duplicate()
+	while tri.size() % 3 != 0:
+		tri.append(tri[tri.size() - 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = tri
+	var malha := ArrayMesh.new()
+	malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var casco := malha.create_convex_shape(true, false)
+	return casco.points if casco != null and casco.points.size() >= 4 else pts
+
+
+## `desenho` = faces do tronco (o que vira volume); `inteiro` = o modelo todo, só para a altura (as faixas são % da ÁRVORE, não do tronco).
+static func _zona_das_raizes(desenho: PackedVector3Array, cilindro: PackedVector3Array, inteiro: PackedVector3Array) -> PackedVector3Array:
+	if desenho.is_empty() or cilindro.is_empty():
+		return PackedVector3Array()
+	var lo := INF
+	var hi := -INF
+	for v in inteiro:
+		lo = minf(lo, v.y)
+		hi = maxf(hi, v.y)
+	var altura := hi - lo
+	if altura <= 0.01:
+		return PackedVector3Array()
+	var centro := Vector2.ZERO
+	for v in cilindro:
+		centro += Vector2(v.x, v.z)
+	centro /= cilindro.size()
+	var raio_cil := 0.0
+	for v in cilindro:
+		raio_cil = maxf(raio_cil, Vector2(v.x, v.z).distance_to(centro))
+	var faixas := int(ceil(RAIZ_TETO / RAIZ_FAIXA))
+	# Largura do desenho no MEIO de cada faixa: o corte das arestas com o plano (as raízes destes modelos têm vértices só no chão e
+	# sobem em triângulos longos até o tronco — contar vértices achataria a zona no plano do chão).
+	var topo := 0
+	while topo < faixas:
+		var y := lo + altura * RAIZ_FAIXA * (topo + 0.5)
+		var largura := 0.0
+		for q in _corte(desenho, y):
+			largura = maxf(largura, Vector2(q.x, q.z).distance_to(centro))
+		if largura < raio_cil * RAIZ_LARGURA:
+			break
+		topo += 1
+	if topo == 0:
+		return PackedVector3Array()
+	# +1 faixa de margem: a raiz AFINA acima da última faixa larga e, com a árvore um pouco enterrada no declive, é essa parte que fica
+	# acima do chão (pinheiro médio: zona acabava 5 cm abaixo do chão). O corte nessa altura é estreito: o convexo quase não cresce.
+	topo = mini(topo + 1, faixas)
+	var limite := lo + altura * RAIZ_FAIXA * topo
+	var pts := PackedVector3Array()
+	for v in desenho:
+		if v.y <= limite:
+			pts.append(v)
+	# cortes a cada ¼ de faixa até o topo: o convexo abraça a largura REAL em cada altura (só vértices + tampa deixava "dentes" de fora)
+	for k in range(1, topo * 4 + 1):
+		pts.append_array(_corte(desenho, lo + altura * RAIZ_FAIXA * k * 0.25))
+	return pts
+
+
+## Faces só das superfícies de TRONCO (material "tronco"/"trunk"/"bark"/"wood": as árvores voxel têm `voxel_tronco`, `voxel_copa`…), no espaço
+## da raiz. A raiz faz parte do tronco; a folhagem baixa (galhos de pinheiro rente ao chão) não colide por projeto e não pode virar parede.
+static func _faces_do_tronco(cena: Node3D) -> PackedVector3Array:
+	var saida := PackedVector3Array()
+	for no in cena.find_children("*", "MeshInstance3D", true, false):
+		var mi := no as MeshInstance3D
+		if mi.mesh == null or e_malha_de_colisao(mi):
+			continue
+		var t := _transformacao_ate(mi, cena)
+		for sup in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(sup)
+			var nome := (mat.resource_name if mat != null else "").to_lower()
+			if not ["tronco", "trunk", "bark", "wood"].any(func(k: String) -> bool: return nome.contains(k)):
+				continue
+			var arr := mi.mesh.surface_get_arrays(sup)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: Variant = arr[Mesh.ARRAY_INDEX]
+			if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
+				for k in idx:
+					saida.append(t * vs[k])
+			else:
+				for v in vs:
+					saida.append(t * v)
+	return saida
+
+
+## Pontos onde as arestas dos triângulos `faces` cruzam o plano horizontal `y`.
+static func _corte(faces: PackedVector3Array, y: float) -> PackedVector3Array:
+	var saida := PackedVector3Array()
+	for i in range(0, faces.size() - 2, 3):
+		var a := faces[i]
+		var b := faces[i + 1]
+		var c := faces[i + 2]
+		if minf(a.y, minf(b.y, c.y)) > y or maxf(a.y, maxf(b.y, c.y)) < y:
+			continue
+		for par in [[a, b], [b, c], [c, a]]:
+			var u: Vector3 = par[0]
+			var v: Vector3 = par[1]
+			if (u.y - y) * (v.y - y) <= 0.0 and absf(v.y - u.y) > 0.00001:
+				saida.append(u.lerp(v, (y - u.y) / (v.y - u.y)))
+	return saida
+
+
+## O volume convexo das raízes de `id` esticado para `tamanho`, em coordenadas da peça. null = sem raízes.
+func forma_das_raizes(id: String, tamanho: Vector3) -> Shape3D:
+	var chave := "raizes|%s|%s" % [id, tamanho]
+	if _formas.has(chave):
+		return _formas[chave]
+	var pts := pontos_das_raizes(id)
+	var forma: Shape3D = null
+	if pts.size() >= 4:
+		var e: Dictionary = _modelos[id]
+		var escala := _escala(tamanho, e["tamanho"])
+		var convexa := ConvexPolygonShape3D.new()
+		convexa.points = Transform3D(Basis.from_scale(escala), -(e["centro"] as Vector3) * escala) * pts
+		forma = convexa
+	_formas[chave] = forma
+	return forma
 
 
 # ------------------------------------------------------------- utilitários

@@ -21,7 +21,7 @@ const JANELAS := [
 	{"id": "tecnicas", "nome": "Menu de técnicas"},
 	{"id": "vida_energia", "nome": "Vida e energia"},
 	{"id": "pesca", "nome": "Medidor da pesca"},
-	{"id": "pets", "nome": "Menu de pets (aba do M)"},
+	{"id": "pets", "nome": "Companheiros (aba do M)"},
 	{"id": "ferramentas", "nome": "Ferramentas de teste (F8)"},
 ]
 const JOGADOR := "res://src/ui/jogador_de_exemplo.gd"

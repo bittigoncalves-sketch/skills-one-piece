@@ -27,7 +27,7 @@ var _golpes := {}                     # tecla -> AkumaGolpe vivo (golpes própri
 var _preso := false                   # o golpe segurado próprio segura o corpo no lugar
 var _segurado_ha := 0.0
 var _dash_manda_y := false            # o movimento do golpe decide também a vertical (salto, mergulho, voo)
-const TECLAS := ["Z", "X", "C", "V", "B", "N"]
+const TECLAS := ["Z", "X", "C", "V", "B", "N", "F"]
 ## Zoans nativas: toda técnica pode ser SEGURADA pela tecla (pedido do dono, 13/12). A Yami fica de fora.
 const ZOANS := ["neko_neko_leopard", "neko_neko_sabertiger", "uo_uo_seiryu", "ryu_ryu_brachiosaurus", "ryu_ryu_pachycephalosaurus",
 	"ryu_ryu_pteranodon", "batto_batto", "inu_inu_wolf", "inu_inu_okuchi_no_makami"]

@@ -17,7 +17,9 @@ func rodar() -> void:
 		ok(P.ITENS.has(id) and int(P.ITENS[id].preco) >= 1 and (float(P.ITENS[id].fome) > 0 or float(P.ITENS[id].sede) > 0), id + ": tem preço e devolve fome ou sede")
 	var na_barra := {}
 	for id in P.COMIDAS_NA_BARRA + P.BEBIDAS_NA_BARRA: na_barra[id] = true
-	ok(P.ITENS.keys().all(func(k): return na_barra.has(k)), "todo alimento está numa das barras (comida ou água)")
+	# 04/12/2026: coletáveis "material" (concha, ervas...) não se comem — ficam fora das barras de propósito.
+	ok(P.ITENS.keys().all(func(k): return na_barra.has(k) or str(P.ITENS[k].tipo) == "material"), "todo alimento (comida ou bebida) está numa das barras")
+	ok(P.ITENS.keys().all(func(k): return str(P.ITENS[k].tipo) != "material" or not na_barra.has(k)), "material nunca entra nas barras")
 	var ordem := -1.0
 	var crescente := true
 	for id in P.COMIDAS_NA_BARRA:

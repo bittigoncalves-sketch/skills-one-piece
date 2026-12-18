@@ -26,6 +26,8 @@ const SPEED := 4.2
 
 ## Movimentação do Minecraft (andar, correr, agachar, pular, cair): ver MovimentoMinecraft.
 var _mc_mov := MovimentoMinecraft.new()
+var _som_dos_passos = preload("res://src/player/som_dos_passos.gd").new()
+var _som_do_corpo = preload("res://src/player/som_do_corpo.gd").new()      # pulo, aterrissagem e vento de queda (09/12/2026)
 const JUMP_VELOCITY := 16.0
 
 ## Quão depressa o corpo alcança a mira. Alto o bastante para não haver atraso
@@ -619,7 +621,7 @@ func abort_gatling() -> void:
 # qualquer arma de BRAÇO da Buki. O canhão-corpo (X) fica de fora — lá o modelo
 # está escondido, e mandar o rig fazer pose de pistoleiro seria trabalho à toa.
 func _pose_de_arma() -> bool:
-	return _rapid_fire or _yami_pistol_active or (_buki_weapon != "" and _buki_weapon != "X")
+	return _rapid_fire or _yami_pistol_active or (_buki_weapon != "" and _buki_weapon != "X") or has_meta("mosquete_mirando")
 
 # FONTE ÚNICA das recargas. Virou constante porque o SERVIDOR passou a precisar
 # dos mesmos números para barrar o saque repetido da Buki (ver
@@ -732,9 +734,7 @@ func energia_do_modo(valor_da_arena: float) -> float:
 
 ## A proporção de custo das frutas que não são do mod com a energia do mod (1 fora da história e nas do mod).
 func _fator_de_custo_fora_do_mod() -> float:
-	if perfil_de_frutas == null or perfil_de_frutas.fiel_ao_mod or not has_meta("nivel_historia"):
-		return 1.0
-	return preload("res://src/historia/atributos_mine_piece.gd").fator_de_custo_fora_do_mod(int(get_meta("nivel_historia")))
+	return 1.0      # 17/12/2026: a barra da história começa em 100, a escala para a qual esses custos foram escritos
 
 
 ## Dreno da invisibilidade da Suke. Na história a regeneração (1/s) venceria o dreno
@@ -749,10 +749,12 @@ func dreno_da_invisibilidade() -> float:
 func escala_de_dano_da_fruta(fruta: String, tecnica := true) -> float:
 	if perfil_de_frutas != null and perfil_de_frutas.fruta == fruta:
 		# Modo História (23/10/2026): técnicas +50 %, soco −50 % (`Balance.HISTORIA_*`).
+		var por_nivel := FatorDeTecnica.de(self) if tecnica else 1.0      # técnica acompanha o nível (09/12/2026); soco já tem a Força
 		if perfil_de_frutas.fiel_ao_mod:
-			return perfil_de_frutas.escala_de_dano
-		return perfil_de_frutas.escala_das_tecnicas() if tecnica \
-			else perfil_de_frutas.escala_de_dano * Balance.HISTORIA_SOCO
+			return perfil_de_frutas.escala_de_dano * por_nivel
+		var passiva_dano := float(get_meta("passiva_dano", 1.0))      # passiva da fruta do Builder (Riki: mais dano)
+		return (perfil_de_frutas.escala_das_tecnicas() if tecnica \
+			else perfil_de_frutas.escala_de_dano * Balance.HISTORIA_SOCO) * passiva_dano * por_nivel
 	return 1.0
 
 
@@ -1111,7 +1113,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Se clicar na tela com o mouse solto (ex: após alt-tab), recaptura ele.
 	# Menus abertos consomem o input antes, então isso só roda no jogo limpo.
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not ToqueHud.ativo():
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			return
 
@@ -1125,7 +1127,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Modo História: clique e direção do combate direcional. Ponte EXPLÍCITA (e não
 	# ordem de propagação de input) para que entregar o evento ao Player — como os
 	# testes fazem — passe pelo mesmo caminho do jogo.
-	# O clique do Minecraft vem ANTES: com as mãos dele, o mouse não vira soco nem guarda (a guarda cede o botão direito).
+	# A Luta usa o antigo soco Z no botão esquerdo. Na mira de um bloco,
+	# o mesmo botão continua quebrando o bloco até ser solto.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var luta := ControladorFrutaMinePiece.de(self)
+		if luta != null and luta.fruta_id == CatalogoFrutasMinePiece.LUTA and luta.fruta_ativa() and capacidades.can_attack:
+			var bloco_na_mira: bool = event.pressed and clique_de_blocos != null and clique_de_blocos.assume_as_maos() and clique_de_blocos._mira_da_camera().get("tipo") == &"bloco"
+			if (event.pressed and not bloco_na_mira and not _menu_de_tela_aberto()) or (not event.pressed and luta._clique_local):
+				luta.usar_clique(event.pressed)
+				return
+	var mosquete := get_node_or_null("MosqueteDoJogador")          # mosquete na mão: o clique atira (18/12/2026)
+	if mosquete != null and mosquete.tratar(event):
+		return
 	if clique_de_blocos != null and clique_de_blocos.tratar(event):
 		return
 	if entrada_combate_direcional != null and entrada_combate_direcional.tratar(event):
@@ -1660,7 +1673,9 @@ func _process(delta: float) -> void:
 		return
 	# O rig recebe o estado de que precisa em vez de ir buscá-lo no Player —
 	# é o que mantém a fronteira honesta e permite testá-lo sozinho.
-	_camera.atualizar(delta, velocity, SPEED, is_on_floor(), _is_sprinting(), _yaw, _buki_scope,
+	# No leme o corpo não anda: sem isto a velocidade do barco + o `is_on_floor()` parado em "sim" ligavam o balanço de cabeça e a tela tremia.
+	var ao_leme := is_instance_valid(navegacao)
+	_camera.atualizar(delta, Vector3.ZERO if ao_leme else velocity, SPEED, is_on_floor(), not ao_leme and _is_sprinting(), _yaw, _buki_scope,
 		_parando_por_vontade())
 	_camera.atualizar_agachar(delta, _agachar.queda_da_camera())
 	if _gear2:
@@ -2103,7 +2118,7 @@ func _etapa_locomocao(delta: float) -> void:
 	var fator_nado: float = controle_da_agua.fator_de_movimento(self, q, delta) if is_instance_valid(controle_da_agua) else (1.5 if q.sprint else 1.0) * fator_da_agua
 	var effective_speed := SPEED * speed_multiplier * velocidade_mod * (float(_rocket.fator_velocidade()) if _rocket != null else 1.0) * fator_nado * _parkour.bonus_velocidade() \
 		* ExecutorDeSkill.fator_de_lentidao(self) \
-		* float(get_meta("arco_fator_velocidade", 1.0)) * float(get_meta("ef_fator_velocidade", 1.0))      # lentidão das skills do Builder; e puxando a pokébola (×0,2, como o arco)
+		* float(get_meta("arco_fator_velocidade", 1.0)) * float(get_meta("ef_fator_velocidade", 1.0)) * float(get_meta("akg_fator_andar", 1.0))      # lentidão das skills do Builder; e puxando a pokébola (×0,2, como o arco)
 	if _agachar.ativo:
 		effective_speed *= _agachar.FATOR_VELOCIDADE
 	# Combate direcional: o golpe TIRA mobilidade sem congelar — o fator por fase
@@ -2501,6 +2516,9 @@ func _etapa_mover(delta: float) -> void:
 	_ecos_de_movimento.atualizar(delta, _char_model, ecos_de_movimento_ligados and _is_sprinting() and is_on_floor())
 	_poeira_dos_pes.atualizar(delta, velocity, is_on_floor(),
 		esquivando() or _parkour.escalando() or _parkour.correndo_na_parede() or _charging or _rapid_fire)
+	_som_dos_passos.atualizar(self, is_on_floor() and _quadro.dir.length_squared() > 0.01 and modo_na_agua.is_empty() \
+		and not esquivando() and not _parkour.escalando() and not _parkour.correndo_na_parede(), _is_sprinting(), true)
+	_som_do_corpo.atualizar(self, is_on_floor(), modo_na_agua.is_empty() and not _parkour.escalando() and not _parkour.correndo_na_parede() and not bool(get_meta("montado", false)) and not bool(get_meta("pilotando", false)), delta, true)
 	
 	if _fsm and _fsm.state and _fsm.state.name == "Stunned":
 		if is_on_wall() and empurrao.length_squared() > 4.0:
@@ -2620,6 +2638,10 @@ func _remote_process(delta: float) -> void:
 		_proc_anim.update(vel_anim_remota, net_on_floor, net_escalando, delta, _pitch, false,
 			net_charge_pose != "", "", "agachar" if net_agachado else net_parkour, false, 0.0, 0.0, -1, charge_x, pose_remota)
 	_poeira_dos_pes.atualizar(delta, net_velocity, net_on_floor, false)
+	var velocidade_remota := Vector2(net_velocity.x, net_velocity.z).length()
+	_som_dos_passos.atualizar(self, net_on_floor and not net_escalando and net_assento == 0 and velocidade_remota > 0.5,
+		velocidade_remota > SPEED * 1.35, false)
+	_som_do_corpo.atualizar(self, net_on_floor, not net_escalando and net_assento == 0, delta, false)
 	_impacto_de_queda.atualizar(self, net_on_floor, net_velocity.y)
 	_ecos_de_movimento.atualizar(delta, _char_model, ecos_de_movimento_ligados and net_on_floor and Vector2(net_velocity.x, net_velocity.z).length() > SPEED * 1.35)
 
@@ -2856,6 +2878,13 @@ func _tingir_modelo() -> void:
 		mat.emission_energy_multiplier = 0.35
 		(m as MeshInstance3D).material_override = mat
 
+## A aparência mudou com o jogo rodando (o jogador tirou/vestiu uma roupa-armadura, 16/12/2026): remonta o corpo com a aparência nova.
+func refazer_visual_historia(aparencia: Dictionary) -> void:
+	set_meta("aparencia_historia", aparencia.duplicate())
+	if _rig != null and is_inside_tree():
+		_setup_character_model(_rig.character_id)
+
+
 func _setup_character_model(cid: String) -> void:
 	var bara := BARA.action_for(self)
 	if bara != null: bara.finish()
@@ -3045,8 +3074,9 @@ func tocar_clipe_de_golpe(caminho: String, ate := -1.0, velocidade := 1.0) -> vo
 			_loco_chao.rumo = _yaw
 		_proc_anim.play_baked(a, velocidade, 0.0, "", ate)     # só até o fim do golpe: o mod corta o clipe na recuperação
 		_proc_anim.movimento_do_clipe = true                # o avanço do corpo vem do clipe (`Corpo:deslocamento`); `play_baked` o desliga para os outros clipes
-		_proc_anim.limite_da_dobra_do_tronco = DOBRA_MAXIMA_DO_TRONCO_NO_GOLPE
-		_proc_anim.limite_do_giro_do_quadril = giro_maximo_do_quadril_no_golpe
+		if not caminho.get_file().begins_with("esgrima_"):   # clipes da esgrima são autorais para este rig: sem os tetos feitos para os do mod
+			_proc_anim.limite_da_dobra_do_tronco = DOBRA_MAXIMA_DO_TRONCO_NO_GOLPE
+			_proc_anim.limite_do_giro_do_quadril = giro_maximo_do_quadril_no_golpe
 		_proc_anim.desvio_de_rumo_do_torso = RumoDosGolpes.desvio_do_clipe(caminho)
 		_clipe_de_golpe = true
 
@@ -3107,10 +3137,30 @@ func corpo_livre_para_golpe(contar_atordoamento := true) -> bool:
 
 
 func take_damage(amount: float, attacker_pos: Vector3 = Vector3.ZERO, base_knockback: Vector3 = Vector3.ZERO, hitstun_duration: float = 0.3) -> void:
-	amount *= DanoDaHistoria.fator_recebido      # Modo História: fator próprio do dano recebido (a ponta que causa está em `CombatResolver.aplicar`)
-	amount /= maxf(1.0, float(get_meta("resistencia_de_forma", 1.0)))      # fruta Zoan transformada (Ushi Ushi: ×1,5): o dano recebido cai por esse fator
-	if has_meta("nivel_historia"):
-		amount = preload("res://src/historia/atributos_mine_piece.gd").dano_recebido(amount, int(get_meta("nivel_historia")))
+	if ConversaComNpc.protegido(self):           # conversando com um NPC (04/12/2026, pedido do dono): imortal, sem dano e sem empurrão
+		return
+	# Esquiva reativa (Batto V, 13/12/2026): um golpe direto consome a janela. `origem` ZERO = dano de tique/terreno, que não se esquiva.
+	if has_meta("esquiva_de_golpe") and attacker_pos != Vector3.ZERO:
+		var esquiva: Variant = get_meta("esquiva_de_golpe")
+		if is_instance_valid(esquiva) and esquiva.esquivar():
+			return
+	if has_meta("reducao_de_golpe"):                       # bote de presas endurecidas: parte do dano não entra
+		amount *= float(get_meta("reducao_de_golpe"))
+	if YamiImunidade.ativa(self):                   # Yami Z/X/C (09/12/2026): imune; o X absorve o golpe recusado. Meta `kairoseki` no autor ignora (gancho)
+		var autor_yami: Node = null
+		if has_meta("autor_do_dano") and is_instance_id_valid(int(get_meta("autor_do_dano"))):
+			autor_yami = instance_from_id(int(get_meta("autor_do_dano"))) as Node
+		if YamiImunidade.bloqueia(self, amount, autor_yami, attacker_pos):
+			return
+	# Os handlers do mod ferem de DENTRO do evento, com o valor que já passou pelas escalas abaixo: repeti-las dava ×5 duas vezes (18/12/2026).
+	var mod := get_node_or_null("JogadorDoMod") as JogadorDoMod
+	var reaplicado := mod != null and mod.reaplicando()
+	if not reaplicado:
+		amount *= DanoDaHistoria.fator_recebido      # Modo História: fator próprio do dano recebido (a ponta que causa está em `CombatResolver.aplicar`)
+		amount /= maxf(1.0, float(get_meta("resistencia_de_forma", 1.0)))      # fruta Zoan transformada (Ushi Ushi: ×1,5): o dano recebido cai por esse fator
+		if has_meta("nivel_historia"):
+			# Vida base 100 (antes 20): o golpe sobe na mesma proporção. O nível não reduz mais dano; só a roupa/armadura vestida.
+			amount = preload("res://src/historia/atributos_mine_piece.gd").dano_recebido(amount * preload("res://src/historia/status_do_jogador.gd").ESCALA_DA_VIDA, 1, float(get_meta("armadura_veste", 0)))
 	if _invisivel:
 		revelar_invisibilidade()
 	# `in_black_hole` entrou aqui em 2026-08-11: o Black Hole da Yami é CONTROLE
@@ -3123,10 +3173,11 @@ func take_damage(amount: float, attacker_pos: Vector3 = Vector3.ZERO, base_knock
 	# golpe sumia inteiro. O dono pediu que a janela passasse a "cortar os danos
 	# pela metade", e meia imunidade não cabe numa guarda que só sabe dizer
 	# "sim ou não": o corte agora acontece logo abaixo, sobre o `amount`.
-	if get_meta("giro_espada_ativo", false) or get_meta("damage_immune", false) or get_meta("kira_investida_imune", false) or get_meta("custom_pose", "") == "hibashira" or get_meta("in_black_hole", false):
+	if get_meta("giro_espada_ativo", false) or PresoNoCombo.imune(self) or get_meta("damage_immune", false) or get_meta("kira_investida_imune", false) or get_meta("custom_pose", "") == "hibashira" or get_meta("in_black_hole", false):
 		print("🛡️ DANO E KNOCKBACK BLOQUEADOS! O usuário está IMUNE a danos durante a habilidade!")
 		return
 	var empurra := true
+	amount *= float(get_meta("codex_defesa", 1.0))          # forma (F) das frutas do Codex
 	# Eventos do Forge do mod (guarda, resistência, Haki de Armamento…) também protegem o JOGADOR (item 4 da auditoria, 09/11/2026).
 	var jogador_do_mod := get_node_or_null("JogadorDoMod") as JogadorDoMod
 	if jogador_do_mod != null:
@@ -3243,7 +3294,10 @@ func _feedback_de_dano(amount: float, hitstun_duration: float = 0.3) -> void:
 	_cancel_yoru_action("damage")
 	FxUtil.flash_dano(_char_model)
 	FxUtil.bleed(get_tree().current_scene, global_position + Vector3.UP * 1.2, int(maxf(4, amount / 5.0)))
-	AudioFX.dano_do_jogador(get_tree().current_scene, global_position + Vector3.UP * 1.0)
+	AudioFX.dano_corpo(get_tree().current_scene, global_position + Vector3.UP * 1.0, amount, max_health, _is_authority)      # leve/pesado (09/12/2026); sem o WAV cai no "pah" antigo
+	if _is_authority and is_instance_valid(_camera):
+		var intensidade := clampf(0.28 + amount / maxf(max_health, 1.0) * 0.7, 0.28, 0.8)
+		_camera.pedir_impacto(intensidade, Vector2(0.0, -1.0))
 	# ANIMAÇÃO DE RECEPÇÃO DE DANO (pedido do dono, 2026-08-14):
 	# "vai ocorrer sempre que o jogador receber dano".
 	# Fica AQUI, e não no `take_damage`, de propósito: este é o funil por onde
@@ -3404,6 +3458,7 @@ func _aplicar_knockback(base_knockback: Vector3, atacante := Vector3.ZERO) -> vo
 # faz nada de propósito — o servidor enxerga a queda pela `position` replicada e
 # declara a morte de lá. Sem placar na árvore (testes isolados), respawna direto.
 func die_and_respawn() -> void:
+	set_meta("morreu_em", Time.get_ticks_msec())     # AvisosDeTecnica: aviso/dano retido de ANTES desta morte não vale para a vida nova
 	cancelar_captura_vento()
 	if knockback_minecraft != null:
 		knockback_minecraft.cancelar()
@@ -3434,7 +3489,6 @@ func die_and_respawn() -> void:
 		net_force_respawn()
 
 ## Topo da cabeça em coordenada de mundo. Sai do COLISOR, não do modelo: é o
-	set_meta("morreu_em", Time.get_ticks_msec())     # AvisosDeTecnica: aviso/dano retido de ANTES desta morte não vale para a vida nova
 ## colisor que a raça escala (`forma.size = COLISOR_BASE * e`), então um gigante
 ## precisa de mais água para ficar coberto do que um humano — que é o que a
 ## palavra "completamente coberto" quer dizer.
@@ -3538,6 +3592,7 @@ func _soltar_corpo_morto() -> void:
 ## levanta onde caiu com `fracao` da vida máxima. Desfaz o que `net_eliminar` travou: controles,
 ## clipe de morte, postura. Só o Modo História chama (o servidor da arena nunca reanima).
 func reviver_do_coracao(fracao: float) -> void:
+	set_meta("morreu_em", Time.get_ticks_msec())     # idem: a reanimação também começa uma vida nova (ver die_and_respawn)
 	_soltar_corpo_morto()
 	_eliminado = false
 	if get_meta("morte_ja_animada", false):
@@ -3568,7 +3623,6 @@ func net_force_respawn() -> void:
 	if is_instance_valid(navegacao):
 		navegacao.sair(true)
 	if is_instance_valid(montaria):
-	set_meta("morreu_em", Time.get_ticks_msec())     # idem: a reanimação também começa uma vida nova (ver die_and_respawn)
 		montaria.desmontar(true)
 	if is_instance_valid(assento):
 		assento.levantar(true)

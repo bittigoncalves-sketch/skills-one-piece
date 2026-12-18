@@ -53,8 +53,8 @@ func rodar() -> void:
 	for id in part:
 		soma += (part[id] as Array).size()
 	ok(soma == (mapa["pecas"] as Array).size(), "cada peça cai em UMA lista (%d de %d)" % [soma, (mapa["pecas"] as Array).size()])
-	ok(caixas.size() == 11 and (part[INICIAL] as Array).size() > 1000 and (part[MACACOS] as Array).size() > 0 and (part[MACACOS] as Array).size() < (part[INICIAL] as Array).size(),
-		"11 ilhas; a Inicial tem %d peças e a dos Macacos %d" % [(part[INICIAL] as Array).size(), (part[MACACOS] as Array).size()])
+	ok(caixas.size() == 29 and (part[INICIAL] as Array).size() > 1000 and (part[MACACOS] as Array).size() > 0 and (part[MACACOS] as Array).size() < (part[INICIAL] as Array).size(),
+		"29 ilhas (com Marineford, 11/12/2026); a Inicial tem %d peças e a dos Macacos %d" % [(part[INICIAL] as Array).size(), (part[MACACOS] as Array).size()])
 
 	print("\n-- 2. a entrada monta só a ilha do jogador --")
 	var m = load("res://src/historia/ModoHistoria.gd")

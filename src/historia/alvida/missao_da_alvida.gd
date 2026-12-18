@@ -1,10 +1,13 @@
 class_name MissaoDaAlvida
 extends Node
 # ============================================================================
-#  MISSÃO DA ALVIDA (22/11/2026, 5ª missão) — o ORQUESTRADOR. Regras/estado/prêmio: `RegrasDaAlvida`; duelo: `DueloPpt`; atores e câmeras: `PalcoDaAlvida`; HUD: `HudDoDuelo`; boca: `BocaFalante`.
+#  MISSÃO DA ALVIDA (22/11/2026, 5ª missão) — o ORQUESTRADOR. Regras/estado/prêmio: `RegrasDaAlvida`; atores e câmeras: `PalcoDaAlvida`; boca: `BocaFalante`.
+#  A LUTA (05/12/2026, anotação dos jogadores de teste: "passar a luta da Alvida para combate normal contra Boss"): a Alvida do mod
+#  (`PersonagemMinePiece` "alvida", IA do mod, barra de chefe, aviso vermelho dos golpes fortes) contra o jogador no convés, com o combate
+#  normal. Antes: pedra-papel-tesoura (até 05/12) e duelo por teclas (só 05/12).
 #  Fluxo (pedido do dono): baú entregue → a missão entra e a BÚSSOLA aponta o vendedor de navios → conversa em cena de rosto (câmera no rosto de quem fala, boca trocando de textura) → quem
 #  ACERTOU os copos do Buggy recebe o BARRIL → o jogador "aparece no mar" DENTRO do barril fechado → o barril é pescado para o navio da Alvida → aberto → "um invasor!" → duelo de
-#  pedra-papel-tesoura (7 vidas; empate = desvio) → vitória: cena de saída para a Ilha dos Macacos, 1000 moedas + 8000 XP · derrota: Ilha dos Macacos sem os itens (só os permanentes).
+#  LUTA de chefe no convés → vitória: cena de saída para a Ilha dos Macacos, 2000 moedas + 8000 XP · derrota: Ilha dos Macacos sem os itens (só os permanentes); a vila só é destruída se o Buggy não foi vencido.
 #  Quem errou os copos: o vendedor só fala (`sem_vitoria`) e a loja abre normal — sem barril (decisão do dono, 22/11).
 #
 #  POLÍTICA DE INTERRUPÇÃO: nada da cena/duelo é salvo. Fechar o jogo no meio = recomeçar pela conversa; NUNCA se atribui derrota ou prêmio sem o duelo acabar. O prêmio/penalidade é registrado NO
@@ -12,7 +15,7 @@ extends Node
 #  Só o jogador local vive isto (estado no progresso dele). GATILHO: coop real → o duelo roda no cliente dono e o servidor valida o resultado.
 # ============================================================================
 const ANCORA_DO_MAR := Vector3(430.0, 0.0, 40.0)      # mar aberto a leste do cais da vila (a ilha inicial termina em x=256; o píer chega a 280)
-const VENDEDOR := "npc_vendedor_barcos"
+const VENDEDOR := "npc_pescador"       # 17/12/2026: o barril sai do Pescador (era o vendedor de navios)
 const TEMPO_ENTRE_VERIFICACOES := 0.5
 enum Etapa { OCIOSO, CONVERSA, BARRIL, DUELO, DESFECHO }
 
@@ -22,15 +25,29 @@ var npcs: NpcsDaIlha
 var jogador_de: Callable
 var biblioteca: BibliotecaDeModelos
 var ir_a_ilha: Callable = Callable()               # (id) -> bool: `ModoHistoria.ir_a_ilha`
+var ilha_de: Callable = Callable()                 # (Vector3) -> String: `ModoHistoria.Ilhas_ilha_em` (a volta espera o jogador DE FATO na ilha)
+## A volta à Ilha dos Macacos (04/12/2026, bug do dono: "depois da missão da Alvida o jogador spawnou no meio do nada"):
+##  • esperava só 8 s pela ilha — com a ilha ainda montando (jogo com janela é bem mais lento que o teste), a cena de chegada tocava e o jogador
+##    era solto onde estava o NAVIO, no mar; agora a tela fica preta e o jogador congelado até ele estar na ilha (`ESPERA_MAXIMA_DA_ILHA`);
+##  • o ponto de chegada genérico é a ponta do cais, de frente para o mar: agora ele aparece na VILA, diante da Cozinheira (centro das missões).
+const ESPERA_MAXIMA_DA_ILHA := 90.0
+const NPC_DA_VILA := "npc_macaco_cozinheira"
+const DIANTE_DO_NPC := 3.5
 var escala_de_tempo := 1.0                          # os testes encolhem as esperas (nunca as regras)
 var etapa := Etapa.OCIOSO
 var cena: CenaCinematografica
 var musica: MusicaDoDesafio
 var palco: PalcoDaAlvida
-var duelo: DueloPpt
-var hud_duelo: HudDoDuelo
-var duelo_sorteio: Callable = Callable()            # injeta o sorteio da Alvida nos testes
-var resultado := ""                                 # "vitoria" | "derrota" quando o duelo acaba (só leitura/testes)
+## A LUTA: a Alvida do mod como chefe. A derrota NÃO usa a morte real (o jogador não renasce longe nem gasta a ressurreição): a vida
+## chega a 0 → o `ao_morrer` do jogador é desviado para cá, a luta acaba e vale a penalidade de sempre (itens não permanentes).
+const ID_DA_ALVIDA := "alvida"
+## Arte da chefe baseada na ficha de referência; a cena e os demais NPCs mantêm seus próprios modelos.
+const MODELO_DA_CHEFE := "sop_alvida_boss"
+const CAIU_DO_CONVES := 4.0                         # m abaixo do convés: caiu no mar → volta ao convés (sem penalidade)
+var chefe: PersonagemMinePiece
+var _ao_morrer_antes := Callable()
+var _tween_do_veu: Tween
+var resultado := ""                                 # "vitoria" | "derrota" quando a luta acaba (só leitura/testes)
 
 var _bussola: Control
 var _verificar_em := 0.0
@@ -43,7 +60,9 @@ var _camera_duelo: Camera3D
 var _camera_antes: Camera3D
 var _veu: ColorRect
 var _barril_do_vendedor: Node3D
-var _em_rodada := false
+var vila: VilaDestruida
+var navegacao: Node
+var garantir_ilha: Callable
 var _tentativa := ""                               # id do duelo em curso: a derrota só vale uma vez por duelo
 
 
@@ -59,15 +78,15 @@ func _ready() -> void:
 	if hud != null:
 		cena.hud = hud
 		cena.caixa = hud.caixa_de_fala()
-		_bussola = hud.ligar_bussola_de_missao(progressao, Callable(self, "ponto_da_bussola"), jogador_de, "Vendedor")
+		_bussola = hud.ligar_bussola_de_missao(progressao, Callable(self, "ponto_da_bussola"), jogador_de, "Pescador")
 
 
 ## Para onde a bússola aponta (null = escondida): o vendedor de navios enquanto a missão está aceita e o duelo não aconteceu.
 func ponto_da_bussola() -> Variant:
 	if progressao == null or etapa != Etapa.OCIOSO:
 		return null
-	# Só LIBERADO: quem ainda não venceu o Buggy (`SEM_VITORIA`) não tem o que fazer com o vendedor — a bússola leva ao instrutor/Buggy (`DesafioDoBuggy`), 22/11/2026.
-	if RegrasDaAlvida.situacao(progressao) != RegrasDaAlvida.LIBERADO:
+	# Opcional: a bússola só aponta depois que o jogador aceitou o barril.
+	if progressao.estado_da_missao(RegrasDaAlvida.MISSAO) != "aceita":
 		return null
 	var v := _achar_vendedor()
 	if v == null:
@@ -83,23 +102,31 @@ func _jogador() -> Node3D:
 
 
 func _achar_vendedor() -> NpcDaIlha:
-	if is_instance_valid(_vendedor):
-		return _vendedor
 	if npcs == null:
-		return null
+		return _vendedor if is_instance_valid(_vendedor) else null
+	# TODO Pescador dá o barril (há um na cidade e outro na Dawn); antes só o primeiro da lista, que podia estar em outra ilha.
+	var j := _jogador()
+	var melhor: NpcDaIlha = null
+	var menor := INF
 	for n in npcs.npcs:
-		if is_instance_valid(n) and n.tipo == VENDEDOR:
-			_vendedor = n
-			var loja := n.loja()
-			if loja != null:
-				loja.set("ao_conversar", Callable(self, "ao_conversar"))      # a HUD pergunta antes de abrir a loja
-			return n
-	return null
+		if not is_instance_valid(n) or n.tipo != VENDEDOR or n.sem_missao:
+			continue
+		var loja := n.loja()
+		if loja != null:
+			loja.set("barril", Callable(self, "pegar_barril") if RegrasDaAlvida.pode_comecar(progressao) else Callable())
+		var d := j.global_position.distance_to(n.global_position) if j != null else 0.0
+		if d < menor:
+			menor = d
+			melhor = n
+	_vendedor = melhor
+	return melhor
 
 
 func _process(delta: float) -> void:
 	if etapa != Etapa.OCIOSO:
 		_manter_trava()
+	if etapa == Etapa.DUELO:
+		_cuidar_da_luta()
 	_verificar_em -= delta
 	if _verificar_em > 0.0 or progressao == null:
 		return
@@ -107,24 +134,16 @@ func _process(delta: float) -> void:
 	_achar_vendedor()
 	if RegrasDaAlvida.recuperar(progressao) and hud != null:
 		hud.avisar("Missão da Alvida concluída: recompensa entregue.")
-	if RegrasDaAlvida.liberar(progressao) and hud != null and not _avisou_missao:
-		_avisou_missao = true
-		hud.avisar("Missão: O barril da Alvida. Procure o vendedor de navios (bússola).")
 
 
 # ------------------------------------------------------------------ a conversa
-## Chamada pela loja do vendedor ao apertar E: devolve true se a conversa foi tomada pela missão (a loja NÃO abre agora).
-func ao_conversar() -> bool:
-	if etapa != Etapa.OCIOSO:
-		return true
-	match RegrasDaAlvida.situacao(progressao):
-		RegrasDaAlvida.LIBERADO:
-			_conversa_do_barril()
-			return true
-		RegrasDaAlvida.SEM_VITORIA:
-			_conversa_sem_vitoria()
-			return true
-	return false
+## O jogador escolheu "Pegar o barril" na loja do Pescador. Devolve false se não era a hora.
+func pegar_barril() -> bool:
+	if etapa != Etapa.OCIOSO or not RegrasDaAlvida.pode_comecar(progressao):
+		return false
+	progressao.aceitar_missao(RegrasDaAlvida.MISSAO)
+	_conversa_do_barril()
+	return true
 
 
 func _linhas(id: String, estado: String, padrao: Array[Dictionary]) -> Array[Dictionary]:
@@ -161,32 +180,6 @@ func _plano_de_fala(ator: Node3D, boca: BocaFalante, linha: Dictionary, gesto :=
 	}
 
 
-func _conversa_sem_vitoria() -> void:
-	var v := _achar_vendedor()
-	var j := _jogador()
-	if v == null or j == null:
-		return
-	etapa = Etapa.CONVERSA
-	_congelar(j, true)
-	v.posicionar_em(v.global_position, j.global_position)
-	var corpo := v.get_node("Corpo") as Node3D
-	_boca_do_vendedor = _boca_do_vendedor if is_instance_valid(_boca_do_vendedor) else BocaFalante.de(corpo)
-	var padrao: Array[Dictionary] = [DialogosDeNpc.linha("Vendedor de navios", "Ouvi falar do desafio dos copos. Você encontrou a pedra?")]
-	var planos: Array[Dictionary] = []
-	for l in _linhas("vendedor_barcos_barril", "sem_vitoria", padrao):
-		planos.append(_plano_de_fala(corpo, _boca_do_vendedor, l))
-	var ao_fim := func(_pulou: bool) -> void:
-		if _boca_do_vendedor != null:
-			_boca_do_vendedor.falar(false)
-		_congelar(j, false)
-		etapa = Etapa.OCIOSO
-		if hud != null:
-			hud.abrir_loja(v)                                         # sem barril: a loja é a de sempre
-	if not cena.tocar(planos, ao_fim):
-		_congelar(j, false)
-		etapa = Etapa.OCIOSO
-
-
 func _conversa_do_barril() -> void:
 	var v := _achar_vendedor()
 	var j := _jogador()
@@ -198,13 +191,13 @@ func _conversa_do_barril() -> void:
 	var corpo := v.get_node("Corpo") as Node3D
 	_boca_do_vendedor = _boca_do_vendedor if is_instance_valid(_boca_do_vendedor) else BocaFalante.de(corpo)
 	var padrao: Array[Dictionary] = [
-		DialogosDeNpc.linha("Vendedor de navios", "Então você venceu o desafio dos copos do Buggy?"),
-		DialogosDeNpc.linha("Vendedor de navios", "Tenho um jeito de levar você para o mar: entre neste barril."),
+		DialogosDeNpc.linha("Pescador", "Então você venceu o desafio dos copos do Buggy?"),
+		DialogosDeNpc.linha("Pescador", "Tenho um jeito de levar você para o mar: entre neste barril."),
 	]
 	var planos: Array[Dictionary] = []
 	for l in _linhas("vendedor_barcos_barril", "encontro", padrao):
 		planos.append(_plano_de_fala(corpo, _boca_do_vendedor, l))
-	var entrega: Array[Dictionary] = [DialogosDeNpc.linha("Vendedor de navios", "Feche a tampa e fique firme. Boa viagem!")]
+	var entrega: Array[Dictionary] = [DialogosDeNpc.linha("Pescador", "Feche a tampa e fique firme. Boa viagem!")]
 	for l in _linhas("vendedor_barcos_barril", "entrega_barril", entrega):
 		var p := _plano_de_fala(corpo, _boca_do_vendedor, l)
 		# plano médio: o vendedor olha o jogador e entrega o barril (o barril aparece entre os dois)
@@ -338,124 +331,99 @@ func _comecar_o_duelo() -> void:
 		_encerrar()
 		return
 	etapa = Etapa.DUELO
+	resultado = ""
 	_tentativa = "%d_%d" % [Time.get_ticks_usec(), randi()]
 	palco.barril.visible = false
 	palco.corda.visible = false
 	var j := _jogador()
 	if j != null:
-		j.global_position = palco.lugar_do_jogador() + Vector3.UP * 0.1
+		j.global_position = palco.lugar_do_jogador() + Vector3.UP * 0.9
 		j.velocity = Vector3.ZERO
 		j.visible = true
 		var yaw := -PI / 2.0                                          # olha para +X (a Alvida)
-		if j.get("_yaw") != null:
-			j._yaw = yaw
-			j._update_pivot()
-		var modelo: Variant = j.get("_char_model")
-		if modelo is Node3D:
-			(modelo as Node3D).rotation.y = yaw
-	_camera_antes = get_viewport().get_camera_3d()
-	_camera_duelo = Camera3D.new()
-	_camera_duelo.name = "CameraDoDuelo"
-	add_child(_camera_duelo)
-	var cam := palco.plano_aberto_do_duelo()
-	_camera_duelo.fov = float(cam["fov"])
-	_camera_duelo.current = true
-	_camera_duelo.global_position = cam["de"]
-	_camera_duelo.look_at(cam["para"], Vector3.UP)
+		if j.has_method("aplicar_mira"):
+			j.call("aplicar_mira", yaw, -0.15, 1.0, 20.0)
+	# a câmera volta a ser a do jogador (combate normal), a HUD inteira aparece
+	if _camera_antes != null and is_instance_valid(_camera_antes):
+		_camera_antes.current = true
 	if hud != null:
-		hud.modo_cinema(true)
-	duelo = DueloPpt.new()
-	duelo.sorteio = duelo_sorteio
-	duelo.sortear()                                               # a Alvida escolhe ANTES do jogador
-	hud_duelo = HudDoDuelo.new()
-	add_child(hud_duelo)
-	hud_duelo.escolheu.connect(_ao_escolher)
-	hud_duelo.bloquear(false)
-	hud_duelo.mostrar_texto("Escolha: Pedra, Papel ou Tesoura")
+		hud.modo_cinema(false)
+	_soltar_jogador(j)
+	# a Alvida do palco (só cena) dá lugar à Alvida do mod
+	palco.alvida.visible = false
+	chefe = PersonagemMinePiece.new()
+	var ficha := DadosEastBlue.ficha(ID_DA_ALVIDA).duplicate(true)
+	var modelo := str(ficha.get("modelo", ""))
+	if ResourceLoader.exists("res://mapas/modelos/%s.glb" % MODELO_DA_CHEFE):
+		modelo = MODELO_DA_CHEFE
+		# A silhueta nova é mais larga; a cápsula e a hurtbox devem acompanhá-la.
+		ficha["largura"] = maxf(float(ficha.get("largura", 0.6)), 0.85)
+	chefe.montar(ficha, modelo)
+	chefe.renasce = false
+	chefe.name = "AlvidaChefe"
+	chefe.position = palco.lugar_da_alvida() + Vector3.UP * 0.1
+	chefe.ponto_de_origem = chefe.position
+	chefe.rotation.y = PI / 2.0                                       # olha para −X (o jogador)
+	chefe.add_to_group("chefes")                                      # barra de chefe na HUD
+	get_tree().current_scene.add_child(chefe)
+	await get_tree().physics_frame
+	if is_instance_valid(chefe) and chefe.cerebro != null and j != null:
+		chefe.cerebro.alvo = j
+	if hud != null:
+		hud.avisar("Derrote a Alvida!")
 
 
-func _ao_escolher(jogada: int) -> void:
-	if etapa != Etapa.DUELO or duelo == null or _em_rodada or not is_instance_valid(hud_duelo):
-		return                                                        # escolha no meio da animação (ou fora do duelo): ignorada
-	hud_duelo.bloquear(true)
-	var r := duelo.jogar(jogada)
-	if r.is_empty():
-		if not duelo.terminou():
-			hud_duelo.bloquear(false)                                 # jogada inválida: devolve os botões
+## Durante a luta: a Alvida caída = vitória; quem cai do convés volta a ele.
+func _cuidar_da_luta() -> void:
+	if palco == null:
 		return
-	_em_rodada = true
-	await _rodada(r)
-	_em_rodada = false
+	var conves_y := palco.lugar_do_jogador().y
+	var j := _jogador()
+	if j != null and is_instance_valid(j) and j.global_position.y < conves_y - CAIU_DO_CONVES:
+		j.global_position = palco.lugar_do_jogador() + Vector3.UP * 0.9
+		j.velocity = Vector3.ZERO
+	if not is_instance_valid(chefe) or not chefe.vivo():
+		_desfecho(true)
+		return
+	if chefe.global_position.y < conves_y - CAIU_DO_CONVES:
+		chefe.global_position = palco.lugar_da_alvida() + Vector3.UP * 0.1
+		chefe.velocity = Vector3.ZERO
+
+
+## A vida do jogador zerou NA LUTA: sem morte real — fica com 1 de vida e a luta acaba em derrota.
+func _jogador_caiu(quem: Node3D, _caiu := false) -> void:
+	if quem != null and is_instance_valid(quem):
+		quem.set("morrendo", false)
+		quem.set("health", maxf(1.0, float(quem.get("max_health")) * 0.05))
+	if etapa == Etapa.DUELO:
+		_desfecho(false)
+
+
+## Combate normal: o jogador anda, bate e usa as técnicas; leva dano; a morte vai para `_jogador_caiu`.
+func _soltar_jogador(j: Node3D) -> void:
+	if j == null:
+		return
+	_congelar(j, false)
+	j.remove_meta("damage_immune")                  # luta de chefe: leva dano SEMPRE (a imunidade de antes volta em `_encerrar`)
+	var c: Variant = j.get("capacidades")
+	if c != null and not _caps_antes.is_empty():
+		c.can_attack = bool(_caps_antes.get("can_attack", true))
+		c.can_use_skills = bool(_caps_antes.get("can_use_skills", true))
+		c.can_use_fruit = bool(_caps_antes.get("can_use_fruit", true))
+	if "ao_morrer" in j:
+		_ao_morrer_antes = j.get("ao_morrer")
+		j.set("ao_morrer", Callable(self, "_jogador_caiu"))
+
+
+## Devolve o `ao_morrer` do Modo História (idempotente).
+func _devolver_morte(j: Node3D) -> void:
+	if j != null and is_instance_valid(j) and "ao_morrer" in j and j.get("ao_morrer") == Callable(self, "_jogador_caiu"):
+		j.set("ao_morrer", _ao_morrer_antes)
+	_ao_morrer_antes = Callable()
 
 
 func _esperar(s: float) -> void:
 	await get_tree().create_timer(maxf(s * escala_de_tempo, 0.001)).timeout
-
-
-func _vivo() -> bool:
-	return is_inside_tree() and etapa == Etapa.DUELO and palco != null and is_instance_valid(hud_duelo)
-
-
-## Uma rodada: revela as jogadas, anima (desvio / golpe / dano), atualiza os corações e, se o duelo acabou, vai ao desfecho. Os botões ficam bloqueados do clique ao fim da animação.
-func _rodada(r: Dictionary) -> void:
-	hud_duelo.mostrar_texto(hud_duelo.texto_da_revelacao(r))
-	var j := _jogador()
-	await _esperar(0.8)
-	if not _vivo():
-		return
-	var evento := str(r["evento"])
-	match evento:
-		DueloPpt.EMPATE:
-			palco.gesto(palco.alvida, "sword_overhead")                    # a Alvida ataca…
-			await _esperar(0.45)
-			_jogador_desvia(j)                                             # …e o jogador desvia
-			await _esperar(1.0)
-		DueloPpt.ACERTO_DO_JOGADOR:
-			_jogador_ataca(j)
-			await _esperar(0.55)
-			if not _vivo():
-				return
-			hud_duelo.atualizar_vidas(int(r["vidas_do_jogador"]), int(r["vidas_da_alvida"]))
-			palco.gesto(palco.alvida, "backstep")
-			_empurrar(palco.alvida, Vector3.RIGHT * 0.7)
-			_tremer()
-			await _esperar(1.0)
-		_:
-			palco.gesto(palco.alvida, "sword_overhead")
-			await _esperar(0.55)
-			if not _vivo():
-				return
-			hud_duelo.atualizar_vidas(int(r["vidas_do_jogador"]), int(r["vidas_da_alvida"]))
-			_jogador_recebe(j)
-			_tremer()
-			await _esperar(1.0)
-	if not _vivo():
-		return
-	hud_duelo.atualizar_vidas(int(r["vidas_do_jogador"]), int(r["vidas_da_alvida"]))
-	if bool(r["terminou"]):
-		_desfecho(str(r["vencedor"]) == "jogador")
-		return
-	duelo.sortear()
-	hud_duelo.mostrar_texto("Escolha: Pedra, Papel ou Tesoura")
-	hud_duelo.bloquear(false)
-
-
-func _jogador_ataca(j: Node3D) -> void:
-	if j != null and j.has_method("play_style_anim"):
-		j.play_style_anim("punching")
-	_empurrar(j, Vector3.RIGHT * 0.5, 0.25)
-
-
-func _jogador_desvia(j: Node3D) -> void:
-	if j != null and j.has_method("play_style_anim"):
-		j.play_style_anim("falling_to_roll")
-	_empurrar(j, Vector3(0, 0, -1.6), 0.35)                   # rola para o lado e volta
-
-
-func _jogador_recebe(j: Node3D) -> void:
-	if j != null and j.has_method("play_style_anim"):
-		j.play_style_anim("hard_landing")
-	_empurrar(j, Vector3.LEFT * 0.7, 0.2)
 
 
 ## Desloca `no` por `delta` em `t` s; `volta` = depois retorna ao ponto de partida (golpe, desvio, dano); sem ela o corpo fica onde chegou (caminhada).
@@ -469,23 +437,21 @@ func _empurrar(no: Node3D, delta: Vector3, t := 0.2, volta := true) -> void:
 		tw.tween_property(no, "global_position", origem, maxf(0.4 * escala_de_tempo, 0.001))
 
 
-func _tremer() -> void:
-	if not is_instance_valid(_camera_duelo):
-		return
-	var base := _camera_duelo.global_position
-	var tw := create_tween()
-	for i in 4:
-		tw.tween_property(_camera_duelo, "global_position", base + Vector3(randf_range(-0.12, 0.12), randf_range(-0.08, 0.08), 0), 0.04 * maxf(escala_de_tempo, 0.01))
-	tw.tween_property(_camera_duelo, "global_position", base, 0.06 * maxf(escala_de_tempo, 0.01))
-
-
 # ------------------------------------------------------------------ desfecho
 func _desfecho(venceu: bool) -> void:
+	if etapa != Etapa.DUELO:
+		return
 	etapa = Etapa.DESFECHO
 	resultado = "vitoria" if venceu else "derrota"
-	if is_instance_valid(hud_duelo):
-		hud_duelo.queue_free()
-		hud_duelo = null
+	var jl := _jogador()
+	_devolver_morte(jl)
+	if jl != null:
+		_preparar_jogador(jl)                                         # a cena de saída: trava e imunidade de novo
+	if is_instance_valid(chefe):
+		chefe.queue_free()
+	chefe = null
+	if palco != null:
+		palco.alvida.visible = true                                   # a Alvida do palco volta para a fala final
 	# prêmio / penalidade: AGORA (idempotente) — pular a cena depois não muda nada
 	var pago := RegrasDaAlvida.registrar_vitoria(progressao) if venceu else RegrasDaAlvida.registrar_derrota(progressao, _tentativa)
 	var j := _jogador()
@@ -524,7 +490,12 @@ func _fade(alvo: float, dur: float) -> void:
 		_veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		camada.add_child(_veu)
 		add_child(camada)
-	create_tween().tween_property(_veu, "color:a", alvo, maxf(dur, 0.001))
+	# UM tween por vez (05/12/2026, bug dos jogadores de teste: "deu tela preta no fim"): a saída escurecia em 3,8 s; pulada a cena, a
+	# chegada clareava em 1,2 s mas o tween antigo seguia empurrando o véu para o PRETO e vencia no fim.
+	if _tween_do_veu != null and _tween_do_veu.is_valid():
+		_tween_do_veu.kill()
+	_tween_do_veu = create_tween()
+	_tween_do_veu.tween_property(_veu, "color:a", alvo, maxf(dur, 0.001))
 
 
 func _ir_para_a_ilha(venceu: bool, pago: Dictionary) -> void:
@@ -541,16 +512,53 @@ func _ir_para_a_ilha(venceu: bool, pago: Dictionary) -> void:
 	if palco != null:
 		palco.queue_free()
 		palco = null
+	# Vitória ou derrota terminam na Ilha dos Macacos (18/12/2026, pedido do dono: voltar à Ilha Inicial estava atrasando o jogador). A vila continua
+	# sendo destruída para quem perde sem ter vencido o Buggy; o jogador só não é mais levado até lá.
+	if not venceu and vila != null and not RegrasDaAlvida.venceu_o_buggy(progressao):
+		vila.destruir()
 	if ir_a_ilha.is_valid():
 		ir_a_ilha.call(RegrasDaAlvida.ILHA_DE_VOLTA)
-		var limite := 8.0
-		while limite > 0.0 and j != null and is_instance_valid(j) and j.global_position.x < 1300.0:
+		var limite := ESPERA_MAXIMA_DA_ILHA
+		while limite > 0.0 and j != null and is_instance_valid(j) and not _na_ilha_de_volta(j):
+			j.velocity = Vector3.ZERO                                  # congelado e no escuro até a ilha montar e o jogador ser levado
 			await get_tree().create_timer(0.1).timeout
 			limite -= 0.1
+		_levar_para_a_vila(j)
+		if j != null and is_instance_valid(j) and "ponto_de_renascimento" in j and _na_ilha_de_volta(j):
+			j.set("ponto_de_renascimento", j.global_position)
 	await get_tree().physics_frame
 	if hud != null:
 		hud.modo_cinema(false)
 	_chegada_na_ilha(venceu, pago)
+
+
+func _na_ilha(j: Node3D, ilha: String) -> bool:
+	if ilha_de.is_valid():
+		return str(ilha_de.call(j.global_position)) == ilha
+	return (j.global_position.x >= 1300.0) == (ilha == RegrasDaAlvida.ILHA_DE_VOLTA)   # sem o detector (testes antigos): a Ilha dos Macacos fica a leste de x = 1300
+
+
+func _na_ilha_de_volta(j: Node3D) -> bool:
+	return _na_ilha(j, RegrasDaAlvida.ILHA_DE_VOLTA)
+
+
+## Põe o jogador na vila, diante do NPC central, olhando para ele; sem o NPC (mapa de teste), fica no ponto de chegada da ilha.
+func _levar_para_a_vila(j: Node3D) -> void:
+	if j == null or not is_instance_valid(j) or npcs == null or not _na_ilha_de_volta(j):
+		return
+	for n in npcs.npcs:
+		if not is_instance_valid(n) or n.tipo != NPC_DA_VILA:
+			continue
+		var frente := -n.global_basis.z
+		frente.y = 0.0
+		frente = frente.normalized() if frente.length() > 0.01 else Vector3.BACK
+		var alvo := n.global_position + frente * DIANTE_DO_NPC
+		j.global_position = Vector3(alvo.x, _chao_em(alvo) + 1.0, alvo.z)       # a origem do jogador fica ~0,8 m acima dos pés
+		j.velocity = Vector3.ZERO
+		var olhar := n.global_position - j.global_position
+		if j.has_method("aplicar_mira"):
+			j.call("aplicar_mira", atan2(-olhar.x, -olhar.z), -0.1, 1.0, 20.0)
+		return
 
 
 ## Cena curta na Ilha dos Macacos: o jogador chega (a câmera dá uma volta) com a legenda do que mudou; depois tudo volta ao normal.
@@ -591,7 +599,7 @@ func _preparar_jogador(j: Node3D) -> void:
 
 ## `ModoHistoria.aplicar_progressao` troca `jogador.capacidades` a cada `progressao.mudou` (a sobrevivência emite a cada 15 s): a trava de combate é REAPLICADA todo quadro enquanto há cena/duelo.
 func _manter_trava() -> void:
-	if _caps_antes.is_empty():
+	if _caps_antes.is_empty() or etapa == Etapa.DUELO:     # na LUTA o jogador combate normalmente
 		return                                    # só o fluxo do barril liga trava/imunidade (`_preparar_jogador`); a conversa `sem_vitoria` não mexe em nada
 	var j := _jogador()
 	if j == null or not is_instance_valid(j):
@@ -628,12 +636,13 @@ func _encerrar() -> void:
 			c.can_attack = bool(_caps_antes.get("can_attack", true))
 			c.can_use_skills = bool(_caps_antes.get("can_use_skills", true))
 			c.can_use_fruit = bool(_caps_antes.get("can_use_fruit", true))
+	_devolver_morte(j)
+	if is_instance_valid(chefe):
+		chefe.queue_free()
+	chefe = null
 	_caps_antes = {}
 	_imune_antes = false
 	_remover_barril_do_vendedor()
-	if is_instance_valid(hud_duelo):
-		hud_duelo.queue_free()
-	hud_duelo = null
 	if is_instance_valid(_camera_duelo):
 		_camera_duelo.queue_free()
 	_camera_duelo = null
@@ -645,6 +654,8 @@ func _encerrar() -> void:
 	if hud != null:
 		hud.modo_cinema(false)
 	musica.parar(MusicaDoDesafio.COPOS, 2.0)
+	if _tween_do_veu != null and _tween_do_veu.is_valid():
+		_tween_do_veu.kill()
 	if is_instance_valid(_veu):
 		_veu.get_parent().queue_free()
 	_veu = null

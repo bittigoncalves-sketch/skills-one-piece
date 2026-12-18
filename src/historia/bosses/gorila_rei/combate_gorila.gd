@@ -82,7 +82,7 @@ func _aviso_do(valor: float) -> float:
 
 
 func _dano_de(valor: float) -> float:
-	return valor * (float(config.dano_mais_forte_fase_2) if fase_da_luta == 2 else 1.0) * float(corpo.get_meta("fator_dano_nivel", 1.0))
+	return valor * (float(config.dano_mais_forte_fase_2) if fase_da_luta == 2 else 1.0) * float(corpo.get_meta("fator_dano_nivel", 1.0)) / StatusDoJogador.ESCALA_DA_VIDA
 
 
 func _e_servidor() -> bool:
@@ -307,7 +307,8 @@ func _contato() -> void:
 	match golpe:
 		"soco_chao":
 			_aviso.estourar()
-			_ferir(func(p: Vector3) -> bool: return Aviso.dentro_disco(p, _centro_do_soco(), float(config.soco_raio)), _dano_de(float(config.soco_dano)), 6.0, 7.0)
+			var c_soco := _centro_do_soco()
+			_ferir(func(p: Vector3) -> bool: return Aviso.dentro_disco(p, c_soco, float(config.soco_raio)), _dano_de(float(config.soco_dano)), 6.0, 7.0, c_soco)
 			_recargas["soco_chao"] = float(config.soco_recarga)
 			etapa = "recuperacao"
 			t = 0.0
@@ -320,7 +321,7 @@ func _contato() -> void:
 		"furia":
 			_chamar_macacos()
 			_aviso.estourar()
-			_ferir(func(p: Vector3) -> bool: return Aviso.dentro_disco(p, _pes(), float(config.furia_raio)), float(config.furia_dano) * float(corpo.get_meta("fator_dano_nivel", 1.0)), 13.0, 9.0)
+			_ferir(func(p: Vector3) -> bool: return Aviso.dentro_disco(p, _pes(), float(config.furia_raio)), float(config.furia_dano) * float(corpo.get_meta("fator_dano_nivel", 1.0)) / StatusDoJogador.ESCALA_DA_VIDA, 13.0, 9.0)
 			etapa = "recuperacao"
 			t = 0.0
 		"pulo_esmagar":
@@ -470,6 +471,24 @@ func _pedra_caiu() -> void:
 
 
 # ------------------------------------------------------------------ dano
+## ALTURA (05/12/2026, bug dos jogadores de teste: "os ataques do gorila rei estão matando o jogador independente da altura"): as áreas
+## vermelhas são do CHÃO — `dentro_disco/faixa` só olham o plano. Quem está com os pés mais de `ALTURA_ATINGIDA` m acima do chão do golpe
+## (num galho, num telhado, no alto de um pulo) não é atingido; nem quem está bem abaixo dele (num barranco).
+const ALTURA_ATINGIDA := 2.5
+const ABAIXO_ATINGIDO := 2.0
+
+
+static func na_altura_do_golpe(pes_y: float, chao_y: float) -> bool:
+	return pes_y - chao_y <= ALTURA_ATINGIDA and chao_y - pes_y <= ABAIXO_ATINGIDO
+
+
+## Pés de quem leva o golpe: o Player tem a origem no CENTRO da cápsula; pets e bichos, nos pés.
+static func pes_de(a: Node3D) -> float:
+	if a.is_in_group("player"):
+		return a.global_position.y - ConversaComNpc._meia_altura(a)
+	return a.global_position.y
+
+
 func _ferir(dentro: Callable, dano: float, empurrao: float, subida: float, centro: Variant = null, uma_vez := false) -> void:
 	if _acertou and uma_vez:
 		return
@@ -481,7 +500,7 @@ func _ferir(dentro: Callable, dano: float, empurrao: float, subida: float, centr
 		var a := n as Node3D
 		if a == null or a == corpo or not _vivo(a) or not a.has_method("take_damage"):
 			continue
-		if not dentro.call(a.global_position):
+		if not dentro.call(a.global_position) or not na_altura_do_golpe(pes_de(a), origem.y):
 			continue
 		var para := Vector3(a.global_position.x - origem.x, 0.0, a.global_position.z - origem.z)
 		if para.length() < 0.1:

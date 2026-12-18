@@ -13,7 +13,8 @@ extends RefCounted
 const FRUTAS: Array[String] = ["yami_yami", "mori_mori", "riki_riki", "pika_pika", "mero_mero", "inu_inu_wolf", "inu_inu_okuchi_no_makami",
 	"neko_neko_leopard", "neko_neko_sabertiger", "uo_uo_seiryu",
 	"ryu_ryu_brachiosaurus", "ryu_ryu_pachycephalosaurus", "ryu_ryu_pteranodon",
-	"aro_aro", "supa_supa", "batto_batto", "imu"]
+	"aro_aro", "supa_supa", "batto_batto", "imu",
+	"atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki"]
 
 const COR := {
 	"yami_yami": [Color("9b30ff"), Color("07010f")],      # violeta luminoso / quase preto (folha do Codex)
@@ -33,7 +34,12 @@ const COR := {
 	"aro_aro": [Color("e85a55"), Color("f3e6cf")],                    # coral / marfim (setas)
 	"supa_supa": [Color("eef0e4"), Color("a9b7bc")],                  # fio branco / aço (lâminas)
 	"batto_batto": [Color("cf8297"), Color("9a3d62")],                # rosa-morcego / carmim
-	"imu": [Color("c23346"), Color("0b0710")],                        # carmim / vazio
+	"imu": [Color("c23346"), Color("0b0710")],
+	# Frutas do Codex, lote 1 (18/12/2026)
+	"atsu_atsu": [Color("ffd23a"), Color("ff6214")],
+	"gasu_gasu": [Color("c46bff"), Color("7b2fb5")],
+	"susu_susu": [Color("b88be0"), Color("3a2440")],
+	"yuki_yuki": [Color("dff6ff"), Color("5aa9e6")],                        # carmim / vazio
 }
 
 ## Passiva de fruta (Riki: corpo ×1,3, dano ×1,25, defesa 0,8 = recebe 1/0,8 do dano; pedido do dono 06/12). Vazia = sem passiva.
@@ -58,9 +64,55 @@ const NUMERO := {
 	"supa_supa": {"Z": 1461, "X": 1462, "C": 1463, "V": 1464},
 	"batto_batto": {"Z": 1471, "X": 1472, "C": 1473, "V": 1474, "B": 1475},
 	"imu": {"Z": 1491},
+	"atsu_atsu": {"Z": 1501, "X": 1502, "C": 1503, "F": 1504},
+	"gasu_gasu": {"Z": 1511, "X": 1512, "C": 1513, "F": 1514},
+	"susu_susu": {"Z": 1521, "X": 1522, "C": 1523, "F": 1524},
+	"yuki_yuki": {"Z": 1531, "X": 1532, "C": 1533, "F": 1534},
 }
 
 const GOLPES := {
+	# ------------------------------------------------------------------ FRUTAS DO CODEX, lote 1 (18/12/2026). Alcances medidos no GLB (×1,4).
+	# Logia sem intangibilidade (decisão do dono): a Forma Gasosa dá velocidade e defesa.
+	"atsu_atsu": {
+		"Z": {"nome": "Explosão Térmica", "custo": 14.0, "recarga": 4.0, "tipo": "golpe",
+			"codex": {"forma": "linha", "t0": 0.55, "t1": 1.2, "alcance": 5.4, "raio": 1.2, "dano": 55.0, "empurra": 2.5, "queimar": [6.0, 3.0]}},
+		"X": {"nome": "Lâmina Incandescente", "custo": 16.0, "recarga": 5.0, "tipo": "golpe",
+			"codex": {"forma": "arco", "t0": 0.6, "t1": 1.2, "raio": 3.6, "graus": 150.0, "dano": 85.0}},
+		"C": {"nome": "Campo de Superaquecimento", "custo": 30.0, "recarga": 12.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 0.5, "t1": 1.0, "ate": 2.0, "raio": 3.9, "dano": 50.0, "tique": 0.5, "dano_tique": 14.0, "preso": 1.6}},
+		"F": {"nome": "Corpo de Calor", "custo": 35.0, "recarga": 20.0, "tipo": "golpe",
+			"codex": {"forma": "forma", "dur": 10.0, "andar": 1.35, "defesa": 0.8, "forca": 1.2, "pose": 0.9, "volta": 1.1}},
+	},
+	"gasu_gasu": {
+		"Z": {"nome": "Nuvem Tóxica", "custo": 16.0, "recarga": 6.0, "tipo": "golpe",
+			"codex": {"forma": "linha", "t0": 0.6, "t1": 1.5, "ate": 1.8, "alcance": 6.5, "raio": 1.4, "dano": 30.0, "tique": 0.35, "dano_tique": 12.0}},
+		"X": {"nome": "Explosão Gasosa", "custo": 20.0, "recarga": 7.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 0.85, "t1": 1.05, "centro": 4.1, "raio": 2.2, "dano": 95.0, "empurra": 3.0}},
+		"C": {"nome": "Paralisia Asfixiante", "custo": 28.0, "recarga": 12.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 0.6, "t1": 0.9, "ate": 1.9, "centro": 3.7, "raio": 1.9, "dano": 20.0, "tique": 0.4, "dano_tique": 12.0, "lento": [0.45, 3.0], "preso": 1.6}},
+		"F": {"nome": "Forma Gasosa", "custo": 30.0, "recarga": 20.0, "tipo": "golpe",
+			"codex": {"forma": "forma", "dur": 8.0, "andar": 1.5, "defesa": 0.7}},
+	},
+	"susu_susu": {
+		"Z": {"nome": "Nuvem de Fuligem", "custo": 14.0, "recarga": 5.0, "tipo": "golpe",
+			"codex": {"forma": "linha", "t0": 0.6, "t1": 1.5, "ate": 1.7, "alcance": 6.5, "raio": 1.4, "dano": 45.0, "empurra": 2.5, "prender": 0.9}},
+		"X": {"nome": "Corvos de Fuligem", "custo": 20.0, "recarga": 7.0, "tipo": "golpe",
+			"codex": {"forma": "corvos", "t0": 0.95, "n": 6, "passo": 0.12, "alcance": 6.5, "graus": 90.0, "dano": 18.0}},
+		"C": {"nome": "Cúpula de Sufocação", "custo": 28.0, "recarga": 13.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 0.8, "t1": 1.3, "ate": 2.0, "centro": 3.8, "raio": 4.1, "dano": 15.0, "tique": 0.4, "dano_tique": 8.0, "lento": [0.5, 3.0], "preso": 1.6}},
+		"F": {"nome": "Corpo de Fuligem", "custo": 30.0, "recarga": 20.0, "tipo": "golpe",
+			"codex": {"forma": "forma", "dur": 10.0, "andar": 1.3, "defesa": 0.75, "forca": 1.1}},
+	},
+	"yuki_yuki": {
+		"Z": {"nome": "Rajada de Neve", "custo": 14.0, "recarga": 4.0, "tipo": "golpe",
+			"codex": {"forma": "linha", "t0": 0.55, "t1": 1.2, "ate": 1.5, "alcance": 6.8, "raio": 1.1, "dano": 50.0, "lento": [0.6, 2.5]}},
+		"X": {"nome": "Pilar Congelante", "custo": 24.0, "recarga": 10.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 1.0, "t1": 1.15, "centro": 3.4, "raio": 2.7, "dano": 70.0, "prender": 2.2}},
+		"C": {"nome": "Nevasca", "custo": 30.0, "recarga": 13.0, "tipo": "golpe",
+			"codex": {"forma": "area", "t0": 0.6, "t1": 1.0, "ate": 2.0, "raio": 4.1, "dano": 20.0, "tique": 0.4, "dano_tique": 12.0, "lento": [0.55, 2.0], "preso": 1.6}},
+		"F": {"nome": "Forma de Neve", "custo": 30.0, "recarga": 20.0, "tipo": "golpe",
+			"codex": {"forma": "forma", "dur": 10.0, "andar": 1.3, "defesa": 0.75, "forca": 1.1}},
+	},
 	# ------------------------------------------------------------------ YAMI: escuridão, gravidade, buracos negros
 	"yami_yami": {
 		"Z": {"nome": "Mergulho nas Trevas", "custo": 12.0, "recarga": 4.0, "tipo": "investida", "distancia": 11.0, "velocidade": 28.0, "dano": 60.0,
@@ -173,7 +225,7 @@ const GOLPES := {
 	# LOTE 2 DE ZOANS (12/12/2026): os três dinossauros Ryu Ryu. Brachio = peso e alcance; Pachy = crânio e meteoros; Ptera = céu e penas. Z/X do mod; C/V do Ptera são autorais (o mod só tem 2).
 	"ryu_ryu_brachiosaurus": {
 		"Z": {"nome": "Bomba Braquio", "custo": 85.0, "recarga": 11.0, "tipo": "golpe"},
-		"X": {"nome": "Raio Café Negro", "custo": 65.0, "recarga": 8.0, "tipo": "golpe"},
+		"X": {"nome": "Raio Café Negro", "custo": 65.0, "recarga": 8.0, "tipo": "golpe", "segurar": true, "carga_max": 4.0, "parado": true},
 		"C": {"nome": "Lançador Braquio", "custo": 75.0, "recarga": 10.0, "tipo": "golpe"},
 		"V": {"nome": "Queen Cintilante", "custo": 90.0, "recarga": 13.0, "tipo": "golpe"},
 	},

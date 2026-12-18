@@ -46,7 +46,6 @@ func tick() -> void:
 	_rodar_agendadas()
 	var t_bl := Cronometro.ini()
 	blocos.tick(tempo_de_jogo)
-	relevo.tick(tempo_de_jogo)
 	Cronometro.fim(&"McMundo.blocos_e_relevo_tick", t_bl)
 	_estados.clear()
 	info_de_celulas.clear()

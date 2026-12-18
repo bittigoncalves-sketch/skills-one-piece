@@ -26,7 +26,9 @@ VISUAL = os.path.join(RAIZ, "mapas", "east_blue", "visual_do_mod.json")
 
 
 # Sons que a camada toca por conta própria (não aparecem como texto nas procedures): quebrar bloco (levelEvent 2001).
-EXTRAS = ["block.stone.break"]
+# + uivo do Lobo-Alfa e rugido do Javali-Rei dos eventos da Dawn (04/12/2026, `EventosDaDawn.som`).
+EXTRAS = ["block.stone.break", "entity.wolf.howl", "entity.hoglin.angry",
+          "entity.ravager.roar", "entity.phantom.swoop", "block.note_block.basedrum"]   # eventos da 1ª e 2ª ilha (04/12/2026)
 
 
 def eventos_pedidos():

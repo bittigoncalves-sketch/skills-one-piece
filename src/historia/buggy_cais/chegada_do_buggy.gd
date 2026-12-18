@@ -270,6 +270,9 @@ func _encerrar_efeitos_do_navio() -> void:
 
 
 func _modelo(id: String) -> Node3D:
+	var remaster := VariantesDeHumanoide.substituto(id)
+	if remaster != "":
+		return VariantesDeHumanoide.objeto_de_cena(remaster, true)   # aqui a frente é −Z
 	if biblioteca != null and biblioteca.tem(id):
 		var cena := load(biblioteca.caminho_do_arquivo(id)) as PackedScene
 		if cena != null:

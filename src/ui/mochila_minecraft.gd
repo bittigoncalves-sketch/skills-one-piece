@@ -274,6 +274,7 @@ func _draw() -> void:
 		draw_rect(Rect2(o - Vector2.ONE * e, Vector2(18, 18) * e), fundo)
 		draw_rect(Rect2(o - Vector2.ONE * e, Vector2(18, 18) * e), borda, false, u)
 		draw_rect(Rect2(o - Vector2.ONE * e, Vector2(18, 2) * e), Color(0, 0, 0, 0.35))      # sombra de cima: o slot parece afundado
+	_brilho_das_frutas(e, u)
 	if _sobre >= 0:
 		draw_rect(Rect2(_posicoes[_sobre] * e, Vector2(16, 16) * e), COR_DE_DESTAQUE)
 	var sel := InventarioMinecraft.HOTBAR_INI + (inventario.selecionado if inventario != null else 0)
@@ -309,6 +310,54 @@ func _gui_input(e: InputEvent) -> void:
 			accept_event()
 
 
+## Descartar blocos (16/12/2026): com um bloco preso ao mouse, SOLTAR/clicar FORA da mochila o descarta — botão esquerdo a pilha toda, direito um só.
+## "Fora" = fora da janela da central ou na área vazia ao redor da grade (o painel de itens ao lado não conta). Vale tanto o clique quanto o
+## arrastar-e-soltar: a pilha vai com o mouse e o botão é solto fora.
+func _input(e: InputEvent) -> void:
+	if inventario == null or not is_visible_in_tree() or inventario.cursor.isEmpty():
+		return
+	if not (e is InputEventMouseButton):
+		return
+	var b := e as InputEventMouseButton
+	if b.button_index != MOUSE_BUTTON_LEFT and b.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	if b.button_index == MOUSE_BUTTON_RIGHT and not b.pressed:
+		return                                          # o direito age só ao apertar (senão a soltura descartaria um segundo)
+	# Clique em slot é da grade (`_gui_input`): só interessa o que cai fora dela.
+	if not _fora_da_mochila(b.global_position):
+		return
+	var id := InventarioMinecraft.id_de(inventario.cursor)
+	var n := inventario.descartar_cursor(0 if b.button_index == MOUSE_BUTTON_LEFT else 1)
+	if n > 0:
+		avisou.emit("Largou no chão %d × %s" % [n, _nome_de(id)])
+		get_viewport().set_input_as_handled()
+	elif b.pressed:
+		avisou.emit("%s é permanente e não pode ser descartado" % _nome_de(id))
+		get_viewport().set_input_as_handled()
+
+
+## `get_global_rect` ignora a escala da central (ela encolhe a janela inteira): testa no espaço local do controle.
+static func _dentro(c: Control, p: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, c.size).has_point(c.get_global_transform().affine_inverse() * p)
+
+
+func _fora_da_mochila(p: Vector2) -> bool:
+	if _dentro(self, p):
+		return false                                    # dentro da grade: é clique de slot
+	var central := _central()
+	if central == null or not _dentro(central, p):
+		return true                                     # fora da janela inteira
+	var centro := get_parent() as Control
+	return centro != null and centro.name == "CentroDaMochila" and _dentro(centro, p)
+
+
+func _central() -> Control:
+	var n: Node = self
+	while n != null and not (n is CentralDeJanelas):
+		n = n.get_parent()
+	return n as Control
+
+
 signal avisou(texto: String)
 var _confirma_id := ""
 var _confirma_ate := 0
@@ -322,7 +371,24 @@ func _comer_akuma(tag: String) -> void:
 	avisou.emit(str(r.texto))
 
 
+## Brilho pulsante atrás de cada Akuma no Mi (cor = raridade): moldura + miolo suave; o tempo vem do relógio, sem estado.
+func _brilho_das_frutas(e: float, u: float) -> void:
+	if inventario == null:
+		return
+	var pulso := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
+	for i in InventarioMinecraft.TOTAL:
+		var id := InventarioMinecraft.id_de(inventario.pilha(i))
+		if id == "" or not ItensDeFruta.e_akuma(id):
+			continue
+		var cor := ItensDeFruta.cor_da_raridade(id)
+		var r := Rect2(_posicoes[i] * e, Vector2(16, 16) * e)
+		draw_rect(r.grow(u), Color(cor, 0.10 + 0.10 * pulso))
+		draw_rect(r.grow(u * 0.5), Color(cor, 0.45 + 0.35 * pulso), false, u)
+
+
 func _process(_d: float) -> void:
+	if is_visible_in_tree() and inventario != null and Engine.get_process_frames() % 3 == 0:
+		queue_redraw()               # só para o brilho pulsar; 20 quadros/s bastam e a janela fechada não gasta nada
 	if _cursor != null and _cursor.visible:
 		_cursor.global_position = get_global_mouse_position()
 	if _dica != null and _dica.visible:
@@ -336,7 +402,14 @@ func _atualizar_dica() -> void:
 	_dica.visible = not vazio
 	if not vazio:
 		var id := InventarioMinecraft.id_de(inventario.pilha(_sobre))
-		_dica.text = _nome_de(id) + ("" if ItensDoJogo.e_do_jogo(id) else "\n" + id)
+		if ItensDeFruta.e_de(id):
+			_dica.text = ItensDeFruta.ficha(id)
+			var caixa := _caixa_da_dica()
+			caixa.border_color = ItensDeFruta.cor_da_raridade(id) if ItensDeFruta.e_akuma(id) else caixa.border_color
+			_dica.add_theme_stylebox_override("normal", caixa)
+		else:
+			_dica.add_theme_stylebox_override("normal", _caixa_da_dica())
+			_dica.text = _nome_de(id) + ("" if ItensDoJogo.e_do_jogo(id) else "\n" + id)
 
 
 func _notification(what: int) -> void:

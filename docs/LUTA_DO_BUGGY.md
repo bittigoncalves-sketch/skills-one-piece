@@ -26,3 +26,11 @@ Pedido do dono: o Buggy luta contra o jogador num **ringue de luta livre**, na m
 
 ## Marcadores em cada objetivo (22/11, 4ª rodada)
 `src/ui/marcador_de_missao.gd` ganhou **objetivos registrados**: qualquer sistema liga um nó como objetivo de uma missão com `MarcadorDeMissao.marcar(no, missao, altura, ligado)` e o losango aparece enquanto a missão está aceita (até 6 mais perto por missão). Usos: o **instrutor** (revanche, falta nível) e o **Buggy** (copos; revanche com o nível) em `desafio_do_buggy.gd`; o **mímico** e o **baú** do resgate (`resgate_do_bau.gd`); **cachos, totens e fruto dourado** (`props_de_missao.gd`, somem ao colher). Por dado (`marcar: {"alvos_de_golpe": id}` em `missoes.gd`): **Gorila-rei** e **macacos saqueadores**. Teste: `test_marcadores_de_objetivo`.
+
+## 05/12/2026 — moradores voltam para casa; regras e tela compartilhadas com a Alvida
+- **Plateia** (pedido do dono: "quando a missão do buggy termina tanto em vitória ou em derrota os npcs devem voltar a seus locais"; escolha do dono: depois de CADA resultado):
+  - fim dos copos (acerto ou erro) → os moradores correm de volta ao lugar de onde vieram (`NpcDaIlha.voltar_para_casa`: o NPC guarda posição e giro na 1ª ordem de correr);
+  - a revanche no ringue chama a plateia de novo enquanto o Buggy provoca (`_pre_luta`), e ela volta para casa ao fim de cada luta (vitória, derrota, desistência ou falha ao começar);
+  - carregar o jogo só põe a plateia na praia se os copos ainda não foram jogados (fase `chegou`).
+  - Testes: `test_desafio_buggy_no_mapa` (8 moradores voltam e chegam, sem o piso do cais), `test_luta_do_buggy_no_mapa` (vêm assistir; dispensados na derrota e na vitória).
+- As contas da luta foram para `RegrasDeLutaPorTeclas` (`RegrasDaLutaDoBuggy` a estende com a ficha 11 / 1,2 s / 40 % e os nomes antigos) e a tela para `PainelDeTecla` — o duelo da Alvida usa os dois (docs/MISSAO_ALVIDA.md).

@@ -100,8 +100,8 @@ func esvaziar(poupar_frutas := false) -> int:
 # ------------------------------------------------------------------ inserir / contar / remover
 ## Soma `p` ao inventário (hotbar e mochila; completa pilhas antes de usar vagas). Devolve o que NÃO coube.
 func inserir(p: McItem.Pilha) -> McItem.Pilha:
-	if p == null or p.isEmpty():
-		return vazia()
+	if p == null or p.isEmpty() or RegrasDeItens.e_excluido(id_de(p)):
+		return vazia()                                  # ferramenta/espada de madeira ou pedra não existe (16/12/2026)
 	var resto := p.copy()
 	var ordem: Array[int] = []
 	for i in range(HOTBAR_INI, HOTBAR_FIM):
@@ -149,6 +149,18 @@ func contar(id: String) -> int:
 
 
 ## Tira `n` do item `id` (hotbar/mochila/mão secundária). false e nada some se não houver o bastante.
+## Tira dos espaços o que o jogo não tem mais (save antigo com espada de madeira…). Devolve quantos espaços limpou.
+func limpar_excluidos() -> int:
+	var n := 0
+	for i in TOTAL:
+		if not slots[i].isEmpty() and RegrasDeItens.e_excluido(id_de(slots[i])):
+			slots[i] = vazia()
+			n += 1
+	if n > 0:
+		_avisar()
+	return n
+
+
 func remover(id: String, n: int) -> bool:
 	if n <= 0:
 		return true
@@ -316,6 +328,34 @@ func trocar_com_hotbar(i: int, n: int) -> void:
 
 
 ## Fecha a janela: o que está no cursor e na grade volta para o inventário (o que não couber fica onde está).
+## Itens PERMANENTES (decisão do dono, 16/12/2026): combate básico, água e comida não podem ser descartados. Todo o resto pode — blocos, frutas, armas,
+## ferramentas, itens do jogo (espada, vara, machado, cartas, bandeira, localizador) e o que mais houver.
+const PERMANENTES: Array[String] = ["jogo:luta", "jogo:agua", "jogo:comida"]
+## Saiu do inventário por descarte: a `ProgressaoDoPersonagem` escuta e tira a POSSE do item do jogo (senão a sincronização o devolveria).
+signal descartou(id: String, quantidade: int, dano: int)
+
+
+static func e_permanente(id: String) -> bool:
+	return PERMANENTES.has(id)
+
+
+## Descarta o que está preso ao mouse (arrastar para FORA da mochila). `quantos` ≤ 0 = a pilha toda. Só os PERMANENTES ficam no cursor. O item SAI do
+## inventário e o sinal `descartou(id, n, dano)` entrega o que saiu a quem cria o item no chão (`ItensNoChao`: 16/12/2026, o jogador pode passar o item a
+## outro). Sem esse ouvinte (testes, modelo solto) o item simplesmente some. Devolve quantos itens saíram (0 = nada descartado).
+func descartar_cursor(quantos := 0) -> int:
+	if cursor.isEmpty() or e_permanente(id_de(cursor)):
+		return 0
+	var id := id_de(cursor)
+	var dano := cursor.dano
+	var n := cursor.quantidade if quantos <= 0 else mini(quantos, cursor.quantidade)
+	cursor.quantidade -= n
+	if cursor.quantidade <= 0:
+		cursor = vazia()
+	_avisar()
+	descartou.emit(id, n, dano)
+	return n
+
+
 func fechar() -> void:
 	if not cursor.isEmpty():
 		cursor = inserir(cursor)
@@ -344,7 +384,8 @@ static func de_dict(d: Variant) -> InventarioMinecraft:
 		for k in s:
 			var i := int(str(k))
 			var e: Variant = s[k]
-			if i >= GRADE_INI and i < TOTAL and e is Dictionary and not str(e.get("id", "")).is_empty() and int(e.get("n", 0)) > 0:
+			if i >= GRADE_INI and i < TOTAL and e is Dictionary and not str(e.get("id", "")).is_empty() and int(e.get("n", 0)) > 0 \
+					and not RegrasDeItens.e_excluido(str(e["id"])):       # save antigo com espada de madeira/pedra: o item não existe mais
 				var p := nova(str(e["id"]), int(e["n"]))
 				p.dano = int(e.get("d", 0))
 				inv.slots[i] = p

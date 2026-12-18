@@ -15,12 +15,13 @@ func confere(cond: bool, msg: String) -> void:
 		print("FALHOU: ", msg)
 
 func rodar() -> void:
-	# ---- escala de dano da história (o dono mandou manter: 48,83 · 68,36 · 87,89 · 14,65/117,19)
-	confere(is_equal_approx(MaguRegras.dano_total("Z"), 48.83), "Z soma 48,83 (perfura + detona)")
-	confere(is_equal_approx(MaguRegras.dano_total("X"), 68.36), "X 68,36")
-	confere(is_equal_approx(MaguRegras.C_TETO, 87.89) and MaguRegras.C_DANO_METEORO * MaguRegras.C_METEOROS > MaguRegras.C_TETO, "C: o teto 87,89 limita a chuva de 12 meteoros")
-	confere(is_equal_approx(MaguRegras.V_DANO_AURA, 14.65) and is_equal_approx(MaguRegras.V_TETO_AURA, 117.19), "V: aura 14,65 por pulso, teto 117,19")
-	confere(MaguRegras.dano_total("Z") < 125.0 and MaguRegras.dano_total("X") < 125.0 and MaguRegras.C_TETO < 125.0, "nenhum golpe passa da metade da vida do inimigo comum (250)")
+	# ---- escala de dano da história (06/12/2026, o dono mandou AUMENTAR o dano baixo: 98 · 140 · teto 180 · aura 28/230; vale ×0,5 da campanha por cima)
+	confere(is_equal_approx(MaguRegras.dano_total("Z"), 98.0), "Z soma 98 (perfura 60 + detona 38)")
+	confere(is_equal_approx(MaguRegras.dano_total("X"), 140.0), "X 140")
+	confere(is_equal_approx(MaguRegras.C_TETO, 180.0) and MaguRegras.C_DANO_METEORO * MaguRegras.C_METEOROS > MaguRegras.C_TETO, "C: o teto 180 limita a chuva de 12 meteoros")
+	confere(is_equal_approx(MaguRegras.V_DANO_AURA, 28.0) and is_equal_approx(MaguRegras.V_TETO_AURA, 230.0), "V: aura 28 por pulso, teto 230")
+	# bruto; a campanha corta pela metade (DanoDaHistoria): nenhum golpe passa de 250 bruto = 125 reais, metade da vida do inimigo comum (250)
+	confere(MaguRegras.dano_total("Z") <= 250.0 and MaguRegras.dano_total("X") <= 250.0 and MaguRegras.C_TETO <= 250.0, "nenhum golpe passa da metade da vida do inimigo comum (250) depois do ×0,5 da campanha")
 	# ---- chaves
 	for t: String in ["Z", "X", "C", "V"]:
 		confere(MaguRegras.NUMERO.has(t) and MaguRegras.NOME.has(t) and MaguRegras.CUSTO.has(t) and MaguRegras.RECARGA.has(t) and MaguRegras.PREPARO.has(t), "ficha completa da " + t)

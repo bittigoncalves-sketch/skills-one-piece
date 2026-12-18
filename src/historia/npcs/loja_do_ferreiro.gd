@@ -10,3 +10,8 @@ func executar(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos, acao: Stri
 		iniciar_ferraria = true
 		return "Acenda a fornalha, martele os pontos marcados e esfrie a lâmina."
 	return super.executar(prog, bib, acao, id)
+
+
+## Serviço da ferraria: entra no localizador (como antes), apesar da conversa de missão herdada.
+func vende() -> bool:
+	return true

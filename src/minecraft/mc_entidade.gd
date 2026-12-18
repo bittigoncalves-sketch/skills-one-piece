@@ -296,6 +296,8 @@ func hurt(fonte: Variant, dano: float) -> bool:
 	if atacante != null and atacante.valida() and CombatResolver.e_fogo_amigo(no, atacante.no):
 		return false                  # fruta do jogador não fere tripulação, pet nem aliado invocado dele
 	var de_onde := atacante.no.global_position if atacante != null and atacante.valida() else Vector3.ZERO
+	if atacante != null and atacante.valida() and atacante.no.is_in_group("player"):
+		dano *= FatorDeTecnica.de(atacante.no)      # golpe de fruta do mod acompanha o nível como as demais técnicas (17/12/2026)
 	if atacante != null and atacante.valida():
 		no.set_meta("autor_do_dano", atacante.no.get_instance_id())
 	# O funil do jogo só recebe posição: o TIPO do dano (damage_combat, curse…) vai junto por meta, para

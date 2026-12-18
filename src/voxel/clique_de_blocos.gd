@@ -64,6 +64,9 @@ var _esq_antes := false
 var _dir_antes := false
 var _caixa: MeshInstance3D
 var _rachadura: MeshInstance3D
+var _ultima_mira := {}
+var colocador: ColocadorDeObjetos                       # prévia verde/vermelha de bancada, fogueira, fornalha e baú
+signal usou_objeto(objeto: ObjetoColocado)
 
 
 func montar(j: Node3D, prog: ProgressaoDoPersonagem) -> void:
@@ -84,6 +87,9 @@ func _ready() -> void:
 	_rachadura.visible = false
 	_rachadura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rachadura)
+	colocador = ColocadorDeObjetos.new()
+	colocador.name = "ColocadorDeObjetos"
+	add_child(colocador)
 
 
 ## As mãos são do clique? (livres ou o item "luta" — o soco; o resto dos itens tem o combate de sempre)
@@ -275,7 +281,10 @@ func _physics_process(delta: float) -> void:
 	if jogador == null or progressao == null:
 		return
 	var ativa: bool = mira_ativa.call()
-	var esq := ativa and assume_as_maos() and Input.is_action_pressed(EntradaCorpoACorpo.ACAO_ATACAR)
+	var luta := jogador.get_node_or_null("FrutaMinePiece")
+	var socando: bool = luta != null and str(luta.get("fruta_id")) == "estilo_de_combate_base" and bool(luta.get("_clique_local"))
+	var atirando := jogador.get_node_or_null("MosqueteDoJogador")
+	var esq: bool = ativa and assume_as_maos() and not socando and not (atirando != null and atirando.na_mao()) and Input.is_action_pressed(EntradaCorpoACorpo.ACAO_ATACAR)
 	var dir := ativa and assume_as_maos() and Input.is_action_pressed(EntradaCorpoACorpo.ACAO_DEFENDER)
 	avancar(delta, esq, dir, ativa and assume_as_maos())
 
@@ -291,8 +300,16 @@ func avancar_com(mira: Dictionary, delta: float, esq: bool, dir: bool) -> void:
 	_t_golpe += delta
 	_t_colocar += delta
 	_atualizar_contorno(mira)
+	_ultima_mira = mira
+	var id_oficio := _oficio_na_mao()
+	if colocador != null:
+		colocador.atualizar(mira.get("grade", null), "" if id_oficio == "bote" else id_oficio, mira, _olhar() if (jogador != null and jogador.is_inside_tree()) else Vector3.FORWARD, [jogador])
 	# ---- esquerdo
-	if esq and mira.tipo == &"bicho":
+	var objeto_esq: ObjetoColocado = _objeto_na_mira() if (esq and not _esq_antes and colocador != null) else null
+	if objeto_esq != null:
+		recolher(objeto_esq)                                      # clique no objeto fixo: volta para a mochila
+		progresso = 0.0
+	elif esq and mira.tipo == &"bicho":
 		if not _esq_antes:
 			bater(mira.corpo, mira.ponto)
 		progresso = 0.0
@@ -303,7 +320,7 @@ func avancar_com(mira: Dictionary, delta: float, esq: bool, dir: bool) -> void:
 			tem_alvo = true
 			progresso = 0.0
 		var g: GradeVoxel = mira.grade
-		var tempo := ItensDeBloco.tempo_de_quebra(g.obter(c)) * ItensDeBloco.fator_sem_ferramenta(g.obter(c))
+		var tempo := ItensDeBloco.tempo_com_item(g.obter(c), InventarioMinecraft.id_de(progressao.inventario.na_mao()) if progressao != null else "")
 		if _atraso > 0.0:
 			_atraso -= delta                                  # `continueDestroyBlock`: o atraso come o quadro, sem progresso
 		elif tempo > 0.0:
@@ -321,7 +338,12 @@ func avancar_com(mira: Dictionary, delta: float, esq: bool, dir: bool) -> void:
 	# ---- direito (como `startUseItem`: não usa nem coloca enquanto está quebrando)
 	if dir and mira.tipo != &"bicho" and progresso <= 0.0:
 		if not _dir_antes:
-			if mira.tipo == &"bloco" and ItensDeBloco.usar(mira.grade, mira.celula):
+			var o := _objeto_na_mira()
+			if o != null:
+				usou_objeto.emit(o)                               # bancada, fornalha e baú abrem a janela deles (a HUD escuta)
+			elif id_oficio != "":
+				_colocar_oficio(id_oficio)
+			elif mira.tipo == &"bloco" and ItensDeBloco.usar(mira.grade, mira.celula):
 				_t_colocar = 0.0
 			else:
 				_colocar_na_mira(mira)
@@ -346,8 +368,14 @@ func quebrar(g: GradeVoxel, c: Vector3i) -> int:
 		return TiposDeBloco.AR
 	var drop := ItensDeBloco.drop_de(v)
 	RegrasDeBloco.quebrar(g, c)
-	if int(drop.tipo) != 0 and int(drop.quantidade) > 0 and progressao != null:
+	if TiposDeBloco.tipo_de(v) == BlocosExtras.id_de("minerio_de_ferro") and progressao != null:
+		progressao.inventario.inserir(InventarioMinecraft.nova("minecraft:raw_iron", 1))      # minério vira minério BRUTO; a fornalha o funde
+	elif int(drop.tipo) != 0 and int(drop.quantidade) > 0 and progressao != null:
 		progressao.inventario.inserir(ItensDeBloco.nova_pilha(int(drop.tipo), int(drop.quantidade)))
+	if TiposDeBloco.tipo_de(v) == TiposDeBloco.TRONCO:
+		# Cortou tronco: o que estava acima perde o apoio e cai (16/12/2026, `RegrasDeArvore`).
+		var de_onde := jogador.global_position if jogador != null else Vector3.ZERO
+		RegrasDeArvore.derrubar_acima(g, c, de_onde, progressao)
 	quebrou.emit(c, v)
 	return v
 
@@ -357,6 +385,8 @@ func bater(corpo: Node, ponto: Vector3) -> float:
 	var forca := clampf(_t_golpe / RECARGA, 0.0, 1.0)
 	_t_golpe = 0.0
 	var dano := DANO_DA_MAO * (0.2 + forca * forca * 0.8)
+	if progressao != null and InventarioMinecraft.id_de(progressao.inventario.na_mao()) == ItensDeBloco.ID_DA_ESPADA:
+		dano *= ItensDeBloco.MULTIPLICADOR_DA_ESPADA                    # espada de ferro na mão
 	var de_onde := jogador.global_position
 	var rumo := Vector3(ponto.x - de_onde.x, 0.0, ponto.z - de_onde.z)
 	rumo = rumo.normalized() if rumo.length_squared() > 0.0001 else Vector3.FORWARD
@@ -432,6 +462,86 @@ func _colocar_na_mira(mira: Dictionary) -> bool:
 	_gastar(pilha)
 	colocou.emit(alvo, escrito)
 	return true
+
+
+## Tira o objeto do chão e devolve o item (o baú só sai vazio — o conteúdo não some).
+func recolher(o: ObjetoColocado) -> bool:
+	if progressao == null or not o.conteudo.is_empty():
+		avisou.emit("Esvazie o baú antes de recolher.")
+		return false
+	progressao.inventario.inserir(InventarioMinecraft.nova(ItensDeOficio.tag(o.id), 1))
+	o.queue_free()
+	return true
+
+
+## O id do objeto fixo (bancada…) que a mão segura, ou "" se não segura um.
+func _oficio_na_mao() -> String:
+	if progressao == null:
+		return ""
+	var id := InventarioMinecraft.id_de(progressao.inventario.na_mao())
+	if ItensDeOficio.e_de(id) and (ItensDeOficio.e_colocavel(id) or ItensDeOficio.id_de(id) in ["cabana", "bote"]):
+		return ItensDeOficio.id_de(id)
+	return ""
+
+
+func _colocar_oficio(id: String) -> void:
+	var pilha := progressao.inventario.na_mao()
+	if id == "bote":
+		_usar_bote(pilha)
+		return
+	var g: GradeVoxel = _grade_da_mira()
+	if g == null:
+		return
+	if id == "cabana":
+		if colocador.construir_cabana(g) > 0:
+			_gastar(pilha)
+	elif colocador.colocar(g, id) != null:
+		_gastar(pilha)
+
+
+## O bote pequeno é o barco pequeno do jogo (`ID_DO_BOTE`): usar o item o torna SEU e o atraca no cais, como se comprado (e o item some). Se já é seu,
+## só o traz de volta ao cais e o item fica. Decisão (16/12/2026): reaproveita o sistema de barcos em vez de criar outra embarcação.
+## GATILHO: lançar o bote na água onde o jogador mirar, se o dono pedir um bote solto do cais.
+const ID_DO_BOTE := "mpe_ship_pirate_mini_1"
+
+func _usar_bote(pilha: McItem.Pilha) -> void:
+	var nav := get_tree().get_first_node_in_group("navegacao_historia")
+	if nav == null or not nav.has_method("lancar"):
+		avisou.emit("O porto não está pronto para receber o bote.")
+		return
+	var novo := not progressao.barcos.has(ID_DO_BOTE)
+	if novo:
+		progressao.barcos[ID_DO_BOTE] = true
+		progressao.mudou.emit()
+		_gastar(pilha)
+	var motivo: String = nav.lancar(ID_DO_BOTE)
+	avisou.emit(("Bote pequeno no cais, ao lado do vendedor de barcos · Y no leme" if novo else "Bote de volta ao cais") if motivo.is_empty() else motivo)
+
+
+func _grade_da_mira() -> GradeVoxel:
+	return _ultima_mira.get("grade", null)
+
+
+## O objeto fixo sob a mira (a física o acha pelo corpo dele), dentro do alcance.
+func _objeto_na_mira() -> ObjetoColocado:
+	if jogador == null or not jogador.is_inside_tree():
+		return null
+	var cam := jogador.get_viewport().get_camera_3d()
+	if cam == null:
+		return null
+	var de := cam.global_position
+	var dir := -cam.global_transform.basis.z
+	var par := PhysicsRayQueryParameters3D.create(de, de + dir * (ALCANCE + 1.0))
+	par.exclude = _corpos_do_jogador()
+	var r := jogador.get_world_3d().direct_space_state.intersect_ray(par)
+	if r.is_empty():
+		return null
+	var corpo := r.collider as Node
+	if corpo != null and corpo.has_meta(&"objeto_colocado"):
+		var o: ObjetoColocado = corpo.get_meta(&"objeto_colocado")
+		if o != null and is_instance_valid(o) and (o.global_position - jogador.global_position).length() <= ALCANCE + 1.5:
+			return o
+	return null
 
 
 func _gastar(pilha: McItem.Pilha) -> void:

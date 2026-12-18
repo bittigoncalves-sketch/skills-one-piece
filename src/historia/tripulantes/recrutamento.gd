@@ -12,6 +12,7 @@ extends Node
 #  `CapturaDeInimigos`. Servidor/solo apenas (a tripulação mora no progresso local).
 #  Chefes e membros da tripulação não são capturáveis.
 # ============================================================================
+const Categorias := preload("res://src/historia/tripulantes/categorias.gd")
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
 const Regras := preload("res://src/historia/tripulantes/regras_de_aliados.gd")
 const GRUPO := "recrutamento_historia"
@@ -34,8 +35,17 @@ static func fracao_de_vida(alvo: Node) -> float:
 	return clampf(float(alvo.get("health")) / maxima, 0.0, 1.0)
 
 
+func _facilidade(alvo: Node) -> float:
+	return ProbabilidadeDeCaptura.bonus_de_nivel(progressao.nivel, preload("res://src/ui/barras_de_criaturas.gd").nivel_de(alvo))
+
+
 func _modelo_de(alvo: Node) -> String:
 	var modelo := str(alvo.get_meta("modelo_recrutavel", ""))
+	# O corpo que o jogador VIA (05/12/2026, bug dos jogadores de teste: "piratas capturados ficando invisíveis"): o pirata mostra uma variante
+	# própria (`pi_pirate_m1`…), mas o recruta guardava `mp_pirate` — arte do mod que nem existe nas cópias de teste — e nascia sem corpo.
+	var visto := str(alvo.get("modelo_visual_id")) if alvo.get("modelo_visual_id") != null else ""
+	if not visto.is_empty() and ResourceLoader.exists("res://mapas/modelos/%s.glb" % visto):
+		return visto
 	if alvo.get("especie") != null:
 		modelo = str(alvo.get("especie"))
 	# Arte própria (`pi_*`, 25/11/2026) fora do catálogo da biblioteca: o recruta usa o modelo do mod, que o catálogo conhece.
@@ -59,10 +69,10 @@ func avaliar(alvo: Node3D) -> Resultado:
 	var ficha: Variant = alvo.get("ficha")
 	if ficha is Dictionary and bool(ficha.get("chefe", false)):
 		return Resultado.NAO_CAPTURAVEL
-	if not Regras.pode_ser_aliado(alvo):          # só pirata e marinheiro básicos (26/11/2026)
+	if not Regras.pode_capturar(alvo):          # qualquer ser que não seja boss, vendedor ou de missão (17/12/2026)
 		return Resultado.NAO_CAPTURAVEL
 	var modelo := _modelo_de(alvo)
-	if modelo.is_empty() or biblioteca == null or not biblioteca.tem(modelo):
+	if not TripulanteHumano.modelo_desenhavel(modelo, biblioteca):      # catálogo OU o .glb da variante (`pi_*`, 05/12/2026)
 		return Resultado.NAO_CAPTURAVEL
 	if P.estado(progressao).membros.size() >= P.MAX_MEMBROS:
 		return Resultado.TRIPULACAO_CHEIA
@@ -75,10 +85,15 @@ func capturar(alvo: Node3D, com_aviso := true) -> Resultado:
 	var r := avaliar(alvo)
 	if r != Resultado.CAPTURADO:
 		return r
-	var nome := str(biblioteca.info(_modelo_de(alvo)).get("nome", _modelo_de(alvo)))
+	var nome := str(biblioteca.info(_modelo_de(alvo)).get("nome", _modelo_de(alvo))) if biblioteca.tem(_modelo_de(alvo)) else str(alvo.get("ficha").get("nome", "Recruta")) if alvo.get("ficha") is Dictionary else "Recruta"
 	if alvo.has_method("nome_de_exibicao"):
 		nome = str(alvo.call("nome_de_exibicao"))
 	var dados := {"modelo": _modelo_de(alvo), "nome": nome}
+	if alvo.has_method("visual_de_recruta"):
+		dados["visual"] = alvo.call("visual_de_recruta")      # morador da Dawn: o recruta mantém o rosto e a roupa (04/12/2026)
+	var classe := Categorias.classe_de(alvo)          # a categoria de quem entra no time sai do que ele era
+	if not classe.is_empty():
+		dados["classe"] = classe
 	if not _recrutar(alvo, dados):
 		return Resultado.TRIPULACAO_CHEIA
 	alvo.set_meta("capturado", true)
@@ -100,7 +115,7 @@ func sortear_arremesso(alvo: Node3D, bola := 1.0) -> Dictionary:
 	if pode != Resultado.CAPTURADO:
 		return {"resultado": pode, "capturou": false, "chance": 0.0, "chacoalhadas": 0, "raridade": "", "a": 0.0}
 	var faixa := ProbabilidadeDeCaptura.faixa_de(alvo)
-	var a := ProbabilidadeDeCaptura.valor_a(fracao_de_vida(alvo), float(faixa["taxa"]), bola)
+	var a := ProbabilidadeDeCaptura.valor_a(fracao_de_vida(alvo), float(faixa["taxa"]), bola * _facilidade(alvo))
 	var sorteio := ProbabilidadeDeCaptura.sortear(a)
 	return {"resultado": Resultado.CAPTURADO if bool(sorteio["capturou"]) else Resultado.ESCAPOU, "capturou": bool(sorteio["capturou"]),
 		"chance": sorteio["chance"], "chacoalhadas": int(sorteio["chacoalhadas"]), "raridade": faixa["nome"], "a": a}
@@ -111,7 +126,7 @@ func tentar(alvo: Node3D, bola := 1.0) -> Dictionary:
 	if pode != Resultado.CAPTURADO:
 		return {"resultado": pode, "chance": 0.0, "chacoalhadas": 0, "raridade": "", "a": 0.0}
 	var faixa := ProbabilidadeDeCaptura.faixa_de(alvo)
-	var a := ProbabilidadeDeCaptura.valor_a(fracao_de_vida(alvo), float(faixa["taxa"]), bola)
+	var a := ProbabilidadeDeCaptura.valor_a(fracao_de_vida(alvo), float(faixa["taxa"]), bola * _facilidade(alvo))
 	var sorteio := ProbabilidadeDeCaptura.sortear(a)
 	var resultado := Resultado.ESCAPOU
 	if bool(sorteio["capturou"]):
@@ -125,7 +140,7 @@ func mensagem(r: Resultado, alvo: Node) -> String:
 			return "Vida ainda em %d%% · enfraqueça até ficar vermelha (abaixo de %d%%)" % [
 				roundi(fracao_de_vida(alvo) * 100.0), roundi(Estilo.LIMITE_VERMELHO * 100.0)]
 		Resultado.NAO_CAPTURAVEL:
-			return "Este alvo não pode ser capturado · " + Regras.MOTIVO
+			return "Este alvo não pode ser capturado · chefes, vendedores e personagens de missão ficam de fora"
 		Resultado.TRIPULACAO_CHEIA:
 			return "Tripulação cheia (%d) · libere uma vaga em M › Pets" % P.MAX_MEMBROS
 	return ""
@@ -137,24 +152,51 @@ func _recrutar(alvo: Node3D, d: Dictionary) -> bool:
 		return false
 	var id := ""
 	# Animais entram pelo sistema de pets existente: modos, espécie e navegação próprios.
-	if alvo.get_script().resource_path == "res://src/historia/animais/animal_da_ilha.gd":
+	if alvo is AnimalDaIlha or alvo.is_in_group("bestas_do_mar"):
 		id = progressao.adicionar_pet(str(d.modelo), str(d.nome))
+		# A ficha do corpo capturado vai junto: bicho da fauna não tem ficha na loja, e sem ela um pelicano voltava andando.
+		var do_corpo: Variant = alvo.get("ficha")
+		var ficha := FichaDeAnimal.normalizar(do_corpo)
+		if not ficha.is_empty():
+			progressao.pets[id]["ficha"] = ficha
+		if alvo.is_in_group("bestas_do_mar"):
+			progressao.pets[id]["aquatico"] = true
 	else:
-		var dados := progressao.dados_de("recrutas")
-		var n := int(dados.get("sequencia", 0)) + 1
-		var chave := "recruta_%d" % n
-		while dados.has(chave):
-			n += 1
-			chave = "recruta_%d" % n
-		dados.sequencia = n
-		dados[chave] = {"modelo": d.modelo, "nome": d.nome, "vida": maxf(1, float(alvo.get("max_health")))}
-		progressao.sistemas["recrutas"] = dados
-		id = Tripulacao.id_do_humano(chave)
-	if not P.adicionar(progressao, id):
+		id = gravar_humano(progressao, str(d.modelo), str(d.nome), float(alvo.get("max_health")), d.get("visual", {}))
+		if d.has("classe"):
+			var recrutas := progressao.dados_de("recrutas")
+			recrutas[Tripulacao.tripulante_de(id)]["classe"] = d.classe
+			progressao.sistemas["recrutas"] = recrutas
+	if not entrar_na_tripulacao(progressao, id):
 		return false
-	var vaga: int = estado.vagas.find("")
+	_avisar("%s entrou no time  ·  %s" % [d.nome, Categorias.resumo(progressao, biblioteca, id)])
+	return true
+
+
+## Grava um recruta HUMANO no save (`sistemas["recrutas"]`, chave `recruta_N`) e devolve o id de aliado (`humano_recruta_N`).
+## Usado pela captura e pelo recrutador da Ilha dos Macacos (`loja_do_recrutador.gd`, 05/12/2026). Não mexe na tripulação.
+static func gravar_humano(prog: ProgressaoDoPersonagem, modelo: String, nome: String, vida: float, visual: Dictionary = {}) -> String:
+	var dados := prog.dados_de("recrutas")
+	var n := int(dados.get("sequencia", 0)) + 1
+	var chave := "recruta_%d" % n
+	while dados.has(chave):
+		n += 1
+		chave = "recruta_%d" % n
+	dados.sequencia = n
+	dados[chave] = {"modelo": modelo, "nome": nome, "vida": maxf(1, vida)}
+	if not visual.is_empty():
+		dados[chave]["visual"] = visual
+	prog.sistemas["recrutas"] = dados
+	return Tripulacao.id_do_humano(chave)
+
+
+## Põe o aliado `id` na tripulação e numa vaga livre (se houver). false = tripulação cheia.
+static func entrar_na_tripulacao(prog: ProgressaoDoPersonagem, id: String) -> bool:
+	if not P.adicionar(prog, id):
+		return false
+	var vaga: int = P.estado(prog).vagas.find("")
 	if vaga >= 0:
-		P.atribuir(progressao, id, vaga)
+		P.atribuir(prog, id, vaga)
 	return true
 
 

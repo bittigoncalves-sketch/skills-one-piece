@@ -165,7 +165,9 @@ func executar() -> void:
 	ok(r.capturar(pers) == r.Resultado.CAPTURADO, "personagem Mine Piece com a vida vermelha é capturado")
 	await frames(2)
 	ok(not Tripulacao.ficha_recrutada(p, "recruta_2").is_empty(), "captura recruta personagem Mine Piece real")
-	p.comer_fruta("pika_pika_no_mi_mine_piece")
+	# 04/12/2026: era a Pika — desde a refatoração das logias (24/11) ela é PARALELA (técnicas por nome, `slots()` vazio) e a HUD não tem
+	# mais a linha "Z": o teste quebrava aqui (SCRIPT ERROR) e travava até o timeout. A regra testada (cadeado/energia por tecla) usa uma fruta por tecla.
+	p.comer_fruta("rocket")
 	p.item_ativo = "fruta"
 	p.mudou.emit()
 	await frames(10)

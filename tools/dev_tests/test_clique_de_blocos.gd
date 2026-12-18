@@ -96,7 +96,7 @@ func _rodar() -> void:
 	var c: Vector3i = mira.celula
 	var valor := g.obter(c)
 	confere(valor != TiposDeBloco.AR and mira.normal == Vector3i.UP, "a célula mirada é sólida e a face é a de cima (%s)" % str(mira.normal))
-	var tempo := ItensDeBloco.tempo_de_quebra(valor) / CliqueDeBlocos.VELOCIDADE_DO_SOCO      # o soco é 2× mais rápido
+	var tempo := ItensDeBloco.tempo_com_item(valor, "") / CliqueDeBlocos.VELOCIDADE_DO_SOCO      # o soco é 2× mais rápido
 	var drop := ItensDeBloco.drop_de(valor)
 	var antes := prog.inventario.contar(ItensDeBloco.id_do_tipo(int(drop.tipo)))
 	var passo := 1.0 / 60.0
@@ -179,7 +179,7 @@ func _rodar() -> void:
 			print("DBG ", nome, " ", m_d, " alvo=", alvo_c, " olhos=", olhos_d, " cel_olhos=", cel_olhos)
 		confere(achou, "a mira dos olhos para %s acha o bloco naquela direção (%s)" % [nome, str(m_d.get("celula"))])
 		if achou:
-			var passos_q := int(ItensDeBloco.tempo_de_quebra(TiposDeBloco.PEDRA) / CliqueDeBlocos.VELOCIDADE_DO_SOCO / passo) + 14
+			var passos_q := int(ItensDeBloco.tempo_com_item(TiposDeBloco.valor(TiposDeBloco.PEDRA), "") / CliqueDeBlocos.VELOCIDADE_DO_SOCO / passo) + 14
 			for k in passos_q:
 				clique.avancar_com(m_d, passo, true, false)
 			confere(g.obter(alvo_c) == TiposDeBloco.AR, "e quebra o bloco para %s" % nome)

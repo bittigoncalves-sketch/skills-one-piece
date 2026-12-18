@@ -30,9 +30,7 @@ const ID_DO_LAYOUT := "central"
 const ABAS := [
 	{"id": "status", "nome": "STATUS"},
 	{"id": "mochila", "nome": "MOCHILA"},
-	{"id": "blocos", "nome": "BLOCOS"},
-	{"id": "bancada", "nome": "BANCADA"},
-	{"id": "pets", "nome": "PETS"},
+	{"id": "pets", "nome": "COMPANHEIROS"},
 	{"id": "conquistas", "nome": "CONQUISTAS"},
 ]
 const LARGURA := 1040.0
@@ -59,14 +57,10 @@ var _paginas := {}                 # id -> a página (o nó da classe original)
 var _botoes := {}                  # id -> Button da aba
 var _conteudo: MarginContainer
 var _faixa: PanelContainer
-var _painel_aparencia: PanelContainer
 var _estilo_moldura: StyleBoxFlat
 var _estilo_faixa: StyleBoxFlat
-var _botao_aparencia: Button
-var _bolinhas := {}                # cor -> Button
 var _barra_opacidade: HSlider
 var _barra_escala: HSlider
-var _graficos: OptionButton
 var _carregando := false
 var _aba_salva := "status"     # a última aba usada; vale quando a página dela for adicionada
 
@@ -82,7 +76,6 @@ func _ready() -> void:
 	raiz.add_theme_constant_override("separation", 0)
 	add_child(raiz)
 	raiz.add_child(_montar_faixa())
-	raiz.add_child(_montar_painel_aparencia())
 	_conteudo = MarginContainer.new()
 	_conteudo.name = "Conteudo"
 	_conteudo.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -103,7 +96,7 @@ func ligar(prog: ProgressaoDoPersonagem) -> void:
 	aparencia.opacidade = clampf(float(salvo.get("opacidade", PADRAO.opacidade)), OPACIDADE_MINIMA, 1.0)
 	aparencia.escala = clampf(float(salvo.get("escala", PADRAO.escala)), ESCALA_MINIMA, ESCALA_MAXIMA)
 	_aba_salva = str(salvo.get("aba", "status"))
-	if _aba_salva == "inventario":
+	if _aba_salva in ["inventario", "blocos", "bancada"]:
 		_aba_salva = "mochila"        # a aba INVENTÁRIO foi para dentro da MOCHILA (19/11/2026): quem a deixou salva reabre na mochila
 	aparencia.aba = _aba_salva
 	_sincronizar_controles()
@@ -239,78 +232,12 @@ func _montar_faixa() -> Control:
 	var espaco := Control.new()
 	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	linha.add_child(espaco)
-	_botao_aparencia = EstiloDaHistoria.botao("Aparência", func(): _painel_aparencia.visible = not _painel_aparencia.visible)
-	_botao_aparencia.name = "BotaoAparencia"
-	linha.add_child(_botao_aparencia)
 	linha.add_child(EstiloDaHistoria.tecla("M"))
 	linha.add_child(EstiloDaHistoria.tecla("ESC"))
 	var fechar_rotulo := EstiloDaHistoria.rotulo("fechar", EstiloDaHistoria.TEXTO_3, 13)
 	fechar_rotulo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(fechar_rotulo)
 	return _faixa
-
-
-func _montar_painel_aparencia() -> Control:
-	_painel_aparencia = PanelContainer.new()
-	_painel_aparencia.name = "Aparencia"
-	_painel_aparencia.visible = false
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0, 0, 0, 0.28)
-	st.content_margin_left = 20
-	st.content_margin_right = 20
-	st.content_margin_top = 8
-	st.content_margin_bottom = 8
-	_painel_aparencia.add_theme_stylebox_override("panel", st)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 10)
-	_painel_aparencia.add_child(linha)
-	linha.add_child(EstiloDaHistoria.rotulo("Cor", EstiloDaHistoria.TEXTO_2, 14))
-	for nome in CORES:
-		var cor_nome := str(nome)
-		var bolinha := Button.new()
-		bolinha.name = "Cor_" + cor_nome
-		bolinha.focus_mode = Control.FOCUS_NONE
-		bolinha.custom_minimum_size = Vector2(26, 26)
-		bolinha.tooltip_text = cor_nome.capitalize()
-		bolinha.pressed.connect(func(): definir_cor(cor_nome))
-		_bolinhas[cor_nome] = bolinha
-		linha.add_child(bolinha)
-	linha.add_child(EstiloDaHistoria.rotulo("Opacidade", EstiloDaHistoria.TEXTO_2, 14))
-	_barra_opacidade = _slider("Opacidade", OPACIDADE_MINIMA, 1.0, 0.01)
-	_barra_opacidade.value_changed.connect(func(v: float): definir_opacidade(v, false))
-	_barra_opacidade.drag_ended.connect(func(_mudou: bool): _gravar())
-	linha.add_child(_barra_opacidade)
-	linha.add_child(EstiloDaHistoria.rotulo("Escala", EstiloDaHistoria.TEXTO_2, 14))
-	_barra_escala = _slider("Escala", ESCALA_MINIMA, ESCALA_MAXIMA, 0.05)
-	_barra_escala.value_changed.connect(func(v: float): definir_escala(v, false))
-	_barra_escala.drag_ended.connect(func(_mudou: bool): _gravar())
-	linha.add_child(_barra_escala)
-	linha.add_child(EstiloDaHistoria.botao("Padrão", restaurar_aparencia))
-	# Gráficos: escolha do APARELHO (não do personagem), em user://perfil_grafico.cfg.
-	linha.add_child(EstiloDaHistoria.rotulo("Gráficos", EstiloDaHistoria.TEXTO_2, 14))
-	_graficos = OptionButton.new()
-	_graficos.name = "Graficos"
-	_graficos.focus_mode = Control.FOCUS_NONE
-	_graficos.tooltip_text = "Automático liga o modo Economia (sombra mais leve, objetos minúsculos escondidos) com o notebook na bateria."
-	for nome in ["Automático", "Normal", "Economia"]:
-		_graficos.add_item(nome)
-	PerfilGrafico.carregar_uma_vez()
-	_graficos.select(PerfilGrafico.modo)
-	_graficos.item_selected.connect(func(i: int): PerfilGrafico.definir_modo(i, get_tree()))
-	linha.add_child(_graficos)
-	return _painel_aparencia
-
-
-func _slider(nome: String, minimo: float, maximo: float, passo: float) -> HSlider:
-	var s := HSlider.new()
-	s.name = nome
-	s.min_value = minimo
-	s.max_value = maximo
-	s.step = passo
-	s.custom_minimum_size = Vector2(150, 24)
-	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.focus_mode = Control.FOCUS_NONE
-	return s
 
 
 # --------------------------------------------------------------- aparência
@@ -366,15 +293,6 @@ func _aplicar_aparencia() -> void:
 		_estilo_moldura.border_color = Color(destaque, 0.45)
 		_estilo_faixa.bg_color = Color(EstiloDaHistoria.FUNDO_CABECA, minf(alfa + 0.01, 1.0))
 		_estilo_faixa.border_color = Color(destaque, 0.55)
-	EstiloDaHistoria.estilizar_botao(_botao_aparencia, false, destaque)
-	for nome in _bolinhas:
-		var st := StyleBoxFlat.new()
-		st.bg_color = CORES[nome]
-		st.set_corner_radius_all(13)
-		st.set_border_width_all(3 if nome == aparencia.cor else 1)
-		st.border_color = Color.WHITE if nome == aparencia.cor else Color(1, 1, 1, 0.3)
-		for estado in ["normal", "hover", "pressed", "focus"]:
-			(_bolinhas[nome] as Button).add_theme_stylebox_override(estado, st)
 	_atualizar_abas()
 	ajustar()
 

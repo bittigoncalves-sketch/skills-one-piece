@@ -120,8 +120,13 @@ func _novo_corpo(id: String, especie: String) -> CharacterBody3D:
 	else:
 		var bib := MapaMontador.biblioteca_em_uso()
 		var ficha := FichaMontaria.animal(bib, especie) if bib.tem(especie) else {}
+		if ficha.is_empty() and progressao != null and progressao.tem_pet(id):
+			ficha = (progressao.pets[id].get("ficha", {}) as Dictionary).duplicate()          # capturado: a ficha do corpo dele
 		if ficha.is_empty():
-			return null
+			if not bib.tem(especie):
+				return null
+			# Capturado sem ficha de animal na loja (bicho de evento, animal do mar): anda como um quadrúpede manso.
+			ficha = FichaDeAnimal.nova("domestico", "quadrupede", {"vida": 120, "corrida": 6.0, "nome": bib.info(especie)["nome"]})
 		var domado := PetDomado.new()
 		domado.montar_pet(bib, especie, ficha, id, progressao.nome_do_pet(id) if progressao != null else especie, modo_salvo)
 		FichaMontaria.orientar(domado)

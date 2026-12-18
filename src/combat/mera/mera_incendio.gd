@@ -24,6 +24,10 @@ var _acesos: Array = []          # peças inflamáveis: {corpo, caixa, atraso, v
 var _focos: Array = []           # chão do círculo: {pos, atraso, vida, ligado, t_ini, no, plano}
 var _tique := 0.0
 var _fim := 0.0
+var _fogo: TrocaDeChao            # blocos de FOGO na grade voxel (null se o mapa não tem grade)
+var _fogo_colunas: Array = []
+var _fogo_prox := 0
+var _fogo_raio := 0.0
 
 static func iniciar(autor: Player, ponto: Vector3, dano: bool) -> MeraIncendio:
 	var inc := MeraIncendio.new()
@@ -36,11 +40,16 @@ static func iniciar(autor: Player, ponto: Vector3, dano: bool) -> MeraIncendio:
 func _ready() -> void:
 	_coletar_pecas()
 	_coletar_chao()
+	_preparar_blocos_de_fogo()
 	_fim = MeraRegras.C_DURACAO + 0.7
 	for a: Dictionary in _acesos:
 		_fim = maxf(_fim, float(a.atraso) + float(a.vida) + MeraRegras.INC_BRASA_APOS)
 	for f: Dictionary in _focos:
 		_fim = maxf(_fim, float(f.atraso) + float(f.vida) + 1.0)
+
+## Quantos BLOCOS de fogo existem agora (teste).
+func blocos_de_fogo() -> int:
+	return 0 if _fogo == null else _fogo.quantas()
 
 ## Quantas peças do mapa estão em chamas agora (teste e HUD de depuração).
 func acesas() -> int:
@@ -135,10 +144,13 @@ func _process(delta: float) -> void:
 		if _tique <= 0.0:
 			_tique += MeraRegras.C_TIQUE
 			_queimar_quem_esta_no_fogo(MeraRegras.C_TIQUE)
+	_espalhar_blocos_de_fogo(delta)
 	if t >= _fim:
 		queue_free()
 
 func _exit_tree() -> void:
+	if _fogo != null:
+		_fogo.devolver()
 	# Cena trocada ou golpe cortado: o mapa nunca fica carbonizado de graça.
 	for a: Dictionary in _acesos:
 		_restaurar(a)
@@ -269,6 +281,8 @@ func _queimar_quem_esta_no_fogo(tique: float) -> void:
 				dps = MeraRegras.C_DPS_CHAO
 		if dps < MeraRegras.C_DPS_MATO and _perto_de_peca_acesa(alvo.global_position):
 			dps = MeraRegras.C_DPS_MATO
+		if dps < MeraRegras.C_DPS_BLOCO and _dentro_de_bloco_de_fogo(alvo.global_position):
+			dps = MeraRegras.C_DPS_BLOCO                              # BLOCO de fogo da grade: dano constante a quem encosta
 		if dps > 0.0:
 			MeraEfeito.ferir(alvo, dps * tique, empurra, centro, dono, false)
 
@@ -280,5 +294,42 @@ func _perto_de_peca_acesa(p: Vector3) -> bool:
 		var alcance := maxf(MeraRegras.INC_RAIO_DANO, float(a.w) * 0.5 + 0.8)
 		if Vector2(p.x - c.get_center().x, p.z - c.get_center().z).length() <= alcance \
 				and p.y >= c.position.y - 1.0 and p.y <= c.end.y + 1.0:
+			return true
+	return false
+
+
+# ============================================================ blocos de fogo na grade voxel
+func _preparar_blocos_de_fogo() -> void:
+	var g := SunaAcerto.grade(get_tree(), centro)
+	var id := BlocosExtras.id_de("fogo_vivo")
+	if g == null or id == 0:
+		return
+	_fogo = TrocaDeChao.new(g, id)
+	_fogo_colunas = TrocaDeChao.colunas(centro, MeraRegras.C_RAIO + MeraRegras.INC_BLOCOS_ALCANCE)
+	_fogo.devolver_em(get_tree(), MeraRegras.C_DURACAO + MeraRegras.INC_BLOCOS_VIDA)
+	_fim = maxf(_fim, MeraRegras.C_DURACAO + MeraRegras.INC_BLOCOS_VIDA + 0.2)
+
+## A frente de fogo: enche o círculo logo (o muro acende o chão dentro) e se ESPALHA para fora a `INC_VELOCIDADE` m/s até `INC_BLOCOS_ALCANCE`.
+func _espalhar_blocos_de_fogo(_dt: float) -> void:
+	if _fogo == null or t > MeraRegras.C_DURACAO + 2.0:
+		return
+	var dentro := MeraRegras.C_RAIO * clampf((t - 0.15) / 0.6, 0.0, 1.0)
+	var fora := maxf(0.0, t - 0.75) * MeraRegras.INC_VELOCIDADE
+	_fogo_raio = minf(MeraRegras.C_RAIO + MeraRegras.INC_BLOCOS_ALCANCE, dentro + fora)
+	while _fogo_prox < _fogo_colunas.size() and float(_fogo_colunas[_fogo_prox][0]) <= _fogo_raio:
+		var c: Array = _fogo_colunas[_fogo_prox]
+		_fogo_prox += 1
+		if _fogo.quantas() >= MeraRegras.INC_BLOCOS_MAX or _tremor(str(c[1])) > MeraRegras.INC_BLOCOS_DENSIDADE:
+			continue
+		_fogo.por_sobre_o_topo(c[1])
+
+## O alvo está dentro de algum bloco de fogo (caixa do bloco um pouco inflada)?
+func _dentro_de_bloco_de_fogo(p: Vector3) -> bool:
+	if _fogo == null:
+		return false
+	var b := GradeVoxel.BLOCO
+	for c: Vector3i in _fogo.celulas():
+		var m := (Vector3(c) + Vector3(0.5, 0.5, 0.5)) * b
+		if absf(p.x - m.x) <= b * 0.5 + 0.35 and absf(p.z - m.z) <= b * 0.5 + 0.35 and p.y >= m.y - b * 0.5 - 1.7 and p.y <= m.y + b * 0.5 + 0.2:
 			return true
 	return false

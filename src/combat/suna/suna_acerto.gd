@@ -24,10 +24,18 @@ static func perto(arvore: SceneTree, autor: Node, ponto: Vector3, raio: float) -
 static func ferir(autor: Node, alvo: Node3D, dano: float, de: Vector3, empurrao := Vector3.ZERO) -> void:
 	if not is_instance_valid(alvo) or dano <= 0.0:
 		return
+	dano *= FatorDeTecnica.de(autor)                       # técnica acompanha o nível (09/12/2026)
 	var spec := DamageSpec.avulso(dano).para_cast()
 	CombatResolver.aplicar(alvo, dano, spec.cast_id, 0.0, de, empurrao, 0.3, 0.0, false, null, autor)
 	CombatResolver.encerrar(spec.cast_id)
 	drenar(autor, alvo, dano)
+
+
+## Dano de TIQUE (areia movediça, tornado, seco): sem origem do golpe. O inimigo do Mine Piece empurra 0,4 bloco/tick para longe da origem de
+## todo golpe sem empurrão próprio (`PersonagemMinePiece.take_damage`); passando o centro do poço, o dano de cada tique empurrava para fora e
+## brigava com a sucção (06/12/2026, dono: "C sem knockback no dano"). Origem ZERO = sem empurrão do Minecraft; o autor segue marcado no `ferir`.
+static func ferir_sem_empurrao(autor: Node, alvo: Node3D, dano: float) -> void:
+	ferir(autor, alvo, dano, Vector3.ZERO)
 
 
 ## Drenagem Desértica.
@@ -59,6 +67,54 @@ static func puxar(alvo: Node3D, centro: Vector3, forca: float) -> void:
 			var v := d.normalized() * forca
 			b.velocity.x = lerpf(b.velocity.x, v.x, 0.35)
 			b.velocity.z = lerpf(b.velocity.z, v.z, 0.35)
+
+
+## DESLOCA o corpo `passo` (vetor) pela física — respeita paredes — SEM depender da `velocity`: a IA do inimigo (Mine Piece / chefes) reescreve a velocidade X/Z todo quadro e
+## desfazia a sucção do X e do C (relatório de teste 09/12/2026: "as mecânicas de puxar o inimigo de X e C não estão funcionando"; funcionava com inimigo fraco e falhava com o forte).
+## O deslocamento direto não pode ser desfeito pela IA; o chefe ainda age, só não escapa.
+static func deslocar(alvo: Node3D, passo: Vector3) -> void:
+	if passo.length_squared() < 1.0e-8:
+		return
+	if alvo is CharacterBody3D:
+		(alvo as CharacterBody3D).move_and_collide(passo)
+	else:
+		alvo.global_position += passo
+
+
+## Areia movediça (C): a velocidade horizontal vira "até o centro" a `forca` m/s (mais forte longe, nunca ultrapassa o centro), sem acumular.
+static func sugar_ao_centro(alvo: Node3D, centro: Vector3, forca: float, dt := 0.0) -> void:
+	if alvo is CharacterBody3D:
+		var b := alvo as CharacterBody3D
+		var d := centro - b.global_position
+		d.y = 0.0
+		var dist := d.length()
+		if dist < 0.6:
+			b.velocity.x = 0.0
+			b.velocity.z = 0.0
+			return
+		var v := d / dist * minf(forca, dist * 4.0)
+		b.velocity.x = v.x
+		b.velocity.z = v.z
+		if dt > 0.0:
+			deslocar(b, v * dt)                       # a IA reescreve a velocidade: o deslocamento direto é o que de fato puxa
+
+
+## SUGA e CARREGA (X, Sables): a velocidade horizontal vira "a do tornado + uma mola até o eixo" (nunca passa de `maximo`), e a vertical segura o corpo
+## em `altura` m acima do chão do tornado. Sem a mola o inimigo ficava para trás; sem a velocidade do tornado, o sugado era deixado na estrada.
+static func carregar(alvo: Node3D, centro: Vector3, vel_do_tornado: Vector3, mola: float, maximo: float, altura: float, subida: float, dt := 0.0) -> void:
+	if alvo is CharacterBody3D:
+		var b := alvo as CharacterBody3D
+		var d := centro - b.global_position
+		d.y = 0.0
+		var v := vel_do_tornado + d * mola
+		if v.length() > maximo:
+			v = v.normalized() * maximo
+		b.velocity.x = v.x
+		b.velocity.z = v.z
+		var h := b.global_position.y - centro.y
+		b.velocity.y = clampf((altura - h) * 5.0, -3.0, subida)
+		if dt > 0.0:
+			deslocar(b, Vector3(v.x, b.velocity.y, v.z) * dt)       # idem: carregado de verdade, mesmo contra a IA de um chefe
 
 
 ## Atira o corpo para fora de `centro`.

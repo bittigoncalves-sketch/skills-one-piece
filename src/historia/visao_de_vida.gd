@@ -6,6 +6,9 @@ extends CanvasLayer
 # no mínimo da vida o quadro é quase monocromático e vermelho. Abaixo de 25 % (zona vermelha) a
 # vinheta ainda PULSA no ritmo de um coração que acelera quanto menos vida.
 #
+# MAIS LEVE (05/12/2026, bug dos jogadores de teste: "reduzir vermelho da tela com pouca vida, dependendo da intensidade atrapalha"):
+# dessatura 78 %→35 %, escurece 26 %→10 %, tinta 60 %→25 %, vinheta até 55 % (era 95 %) e só nas bordas — o centro, onde se luta, fica legível.
+#
 # Fica na camada 3, ABAIXO do HUD (camada 5): barras e textos seguem legíveis; só o mundo tinge. Some
 # na morte/reanimação (essas sequências têm o próprio véu). A força anda suave (3 s⁻¹): curar
 # desbota o efeito em vez de cortá-lo.
@@ -18,13 +21,13 @@ uniform float pulso : hint_range(0.0, 1.0) = 0.0;
 void fragment() {
 	vec3 c = texture(tela, SCREEN_UV).rgb;
 	float g = dot(c, vec3(0.299, 0.587, 0.114));
-	vec3 d = mix(c, vec3(g), forca * 0.78);                          // perde a cor
-	d *= mix(1.0, 0.74, forca);                                      // escurece
-	d = mix(d, d * vec3(1.35, 0.55, 0.50), forca * 0.6);             // vira para o vermelho
+	vec3 d = mix(c, vec3(g), forca * 0.35);                          // perde um pouco da cor
+	d *= mix(1.0, 0.90, forca);                                      // escurece de leve
+	d = mix(d, d * vec3(1.25, 0.70, 0.66), forca * 0.25);            // puxa de leve para o vermelho
 	vec2 p = SCREEN_UV * 2.0 - 1.0;
-	float v = smoothstep(0.40 - 0.22 * forca, 1.25, length(p * vec2(1.0, 0.85)));
-	float borda = v * (0.30 + 0.70 * forca) * (1.0 + 0.45 * pulso);  // a vinheta fecha e pulsa
-	d = mix(d, vec3(0.50, 0.0, 0.03), clamp(borda, 0.0, 0.95));
+	float v = smoothstep(0.62 - 0.12 * forca, 1.30, length(p * vec2(1.0, 0.85)));   // o MEIO da tela fica sempre limpo
+	float borda = v * (0.25 + 0.45 * forca) * (1.0 + 0.30 * pulso);  // a vinheta fecha só nas bordas e pulsa
+	d = mix(d, vec3(0.50, 0.0, 0.03), clamp(borda, 0.0, 0.55));
 	COLOR = vec4(d, 1.0);
 }
 """

@@ -108,14 +108,13 @@ func _funil_de_areia(dt: float) -> void:
 			continue
 		if not presos.has(a):
 			presos.append(a)
-		SunaAcerto.puxar(a, global_position, SunaRegras.X_PUXAO)                  # suga para o eixo
-		if h < SunaRegras.X_ALTURA_MAXIMA:
-			SunaAcerto.erguer(a, SunaRegras.X_LEVANTAR)                            # levanta
+		SunaAcerto.carregar(a, global_position, dir * SunaRegras.X_VELOCIDADE, SunaRegras.X_MOLA, SunaRegras.X_VEL_MAXIMA,
+			SunaRegras.X_ALTURA_CARGA, SunaRegras.X_LEVANTAR, dt)                      # suga para o eixo, levanta e CARREGA junto
 		if tick:
 			var id := a.get_instance_id()
 			var dano := SunaRegras.permitido(float(_tomado.get(id, 0.0)), SunaRegras.X_DANO_TIQUE, SunaRegras.X_TETO)
 			_tomado[id] = float(_tomado.get(id, 0.0)) + dano
-			SunaAcerto.ferir(dono, a, dano, global_position)
+			SunaAcerto.ferir_sem_empurrao(dono, a, dano)
 
 
 func _terminar() -> void:

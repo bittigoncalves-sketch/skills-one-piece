@@ -3,7 +3,7 @@ extends RefCounted
 # ============================================================================
 #  REGRAS DA ALVIDA (22/11/2026, 5ª missão) — só estado, condições, prêmio e penalidade, sem nó nem tela (testável). Fluxo (pedido do dono + decisões de 22/11):
 #  baú entregue → a missão `alvida_no_navio` entra (bússola → vendedor de navios) → o vendedor só dá o BARRIL a quem ACERTOU os copos do Buggy (fase `copos_certo`; "entregue" não basta:
-#  errar também encerra a missão dos copos) → cena do barril → duelo de pedra-papel-tesoura (`DueloPpt`, 7 vidas) → VITÓRIA: 1000 moedas + 8000 XP (tabela `Missoes`, uma vez) e o jogador
+#  errar também encerra a missão dos copos) → cena do barril → luta de chefe no convés (a Alvida do mod, combate normal, desde 05/12/2026; antes duelo por teclas e pedra-papel-tesoura) → VITÓRIA: 2000 moedas + 8000 XP (tabela `Missoes`, uma vez) e o jogador
 #  volta à Ilha dos Macacos; DERROTA: volta à Ilha dos Macacos SEM OS ITENS (só os permanentes ficam) e a missão FALHA para sempre: some da lista, o vendedor só abre a loja e ela não se repete (decisão do dono, 21/11/2026; antes dava para tentar de novo).
 #
 #  Estado em `prog.sistemas["alvida"]` = {"vitorias": 0|1, "derrotas": n} (persistido). A missão em si mora em `prog.missoes`. Meio da cena/duelo NÃO é salvo: fechar o jogo no meio
@@ -16,12 +16,9 @@ extends RefCounted
 const Missoes := preload("res://src/historia/missoes/missoes.gd")
 const CHAVE := "alvida"
 const MISSAO := "alvida_no_navio"
-const MISSAO_ANTERIOR := "resgate_do_bau"
 const ILHA_DE_VOLTA := "ilha_dos_macacos"
 
 ## Por que o vendedor não dá o barril (para a fala certa).
-const SEM_MISSAO := "sem_missao"          # o baú ainda não foi entregue
-const SEM_VITORIA := "sem_vitoria"        # não ganhou os copos do Buggy
 const JA_VENCEU := "ja_venceu"
 const LIBERADO := "liberado"
 const PERDEU := "perdeu"                  # perdeu o duelo: a missão falhou e não volta
@@ -40,19 +37,6 @@ static func derrotas(prog: ProgressaoDoPersonagem) -> int:
 
 
 ## A missão entra na lista quando o baú foi entregue (a ordem da tabela, `depois_de`, é reforçada por `aceitar_missao`). Idempotente; devolve true só na vez em que entrou.
-static func liberar(prog: ProgressaoDoPersonagem) -> bool:
-	if prog.estado_da_missao(MISSAO_ANTERIOR) != "entregue":
-		return false
-	# 22/11/2026 (pedido do dono): o barril só existe depois de VENCER o Buggy num dos dois jogos (copos, ou o boxe da missão de revanche). Quem recebeu a missão
-	# antes dessa regra (aceita sem vitória, sem duelo feito) a perde até vencer.
-	if not venceu_o_buggy(prog):
-		if prog.estado_da_missao(MISSAO) == "aceita" and vitorias(prog) == 0 and derrotas(prog) == 0:
-			prog.missoes.erase(MISSAO)
-			prog.mudou.emit()
-		return false
-	return prog.aceitar_missao(MISSAO)
-
-
 ## Ganhou os copos do Buggy? (`desafio_buggy.fase == copos_certo`; saves antigos sem a fase contam como NÃO — não se inventa vitória.)
 static func venceu_o_buggy(prog: ProgressaoDoPersonagem) -> bool:
 	return RegrasDoDesafioBuggy.venceu_o_buggy(prog)       # copos certos OU a luta do ringue (22/11/2026)
@@ -64,16 +48,14 @@ static func situacao(prog: ProgressaoDoPersonagem) -> String:
 		return JA_VENCEU
 	if prog.estado_da_missao(MISSAO) == Missoes.FALHOU:
 		return PERDEU
-	if prog.estado_da_missao(MISSAO) != "aceita":
-		return SEM_MISSAO
-	return LIBERADO if venceu_o_buggy(prog) else SEM_VITORIA
+	return LIBERADO      # 17/12/2026 (pedido do dono): o Pescador dá o barril a qualquer momento
 
 
 static func pode_comecar(prog: ProgressaoDoPersonagem) -> bool:
 	return situacao(prog) == LIBERADO
 
 
-## VITÓRIA no duelo: cumpre e entrega a missão (1000 moedas + 8000 XP da tabela) numa transação só — a meta é preenchida SEM emitir `mudou` (um `contar_abate` salvaria "pronta" sem prêmio e,
+## VITÓRIA no duelo: cumpre e entrega a missão (2000 moedas + 8000 XP da tabela) numa transação só — a meta é preenchida SEM emitir `mudou` (um `contar_abate` salvaria "pronta" sem prêmio e,
 ## se o jogo fechasse ali, a missão ficaria presa; `recuperar` conserta mesmo assim saves nesse estado). Idempotente: só paga na vez em que a missão estava aceita.
 ## → {"ok", "ouro", "xp", "niveis"}; ok=false (nada mudou) se não era a hora.
 static func registrar_vitoria(prog: ProgressaoDoPersonagem) -> Dictionary:
