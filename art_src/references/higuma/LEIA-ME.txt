@@ -1,0 +1,3 @@
+Referência visual do Higuma (03/12/2026): imagens do personagem no MyAnimeList
+https://myanimelist.net/character/21213/Higuma/pics  (49468.jpg = anime 1999; 356147.jpg = remake/Episode of)
+Uso: referência interna de forma e cor para tools/blender/higuma_visual.py; não distribuir.

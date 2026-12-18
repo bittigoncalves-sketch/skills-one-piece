@@ -1,0 +1,72 @@
+[
+  {
+    "id": "aro_aro",
+    "arquivo": "art_src/codex_frutas/aro_aro/folha_aro_aro_v01.png",
+    "dimensoes": [
+      1536,
+      1024
+    ],
+    "sha256": "f0e136a248c0af09adfeba7c7553f2bdcbca50146c4417eb55c594ca89571816",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "kiro_kiro",
+    "arquivo": "art_src/codex_frutas/kiro_kiro/folha_kiro_kiro_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "74895a306420282e6190c87eda53af1b903d0f1efeb3b526af0b30ce78db364a",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "supa_supa",
+    "arquivo": "art_src/codex_frutas/supa_supa/folha_supa_supa_v01.png",
+    "dimensoes": [
+      1536,
+      1024
+    ],
+    "sha256": "d0bda1504a88f91e27d6fe2b15e03ac9d9cf190046589db2f33ebaae2021bf5b",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "batto_batto",
+    "arquivo": "art_src/codex_frutas/batto_batto/folha_batto_batto_v01.png",
+    "dimensoes": [
+      1536,
+      1024
+    ],
+    "sha256": "3781025a437fda785f3b5beb167960444c7b556939e540286576e2dd2415c942",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "horo_horo",
+    "arquivo": "art_src/codex_frutas/horo_horo/folha_horo_horo_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "d5aafce4a553f7249857a4a78e65a77f09b43b43505f355dc151645b6d6156e0",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "imu",
+    "arquivo": "art_src/codex_frutas/imu/folha_imu_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "f1771321b8497f6c6416e7dbaae1ffbf9d462c22c457468b022c1701934ae5c2",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  },
+  {
+    "id": "soru_soru",
+    "arquivo": "art_src/codex_frutas/soru_soru/folha_soru_soru_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "a6b3821b18720c50f6ebc415a5f2aecd7d6d71d526cbffdd0bf3060f4b326628",
+    "status": "conceito visual; integracao e aprovacao pendentes"
+  }
+]

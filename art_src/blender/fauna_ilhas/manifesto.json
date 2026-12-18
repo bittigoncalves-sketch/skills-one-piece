@@ -1,0 +1,566 @@
+{
+  "macaco": {
+    "tipo": "bipede",
+    "glb": "mapas/modelos/fauna_macaco.glb",
+    "caixas": 20,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "macaco_alfa": {
+    "tipo": "bipede",
+    "glb": "mapas/modelos/fauna_macaco_alfa.glb",
+    "caixas": 26,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "gorila_montanhas": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_gorila_montanhas.glb",
+    "caixas": 18,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "raposa": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_raposa.glb",
+    "caixas": 21,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "alce": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_alce.glb",
+    "caixas": 29,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "bufalo": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_bufalo.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "bisao": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_bisao.glb",
+    "caixas": 21,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "lagarto": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/fauna_lagarto.glb",
+    "caixas": 15,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "aguia": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/fauna_aguia.glb",
+    "caixas": 14,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  },
+  "harpia": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/fauna_harpia.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  },
+  "papagaio": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/fauna_papagaio.glb",
+    "caixas": 17,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  },
+  "pelicano": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/fauna_pelicano.glb",
+    "caixas": 14,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  }
+}
