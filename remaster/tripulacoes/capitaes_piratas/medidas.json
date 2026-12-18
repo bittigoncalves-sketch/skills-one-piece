@@ -1,0 +1,56 @@
+{
+  "capitaes_piratas_01": {
+    "malhas": 214,
+    "triangulos": 10468,
+    "xyz": [
+      1.7805,
+      0.5737,
+      1.8254
+    ]
+  },
+  "capitaes_piratas_02": {
+    "malhas": 211,
+    "triangulos": 10336,
+    "xyz": [
+      1.7805,
+      0.5652,
+      1.8254
+    ]
+  },
+  "capitaes_piratas_03": {
+    "malhas": 191,
+    "triangulos": 9264,
+    "xyz": [
+      1.7805,
+      0.562,
+      1.8254
+    ]
+  },
+  "capitaes_piratas_04": {
+    "malhas": 212,
+    "triangulos": 10572,
+    "xyz": [
+      1.7805,
+      0.6063,
+      1.8254
+    ]
+  },
+  "capitaes_piratas_05": {
+    "malhas": 207,
+    "triangulos": 10256,
+    "xyz": [
+      1.7805,
+      0.562,
+      1.8254
+    ]
+  },
+  "capitaes_piratas_06": {
+    "malhas": 205,
+    "triangulos": 10072,
+    "xyz": [
+      1.7805,
+      0.6063,
+      1.8254
+    ]
+  }
+}

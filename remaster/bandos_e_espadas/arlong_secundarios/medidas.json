@@ -1,0 +1,38 @@
+{
+  "pisaro": {
+    "malhas": 129,
+    "triangulos": 7124,
+    "xyz": [
+      2.4275,
+      0.5404,
+      1.9791
+    ]
+  },
+  "kaneshiro": {
+    "malhas": 103,
+    "triangulos": 5988,
+    "xyz": [
+      2.3656,
+      0.5107,
+      1.9018
+    ]
+  },
+  "take": {
+    "malhas": 162,
+    "triangulos": 8740,
+    "xyz": [
+      2.3965,
+      0.5155,
+      2.0388
+    ]
+  },
+  "shioyaki": {
+    "malhas": 172,
+    "triangulos": 10660,
+    "xyz": [
+      2.3965,
+      0.5334,
+      1.9774
+    ]
+  }
+}

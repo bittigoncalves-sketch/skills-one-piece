@@ -1,0 +1,12 @@
+{
+  "navio_creme": {
+    "malhas": 221,
+    "grupos": 29,
+    "xyz": [
+      32.55,
+      11.88,
+      21.16
+    ],
+    "triangulos": 153692
+  }
+}

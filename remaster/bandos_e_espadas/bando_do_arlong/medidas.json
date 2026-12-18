@@ -1,0 +1,38 @@
+{
+  "arlong": {
+    "malhas": 128,
+    "triangulos": 7620,
+    "xyz": [
+      2.1801,
+      0.4046,
+      2.0125
+    ]
+  },
+  "kuroobi": {
+    "malhas": 68,
+    "triangulos": 3816,
+    "xyz": [
+      2.1492,
+      0.5252,
+      1.977
+    ]
+  },
+  "hatchan": {
+    "malhas": 150,
+    "triangulos": 7716,
+    "xyz": [
+      2.1801,
+      0.379,
+      1.9619
+    ]
+  },
+  "chew": {
+    "malhas": 97,
+    "triangulos": 5020,
+    "xyz": [
+      2.1646,
+      0.4008,
+      1.9565
+    ]
+  }
+}

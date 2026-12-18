@@ -1,0 +1,126 @@
+{
+  "01_Direita": {
+    "erro_no_corte_graus": [
+      94.1135
+    ],
+    "max_janela_graus": 113.5687,
+    "curso_braco_livre_m": 0.1845,
+    "curso_quadril_m": 0.0844,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.3e-07,
+    "alcance_m": [
+      1.467
+    ]
+  },
+  "02_Esquerda": {
+    "erro_no_corte_graus": [
+      85.8865
+    ],
+    "max_janela_graus": 102.9395,
+    "curso_braco_livre_m": 0.1845,
+    "curso_quadril_m": 0.0844,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.3e-07,
+    "alcance_m": [
+      1.467
+    ]
+  },
+  "03_De_Cima": {
+    "erro_no_corte_graus": [
+      15.0431
+    ],
+    "max_janela_graus": 22.9432,
+    "curso_braco_livre_m": 0.2062,
+    "curso_quadril_m": 0.1087,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.4e-07,
+    "alcance_m": [
+      1.467
+    ]
+  },
+  "04_De_Baixo": {
+    "erro_no_corte_graus": [
+      177.4375
+    ],
+    "max_janela_graus": 178.0373,
+    "curso_braco_livre_m": 0.1411,
+    "curso_quadril_m": 0.0977,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.3e-07,
+    "alcance_m": [
+      1.467
+    ]
+  },
+  "Z_Corte_a_Distancia": {
+    "erro_no_corte_graus": [
+      116.3621
+    ],
+    "max_janela_graus": 116.3621,
+    "curso_braco_livre_m": 0.1411,
+    "curso_quadril_m": 0.0918,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.3e-07,
+    "alcance_m": [
+      1.466
+    ]
+  },
+  "X_Sequencia_de_Cortes": {
+    "erro_no_corte_graus": [
+      94.1314,
+      85.9061,
+      94.1314,
+      85.9062
+    ],
+    "max_janela_graus": 103.3623,
+    "curso_braco_livre_m": 0.1953,
+    "curso_quadril_m": 0.0991,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.4e-07,
+    "alcance_m": [
+      1.434,
+      1.449,
+      1.462,
+      1.467
+    ]
+  },
+  "C_Corte_Gigante": {
+    "erro_no_corte_graus": [
+      13.4863
+    ],
+    "max_janela_graus": 23.0319,
+    "curso_braco_livre_m": 0.2062,
+    "curso_quadril_m": 0.1136,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.4e-07,
+    "alcance_m": [
+      1.467
+    ]
+  },
+  "V_Combo_Relampago": {
+    "erro_no_corte_graus": [
+      94.1314,
+      85.8865,
+      51.3197,
+      178.6052
+    ],
+    "max_janela_graus": 178.6052,
+    "curso_braco_livre_m": 0.1953,
+    "curso_quadril_m": 0.1021,
+    "desvio_pe_apoio_m": 0.0,
+    "passo_m": 0.0,
+    "erro_pega_m": 1.4e-07,
+    "alcance_m": [
+      1.454,
+      1.464,
+      1.466,
+      1.456
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "marinheiros_magros_01": {
+    "malhas": 102,
+    "triangulos": 5332,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  },
+  "marinheiros_magros_02": {
+    "malhas": 98,
+    "triangulos": 5156,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  },
+  "marinheiros_magros_03": {
+    "malhas": 110,
+    "triangulos": 5684,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  },
+  "marinheiros_magros_04": {
+    "malhas": 121,
+    "triangulos": 6392,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  },
+  "marinheiros_magros_05": {
+    "malhas": 104,
+    "triangulos": 5644,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  },
+  "marinheiros_magros_06": {
+    "malhas": 102,
+    "triangulos": 5556,
+    "xyz": [
+      1.4,
+      0.4314,
+      1.7615
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "marinheiros_normais_01": {
+    "malhas": 108,
+    "triangulos": 5660,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  },
+  "marinheiros_normais_02": {
+    "malhas": 95,
+    "triangulos": 5024,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  },
+  "marinheiros_normais_03": {
+    "malhas": 106,
+    "triangulos": 5508,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  },
+  "marinheiros_normais_04": {
+    "malhas": 115,
+    "triangulos": 6136,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  },
+  "marinheiros_normais_05": {
+    "malhas": 120,
+    "triangulos": 6356,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  },
+  "marinheiros_normais_06": {
+    "malhas": 101,
+    "triangulos": 5520,
+    "xyz": [
+      1.5077,
+      0.4485,
+      1.7615
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "buggy_secundario_01": {
+    "malhas": 64,
+    "triangulos": 3616,
+    "xyz": [
+      1.6963,
+      0.3733,
+      1.7871
+    ]
+  },
+  "buggy_secundario_02": {
+    "malhas": 86,
+    "triangulos": 4736,
+    "xyz": [
+      2.126,
+      0.7491,
+      2.0335
+    ]
+  },
+  "buggy_secundario_03": {
+    "malhas": 65,
+    "triangulos": 3828,
+    "xyz": [
+      1.7385,
+      0.4857,
+      1.83
+    ]
+  }
+}

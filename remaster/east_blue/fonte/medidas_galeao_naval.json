@@ -1,0 +1,12 @@
+{
+  "galeao_naval": {
+    "malhas": 613,
+    "grupos": 76,
+    "xyz": [
+      58.1735,
+      15.18,
+      33.83
+    ],
+    "triangulos": 318780
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "marinheiros_gordos_01": {
+    "malhas": 108,
+    "triangulos": 5724,
+    "xyz": [
+      1.7231,
+      0.5462,
+      1.7615
+    ]
+  },
+  "marinheiros_gordos_02": {
+    "malhas": 107,
+    "triangulos": 5680,
+    "xyz": [
+      1.7231,
+      0.5462,
+      1.7615
+    ]
+  },
+  "marinheiros_gordos_03": {
+    "malhas": 102,
+    "triangulos": 5524,
+    "xyz": [
+      1.7231,
+      0.5462,
+      1.7615
+    ]
+  },
+  "marinheiros_gordos_04": {
+    "malhas": 114,
+    "triangulos": 6228,
+    "xyz": [
+      1.7231,
+      0.6569,
+      1.7615
+    ]
+  },
+  "marinheiros_gordos_05": {
+    "malhas": 99,
+    "triangulos": 5568,
+    "xyz": [
+      1.7231,
+      0.6569,
+      1.7615
+    ]
+  },
+  "marinheiros_gordos_06": {
+    "malhas": 120,
+    "triangulos": 6492,
+    "xyz": [
+      1.7231,
+      0.6569,
+      1.7615
+    ]
+  }
+}
