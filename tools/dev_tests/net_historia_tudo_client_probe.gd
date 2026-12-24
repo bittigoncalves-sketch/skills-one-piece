@@ -54,6 +54,63 @@ func rodar() -> void:
 	var baus: int = c.baus_de_chefe.baus.size()
 	c.premio_de_abate(20, 2, [], "", [eu.global_position + Vector3(3, 0, 0), 5000.0, "Chefe de teste"])
 	ok(c.baus_de_chefe.baus.size() > baus, "CONVIDADO: ganhou o baú do chefe")
+	# ENTREGA da missão: o prêmio cai na ficha dele
+	p.missoes[id]["abates"] = int(missoes.TABELA[id].meta)
+	var ouro_m: int = p.ouro
+	var xp_m: int = p.xp + p.nivel * 100000
+	ok(p.entregar_missao(id) and p.ouro >= ouro_m and p.xp + p.nivel * 100000 > xp_m, "CONVIDADO: entregou a missão e recebeu o prêmio")
+	await quadros(30)
+	var livres := 0
+	for i in 9000:                                      # a entrega põe cenas na fila (corpo congelado); todas têm de acabar sozinhas
+		livres = 0 if eu.get_meta("is_frozen", false) or eu.get_meta("em_cena", false) else livres + 1
+		if livres >= 600: break
+		await physics_frame
+	ok(livres >= 600, "CONVIDADO: as cenas de missão terminaram e o corpo voltou")
+	# PET e MONTARIA
+	var casa: Vector3 = eu.global_position
+	var cavalo: String = p.adicionar_pet("horse", "Sonda")
+	var chamado: bool = c._companhia.chamar(cavalo)
+	await quadros(60)
+	var meu_pet = null
+	for n in get_nodes_in_group("pets_historia"):
+		if n.has_method("definir_modo") and n.get("alvo_de").call() == eu: meu_pet = n
+	ok(chamado and meu_pet != null, "CONVIDADO: o pet dele saiu no mundo")
+	var montou := false
+	if meu_pet != null:
+		for i in 6:
+			eu.global_position = meu_pet.global_position + Vector3(1.2, 0.3, 0.0)
+			await quadros(30)
+			if c._montarias.montar(meu_pet, true):
+				montou = true
+				break
+	ok(montou and c._montarias.ativa(), "CONVIDADO: montou no pet")
+	c._montarias.desmontar(true)
+	await quadros(30)
+	# PESCA na beira do chão, virado para o mar
+	p.ganhar_equipamento("vara_de_pesca")
+	p.equipar_vara(true)
+	await quadros(30)
+	var arremessou := false
+	for borda in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		if arremessou: break
+		var fora := Vector3.ZERO
+		for d in range(5, 600, 2):
+			var q: Vector3 = casa + borda * d
+			var raio := PhysicsRayQueryParameters3D.create(Vector3(q.x, casa.y + 3.0, q.z), Vector3(q.x, casa.y - 1.5, q.z))
+			if eu.get_world_3d().direct_space_state.intersect_ray(raio).is_empty(): break
+			fora = q
+		if fora == Vector3.ZERO: continue
+		eu.global_position = fora + Vector3.UP * 0.3
+		for yaw in [0.0, PI / 2.0, PI, -PI / 2.0]:
+			eu.set("_yaw", yaw)
+			await quadros(20)
+			eu.set("_yaw", yaw)
+			if c._pesca.arremessar():
+				arremessou = true
+				break
+	ok(arremessou, "CONVIDADO: arremessou a linha na água")
+	eu.global_position = casa
+	await quadros(60)
 	# ESPADA e GUARDA
 	var lamina: String = load("res://src/combat/epic_fight/laminas_epic_fight.gd").ids()[0]
 	p.ganhar_equipamento(lamina)

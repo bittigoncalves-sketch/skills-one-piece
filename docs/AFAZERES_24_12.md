@@ -21,5 +21,6 @@
 - [ ] Log do convidado: ~95 linhas "Node not found EspelhoDeEntidades" enquanto a cena troca (o anfitrião transmite antes; sem efeito visto).
 - [ ] Medir o desempenho no PC servidor (8 GB). Só foi medido no PC principal (RTX 3050).
 - [ ] Em rede, a técnica Z cobrou energia em 12 das 18 frutas testadas, igual ao jogo solo (3 ids antigos não equipam; mera, kira e mero não cobram). X, C e F não foram testados.
-- [ ] No convidado falta conferir jogando: uma missão do começo ao fim (entrega no NPC), pesca, montaria, pets.
+- [x] Sonda em rede (18/18): o convidado entrega missão, as cenas terminam, o pet sai, ele monta e arremessa a linha.
+- [ ] No convidado falta conferir jogando: conversar com o NPC para entregar, puxar um peixe até o fim.
 - [ ] Inimigos das missões do convidado existem só no PC dele (o anfitrião não os vê); crises e vila destruída seguem o anfitrião.
