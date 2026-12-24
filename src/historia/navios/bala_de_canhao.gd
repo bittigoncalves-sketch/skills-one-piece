@@ -25,6 +25,8 @@ func configurar(de: Vector3, ate: Vector3, espera: float, autor: Node, barco: No
 
 
 func _ready() -> void:
+	add_to_group("perigo_do_mar")           # co-op: o espelho mostra a bala ao outro jogador
+	set_meta("efeito_coop", "bala")
 	_malha = MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.35

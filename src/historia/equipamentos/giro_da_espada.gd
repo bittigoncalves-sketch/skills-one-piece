@@ -86,8 +86,9 @@ func alternar() -> bool:
 	_jogador.gastar_energia(CUSTO)
 	_preparar_pegada()
 	_ex.cancelar(&"giro_da_espada")
-	_jogador.entrada_combate_direcional.atualizar_defesa(false)
-	_jogador.entrada_combate_direcional.esquecer_gesto()
+	if _jogador.entrada_combate_direcional != null:
+		_jogador.entrada_combate_direcional.atualizar_defesa(false)
+		_jogador.entrada_combate_direcional.esquecer_gesto()
 	_tempo = 0.0
 	_angulo = _modelo.rotation.y
 	_base_anterior = Vector3.INF
@@ -124,7 +125,8 @@ func encerrar() -> void:
 	ativo = false
 	if is_instance_valid(_jogador):
 		_jogador.remove_meta(META)
-		_jogador.entrada_combate_direcional.atualizar_defesa(false)
+		if _jogador.entrada_combate_direcional != null:
+			_jogador.entrada_combate_direcional.atualizar_defesa(false)
 	if is_instance_valid(_rastro):
 		_rastro.emit(false)
 	_base_anterior = Vector3.INF

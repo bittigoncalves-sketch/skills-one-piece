@@ -161,13 +161,25 @@ func ganhar_xp(quanto: int) -> void:
 
 
 ## Um inimigo do anfitrião caiu perto: o mesmo prêmio de abate, na ficha do convidado.
-func premio_de_abate(nivel_inimigo: int, tipo: int) -> void:
+func premio_de_abate(nivel_inimigo: int, tipo: int, alvos := [], ato := "", bau := []) -> void:
 	if progressao == null:
 		return
 	var moedas: int = progressao.ganhar_ouro_de_abate(nivel_inimigo, tipo)
-	progressao.ganhar_xp_de_abate(nivel_inimigo, tipo)
+	var extra := ""
+	for alvo in alvos:                                                   # as missões dele andam com o abate do mundo do anfitrião
+		if str(alvo) == "gorila_rei":
+			progressao.aceitar_missao("rei_da_selva")
+		for id in progressao.contar_abate(str(alvo)):
+			var d := preload("res://src/historia/missoes/missoes.gd").dados(id)
+			extra += "  ·  %s %d / %d" % [d["nome"], progressao.abates_da_missao(id), int(d["meta"])]
+		if str(alvo) == "gorila_rei":
+			progressao.entregar_missao("rei_da_selva")
 	if _hud != null:
-		_hud.avisar("Inimigo derrotado  ·  +%d moedas" % moedas)
+		_hud.avisar("Inimigo derrotado  ·  +%d moedas%s" % [moedas, extra])
+	registrar_ato(str(ato))
+	progressao.ganhar_xp_de_abate(nivel_inimigo, tipo)
+	if bau.size() == 3 and baus_de_chefe != null:
+		baus_de_chefe.soltar(bau[0], float(bau[1]), str(bau[2]))          # o baú do chefe: cada jogador abre o seu
 
 
 ## Golpe simples no inimigo do espelho (até 3,2 m). O jogo usa o soco direcional; este fica para a sonda de rede.

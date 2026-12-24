@@ -111,7 +111,7 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 			if adiada != null and (faixas_por_ilha[k] as Array).is_empty():
 				var r := relevo
 				adiada.adiar_ilha(ilha, func() -> Array: return _triangular_em_faixas(r),
-					func(faixas: Array) -> void: _por_faixas(corpo, grade, faixas))
+					func(faixas: Array) -> void: _por_faixas(corpo, grade, faixas), caixas[ilha])
 			grades.append(grade)
 		raiz.add_child(corpo)
 		# A peça lisa fica (é a fonte, e a água do rio é filha dela), mas a malha e a

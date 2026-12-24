@@ -5,6 +5,8 @@ extends Node
 const Barco := preload("res://src/historia/navios/barco.gd")
 const ALCANCE_DO_LEME := 14.0            # do corpo do convidado ao posto de comando
 const PERIODO_DO_COMANDO := 0.1
+const Canhoes := preload("res://src/historia/navios/canhoes.gd")
+var _canhoes := {}                        # id do convidado → canhões (recarga)
 
 signal xp_ganho(id: int, derrotou: bool)
 
@@ -110,10 +112,10 @@ func liberar(id: int) -> void:
 
 # ---------------------------------------------------------------- convidado
 @rpc("any_peer", "call_remote", "reliable")
-func premio(nivel_inimigo: int, tipo: int) -> void:
+func premio(nivel_inimigo: int, tipo: int, alvos: Array, ato: String, bau: Array) -> void:
 	var cena := get_parent()
 	if multiplayer.get_remote_sender_id() == 1 and cena.has_method("premio_de_abate"):
-		cena.premio_de_abate(nivel_inimigo, tipo)
+		cena.premio_de_abate(nivel_inimigo, tipo, alvos, ato, bau)
 
 
 ## Liga os pedidos ao corpo local (o `jogador` que este convidado controla).
@@ -198,6 +200,30 @@ func liberar_para_captura() -> bool:
 	return sair(true)
 
 
-## Canhões continuam só do anfitrião.
-func disparar_canhoes(_lado: int) -> int:
+## Clique no leme: o anfitrião dispara (a tripulação a bordo é a dele).
+func disparar_canhoes(lado: int) -> int:
+	if ativo():
+		_pedir_canhoes.rpc_id(1, lado)
 	return 0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _pedir_canhoes(lado: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	var barco: Variant = _lemes.get(id)
+	if not _servidor() or absi(lado) != 1 or not is_instance_valid(barco):
+		return
+	var comando: Variant = get_parent().get("_navegacao")
+	if not _canhoes.has(id):
+		_canhoes[id] = Canhoes.new()                               # a recarga é por piloto
+	var r: Dictionary = _canhoes[id].disparar(barco, lado, comando.tripulacao.size() if comando != null else 0, _corpo(id))
+	var texto := "Bordo %s: %d canhões" % ["esquerdo" if lado < 0 else "direito", int(r.tiros)] if int(r.tiros) > 0 else str(r.motivo)
+	if texto != "Recarregando":
+		_aviso_do_leme.rpc_id(id, texto)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _aviso_do_leme(texto: String) -> void:
+	var hud: Variant = get_parent().get("_hud")
+	if multiplayer.get_remote_sender_id() == 1 and hud != null:
+		hud.avisar(texto)

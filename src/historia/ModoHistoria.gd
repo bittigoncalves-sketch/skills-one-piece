@@ -317,6 +317,9 @@ func _ready() -> void:
 	var carga_adiada := CargaAdiada.new()      # o que é de ilha distante fica para depois de o jogador nascer
 	carga_adiada.name = CargaAdiada.NOME
 	raiz_do_mapa.add_child(carga_adiada)
+	carga_adiada.olho = func() -> Variant:
+		var j := jogador_local()
+		return j.global_position if j != null and j.is_inside_tree() else null
 	var partida: Array[Vector3] = [mapa["spawn"]["posicao"]]
 	var salvo: Dictionary = progressao.local_salvo
 	if not salvo.is_empty():
@@ -1696,7 +1699,7 @@ func _ao_derrotar_lutador(ninho: NinhoDeInimigo) -> void:
 	_hud.avisar(texto)
 	registrar_ato("derrotar_bandido")
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
-	_premiar_convidados(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo, [NinhoDeInimigo.BANDIDO], "derrotar_bandido")
 
 
 ## Missão do Guarda "Vencer a corrida dos caranguejos": vale o 1º lugar (o prêmio de
@@ -1735,7 +1738,8 @@ func _ao_abater_animal(animal: AnimalDaIlha) -> void:
 	XpFlutuante.sobre(animal, animal.nome_de_exibicao(), xp)
 	_hud.avisar("%s abatido  ·  +%d XP%s" % [animal.nome_de_exibicao(), xp, _moedas_txt(moedas)])
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
-	_premiar_convidados(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo, ["fera_do_colubo"] if animal.especie in FERAS_DO_COLUBO else (["gorila_rei"] if animal.especie == "gorila_rei" else []), "",
+		[animal.global_position, float(fama), animal.nome_de_exibicao()] if animal.boss() else [])
 	if animal.boss() and baus_de_chefe != null:
 		baus_de_chefe.soltar(animal.global_position, float(fama), animal.nome_de_exibicao())
 	if animal.especie in FERAS_DO_COLUBO:
@@ -1862,7 +1866,13 @@ func _ao_derrotar_personagem_east_blue(p: PersonagemMinePiece) -> void:
 	_hud.avisar("%s derrotado  ·  +%d XP%s%s" % [p.nome_de_exibicao(), xp, _moedas_txt(moedas), extra])
 	registrar_ato(Reputacao.ato_de_derrota(p.ficha))
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
-	_premiar_convidados(nivel_dele, tipo)
+	var alvos := []
+	if str(p.ficha.get("id", "")) == "bandit":
+		alvos = [NinhoDeInimigo.BANDIDO]
+	elif str(p.ficha.get("id", "")) == "macaco_humanoide":
+		alvos = ["macaco"]
+	_premiar_convidados(nivel_dele, tipo, alvos, Reputacao.ato_de_derrota(p.ficha),
+		[p.global_position, float(fama), p.nome_de_exibicao()] if bool(p.ficha.get("chefe", false)) else [])
 	if bool(p.ficha.get("chefe", false)) and baus_de_chefe != null:
 		baus_de_chefe.soltar(p.global_position, float(fama), p.nome_de_exibicao())      # o chefe solta um baú com uma fruta
 
@@ -2056,7 +2066,7 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 	var ficha: Variant = dados.get("ficha", {})
 	var do_anfitriao := id == 1 and arvore != null and arvore.get_multiplayer().has_multiplayer_peer() and arvore.get_multiplayer().is_server()
 	if ficha is Dictionary and not (ficha as Dictionary).is_empty() and not do_anfitriao:
-		var prog := ProgressaoDoPersonagem.de_dict(ficha)        # veio da rede: a leitura prende tudo a valores possíveis
+		var prog := progresso_da_rede(ficha)        # veio da rede: a leitura prende tudo a valores possíveis
 		jogador.ready.connect(func() -> void:
 			(func() -> void:
 				instalar_combate_direcional(jogador)             # as peças inteiras; o que lê teclado fica só no dono do corpo
@@ -2094,20 +2104,28 @@ func _ligar_acoes_do_convidado() -> void:
 
 
 ## Inimigo do mundo derrotado: quem joga junto ganha o mesmo prêmio na própria ficha.
-func _premiar_convidados(nivel_inimigo: int, tipo: int) -> void:
+func _premiar_convidados(nivel_inimigo: int, tipo: int, alvos := [], ato := "", bau := []) -> void:
 	if _spawner_coop == null or not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
 		return
 	var acoes := get_node_or_null("AcoesDoConvidado")
 	if acoes != null:
 		for id in _prontos_coop:
-			acoes.premio.rpc_id(id, nivel_inimigo, tipo)
+			acoes.premio.rpc_id(id, nivel_inimigo, tipo, alvos, ato, bau)
 
 
 ## O convidado trocou o item na mão, a fruta ou os pontos: o anfitrião reaplica no corpo dele.
+## Carregar um save guarda a lâmina e esvazia a mão; pela rede a mão tem de continuar como está no PC do convidado.
+static func progresso_da_rede(ficha: Dictionary) -> ProgressaoDoPersonagem:
+	var p := ProgressaoDoPersonagem.de_dict(ficha)
+	if str(ficha.get("item_ativo", "")) == "espada" and p.lamina_ef != "":
+		p.item_ativo = "espada"
+	return p
+
+
 func atualizar_ficha(id: int, ficha: Dictionary) -> void:
 	var jogador := _jogadores.get_node_or_null(str(id)) as Player
 	if jogador != null and id != 1:
-		aplicar_progressao(jogador, ProgressaoDoPersonagem.de_dict(ficha))
+		aplicar_progressao(jogador, progresso_da_rede(ficha))
 
 
 ## A mesma lista de propriedades replicadas do `Main._make_player_sync` (cópia: unificar num ponto só quando surgir um 3º usuário).

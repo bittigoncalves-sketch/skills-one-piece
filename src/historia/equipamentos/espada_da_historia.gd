@@ -78,8 +78,9 @@ func aplicar(sim: bool) -> void:
 	var ex: ExecutorCorpoACorpo = _jogador.get("combate_direcional")
 	ex.trocar_estilo(_estilo_da_espada() if ativa else BOXE)
 	var entrada: EntradaCorpoACorpo = _jogador.get("entrada_combate_direcional")
-	entrada.atualizar_defesa(false)
-	entrada.esquecer_gesto()
+	if entrada != null:                  # a cópia do convidado no anfitrião não tem teclado
+		entrada.atualizar_defesa(false)
+		entrada.esquecer_gesto()
 	if not ativa:
 		_tirar_visual()
 	else:

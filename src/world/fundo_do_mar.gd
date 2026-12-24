@@ -231,7 +231,7 @@ class Montagem:
 					if adiada == null or perto.any(func(q: Vector3) -> bool: return centro.distance_to(Vector2(q.x, q.z)) <= RAIO_JA):
 						fazer.call()
 					else:
-						adiada.adiar(fazer)
+						adiada.adiar(fazer, centro)
 				_bj += 1
 				if _bj >= _nbz:
 					_fase = 2
