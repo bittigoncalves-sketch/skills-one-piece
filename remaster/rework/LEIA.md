@@ -31,4 +31,5 @@ Bara, Gasu, Mochi e Shiro não mudaram: usar os GLB de `../0.1`.
 **Lote 1 no jogo (18/12/2026): Atsu, Gasu, Susu e Yuki**, 16 técnicas em Z/X/C/F, à venda por 1 moeda (teste).
 Detalhes, regras usadas e limitações: `docs/frutas/FRUTAS_CODEX_LOTE_1.md`.
 
-Faltam: Numa, Ori, Oto, Shiro (lote 2); Bara, Batto, Mochi, Noro, que substituem os kits atuais (lote 3).
+**19/12: a Bara ganhou kit próprio — `docs/frutas/BARA_BARA.md`.**
+**Lotes 2 e 3 no jogo (18/12/2026):** Numa, Ori, Oto, Shiro, Bara, Batto, Mochi e Noro — `docs/frutas/FRUTAS_CODEX_LOTE_2_3.md`.

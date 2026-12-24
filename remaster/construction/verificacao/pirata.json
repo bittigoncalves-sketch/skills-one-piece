@@ -1,0 +1,1170 @@
+{
+  "arquivo": "/home/gabriel-bitti/dev/skills-one-piece/remaster/shells_town/salto_pirata_v5.blend",
+  "blender": "5.2.0 LTS",
+  "cena": "Scene",
+  "quadro": 285,
+  "colecao": "Capitão do Leme v5",
+  "simplificar_original": false,
+  "pecas": [
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 432,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata cabeca",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata cabeca",
+        "liso pirata cabeca",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 120,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata pescoco",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata pescoco",
+        "liso pirata pescoco",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 624,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata tronco",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata tronco",
+        "liso pirata tronco",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata quadril",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata quadril",
+        "liso pirata quadril",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 280,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata coxa_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata coxa_d",
+        "liso pirata coxa_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 280,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata coxa_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata coxa_e",
+        "liso pirata coxa_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata canela_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata canela_d",
+        "liso pirata canela_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata canela_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata canela_e",
+        "liso pirata canela_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.000000238418579
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 528,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata bota_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata bota_d",
+        "liso pirata bota_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.000000238418579
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 528,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata bota_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata bota_e",
+        "liso pirata bota_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.4815441370010376
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 320,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata braco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata braco_d",
+        "liso pirata braco_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 320,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata braco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata braco_e",
+        "liso pirata braco_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000005960464478
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata antebraco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata antebraco_d",
+        "liso pirata antebraco_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.1576249599456787
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata antebraco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata antebraco_e",
+        "liso pirata antebraco_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.7280009984970093
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata punho_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata punho_d",
+        "liso pirata punho_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.1576249599456787
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata punho_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata punho_e",
+        "liso pirata punho_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.7280009984970093
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 144,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata dragona_d",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata dragona_d",
+        "liso pirata dragona_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 144,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme pirata dragona_e",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata dragona_e",
+        "liso pirata dragona_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 12256,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme casaco",
+      "tipo": "MESH",
+      "materiais": [
+        "pirata casaco_d",
+        "pirata casaco_e",
+        "forro do casaco",
+        "traco"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SOLIDIFY",
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 76,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 44,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2128,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme cabelo",
+      "tipo": "MESH",
+      "materiais": [
+        "cabelo",
+        "mecha",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 4,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 320,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme orelha -1",
+      "tipo": "MESH",
+      "materiais": [
+        "pele",
+        "pele sombra",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 560,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme brinco -1",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 4,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 320,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme orelha +1",
+      "tipo": "MESH",
+      "materiais": [
+        "pele",
+        "pele sombra",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 560,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme brinco +1",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 576,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme mechas -1",
+      "tipo": "MESH",
+      "materiais": [
+        "cabelo",
+        "mecha",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 576,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme mechas +1",
+      "tipo": "MESH",
+      "materiais": [
+        "cabelo",
+        "mecha",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 20,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme iris perfil -1",
+      "tipo": "MESH",
+      "materiais": [
+        "vao escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 32,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme sobrancelha perfil -1",
+      "tipo": "MESH",
+      "materiais": [
+        "cabelo"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 20,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme iris perfil +1",
+      "tipo": "MESH",
+      "materiais": [
+        "vao escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 32,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme sobrancelha perfil +1",
+      "tipo": "MESH",
+      "materiais": [
+        "cabelo"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 6,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme nariz",
+      "tipo": "MESH",
+      "materiais": [
+        "folha pirata"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 312,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme copa",
+      "tipo": "MESH",
+      "materiais": [
+        "azul marinho",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2152,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme aba frente",
+      "tipo": "MESH",
+      "materiais": [
+        "folha pirata.001",
+        "azul marinho",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1252,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme debrum frente",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 808,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme aba tras -1",
+      "tipo": "MESH",
+      "materiais": [
+        "folha pirata.002",
+        "azul marinho",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 4,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 868,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme debrum tras -1",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 808,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme aba tras +1",
+      "tipo": "MESH",
+      "materiais": [
+        "folha pirata.003",
+        "azul marinho",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1072,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme debrum baixo",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 4,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 868,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme debrum tras +1",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 24,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 22,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme fundo da aba",
+      "tipo": "MESH",
+      "materiais": [
+        "fundo da aba"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 30,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2176,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme caveira",
+      "tipo": "MESH",
+      "materiais": [
+        "osso",
+        "vao escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 352,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme pena 0",
+      "tipo": "MESH",
+      "materiais": [
+        "pena clara",
+        "pena mel",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY",
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999998807907104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 352,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme pena 1",
+      "tipo": "MESH",
+      "materiais": [
+        "pena mel",
+        "pena clara",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY",
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999998807907104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 352,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme pena 2",
+      "tipo": "MESH",
+      "materiais": [
+        "pena clara",
+        "pena mel",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY",
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999998807907104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 352,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme pena 3",
+      "tipo": "MESH",
+      "materiais": [
+        "pena mel",
+        "pena clara",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY",
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999998807907104
+    },
+    {
+      "ilhas_com_faces": 24,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 740,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme franja d",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 24,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 740,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme franja e",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola braco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "azul marinho"
+      ],
+      "modificadores": [],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola antebraco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "azul marinho"
+      ],
+      "modificadores": [],
+      "determinante": 1.1576249599456787
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola braco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "azul marinho"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000005960464478
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola antebraco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "azul marinho"
+      ],
+      "modificadores": [],
+      "determinante": 1.7280009984970093
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola coxa_d",
+      "tipo": "MESH",
+      "materiais": [
+        "calca"
+      ],
+      "modificadores": [],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola canela_d",
+      "tipo": "MESH",
+      "materiais": [
+        "calca"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola coxa_e",
+      "tipo": "MESH",
+      "materiais": [
+        "calca"
+      ],
+      "modificadores": [],
+      "determinante": 1.0000001192092896
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme capitao bola canela_e",
+      "tipo": "MESH",
+      "materiais": [
+        "calca"
+      ],
+      "modificadores": [],
+      "determinante": 1.000000238418579
+    },
+    {
+      "ilhas_com_faces": 34,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2896,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme mao aponta e",
+      "tipo": "MESH",
+      "materiais": [
+        "pele",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 7.346646308898926
+    },
+    {
+      "ilhas_com_faces": 34,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2896,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme mao aberta d",
+      "tipo": "MESH",
+      "materiais": [
+        "pele",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.7606027126312256
+    }
+  ],
+  "erros": [],
+  "avisos": [
+    "Examine bordas e faces suspeitas. Superfícies abertas podem ser intencionais."
+  ],
+  "provas": [],
+  "dimensoes_estimadas": [
+    3.5514450073242188,
+    2.6580352783203125,
+    3.235734701156616
+  ],
+  "totais": {
+    "triangulos": 42512,
+    "ilhas_com_faces": 338,
+    "caixas_provaveis": 0,
+    "faces_area_zero": 0,
+    "arestas_abertas": 68,
+    "arestas_mais_de_duas_faces": 0
+  }
+}

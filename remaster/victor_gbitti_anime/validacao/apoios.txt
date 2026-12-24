@@ -1,0 +1,4 @@
+00:00.260  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/victor_gbitti_anime/duelo.blend"
+Parede 296 maior penetração antes -0.0039997100830078125
+Parede 554 maior penetração antes -0.005000114440917969
+Correções 0 quadros []

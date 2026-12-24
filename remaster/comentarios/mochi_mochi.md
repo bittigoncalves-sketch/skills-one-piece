@@ -1,5 +1,17 @@
 # Mochi Mochi no Mi
 
+[Kit novo](../0.1/mochi_mochi/novo_kit/LEIA.md) · [Vídeo](../0.1/mochi_mochi/novo_kit/mochi_mochi.mp4) · [Cena Blender](../0.1/mochi_mochi/novo_kit/mochi_mochi.blend) · [GLB](../0.1/mochi_mochi/novo_kit/mochi_mochi.glb)
+
+[Sons separados](../0.1/mochi_mochi/novo_kit/sons/) · [Guia de áudio](../sons/LEIA.md)
+
+Combo no clique, Soco Mochi no Z, Chão Pegajoso no X, Mochi Espinhoso no C, Metralhadora de Mochi no V e Roda de Mochi no F. A cena inclui o manequim vermelho para demonstrar as reações.
+
+[Reações cômicas para os inimigos comuns](../0.1/mochi_mochi/novo_kit/REACOES.md)
+
+Os contatos e as janelas de resposta ficam em quadros locais. A manga do Z vai até o pulso. Os 16 socos de ar do V correspondem às 16 saídas de punhos. No C a poça some quando o inimigo se solta. No F o lançamento lateral deixa a rota da roda livre. Estrelas e espirais são expressões visuais.
+
+## Versão anterior
+
 [Galeria de técnicas](../frutas_12/index.html#mochi) · [Prancha de referência](../imagens%20a%20contruir%20asset/mochi%20mochi%20no%20mi.png)
 
 A função segue a prancha e as teclas escolhidas para o remaster. As regras de acerto e os testes são propostas para a integração. O GLB reproduz o movimento e os efeitos visuais. Dano, alcance jogável, custo, recarga e duração de estados ainda dependem do jogo.

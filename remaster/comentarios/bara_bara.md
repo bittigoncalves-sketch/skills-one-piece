@@ -1,5 +1,15 @@
 # Bara Bara no Mi
 
+[Sons separados](../0.1/bara_bara/novo_kit/sons/) · [Guia de áudio](../sons/LEIA.md)
+
+[Novo kit de 19/12](../0.1/bara_bara/novo_kit/LEIA.md) · [Prévia completa](../0.1/bara_bara/novo_kit/bara_bara.mp4) · [Cena Blender](../0.1/bara_bara/novo_kit/bara_bara.blend)
+
+[Cortes Z e X em meia velocidade](../0.1/bara_bara/novo_kit/cortes_z_x.mp4) · [Loop no Blender](../0.1/bara_bara/novo_kit/previas/cortes_z_x.blend)
+
+Clique principal com a direita, secundário com a esquerda, Cortes Aéreos, Gran Fiesta, Buggy Ball e Corte Dimensional.
+
+## Versão anterior de quatro técnicas
+
 [Galeria de técnicas](../frutas_12/index.html#bara) · [Prancha de referência](../imagens%20a%20contruir%20asset/bara%20bara%20no%20mi.png)
 
 A função segue a prancha e as teclas escolhidas para o remaster. As regras de acerto e os testes são propostas para a integração. O GLB reproduz o movimento e os efeitos visuais. Dano, alcance jogável, custo, recarga e duração de estados ainda dependem do jogo.

@@ -1,0 +1,24 @@
+00:00.406  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/victor_gbitti_anime/duelo.blend"
+Duas cópias de 69 ossos, cenário, áudio incorporado e 12 cápsulas
+Contato 445 _R distância até a cabeça (m) 0.0
+Contato 454 _L distância até a cabeça (m) 0.0
+Contato 459 _R distância até a cabeça (m) 0.0
+Contato 465 _L distância até a cabeça (m) 0.0
+Contato 470 _R distância até a cabeça (m) 0.0
+Contato 476 _L distância até a cabeça (m) 0.0
+Contato 481 _R distância até a cabeça (m) 0.0
+Contato 487 _L distância até a cabeça (m) 0.0
+Contato 492 _R distância até a cabeça (m) 0.0
+Contato 498 _L distância até a cabeça (m) 0.0
+Contato 507 _R distância até a cabeça (m) 0.0
+Contato 521 _L distância até a cabeça (m) 0.0
+Cura 2234 19
+Cura 2363 0
+Cura 2522 19
+Empate 2674 altura mínima dos corpos [0.0355, 0.0355]
+Empate 2700 altura mínima dos corpos [0.0355, 0.0355]
+Extremos de giro da cabeça -52.931995558023274 55.43672496440991 e da raiz de Gbitti no domínio 89.999995674289 89.999995674289
+Extremos laterais na parede [10.833273887634277, 11.494999885559082]
+Deslocamento dos pés e balas no bloqueio 1.2829138265775911e-05 maior folga dos punhos 0.0
+Enquadramento conferido. Quadros dedicados ao pó [2582, 2583, 2584, 2585, 2586, 2587, 2588, 2589, 2590, 2591]
+OK Blender 2700

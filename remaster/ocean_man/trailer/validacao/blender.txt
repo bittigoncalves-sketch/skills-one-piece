@@ -1,0 +1,38 @@
+00:00.524  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/trailer/trailer.blend"
+Corpo 1200 vértices 69 ossos | áudio incorporado e fontes conferidos
+Contato 25 e Head direto folga (m) 0.0
+Contato 28 d Chest réplica folga (m) 0.0
+Contato 32 d Head direto folga (m) 0.0
+Contato 36 e Head réplica folga (m) 0.0
+Contato 39 e Head direto folga (m) 0.0
+Contato 42 d SpineMid réplica folga (m) 0.0
+Contato 46 d Head direto folga (m) 0.0
+Contato 50 e Head réplica folga (m) 0.0
+Contato 53 e Head direto folga (m) 0.0
+Contato 56 d Chest réplica folga (m) 0.0
+Contato 60 d Head direto folga (m) 0.0
+Contato 64 e Head réplica folga (m) 0.0
+Contato 67 e Head direto folga (m) 0.0
+Contato 70 d SpineMid réplica folga (m) 0.0
+Contato 74 d Head direto folga (m) 0.0
+Contato 78 e Head réplica folga (m) 0.0
+Contato 81 e Head direto folga (m) 0.0
+Contato 85 d Chest réplica folga (m) 0.0
+Contato 89 e Head réplica folga (m) 0.0
+Contato 94 d Head direto folga (m) 0.0
+Contato 168 e Head direto folga (m) 0.0
+Contato 171 d Chest réplica folga (m) 0.0
+Contato 175 d Head direto folga (m) 0.0
+Contato 179 e Head réplica folga (m) 0.0
+Contato 182 e Head direto folga (m) 0.0
+Contato 185 d SpineMid réplica folga (m) 0.0
+Contato 189 d Head direto folga (m) 0.0
+Contato 193 e Head réplica folga (m) 0.0
+Contato 196 e Head direto folga (m) 0.0
+Contato 200 d Chest réplica folga (m) 0.0
+Contato 204 e Head réplica folga (m) 0.0
+Contato 210 d Head direto folga (m) 0.0
+Altura mínima rival 0.005997776985168457 m | desvio da bandana 1.9231159454466913e-06 m | arrasto G 7.985834121704102 m
+Pico de manoplas projetadas 6
+Danos flutuantes e contadores 48 | vida do rival 1426 → 0
+Quadros conferidos 818

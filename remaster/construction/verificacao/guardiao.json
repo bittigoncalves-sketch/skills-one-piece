@@ -1,0 +1,2693 @@
+{
+  "arquivo": "/home/gabriel-bitti/dev/skills-one-piece/remaster/shells_town/salto_pirata_v5.blend",
+  "blender": "5.2.0 LTS",
+  "cena": "Scene",
+  "quadro": 285,
+  "colecao": "Guardião v5",
+  "simplificar_original": false,
+  "pecas": [
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 432,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand cabeca",
+      "tipo": "MESH",
+      "materiais": [
+        "stand cabeca",
+        "liso stand cabeca",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 160,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand pescoco",
+      "tipo": "MESH",
+      "materiais": [
+        "stand pescoco",
+        "liso stand pescoco",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 432,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand peito",
+      "tipo": "MESH",
+      "materiais": [
+        "stand peito",
+        "liso stand peito",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 240,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand abdomen",
+      "tipo": "MESH",
+      "materiais": [
+        "stand abdomen",
+        "liso stand abdomen",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand pelve",
+      "tipo": "MESH",
+      "materiais": [
+        "stand pelve",
+        "liso stand pelve",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 256,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand coxa_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand coxa_d",
+        "liso stand coxa_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906624436378479
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 256,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand coxa_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand coxa_e",
+        "liso stand coxa_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 192,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand joelho_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand joelho_d",
+        "liso stand joelho_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 192,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand joelho_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand joelho_e",
+        "liso stand joelho_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 256,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand canela_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand canela_d",
+        "liso stand canela_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 256,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand canela_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand canela_e",
+        "liso stand canela_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 336,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand bota_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand bota_d",
+        "liso stand bota_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 336,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand bota_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand bota_e",
+        "liso stand bota_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 280,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand braco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand braco_d",
+        "liso stand braco_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 280,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand braco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand braco_e",
+        "liso stand braco_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 224,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand antebraco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand antebraco_d",
+        "liso stand antebraco_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 2.537716865539551
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 224,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand antebraco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand antebraco_e",
+        "liso stand antebraco_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 2.678670644760132
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 432,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand ombreira_d",
+      "tipo": "MESH",
+      "materiais": [
+        "stand ombreira_d",
+        "liso stand ombreira_d",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 432,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Leme stand ombreira_e",
+      "tipo": "MESH",
+      "materiais": [
+        "stand ombreira_e",
+        "liso stand ombreira_e",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 38,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2528,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Stand timao",
+      "tipo": "MESH",
+      "materiais": [
+        "folha stand",
+        "turquesa luz",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 22,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1824,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Stand timao cinto",
+      "tipo": "MESH",
+      "materiais": [
+        "folha stand",
+        "turquesa luz",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 6,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 736,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand roda da orelha -1",
+      "tipo": "MESH",
+      "materiais": [
+        "metal do guardiao",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 6,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 736,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand roda da orelha +1",
+      "tipo": "MESH",
+      "materiais": [
+        "metal do guardiao",
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1208,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand ancora d",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1208,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand ancora e",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1432,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand mangueira",
+      "tipo": "MESH",
+      "materiais": [
+        "mangueira",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola braco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola antebraco_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 2.537716865539551
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola coxa_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.906624436378479
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola canela_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola pe_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola mao_d",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 4.385175704956055
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola braco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola antebraco_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 2.678670644760132
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola coxa_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola canela_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola pe_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 80,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme guardiao bola mao_e",
+      "tipo": "MESH",
+      "materiais": [
+        "metal escuro"
+      ],
+      "modificadores": [],
+      "determinante": 4.073922634124756
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 560,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand pulseira d",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 4.385175704956055
+    },
+    {
+      "ilhas_com_faces": 34,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2896,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Stand mao punho d",
+      "tipo": "MESH",
+      "materiais": [
+        "folha stand",
+        "folha stand",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 4.385175704956055
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 560,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand pulseira e",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 4.073922634124756
+    },
+    {
+      "ilhas_com_faces": 34,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2896,
+      "uv": 1,
+      "cores": 0,
+      "nome": "Stand mao punho e",
+      "tipo": "MESH",
+      "materiais": [
+        "folha stand",
+        "folha stand",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 4.073922634124756
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2280,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand chama d",
+      "tipo": "MESH",
+      "materiais": [
+        "chama",
+        "miolo da chama",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 12,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2280,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Stand chama e",
+      "tipo": "MESH",
+      "materiais": [
+        "chama",
+        "miolo da chama",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066249132156372
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 09",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066250324249268
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 10",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 11",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906624436378479
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 12",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 13",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 14",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito d 15",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906624436378479
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906625509262085
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto d 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066250324249268
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066251516342163
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 09",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066249132156372
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 10",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 11",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 12",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 13",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 14",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 15",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066232442855835
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 16",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 17",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas d 18",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906625509262085
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 09",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 10",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 11",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 12",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 13",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 14",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente peito e 15",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066236019134521
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066250324249268
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066253900527954
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066250324249268
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066237211227417
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906624674797058
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente cinto e 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066239595413208
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 00",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906625509262085
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 01",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906624436378479
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 02",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.906625509262085
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 03",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066245555877686
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 04",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 05",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066249132156372
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 06",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066247940063477
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 07",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066240787506104
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 08",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 09",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066251516342163
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 10",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066253900527954
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 11",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066249132156372
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 12",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066252708435059
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 13",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 14",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066253900527954
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 15",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066250324249268
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 16",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066243171691895
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 17",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro escuro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066238403320312
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 288,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Leme corrente costas e 18",
+      "tipo": "MESH",
+      "materiais": [
+        "ouro",
+        "traco"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.9066241979599
+    },
+    {
+      "ilhas_com_faces": 28,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 4760,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Aura de baixo",
+      "tipo": "MESH",
+      "materiais": [
+        "aura turquesa",
+        "aura clara"
+      ],
+      "modificadores": [],
+      "determinante": 1.8635480403900146
+    },
+    {
+      "ilhas_com_faces": 28,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 4760,
+      "uv": 0,
+      "cores": 0,
+      "nome": "Aura de cima",
+      "tipo": "MESH",
+      "materiais": [
+        "aura turquesa",
+        "aura clara"
+      ],
+      "modificadores": [],
+      "determinante": 1.9292486906051636
+    }
+  ],
+  "erros": [],
+  "avisos": [],
+  "provas": [],
+  "dimensoes_estimadas": [
+    2.8539505004882812,
+    2.3624534606933594,
+    4.329992294311523
+  ],
+  "totais": {
+    "triangulos": 62472,
+    "ilhas_com_faces": 476,
+    "caixas_provaveis": 0,
+    "faces_area_zero": 0,
+    "arestas_abertas": 0,
+    "arestas_mais_de_duas_faces": 0
+  }
+}

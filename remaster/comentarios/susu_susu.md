@@ -1,5 +1,13 @@
 # Susu Susu no Mi
 
+[Sons separados](../0.1/susu_susu/novo_kit/sons/) · [Guia de áudio](../sons/LEIA.md)
+
+[Novo kit de Fuligem](../0.1/susu_susu/novo_kit/LEIA.md) · [Vídeo completo](../0.1/susu_susu/novo_kit/susu_susu.mp4) · [Cena Blender](../0.1/susu_susu/novo_kit/susu_susu.blend) · [GLB](../0.1/susu_susu/novo_kit/susu_susu.glb)
+
+Caçada de Karasu em Z, Lanças de Fuligem em X, Enxame de Corvos em C e Voo dos Sete Corvos em F.
+
+## Versão anterior de quatro técnicas
+
 [Galeria de técnicas](../frutas_12/index.html#susu) · [Prancha de referência](../imagens%20a%20contruir%20asset/susu%20susu%20no%20mi.png)
 
 A função segue a prancha e as teclas escolhidas para o remaster. As regras de acerto e os testes são propostas para a integração. O GLB reproduz o movimento e os efeitos visuais. Dano, alcance jogável, custo, recarga e duração de estados ainda dependem do jogo.

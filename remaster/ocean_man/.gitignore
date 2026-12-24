@@ -1,0 +1,5 @@
+*.blend
+*.glb
+*.mp4
+previas/
+__pycache__/

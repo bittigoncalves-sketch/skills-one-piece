@@ -1,0 +1,4 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Animações ["O_ultimo_segundo"] | esqueletos 5
+2700 quadros × 10 controles | desvio máximo em m 0.00000000198768 | falhas 0

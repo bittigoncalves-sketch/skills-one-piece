@@ -1,0 +1,547 @@
+{
+  "unidade": "metros, XY do Blender",
+  "passagens_m": {
+    "670": {
+      "Victor": 0.0,
+      "Gbitti": 0.0
+    },
+    "2170": {
+      "Victor": 0.0,
+      "Gbitti": 0.0
+    }
+  },
+  "areas": [
+    {
+      "area": "V • Campo Santo",
+      "inicio": 2171,
+      "fim": 2513,
+      "centro": [
+        4.87,
+        -43.17
+      ],
+      "alvo": "Victor",
+      "erro_m": 0.0,
+      "deriva_m": 0.0
+    },
+    {
+      "area": "C • Área elétrica",
+      "inicio": 601,
+      "fim": 661,
+      "centro": [
+        1.727,
+        -12.11
+      ],
+      "alvo": "Gbitti",
+      "erro_m": 0.00982,
+      "deriva_m": 0.0
+    },
+    {
+      "area": "C • Área elétrica.001",
+      "inicio": 2531,
+      "fim": 2644,
+      "centro": [
+        -0.197,
+        -43.17
+      ],
+      "alvo": "Gbitti",
+      "erro_m": 0.00373,
+      "deriva_m": 0.0
+    }
+  ],
+  "ativacoes": [
+    {
+      "quadro": 1,
+      "ataque": "O último segundo",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        -1.43,
+        -6.89
+      ],
+      "Gbitti": [
+        6.09,
+        -6.89
+      ]
+    },
+    {
+      "quadro": 161,
+      "ataque": "Banshita no Zamui",
+      "quem": "Victor   /   Z",
+      "Victor": [
+        1.42,
+        -0.39
+      ],
+      "Gbitti": [
+        5.52,
+        -0.39
+      ]
+    },
+    {
+      "quadro": 215,
+      "ataque": "Alvo automático",
+      "quem": "Gbitti   /   TAB",
+      "Victor": [
+        1.857,
+        -0.39
+      ],
+      "Gbitti": [
+        6.822,
+        -0.39
+      ]
+    },
+    {
+      "quadro": 236,
+      "ataque": "Sopro de Fogo",
+      "quem": "Gbitti   /   Z",
+      "Victor": [
+        -1.281,
+        -4.426
+      ],
+      "Gbitti": [
+        4.637,
+        -2.755
+      ]
+    },
+    {
+      "quadro": 333,
+      "ataque": "Troca de Posição",
+      "quem": "Gbitti   /   F",
+      "Victor": [
+        -7.692,
+        -5.509
+      ],
+      "Gbitti": [
+        -1.054,
+        -6.827
+      ]
+    },
+    {
+      "quadro": 361,
+      "ataque": "Tenshōgun",
+      "quem": "Victor   /   X",
+      "Victor": [
+        -2.539,
+        -7.57
+      ],
+      "Gbitti": [
+        -7.831,
+        -7.57
+      ]
+    },
+    {
+      "quadro": 406,
+      "ataque": "Parada Temporal",
+      "quem": "Gbitti   /   X",
+      "Victor": [
+        -2.77,
+        -7.57
+      ],
+      "Gbitti": [
+        -8.377,
+        -7.533
+      ]
+    },
+    {
+      "quadro": 585,
+      "ataque": "Ga-Suken Nidomai",
+      "quem": "Victor   /   C",
+      "Victor": [
+        8.252,
+        -11.541
+      ],
+      "Gbitti": [
+        1.267,
+        -11.541
+      ]
+    },
+    {
+      "quadro": 670,
+      "ataque": "Guarda quebrada",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        6.27,
+        -12.11
+      ],
+      "Gbitti": [
+        -1.25,
+        -12.11
+      ]
+    },
+    {
+      "quadro": 753,
+      "ataque": "Corte de retorno",
+      "quem": "Victor   /   Z",
+      "Victor": [
+        4.463,
+        -16.625
+      ],
+      "Gbitti": [
+        2.353,
+        -16.741
+      ]
+    },
+    {
+      "quadro": 798,
+      "ataque": "Rajada em fuga",
+      "quem": "Victor   /   X",
+      "Victor": [
+        5.476,
+        -19.022
+      ],
+      "Gbitti": [
+        -3.36,
+        -15.49
+      ]
+    },
+    {
+      "quadro": 863,
+      "ataque": "Interceptação",
+      "quem": "Gbitti   /   TAB",
+      "Victor": [
+        6.751,
+        -14.882
+      ],
+      "Gbitti": [
+        2.186,
+        -12.57
+      ]
+    },
+    {
+      "quadro": 909,
+      "ataque": "Disparo à queima-roupa",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        4.4,
+        -13.533
+      ],
+      "Gbitti": [
+        2.785,
+        -14.357
+      ]
+    },
+    {
+      "quadro": 966,
+      "ataque": "Parede de fogo",
+      "quem": "Gbitti   /   Z",
+      "Victor": [
+        8.553,
+        -17.876
+      ],
+      "Gbitti": [
+        0.872,
+        -17.005
+      ]
+    },
+    {
+      "quadro": 1032,
+      "ataque": "Tiro na subida",
+      "quem": "Victor   /   X",
+      "Victor": [
+        10.777,
+        -21.241
+      ],
+      "Gbitti": [
+        1.98,
+        -21.98
+      ]
+    },
+    {
+      "quadro": 1088,
+      "ataque": "Queda rubra",
+      "quem": "Victor   /   Z",
+      "Victor": [
+        5.601,
+        -25.447
+      ],
+      "Gbitti": [
+        0.426,
+        -23.313
+      ]
+    },
+    {
+      "quadro": 1152,
+      "ataque": "Inversão no salto",
+      "quem": "Gbitti   /   F",
+      "Victor": [
+        2.332,
+        -21.806
+      ],
+      "Gbitti": [
+        0.961,
+        -21.105
+      ]
+    },
+    {
+      "quadro": 1208,
+      "ataque": "Rastro de brasas",
+      "quem": "Gbitti   /   Z",
+      "Victor": [
+        -2.376,
+        -19.093
+      ],
+      "Gbitti": [
+        7.492,
+        -25.046
+      ]
+    },
+    {
+      "quadro": 1272,
+      "ataque": "Chute de ruptura",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        -5.797,
+        -25.426
+      ],
+      "Gbitti": [
+        -2.566,
+        -24.338
+      ]
+    },
+    {
+      "quadro": 1351,
+      "ataque": "Feixe rasante",
+      "quem": "Gbitti   /   C",
+      "Victor": [
+        -5.532,
+        -29.833
+      ],
+      "Gbitti": [
+        -0.121,
+        -32.272
+      ]
+    },
+    {
+      "quadro": 1434,
+      "ataque": "Espada contra o tempo",
+      "quem": "Victor   /   Z",
+      "Victor": [
+        -6.54,
+        -37.25
+      ],
+      "Gbitti": [
+        -0.97,
+        -34.85
+      ]
+    },
+    {
+      "quadro": 1522,
+      "ataque": "Fogo cruzado",
+      "quem": "Victor   /   X",
+      "Victor": [
+        -5.556,
+        -31.42
+      ],
+      "Gbitti": [
+        -0.417,
+        -31.77
+      ]
+    },
+    {
+      "quadro": 1597,
+      "ataque": "Disputa aérea",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        -7.638,
+        -36.125
+      ],
+      "Gbitti": [
+        -0.793,
+        -36.973
+      ]
+    },
+    {
+      "quadro": 1675,
+      "ataque": "Caçada vertical",
+      "quem": "Gbitti   /   TAB + Z",
+      "Victor": [
+        -3.065,
+        -40.548
+      ],
+      "Gbitti": [
+        3.687,
+        -38.47
+      ]
+    },
+    {
+      "quadro": 1746,
+      "ataque": "Canhão da muralha",
+      "quem": "Gbitti   /   C",
+      "Victor": [
+        -2.764,
+        -34.328
+      ],
+      "Gbitti": [
+        10.834,
+        -32.352
+      ]
+    },
+    {
+      "quadro": 1810,
+      "ataque": "Choque no pouso",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        4.185,
+        -37.432
+      ],
+      "Gbitti": [
+        6.33,
+        -35.862
+      ]
+    },
+    {
+      "quadro": 1904,
+      "ataque": "Corte ascendente",
+      "quem": "Victor   /   Z",
+      "Victor": [
+        1.833,
+        -43.382
+      ],
+      "Gbitti": [
+        6.619,
+        -42.188
+      ]
+    },
+    {
+      "quadro": 1944,
+      "ataque": "Entre duas paredes",
+      "quem": "Victor   /   X",
+      "Victor": [
+        -2.542,
+        -44.131
+      ],
+      "Gbitti": [
+        6.46,
+        -41.525
+      ]
+    },
+    {
+      "quadro": 1980,
+      "ataque": "Fogo contra mana",
+      "quem": "Gbitti   /   Z",
+      "Victor": [
+        -10.807,
+        -41.953
+      ],
+      "Gbitti": [
+        10.789,
+        -41.999
+      ]
+    },
+    {
+      "quadro": 2050,
+      "ataque": "Última descida",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        -3.073,
+        -47.664
+      ],
+      "Gbitti": [
+        3.028,
+        -48.225
+      ]
+    },
+    {
+      "quadro": 2170,
+      "ataque": "Campo Santo",
+      "quem": "Victor   /   V",
+      "Victor": [
+        4.87,
+        -43.17
+      ],
+      "Gbitti": [
+        -2.65,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2208,
+      "ataque": "Corpo a corpo",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        4.789,
+        -43.17
+      ],
+      "Gbitti": [
+        0.024,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2281,
+      "ataque": "Kamehameha",
+      "quem": "Gbitti   /   C",
+      "Victor": [
+        4.45,
+        -43.17
+      ],
+      "Gbitti": [
+        0.584,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2370,
+      "ataque": "Domínio Temporal",
+      "quem": "Gbitti   /   V",
+      "Victor": [
+        8.765,
+        -43.17
+      ],
+      "Gbitti": [
+        0.5,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2522,
+      "ataque": "Ga-Suken Nidomai",
+      "quem": "Victor   /   C",
+      "Victor": [
+        4.462,
+        -43.17
+      ],
+      "Gbitti": [
+        -0.055,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2548,
+      "ataque": "Pó",
+      "quem": "Gbitti   /   G",
+      "Victor": [
+        4.053,
+        -43.17
+      ],
+      "Gbitti": [
+        -0.35,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2619,
+      "ataque": "Campo Santo",
+      "quem": "Victor   /   V",
+      "Victor": [
+        4.0,
+        -43.17
+      ],
+      "Gbitti": [
+        -0.35,
+        -43.17
+      ]
+    },
+    {
+      "quadro": 2674,
+      "ataque": "Empate",
+      "quem": "Victor × Gbitti",
+      "Victor": [
+        4.23,
+        -43.17
+      ],
+      "Gbitti": [
+        -0.58,
+        -43.17
+      ]
+    }
+  ]
+}

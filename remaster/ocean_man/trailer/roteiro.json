@@ -1,0 +1,445 @@
+{
+  "fps": 30,
+  "quadros": 818,
+  "vida": 1426,
+  "ataques": [
+    {
+      "tecla": "Clique",
+      "nome": "Rajada do Capitão",
+      "inicio": 1,
+      "quadros": 111,
+      "controle_local": [
+        [
+          24,
+          104
+        ]
+      ]
+    },
+    {
+      "tecla": "Z",
+      "nome": "Âncora Fantasma",
+      "inicio": 112,
+      "quadros": 126,
+      "controle_local": [
+        [
+          29,
+          110
+        ]
+      ]
+    },
+    {
+      "tecla": "X",
+      "nome": "Maré de Canhões",
+      "inicio": 238,
+      "quadros": 85,
+      "controle_local": [
+        [
+          33,
+          35
+        ],
+        [
+          45,
+          49
+        ],
+        [
+          57,
+          78
+        ]
+      ]
+    },
+    {
+      "tecla": "C",
+      "nome": "Prisão das Profundezas",
+      "inicio": 323,
+      "quadros": 97,
+      "controle_local": [
+        [
+          7,
+          19
+        ],
+        [
+          31,
+          90
+        ]
+      ]
+    },
+    {
+      "tecla": "V",
+      "nome": "Domínio dos Sete Mares",
+      "inicio": 420,
+      "quadros": 210,
+      "controle_local": [
+        [
+          24,
+          142
+        ]
+      ]
+    },
+    {
+      "tecla": "G",
+      "nome": "Onda Final",
+      "inicio": 630,
+      "quadros": 189,
+      "controle_local": [
+        [
+          54,
+          146
+        ]
+      ]
+    }
+  ],
+  "impactos": [
+    {
+      "quadro": 25,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 28,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "Chest"
+    },
+    {
+      "quadro": 32,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 36,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 39,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 42,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "SpineMid"
+    },
+    {
+      "quadro": 46,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 50,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 53,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 56,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "Chest"
+    },
+    {
+      "quadro": 60,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 64,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 67,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 70,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "SpineMid"
+    },
+    {
+      "quadro": 74,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 78,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 81,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 85,
+      "tecla": "Clique",
+      "valor": 6,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "Chest"
+    },
+    {
+      "quadro": 89,
+      "tecla": "Clique",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 94,
+      "tecla": "Clique",
+      "valor": 68,
+      "tipo": "pesado",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 141,
+      "tecla": "Z",
+      "valor": 38,
+      "tipo": "gancho"
+    },
+    {
+      "quadro": 168,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 171,
+      "tecla": "Z",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "Chest"
+    },
+    {
+      "quadro": 175,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 179,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 182,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 185,
+      "tecla": "Z",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "SpineMid"
+    },
+    {
+      "quadro": 189,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "soco",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 193,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 196,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "soco",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 200,
+      "tecla": "Z",
+      "valor": 7,
+      "tipo": "replica",
+      "lado": "d",
+      "alvo": "Chest"
+    },
+    {
+      "quadro": 204,
+      "tecla": "Z",
+      "valor": 8,
+      "tipo": "replica",
+      "lado": "e",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 210,
+      "tecla": "Z",
+      "valor": 85,
+      "tipo": "pesado",
+      "lado": "d",
+      "alvo": "Head"
+    },
+    {
+      "quadro": 271,
+      "tecla": "X",
+      "valor": 54,
+      "tipo": "bomba"
+    },
+    {
+      "quadro": 283,
+      "tecla": "X",
+      "valor": 66,
+      "tipo": "bomba"
+    },
+    {
+      "quadro": 295,
+      "tecla": "X",
+      "valor": 93,
+      "tipo": "bomba"
+    },
+    {
+      "quadro": 365,
+      "tecla": "C",
+      "valor": 35,
+      "tipo": "elo"
+    },
+    {
+      "quadro": 379,
+      "tecla": "C",
+      "valor": 35,
+      "tipo": "elo"
+    },
+    {
+      "quadro": 393,
+      "tecla": "C",
+      "valor": 35,
+      "tipo": "elo"
+    },
+    {
+      "quadro": 460,
+      "tecla": "V",
+      "valor": 41,
+      "tipo": "giro"
+    },
+    {
+      "quadro": 480,
+      "tecla": "V",
+      "valor": 41,
+      "tipo": "giro"
+    },
+    {
+      "quadro": 500,
+      "tecla": "V",
+      "valor": 41,
+      "tipo": "giro"
+    },
+    {
+      "quadro": 528,
+      "tecla": "V",
+      "valor": 145,
+      "tipo": "ruptura"
+    },
+    {
+      "quadro": 684,
+      "tecla": "G",
+      "valor": 47,
+      "tipo": "onda"
+    },
+    {
+      "quadro": 704,
+      "tecla": "G",
+      "valor": 47,
+      "tipo": "onda"
+    },
+    {
+      "quadro": 724,
+      "tecla": "G",
+      "valor": 47,
+      "tipo": "onda"
+    },
+    {
+      "quadro": 744,
+      "tecla": "G",
+      "valor": 47,
+      "tipo": "onda"
+    },
+    {
+      "quadro": 753,
+      "tecla": "G",
+      "valor": 250,
+      "tipo": "final"
+    }
+  ]
+}

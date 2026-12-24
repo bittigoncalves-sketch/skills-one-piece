@@ -1,0 +1,37 @@
+00:00.389  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/victor_gbitti_anime/duelo.blend"
+Atingiu 714 soco 0.0002
+Atingiu 728 soco 0.0
+Atingiu 744 chute 0.0006
+Atingiu 767 soco 0.0004
+Atingiu 881 soco 0.0003
+Atingiu 899 chute 0.0001
+Atingiu 923 soco 0.0052
+Atingiu 946 chute 0.0006
+Atingiu 1106 chute 0.0003
+Atingiu 1121 soco 0.0001
+Atingiu 1136 soco 0.0011
+Atingiu 1161 chute 0.0004
+Atingiu 1283 soco 0.003
+Atingiu 1295 soco 0.0
+Atingiu 1313 chute 0.0017
+Atingiu 1334 soco 0.0
+Atingiu 1461 soco 0.0003
+Atingiu 1482 chute 0.0059
+Atingiu 1507 soco 0.0002
+Atingiu 1616 chute 0.0015
+Atingiu 1638 soco 0.0002
+Atingiu 1663 soco 0.0
+Atingiu 1826 chute 0.0044
+Atingiu 1847 soco 0.0005
+Atingiu 1861 soco 0.0006
+Atingiu 1883 soco 0.0002
+Atingiu 2074 chute 0.0088
+Atingiu 2091 soco 0.0003
+Atingiu 2106 soco 0.0007
+Atingiu 2123 soco 0.0002
+Atingiu 2139 chute 0.0005
+Apoio Victor 986 1058 -0.006
+Apoio Victor 1573 1586 -0.006
+Apoio Gbitti 1705 1774 -0.006
+Apoio Victor 1973 2014 -0.006
+Apoio Gbitti 1973 2014 -0.006

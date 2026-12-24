@@ -1,0 +1,86 @@
+{
+  "Clique": {
+    "antes": {
+      "acertos": 10,
+      "dano": 194,
+      "socos": 10,
+      "janela": [
+        25,
+        94
+      ],
+      "ultimo_soco": 68
+    },
+    "depois": {
+      "acertos": 20,
+      "dano": 194,
+      "socos": 20,
+      "janela": [
+        25,
+        94
+      ],
+      "ultimo_soco": 68
+    }
+  },
+  "Z": {
+    "antes": {
+      "acertos": 7,
+      "dano": 208,
+      "socos": 6,
+      "janela": [
+        168,
+        210
+      ],
+      "ultimo_soco": 85
+    },
+    "depois": {
+      "acertos": 13,
+      "dano": 208,
+      "socos": 12,
+      "janela": [
+        168,
+        210
+      ],
+      "ultimo_soco": 85
+    }
+  },
+  "X": {
+    "antes": {
+      "acertos": 3,
+      "dano": 213
+    },
+    "depois": {
+      "acertos": 3,
+      "dano": 213
+    }
+  },
+  "C": {
+    "antes": {
+      "acertos": 3,
+      "dano": 105
+    },
+    "depois": {
+      "acertos": 3,
+      "dano": 105
+    }
+  },
+  "V": {
+    "antes": {
+      "acertos": 4,
+      "dano": 268
+    },
+    "depois": {
+      "acertos": 4,
+      "dano": 268
+    }
+  },
+  "G": {
+    "antes": {
+      "acertos": 5,
+      "dano": 438
+    },
+    "depois": {
+      "acertos": 5,
+      "dano": 438
+    }
+  }
+}

@@ -1,0 +1,381 @@
+diff -ruN /tmp/construction-atual/original/SKILL.md /tmp/construction-atual/release/construction/SKILL.md
+--- /tmp/construction-atual/original/SKILL.md	2026-12-20 13:54:53.739428524 -0300
++++ /tmp/construction-atual/release/construction/SKILL.md	2026-12-20 18:36:33.280289682 -0300
+@@ -1,11 +1,11 @@
+ ---
+ name: construction
+-description: "Modelar, reconstruir, refinar ou revisar em Blender um objeto, personagem, veículo, arquitetura ou cenário 3D para entrega editável em .blend. Use também para refazer blocagens, substituir caixas genéricas e interpretar imagens de referência em volume. Respeite estilos explicitamente pedidos. Não se aplica a simples abertura de arquivo, conversão sem remodelagem, construção civil, interface, programação de golpes ou imagem 2D isolada."
++description: "Modelar, reconstruir ou revisar objetos, personagens, veículos e cenários 3D editáveis no Blender (.blend). Usar para interpretar referências, refinar blocagens, comparar versões e testar encaixes e apoios. Excluir abertura simples, conversão sem remodelagem, interface, programação de golpes e imagem 2D isolada."
+ ---
+ 
+ # Construction • modelagem no Blender
+ 
+-Aplique estas orientações somente à etapa de modelagem solicitada. Ao terminar ou mudar de tarefa, encerre este fluxo. O pedido atual define tema, estilo, formato, limites e escopo.
++Aplique estas orientações somente à modelagem ou revisão solicitada. Ao terminar ou mudar de tarefa, encerre este fluxo. Se o pedido for analisar, preserve as fontes e limite a entrega ao diagnóstico e às provas. Herde o modelo e o esforço da sessão. Para dúvidas sobre ativação e escopo, veja [configuração no Claude Code](references/CLAUDE_CODE.md).
+ 
+ ## Durante esta skill
+ 
+@@ -20,15 +20,17 @@
+ 1. **Confira o pedido e os arquivos.** Localize referências, versão do Blender, fonte editável, objeto principal, peças móveis, unidade, câmera, tamanho final e destino. Prossiga com hipóteses reversíveis documentadas. Proteja arquivos existentes e sessões com trabalho não salvo.
+ 2. **Estude antes de gerar.** Abra as referências e anote as relações que identificam a peça, os vazios, materiais, seções e detalhes observáveis. Separe inferência de observação. Escolha um perfil, um detalhe de contato e uma vista que possa desmentir a primeira leitura. Se só houver texto, derive critérios visuais do uso e do estilo.
+ 3. **Construa em camadas.** Use primitivas para proporção. Depois modele contornos, contraformas, espessura, junções e mudanças de seção. Se a referência exigir curvas e o resultado ainda for um arranjo de caixas, volte à malha. Adicionar chanfros uniformes, ruído ou subdivisão por si só não soluciona a forma.
+-4. **Faça uma prova intermediária.** Abra uma vista neutra de frente e outra que exponha a profundidade. Compare contorno, massa e pontos de contato antes de repetir peças ou gastar tempo em acabamentos. Corrija a fonte e gere nova prova onde houver divergência.
++4. **Faça uma prova intermediária.** Compare a silhueta sem pintura, o perfil mais difícil e uma vista oblíqua. Em peças assimétricas, examine os dois lados. Se a identidade sumir sem textura, resolva os volumes que deveriam mudar contorno, encaixe ou sombra antes de repetir peças. Preserve detalhes intencionalmente gráficos.
+ 5. **Finalize.** Trabalhe normais, materiais, transições e detalhes funcionais à escala. Organize coleções, nomes, pivôs, modificadores e curvas editáveis. Empacote recursos permitidos ou documente dependências. Salve o .blend real. Exporte formatos adicionais somente se pedidos ou exigidos pelo projeto.
+-6. **Reabra e avalie.** Execute a revisão em uma pasta nova. Ajuste as vistas, coleção, quadro e orientação à peça. Abra os PNGs gerados, confira o JSON e compare com as referências. Documente e resolva cada problema relevante. Repita a prova afetada. Se ainda houver blocagem ou falta de evidência, identifique a pendência com clareza.
++6. **Reabra e avalie.** Gere as vistas em uma pasta nova. Abra cada PNG, confira o alvo, os cortes e o JSON. Compare versões na mesma câmera. Confira separadamente a semelhança à referência, o enquadramento final e o funcionamento. Um acerto na pose não comprova o apoio. Se um recorte errar o alvo, repita a prova antes de concluir.
+ 
+ ```bash
+-blender -b --factory-startup --disable-autoexec "/caminho/modelo.blend" --python-exit-code 1 --python "${CLAUDE_SKILL_DIR}/scripts/revisar.py" -- "/caminho/prova-01" --vistas frente tres_quartos perfil costas --lado 1400
++blender -b --factory-startup --disable-autoexec "/caminho/modelo.blend" --python-exit-code 1 --python "${CLAUDE_SKILL_DIR}/scripts/revisar.py" -- "/caminho/prova-01" --vistas frente tres_quartos perfil perfil_oposto costas --lado 1400
+ ```
+ 
+-O script não salva a cena. Para a prova de forma, acrescente `--neutro`. Para isolar um conjunto use `--colecao "Nome"`. Se a execução falhar, corrija a causa ou faça verificações equivalentes no Blender. Um relatório técnico sozinho não aprova a arte.
++Para a prova de forma, acrescente `--neutro`. Isole com `--colecao "Nome"`. Na versão seguinte use `--enquadramento "/caminho/prova-01/revisao.json"` com as mesmas vistas. Se a execução falhar, corrija a causa ou faça verificações equivalentes no Blender.
++
++**Apoios e movimento.** Delimite os trechos em que cada peça deve tocar a superfície. Meça cada apoio independentemente, incluindo os quadros entre poses. Para malhas sobre piso use [apoios.py](scripts/apoios.py) conforme a seção 6 do guia. Examine os extremos e intervalos apontados. Em outras articulações, confira pivô, deformação, interseção e folga durante o movimento. Compare com a versão anterior e repita os testes após corrigir. Não aprove um filme inteiro por amostragem.
+ 
+ **Entregue** o caminho do .blend, vistas úteis, diferenças concretas corrigidas, hipóteses e testes feitos. Só declare integração quando testada no destino. O [exemplo de perfil e curva](scripts/jarro.py) é opcional para estudo. Nunca o entregue no lugar da peça solicitada.
+ 
+diff -ruN /tmp/construction-atual/original/references/CLAUDE_CODE.md /tmp/construction-atual/release/construction/references/CLAUDE_CODE.md
+--- /tmp/construction-atual/original/references/CLAUDE_CODE.md	1969-12-31 21:00:00.000000000 -0300
++++ /tmp/construction-atual/release/construction/references/CLAUDE_CODE.md	2026-12-20 18:36:33.280923116 -0300
+@@ -0,0 +1,32 @@
++# Configuração da construction no Claude Code
++
++A instalação pessoal fica em `~/.claude/skills/construction/SKILL.md`. Para iniciar o fluxo em qualquer projeto local, escreva `/construction` e descreva o arquivo, a referência, o resultado esperado e o que deve ser preservado. A descrição permite seleção automática em pedidos compatíveis. Digitar o comando torna a intenção explícita.
++
++## O que vale durante o uso
++
++| Objetivo | Mecanismo disponível | Escolha desta instalação |
++|---|---|---|
++| Herdar o raciocínio da sessão | O campo `effort` da skill pede um nível pelo restante do turno. A variável `CLAUDE_CODE_EFFORT_LEVEL` prevalece. A disponibilidade varia com o modelo e as políticas. | Campo omitido. O nível da sessão continua valendo. |
++| Manter o modelo | O campo `model` pode selecionar um modelo no turno de uma chamada manual. A ativação automática pode manter o modelo da sessão. | Campo omitido. Nenhuma troca solicitada. |
++| Conservar as permissões | `allowed-tools` pode pré-autorizar ferramentas e `disallowed-tools` pode restringi-las. | Nenhuma autorização adicional. Os scripts usam o fluxo normal de ferramentas. |
++| Evitar mudanças que sobrevivam à tarefa | Um hook declarado na skill pode permanecer registrado depois do turno, até encerrar ou sair da conversa. | Sem hooks novos. O revisor roda em processo próprio, com Simplify desligado em memória. |
++| Manter a referência íntegra | O redutor local reconhece arquivos com `__full` no nome. | Cópia privada por imagem. Em outro computador, confira o comportamento do visualizador e as regras locais. |
++| Evitar blocagens genéricas | Instruções de autoria, provas neutras, teste de encaixe e comparação de versões. | A qualidade é julgada pelo resultado. Não há um seletor documentado de “low poly” do Claude Code. |
++
++## Como verificar ou mudar cada escopo
++
++1. **Sessão atual.** Consulte `/status` para fontes de configuração e `/effort status` para o esforço. O valor encontrado em um arquivo pessoal pode diferir do valor em uso. Confira `/hooks` se uma imagem ou comando estiver sofrendo transformação inesperada.
++2. **Uma skill.** Para manter a herança, deixe o cabeçalho apenas com `name` e `description`. Em uma skill de teste separada, `effort: high` seria um exemplo de ajuste temporário. Para tornar a ativação exclusivamente manual existe `disable-model-invocation: true`. Essas opções são extensões do Claude Code e não foram aplicadas à construction. Use `/reload-skills` se uma edição não aparecer.
++3. **Um projeto.** O arquivo `.claude/settings.local.json` na raiz do projeto guarda preferências individuais daquele projeto. O arquivo `.claude/settings.json` pode ser compartilhado. Ambos têm escopo maior que um uso da skill.
++4. **Todos os projetos locais.** Preferências em `~/.claude/settings.json` podem influenciar outras tarefas. Não grave mudanças globais para ajustar uma única modelagem. Mantenha compactação, limites, esforço, modelo e permissões existentes.
++
++A escolha do nível e o consumo real são independentes da comprovação visual. Se uma revisão estiver incompleta, registre o modelo examinado, as vistas que faltam e o próximo teste. Ao retomar, confirme que a versão no disco ainda corresponde à prova anterior.
++
++## Documentação oficial da Anthropic
++
++Consultada em 20/12/2026 para Claude Code local 2.1.353. As páginas oficiais acompanham a versão corrente.
++
++- [Skills e campos do cabeçalho](https://code.claude.com/docs/en/skills#frontmatter-reference) explica seleção, argumento da tarefa e parâmetros temporários.
++- [Modelo e esforço](https://code.claude.com/docs/en/model-config#adjust-effort-level) descreve precedência, níveis suportados e preferências por modelo.
++- [Arquivos de configuração](https://code.claude.com/docs/en/settings) distingue os escopos pessoal, de projeto e gerenciado.
++- [Duração dos hooks de skills](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) esclarece por que uma alteração de turno não deve depender de um hook persistente.
+diff -ruN /tmp/construction-atual/original/references/GUIA.md /tmp/construction-atual/release/construction/references/GUIA.md
+--- /tmp/construction-atual/original/references/GUIA.md	2026-12-20 13:54:53.739472236 -0300
++++ /tmp/construction-atual/release/construction/references/GUIA.md	2026-12-20 18:36:33.280879699 -0300
+@@ -24,6 +24,8 @@
+ 
+ ### O que muda enquanto a skill está em uso
+ 
++Veja [configuração e escopo no Claude Code](CLAUDE_CODE.md) para consultar as opções oficiais. A skill herda o modelo e o esforço da sessão.
++
+ | Situação | Conduta |
+ |---|---|
+ | Histórico de voxel, low poly, Minecraft ou Blockbench | Confira o briefing atual. Use essas restrições se forem pertinentes ao resultado ou ao formato exigido. O simples fato de o objeto ser destinado a um jogo não estabelece o estilo. |
+@@ -155,6 +157,32 @@
+ 
+ O detector de caixas não reconhece todas as formas retangulares e não calcula uma nota de qualidade. Uma caixa chanfrada pode escapar ao detector e continuar parecendo uma caixa. Uma boa torre pode conter centenas de elementos retos. Compare o contorno, as transições e os encaixes, inclusive nas vistas sem material.
+ 
++### Comparar versões sem esconder diferenças
++
++Para arte assimétrica, confira os dois perfis. O revisor olha da direção −Y na frente e +X no perfil. Ajuste a orientação da cópia de prova se a frente tiver outro eixo. A câmera é ortográfica. Uma folha desenhada em perspectiva ainda exige verificar o ângulo e a lente da referência.
++
++1. Defina a versão anterior que funcionou melhor por região. Compare a mesma peça em repouso e na pose solicitada. Mantenha transformação global, orientação, quadro, resolução e material de inspeção iguais.
++2. Na primeira passagem use `--vistas frente perfil perfil_oposto tres_quartos tres_quartos_oposto costas --neutro`. Para excluir efeitos nomeados use, por exemplo, `--excluir-prefixo "Aura" --excluir-prefixo "Faísca"`. Documente cada exclusão e reative os efeitos na câmera final.
++3. Na segunda passagem repita as opções e indique `--enquadramento "/caminho/primeira/revisao.json"`. O revisor reutiliza centro, distância e escala por vista. Se faltar uma câmera, gere a primeira passagem novamente. Se aparecer aviso de corte, confira os limites e use como base uma vista que comporte ambas as versões.
++4. Abra os renders. Confirme que a região foi capturada e nenhuma animação reintroduziu objetos alheios. Um recorte vazio ou fora do alvo deixa aquela prova pendente. Se a melhoria da frente piorou o perfil, preserve as partes boas e corrija só o trecho afetado.
++
++**Personagens.** Na vista neutra, marque testa, raiz do nariz, ponta, lábios, queixo e orelha. Confira o contorno e as transições de plano em três quartos. Se a ponta parecer uma peça solta, integre a ponte às faces vizinhas. Agrupe o cabelo pelo fluxo da raiz até as pontas. Verifique o vão entre dedos, a pega e as dobras dos punhos na pose. Em armaduras, confira a linha quadril–joelho–tornozelo de ambos os lados. Gire as juntas para distinguir um encaixe funcional de uma placa que apenas oculta o vão. Preserve simplificações intencionais da referência.
++
++### Medir contato com uma superfície
++
++Use [apoios.py](../scripts/apoios.py) em malhas separadas, como duas botas, os pés de uma cadeira ou as bases de uma estrutura. Escolha o piso pelo nome exato. O exemplo supõe dois pés plantados do quadro 198 ao 285 e tolerância de 1 cm. Ajuste à escala e à intenção da cena. Para uma peça estática, use o mesmo quadro no início e no fim.
++
++```bash
++skill="$HOME/.claude/skills/construction"
++blender -b --factory-startup --disable-autoexec "/caminho/modelo.blend" --python-exit-code 1 --python "$skill/scripts/apoios.py" -- "/caminho/apoio-01" --piso "Patamar" --pecas "Bota D" "Bota E" --quadros 198 285 --tolerancia-cm 1 --exigir
++```
++
++- O script usa a malha avaliada no quadro, incluindo modificadores. `--base-rigida` usa os vértices originais da peça com sua transformação animada. Reserve essa opção para peças rígidas com contorno visual que deva ser desconsiderado. Registre o modo e repita sempre no mesmo modo.
++- A cada quadro inteiro, lança raios verticais na direção −Z contra a face superior do piso nas posições XY dos vértices. O menor valor em centímetros indica a maior penetração, se negativo, ou a menor folga, se positivo. Sem sistema de unidades, assume 1 m por unidade. O piso precisa ter uma única altura de apoio por posição.
++- Consulte `apoios.json` para os piores quadros e os intervalos contínuos. Consulte `apoios.csv` para o valor, o índice do vértice extremo e quantos vértices ficaram fora do piso. Com `--exigir`, folga, penetração além da tolerância ou ausência total de piso geram falha após gravar os resultados. Projeção parcial pede inspeção mesmo quando há contato.
++- Separe intervalos por pé. Em corrida, a fase aérea é esperada. Analise o percurso inteiro sem `--exigir` se não conhecer as fases. Depois teste os trechos de apoio com a opção ligada. Verifique a entrada, a saída e os extremos apontados. Ajuste tornozelo, joelho e quadril por perna. Deslocar todo o personagem para corrigir um pé pode enterrar o outro.
++- Um ponto em contato não comprova estabilidade da sola, atrito, ausência de deslizamento ou colisão completa. Verifique bordas, rotação e deslocamento lateral na câmera de perfil. Para uma malha corporal única, isole a região de interesse em uma cópia de prova. Para degraus sobrepostos, separe as superfícies. Para tecido, dedos ou empunhaduras, use testes locais de distância e deformação adequados à junta.
++
+ ## 7. Como decidir se está pronto
+ 
+ | Prova | Procurar | Se falhar |
+@@ -163,7 +191,7 @@
+ | Perfil, topo, fundo ou corte | Profundidade, cavidades, espessura, apoio | Corrigir a seção que causou o defeito. |
+ | Luz rasante e argila | Pinças no sombreado, quinas sem controle, reflexo quebrado | Rever topologia, normais e raio local. |
+ | Material em escala | Densidade, repetição, costuras e rugosidade | Corrigir UV, escala dos mapas ou material. |
+-| Movimento ou encaixe, se aplicável | Colisões, folga, pivôs e deformação | Conferir os extremos e repetir após a correção. |
++| Movimento ou encaixe, se aplicável | Colisões, folga, pivôs e deformação | Conferir os quadros entre poses e repetir após a correção. |
+ | Reabertura | Fonte editável, recursos resolvidos, cena correta | Reparar caminhos, empacotar recursos autorizados ou declarar a pendência. |
+ 
+ Se o conjunto for grande, aprove primeiro um exemplar de cada família visual. Compare a montagem de longe e os objetos principais de perto. A cada correção, mantenha a mesma câmera ou documente a mudança para que a comparação tenha significado. Encerre quando os requisitos observáveis estiverem atendidos. Se um teste ficou pendente, informe o que foi testado e o que ainda falta.
+diff -ruN /tmp/construction-atual/original/scripts/apoios.py /tmp/construction-atual/release/construction/scripts/apoios.py
+--- /tmp/construction-atual/original/scripts/apoios.py	1969-12-31 21:00:00.000000000 -0300
++++ /tmp/construction-atual/release/construction/scripts/apoios.py	2026-12-20 18:36:33.280478581 -0300
+@@ -0,0 +1,137 @@
++"""Mede folga vertical de cada peça em todos os quadros de um intervalo de apoio.
++
++Use Blender em segundo plano. A referência deve ser uma superfície sem
++sobreposição vertical. A distância mínima é uma amostra, não uma simulação.
++"""
++import argparse
++import csv
++import json
++import math
++from pathlib import Path
++import sys
++
++import bpy
++from mathutils import Vector
++
++
++def opcoes(cena):
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("saida", type=Path, help="Diretório novo")
++    p.add_argument("--piso", required=True, help="Nome exato da malha de apoio")
++    p.add_argument("--pecas", nargs="+", required=True, help="Objetos individuais em contato")
++    p.add_argument("--quadros", type=int, nargs=2, required=True, metavar=("INICIO", "FIM"))
++    p.add_argument("--tolerancia-cm", type=float, required=True)
++    p.add_argument("--base-rigida", action="store_true", help="Ignora modificadores das peças")
++    p.add_argument("--exigir", action="store_true", help="Falha após salvar se qualquer quadro divergir")
++    args = p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
++    a, b = args.quadros
++    if not cena.frame_start <= a <= b <= cena.frame_end:
++        p.error("Intervalo fora da cena ou invertido.")
++    if not math.isfinite(args.tolerancia_cm) or args.tolerancia_cm < 0:
++        p.error("Tolerância inválida.")
++    if len(set(args.pecas + [args.piso])) != len(args.pecas) + 1:
++        p.error("O piso e cada peça precisam ter nomes distintos.")
++    for nome in [args.piso] + args.pecas:
++        ob = cena.objects.get(nome)
++        if not ob or ob.type != "MESH" or nome not in bpy.context.view_layer.objects:
++            p.error(f"Malha ausente da camada ativa: {nome}")
++        if args.base_rigida and nome != args.piso and (ob.data.shape_keys or
++                any(m.type in {"ARMATURE", "CLOTH", "MESH_DEFORM", "LATTICE"} for m in ob.modifiers)):
++            p.error(f"Use a malha avaliada para {nome}, que pode se deformar.")
++    return args
++
++
++def intervalos(dados, estado):
++    saida = []
++    for quadro, _, status, *_ in dados:
++        if status != estado:
++            continue
++        if saida and quadro == saida[-1][1] + 1:
++            saida[-1][1] = quadro
++        else:
++            saida.append([quadro, quadro])
++    return saida
++
++
++def medir(objeto, piso, topo, inversa, vertical, fator, op):
++    # Compara cada vértice ao piso na mesma coordenada XY, inclusive em rampas.
++    # O mínimo entre todos é a penetração máxima ou o ponto de maior aproximação.
++    malha = objeto.original.data if op.base_rigida else objeto.data
++    matriz = objeto.matrix_world
++    menor, fora, indice = math.inf, 0, None
++    if not malha.vertices or abs(matriz.to_3x3().determinant()) == 0:
++        raise ValueError(f"Malha vazia ou escala nula em {objeto.name}")
++    for vertice in malha.vertices:
++        v = matriz @ vertice.co
++        origem = inversa @ Vector((v.x, v.y, topo))
++        acertou, local, *_ = piso.ray_cast(origem, vertical)
++        if not acertou:
++            fora += 1
++            continue
++        cm = (v.z - (piso.matrix_world @ local).z) * fator
++        if not math.isfinite(cm):
++            raise ValueError("Coordenada inválida em " + objeto.name)
++        if cm < menor:
++            menor, indice = cm, vertice.index
++    if indice is None:
++        return None, "sem_piso", fora, None
++    if menor < -op.tolerancia_cm:
++        estado = "penetracao"
++    elif menor > op.tolerancia_cm:
++        estado = "folga"
++    else:
++        estado = "contato"
++    return menor, estado, fora, indice
++
++
++def main():
++    if not bpy.app.background or not bpy.data.filepath:
++        raise RuntimeError("Abra o .blend em segundo plano antes do script.")
++    cena = bpy.context.scene
++    op = opcoes(cena)
++    op.saida.mkdir(parents=True, exist_ok=False)
++    cena.render.use_simplify = False
++    escala = cena.unit_settings.scale_length if cena.unit_settings.system != "NONE" else 1.0
++    resumo = dict(arquivo=bpy.data.filepath, blender=bpy.app.version_string, cena=cena.name,
++                  piso=op.piso, quadros=op.quadros, tolerancia_cm=op.tolerancia_cm,
++                  base_rigida=op.base_rigida, metros_por_unidade=escala,
++                  sistema=cena.unit_settings.system, pecas={})
++    series = {nome: [] for nome in op.pecas}
++    inicio, fim = op.quadros
++    with (op.saida / "apoios.csv").open("x", newline="", encoding="utf-8") as f:
++        tabela = csv.writer(f, lineterminator="\n")
++        tabela.writerow(["quadro", "peca", "minimo_cm", "estado", "vertices_fora", "vertice_minimo"])
++        for q in range(inicio, fim + 1):
++            cena.frame_set(q)
++            grafo = bpy.context.evaluated_depsgraph_get()
++            piso = cena.objects[op.piso].evaluated_get(grafo)
++            inversa = piso.matrix_world.inverted()
++            vertical = (inversa.to_3x3() @ Vector((0, 0, -1))).normalized()
++            topo = max((piso.matrix_world @ Vector(c)).z for c in piso.bound_box) + 1 / escala
++            for nome in op.pecas:
++                objeto = cena.objects[nome].evaluated_get(grafo)
++                cm, estado, fora, indice = medir(objeto, piso, topo, inversa, vertical, 100 * escala, op)
++                series[nome].append((q, cm, estado, fora))
++                tabela.writerow([q, nome, None if cm is None else round(cm, 5), estado, fora, indice])
++    divergencias = False
++    for nome, dados in series.items():
++        rel = {estado: intervalos(dados, estado) for estado in ("penetracao", "folga", "sem_piso")}
++        divergencias |= any(rel.values())
++        validos = [(cm, q) for q, cm, *_ in dados if cm is not None]
++        for chave, funcao in (("minimo", min), ("maximo", max)):
++            if validos:
++                valor, quadro = funcao(validos)
++                rel[chave] = {"cm": round(valor, 5), "quadro": quadro}
++        rel["final_cm"] = dados[-1][1]
++        rel["quadros_com_vertices_fora"] = sum(d[3] > 0 for d in dados)
++        resumo["pecas"][nome] = rel
++        print(nome, rel, flush=True)
++    resumo["ha_divergencias"] = divergencias
++    (op.saida / "apoios.json").write_text(json.dumps(resumo, indent=2, ensure_ascii=False,
++                                                        allow_nan=False) + "\n", encoding="utf-8")
++    if op.exigir and divergencias:
++        raise RuntimeError("Apoio fora da tolerância. Consulte apoios.json e apoios.csv.")
++
++
++if __name__ == "__main__":
++    main()
+diff -ruN /tmp/construction-atual/original/scripts/revisar.py /tmp/construction-atual/release/construction/scripts/revisar.py
+--- /tmp/construction-atual/original/scripts/revisar.py	2026-12-20 13:54:53.739523313 -0300
++++ /tmp/construction-atual/release/construction/scripts/revisar.py	2026-12-20 18:36:33.280419110 -0300
+@@ -20,13 +20,19 @@
+     parser.add_argument("--neutro", action="store_true", help="Substitui os materiais na prova")
+     parser.add_argument("--quadro", type=int)
+     parser.add_argument("--colecao", help="Limita a análise às peças desta coleção e subcoleções")
++    parser.add_argument("--excluir-prefixo", action="append", default=[],
++                        help="Omite um grupo pelo início do nome. Repetível, por exemplo para efeitos.")
++    parser.add_argument("--enquadramento", type=Path, help="Reutiliza as câmeras de um revisao.json anterior")
+     op = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+     if op.lado < 64 or op.amostras < 1:
+         parser.error("Use lado >= 64 e amostras >= 1.")
++    if op.enquadramento and not op.vistas:
++        parser.error("Indique as vistas que devem repetir a câmera.")
+     return op
+ 
+ 
+ ANGULOS = {"frente": (0, 0), "perfil": (90, 0), "costas": (180, 0),
++           "perfil_oposto": (-90, 0), "tres_quartos_oposto": (-33, 19),
+            "tres_quartos": (33, 19), "topo": (0, 90), "baixo": (0, -90)}
+ 
+ 
+@@ -79,19 +85,29 @@
+            "erros":[], "avisos":[], "provas":[]}
+     # O desligamento vale só para esta execução. A fonte nunca é salva.
+     cena.render.use_simplify = False
+-    if op.colecao:
+-        grupo = bpy.data.collections.get(op.colecao)
++    if op.colecao or op.excluir_prefixo:
++        grupo = bpy.data.collections.get(op.colecao) if op.colecao else cena.collection
+         if grupo is None:
+             raise ValueError("Coleção ausente: "+op.colecao)
+-        incluidos = set(grupo.all_objects)
++        incluidos = {ob for ob in grupo.all_objects if not ob.name.startswith(tuple(op.excluir_prefixo))}
++        rel["prefixos_excluidos"] = op.excluir_prefixo
++        # Uma chave em hide_render pode reexibir objetos alheios durante o render.
++        # Preserve as dependências animadas, ocultando também as coleções externas.
++        for col in cena.collection.children_recursive:
++            if not any(ob in incluidos for ob in col.all_objects):
++                col.hide_render = True
+         for ob in cena.objects:
+-            if ob not in incluidos and ob.type not in {"ARMATURE","EMPTY"}:
++            if ob not in incluidos:
+                 ob.hide_render = True
++                ob.visible_camera = False
++                ob.visible_shadow = False
+     grafo = bpy.context.evaluated_depsgraph_get()
+     cantos = []
+     cache = {}
+     for inst in grafo.object_instances:
+         ob = inst.object
++        if (op.colecao or op.excluir_prefixo) and ob.original not in incluidos:
++            continue
+         if ob.hide_render or ob.type not in {"MESH","CURVE","SURFACE","FONT","META"}:
+             continue
+         # Blender pode listar a curva e também sua conversão em malha sob a própria
+@@ -152,6 +168,15 @@
+ 
+ 
+ def renderizar(cena, cantos, rel, op):
++    anterior = {}
++    if op.enquadramento:
++        anterior = json.loads(op.enquadramento.read_text(encoding="utf-8")).get("cameras", {})
++        if not all(nome in anterior for nome in op.vistas):
++            raise ValueError("O relatório anterior precisa conter todas as câmeras solicitadas.")
++        rel["enquadramento_de"] = str(op.enquadramento.resolve())
++    rel["cameras"] = {}
++    rel["lado_px"] = op.lado
++    rel["neutro"] = op.neutro
+     # Estúdio temporário. Preserva materiais por padrão e retira a luz da cena original.
+     for ob in cena.objects:
+         if ob.type == "LIGHT":
+@@ -182,6 +207,10 @@
+     cam = bpy.data.objects.new("Revisão", bpy.data.cameras.new("Ortográfica"))
+     cena.collection.objects.link(cam)
+     cena.camera = cam
++    # Impede que um corte da animação troque a câmera de inspeção durante o render.
++    for marcador in cena.timeline_markers:
++        if marcador.camera:
++            marcador.camera = None
+     cam.data.type = "ORTHO"
+     cam.data.dof.use_dof = False
+     for ang, energia in [((-.46,.68,-.85),2.7), ((.67,-.48,-.31),1.25)]:
+@@ -198,11 +227,25 @@
+         limites = [(min(xs),max(xs)) for xs in zip(*coords)]
+         alvo = giro @ Vector([(lo+hi)/2 for lo,hi in limites])
+         span = max(.0001,max(hi-lo for lo,hi in limites))
++        if op.enquadramento:
++            alvo = Vector(anterior[nome]["centro"])
++            span = float(anterior[nome]["extensao"])
++            escala = float(anterior[nome]["escala"])
++            if len(alvo) != 3 or not all(map(math.isfinite, (*alvo, span, escala))) or min(span, escala) <= 0:
++                raise ValueError("Enquadramento inválido em "+nome)
++            # A caixa é conservadora. Não recentralizar em silêncio se a nova peça crescer.
++            deslocados = [giro.inverted() @ (v-alvo) for v in cantos]
++            if any(max(abs(v.x),abs(v.y)) > escala/2 or not span*.0001 <= span*3-v.z <= span*8
++                   for v in deslocados):
++                rel["avisos"].append(nome+" pode sofrer corte. Confira a imagem e refaça ambas as provas se necessário.")
++        else:
++            escala = max(.0001, max(hi-lo for lo,hi in limites[:2])*1.14)
++        rel["cameras"][nome] = {"centro":list(alvo), "extensao":span, "escala":escala}
+         cam.location = alvo+d*(span*3)
+         cam.rotation_euler = giro.to_euler()
+         cam.data.clip_start = max(1e-6,span*.0001)
+         cam.data.clip_end = span*8
+-        cam.data.ortho_scale = max(hi-lo for lo,hi in limites[:2])*1.14
++        cam.data.ortho_scale = escala
+         alvo_png = op.saida/(nome+"__full.png")
+         cena.render.filepath = str(alvo_png.resolve())
+         bpy.ops.render.render(write_still=True)

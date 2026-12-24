@@ -1,5 +1,11 @@
 # Atsu Atsu no Mi
 
+[Kit de clique, Z e X](../0.1/atsu_atsu/novo_kit/LEIA.md) · [Vídeo com som](../0.1/atsu_atsu/novo_kit/atsu_atsu.mp4) · [Câmera lenta](../0.1/atsu_atsu/novo_kit/previas/atsu_atsu_lento.mp4) · [Prancha](../0.1/atsu_atsu/novo_kit/previas/atsu_atsu.jpg)
+
+[Soco Flamejante](../0.1/atsu_atsu/novo_kit/previas/M1.mp4), [Blocos de Calor](../0.1/atsu_atsu/novo_kit/previas/Z.mp4) e [Net Tire](../0.1/atsu_atsu/novo_kit/previas/X.mp4) estão na [cena editável](../0.1/atsu_atsu/novo_kit/atsu_atsu.blend) e no [GLB](../0.1/atsu_atsu/novo_kit/atsu_atsu.glb). O alvo vermelho demonstra as reações no Blender. Os [sons](../0.1/atsu_atsu/novo_kit/sons/) estão empacotados na cena. Este kit é só para revisão de arte.
+
+## Versão anterior
+
 [Galeria de técnicas](../frutas_12/index.html#atsu) · [Prancha de referência](../imagens%20a%20contruir%20asset/atsu%20atsu%20no%20mi.png)
 
 A função segue a prancha e as teclas escolhidas para o remaster. As regras de acerto e os testes são propostas para a integração. O GLB reproduz o movimento e os efeitos visuais. Dano, alcance jogável, custo, recarga e duração de estados ainda dependem do jogo.

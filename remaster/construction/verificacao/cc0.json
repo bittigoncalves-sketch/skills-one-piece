@@ -1,0 +1,956 @@
+{
+  "arquivo": "/home/gabriel-bitti/dev/skills-one-piece/remaster/shells_town/salto_personagem.blend",
+  "blender": "5.2.0 LTS",
+  "cena": "Scene",
+  "quadro": 217,
+  "colecao": "Personagem base CC0",
+  "simplificar_original": false,
+  "pecas": [
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 11768,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base cabeça.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 236,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base pescoço",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 12,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base nariz",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base orelha",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base orelha dentro",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base olho",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base pupila",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base pálpebra",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base sobrancelha",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base orelha.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base orelha dentro.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base olho.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base pupila.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 568,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base pálpebra.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base sobrancelha.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base boca",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2392,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base camisa",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1240,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base quadril.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1240,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base coxa",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base joelho",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base canela",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 472,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base cano da bota",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base bota",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 472,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base sola",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1240,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base coxa.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 1,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 284,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base joelho.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano"
+      ],
+      "modificadores": [],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base canela.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 472,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base cano da bota.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base bota.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 472,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base sola.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 0.9999999403953552
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2008,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base manga",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base antemanga",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1240,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base punho da manga",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base mão",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.002",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.003",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base polegar",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 2008,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base manga.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base antemanga.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 1240,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base punho da manga.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 856,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base mão.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.004",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.005",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.006",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base dedo.007",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    },
+    {
+      "ilhas_com_faces": 2,
+      "caixas_provaveis": 0,
+      "arestas_abertas": 0,
+      "arestas_mais_de_duas_faces": 0,
+      "faces_area_zero": 0,
+      "triangulos": 112,
+      "uv": 0,
+      "cores": 1,
+      "nome": "Base polegar.001",
+      "tipo": "MESH",
+      "materiais": [
+        "Base pano",
+        "Base contorno"
+      ],
+      "modificadores": [
+        "SOLIDIFY"
+      ],
+      "determinante": 1.0
+    }
+  ],
+  "erros": [],
+  "avisos": [],
+  "provas": [],
+  "dimensoes_estimadas": [
+    2.1143836975097656,
+    1.7934341430664062,
+    3.414479970932007
+  ],
+  "totais": {
+    "triangulos": 40444,
+    "ilhas_com_faces": 86,
+    "caixas_provaveis": 0,
+    "faces_area_zero": 0,
+    "arestas_abertas": 0,
+    "arestas_mais_de_duas_faces": 0
+  }
+}

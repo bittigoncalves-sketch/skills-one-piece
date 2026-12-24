@@ -1,0 +1,14 @@
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "width": 1920,
+            "height": 664,
+            "r_frame_rate": "30/1",
+            "duration": "33.866667",
+            "nb_read_frames": "1016"
+        }
+    ]
+}

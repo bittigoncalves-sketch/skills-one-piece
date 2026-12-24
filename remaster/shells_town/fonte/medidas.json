@@ -1,0 +1,212 @@
+{
+ "arbusto": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 196
+ },
+ "arvore_azul": {
+  "malhas": 2,
+  "objetos": 3,
+  "raizes": 1,
+  "triangulos": 988
+ },
+ "arvore_esmeralda": {
+  "malhas": 2,
+  "objetos": 3,
+  "raizes": 1,
+  "triangulos": 904
+ },
+ "arvore_turquesa": {
+  "malhas": 2,
+  "objetos": 3,
+  "raizes": 1,
+  "triangulos": 820
+ },
+ "bastiao": {
+  "malhas": 2,
+  "objetos": 3,
+  "raizes": 1,
+  "triangulos": 308
+ },
+ "batel": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 672
+ },
+ "casa_do_cais": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 1804
+ },
+ "casa_lima": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 1948
+ },
+ "casa_marfim": {
+  "malhas": 6,
+  "objetos": 7,
+  "raizes": 1,
+  "triangulos": 1816
+ },
+ "casa_menta": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 1780
+ },
+ "casa_ocre": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 2260
+ },
+ "casa_perola": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 1948
+ },
+ "casa_rosa": {
+  "malhas": 6,
+  "objetos": 7,
+  "raizes": 1,
+  "triangulos": 2296
+ },
+ "escada_leste": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 936
+ },
+ "escada_oeste": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 936
+ },
+ "escada_reta": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 936
+ },
+ "guarita": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 1108
+ },
+ "mastro_costeiro": {
+  "malhas": 2,
+  "objetos": 3,
+  "raizes": 1,
+  "triangulos": 172
+ },
+ "muralha": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 576
+ },
+ "patamar_00": {
+  "malhas": 3,
+  "objetos": 4,
+  "raizes": 1,
+  "triangulos": 11180
+ },
+ "patamar_01": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 13088
+ },
+ "patamar_02": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 12184
+ },
+ "patamar_03": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 11196
+ },
+ "patamar_04": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 10484
+ },
+ "patamar_05": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 9892
+ },
+ "patamar_06": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 9056
+ },
+ "patamar_07": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 8700
+ },
+ "portal": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 296
+ },
+ "quartel": {
+  "malhas": 4,
+  "objetos": 5,
+  "raizes": 1,
+  "triangulos": 1948
+ },
+ "rochedo": {
+  "malhas": 1,
+  "objetos": 2,
+  "raizes": 1,
+  "triangulos": 112
+ },
+ "shells_town": {
+  "malhas": 135,
+  "objetos": 1409,
+  "raizes": 457,
+  "triangulos": 461500
+ },
+ "sobrado_celeste": {
+  "malhas": 6,
+  "objetos": 7,
+  "raizes": 1,
+  "triangulos": 2572
+ },
+ "sobrado_palha": {
+  "malhas": 5,
+  "objetos": 6,
+  "raizes": 1,
+  "triangulos": 3160
+ },
+ "torre_leste": {
+  "malhas": 12,
+  "objetos": 13,
+  "raizes": 1,
+  "triangulos": 16216
+ },
+ "torre_principal": {
+  "malhas": 14,
+  "objetos": 15,
+  "raizes": 1,
+  "triangulos": 24532
+ }
+}

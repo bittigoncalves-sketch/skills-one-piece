@@ -1,0 +1,3 @@
+00:00.675  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/trailer/trailer.blend"
+{'FINISHED'}
+Mix no Blender 1308864 1308800 Correlação 1.0
