@@ -129,7 +129,7 @@ static func so_imagem(no: Node3D) -> void:
 
 
 ## Peças do mapa que no anfitrião viram NPC ou besta: aqui viram o mesmo corpo, com o mesmo nome (a regra do `PersonagensEastBlue.ligar_no_mapa`).
-static func ligar_pecas(raiz: Node3D, sub: Dictionary, bib: BibliotecaDeModelos) -> void:
+static func ligar_pecas(raiz: Node3D, sub: Dictionary, bib: BibliotecaDeModelos, com_npcs := true) -> void:
 	if bib == null:
 		return
 	for p: Dictionary in sub["pecas"]:
@@ -140,7 +140,7 @@ static func ligar_pecas(raiz: Node3D, sub: Dictionary, bib: BibliotecaDeModelos)
 		var descricao := ""
 		var nome := str(p["id"])
 		var yaw := deg_to_rad((p["rotacao_graus"] as Vector3).y)
-		if NpcDaIlha.FICHAS.has(tipo):
+		if com_npcs and NpcDaIlha.FICHAS.has(tipo):
 			descricao = "npc|%s|" % tipo
 			nome = "Npc_" + nome
 		elif PERFIS_DE_BESTA.data.has(modelo):

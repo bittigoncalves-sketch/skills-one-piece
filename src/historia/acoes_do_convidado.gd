@@ -109,6 +109,13 @@ func liberar(id: int) -> void:
 
 
 # ---------------------------------------------------------------- convidado
+@rpc("any_peer", "call_remote", "reliable")
+func premio(nivel_inimigo: int, tipo: int) -> void:
+	var cena := get_parent()
+	if multiplayer.get_remote_sender_id() == 1 and cena.has_method("premio_de_abate"):
+		cena.premio_de_abate(nivel_inimigo, tipo)
+
+
 ## Liga os pedidos ao corpo local (o `jogador` que este convidado controla).
 func ligar_local(jogador: Player) -> void:
 	var ex := jogador.combate_direcional as ExecutorCorpoACorpo
@@ -146,8 +153,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if ativo():
 		sair()
-	else:
+	elif j.navegacao == null and espelho != null and espelho.navio_perto(j.global_position, ALCANCE_DO_LEME + 8.0):
 		_pedir_leme.rpc_id(1)
+	else:
+		return                                    # sem barco do anfitrião por perto: o Y segue para montaria, barco próprio ou doma
 	get_viewport().set_input_as_handled()
 
 

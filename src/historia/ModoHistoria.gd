@@ -162,6 +162,10 @@ var corrida: CorridaDeCaranguejos
 var _reiniciando_campanha := false
 
 
+## Cena herdada pelo `ModoHistoriaConvidado` (co-op, 24/12/2026): o que o anfitrião governa não nasce aqui.
+var convidado := false
+
+
 func _ready() -> void:
 	# Quem muda só na campanha pergunta por este grupo (10/10/2026: Z da Hie, V da Hie).
 	add_to_group("modo_historia")
@@ -699,7 +703,8 @@ func _ready() -> void:
 	spawn_natural = SpawnNaturalMinePiece.new()
 	spawn_natural.name = "SpawnNaturalMinePiece"
 	add_child(spawn_natural)
-	spawn_natural.ligar(raiz_do_mapa, mapa)
+	if not convidado:
+		spawn_natural.ligar(raiz_do_mapa, mapa)
 	spawn_natural.nasceu.connect(_ao_nascer_personagem_natural)
 	_animais = PopulacaoDeAnimais.new()
 	_animais.name = "Animais"
@@ -753,7 +758,8 @@ func _ready() -> void:
 	vigia.avisar = _avisar_crise
 	vigia.pausado = _hud.pausa_aberta
 	vigia.armada.connect(_avisar_crise_ao_convidado)
-	add_child(vigia)
+	if not convidado:                      # as crises são do mundo do anfitrião
+		add_child(vigia)
 	vigia.perdida.connect(func() -> void:
 		if _hud.loja_aberta():
 			_hud.fechar_loja()                       # podia ser a conversa com quem acabou de morrer
@@ -1430,9 +1436,17 @@ const Prontos := preload("res://src/historia/prontos/prontos.gd")
 static var perfil_ativo := ""
 
 
+## Teste automatizado (`--script`) que já usou save de teste nunca mais toca o save real (24/12/2026): muitos testes limpam `progresso_forcado` antes de sair,
+## e a gravação de saída apagou a campanha do dono.
+static var _save_de_teste := ""
+
+
 static func caminho_do_progresso() -> String:
 	if not progresso_forcado.is_empty():
+		_save_de_teste = progresso_forcado
 		return progresso_forcado
+	if not _save_de_teste.is_empty() and Engine.get_main_loop().get_script() != null:      # no jogo (editor de mapa) volta ao real
+		return _save_de_teste
 	var pronto: GDScript = Prontos.por_id(perfil_ativo)
 	return pronto.PROGRESSO if pronto != null else PROGRESSO_PADRAO
 
@@ -1682,6 +1696,7 @@ func _ao_derrotar_lutador(ninho: NinhoDeInimigo) -> void:
 	_hud.avisar(texto)
 	registrar_ato("derrotar_bandido")
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo)
 
 
 ## Missão do Guarda "Vencer a corrida dos caranguejos": vale o 1º lugar (o prêmio de
@@ -1720,6 +1735,7 @@ func _ao_abater_animal(animal: AnimalDaIlha) -> void:
 	XpFlutuante.sobre(animal, animal.nome_de_exibicao(), xp)
 	_hud.avisar("%s abatido  ·  +%d XP%s" % [animal.nome_de_exibicao(), xp, _moedas_txt(moedas)])
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo)
 	if animal.boss() and baus_de_chefe != null:
 		baus_de_chefe.soltar(animal.global_position, float(fama), animal.nome_de_exibicao())
 	if animal.especie in FERAS_DO_COLUBO:
@@ -1747,6 +1763,7 @@ func _ao_abater_besta(besta: Node3D) -> void:
 	XpFlutuante.sobre(besta, str(ficha.get("nome", "Besta do mar")), xp)
 	_hud.avisar("%s abatida  ·  +%d XP%s" % [str(ficha.get("nome", "Besta do mar")), xp, _moedas_txt(moedas)])
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo)
 
 
 ## DOMA (decisões do dono, 01/10/2026): fruta do pomar na mão + Y perto de um herbívoro
@@ -1845,6 +1862,7 @@ func _ao_derrotar_personagem_east_blue(p: PersonagemMinePiece) -> void:
 	_hud.avisar("%s derrotado  ·  +%d XP%s%s" % [p.nome_de_exibicao(), xp, _moedas_txt(moedas), extra])
 	registrar_ato(Reputacao.ato_de_derrota(p.ficha))
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo)
 	if bool(p.ficha.get("chefe", false)) and baus_de_chefe != null:
 		baus_de_chefe.soltar(p.global_position, float(fama), p.nome_de_exibicao())      # o chefe solta um baú com uma fruta
 
@@ -1860,6 +1878,7 @@ func _ao_derrotar_inimigo(inimigo: InimigoDoMapa) -> void:
 	XpFlutuante.sobre(inimigo, "Inimigo", xp)
 	_hud.avisar("Inimigo derrotado  ·  +%d XP%s" % [xp, _moedas_txt(moedas)])
 	progressao.ganhar_xp_de_abate(nivel_dele, tipo)
+	_premiar_convidados(nivel_dele, tipo)
 
 
 ## TESTE (painel F8): um parceiro de treino com o MESMO corpo e o MESMO executor do
@@ -2041,7 +2060,9 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 		jogador.ready.connect(func() -> void:
 			(func() -> void:
 				instalar_combate_direcional(jogador)             # as peças inteiras; o que lê teclado fica só no dono do corpo
-				aplicar_progressao(jogador, prog, true)
+				var meu := jogador.is_multiplayer_authority()
+				if not meu:                                      # o do dono o `ModoHistoriaConvidado` monta com o progresso vivo dele
+					aplicar_progressao(jogador, prog, true)
 				var acoes := jogador.get_parent().get_parent().get_node_or_null("AcoesDoConvidado")
 				if acoes != null:
 					if jogador.is_multiplayer_authority():
@@ -2070,6 +2091,16 @@ func _ligar_acoes_do_convidado() -> void:
 	add_child(acoes)
 	acoes.xp_ganho.connect(func(id: int, derrotou: bool) -> void:
 		GameFlow.rpc_id(id, "_xp_do_coop", XP_POR_GOLPE_DO_CONVIDADO + (XP_POR_DERROTA_DO_CONVIDADO if derrotou else 0)))
+
+
+## Inimigo do mundo derrotado: quem joga junto ganha o mesmo prêmio na própria ficha.
+func _premiar_convidados(nivel_inimigo: int, tipo: int) -> void:
+	if _spawner_coop == null or not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	var acoes := get_node_or_null("AcoesDoConvidado")
+	if acoes != null:
+		for id in _prontos_coop:
+			acoes.premio.rpc_id(id, nivel_inimigo, tipo)
 
 
 ## O convidado trocou o item na mão, a fruta ou os pontos: o anfitrião reaplica no corpo dele.

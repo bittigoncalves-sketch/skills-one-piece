@@ -105,6 +105,22 @@ func rodar() -> void:
 			sumiu = true
 			break
 	ok(sumiu, "CONVIDADO: viu o inimigo SUMIR quando o anfitrião o liberou")
+	# TUDO DA HISTÓRIA no convidado (24/12/2026): a cena herda o Modo História com o progresso dele.
+	var c = current_scene
+	ok(c.get("_hud") != null and c.get("_npcs") != null and c.get("_companhia") != null and c.get("_pesca") != null and c.get("_navegacao") != null, "CONVIDADO: tem HUD, NPCs, pets, pesca e navegação")
+	ok(c.get("arco_do_morgan") != null and c.get("missao_da_alvida") != null and c.get("baus_de_chefe") != null and c.get("desafio_buggy") != null, "CONVIDADO: tem as missões, os arcos e os baús")
+	var ouro_antes: int = c.progressao.ouro
+	c.premio_de_abate(5, 0)
+	ok(c.progressao.ouro > ouro_antes, "CONVIDADO: abate do anfitrião vale ouro na ficha dele (+%d)" % (c.progressao.ouro - ouro_antes))
+	c.gravar_local()
+	ok(FileAccess.file_exists("user://coop_cliente.json"), "CONVIDADO: o progresso dele foi gravado no PC dele")
+	var meu_inimigo := Node3D.new()                       # o que a missão dele cria não é do anfitrião
+	c.add_child(meu_inimigo)
+	var executor = c.jogador_local().combate_direcional
+	ok(executor != null and not executor._so_o_anfitriao_fere(meu_inimigo), "CONVIDADO: inimigo da missão dele leva dano aqui")
+	meu_inimigo.add_to_group("fantoche_coop")
+	ok(executor != null and executor._so_o_anfitriao_fere(meu_inimigo), "CONVIDADO: inimigo do anfitrião só leva dano no anfitrião")
+	meu_inimigo.queue_free()
 	var eu2 = current_scene.jogador_local()
 	ok(eu2 != null and eu2.combate_direcional != null and eu2.entrada_combate_direcional != null and eu2.has_node("EspadaDaHistoria"), "CONVIDADO: tem o soco direcional e o encaixe da espada")
 	eu2.capacidades.can_attack = true

@@ -9,11 +9,14 @@ extends Node
 ## Quem não tem peça igual no convidado vai com a DESCRIÇÃO do corpo (`_descrever`; as classes fora de `PersonagemMinePiece` em `fantoches_do_coop.gd`).
 
 const PERIODO := 0.1
+var _remocoes_na_carga: Array = []
 const PERIODO_CHEIO := 5.0                              # retrato COMPLETO a cada tanto: quem entra no meio e as entidades paradas (que nunca "mudam") ficam conhecidas
 const LOTE := 8                                        # entidades por pacote: ~90 bytes cada (chave+pos+tipo+vida+espécie), < 1 MTU (~1,4 KB). Com 20 o pacote fragmentava e sob perda/jitter fragmentos se perdiam (medido: 141 de 220 após 60 s a 5 % de perda)
 const BYTES_DO_LOTE := 1100
 const Fantoches := preload("res://src/historia/fantoches_do_coop.gd")
 const CRIAR_US := 4000                                 # convidado: tempo por quadro para montar corpos novos (um custa alguns ms; uma vila inteira num quadro só travava)
+const CRIAR_LONGE := 220.0                             # m: além disto o convidado nem monta o corpo (navios e efeitos à parte)
+const ANIMAR_LONGE := 90.0                             # m: além disto o corpo só salta para o lugar, sem animação
 const LAPIDE_MS := 10000                               # convidado: quanto tempo um pacote atrasado ainda pode citar quem já saiu
 const LIMIAR := 0.02                                   # m: menos que isso não vale um pacote
 # 17/12/2026: os barcos da frota e os companheiros também são espelhados (o convidado vê o casco, a vida dele e quem segue o anfitrião).
@@ -128,33 +131,55 @@ func _servidor(dt: float) -> void:
 
 
 func _convidado(dt: float) -> void:
+	while not _remocoes_na_carga.is_empty():
+		var r: Array = _remocoes_na_carga.pop_front()
+		_remover(r[0], r[1])
 	var k := clampf(dt * 14.0, 0.0, 1.0)                  # suaviza entre pacotes de 10 Hz
 	var inicio := Time.get_ticks_usec()
-	for chave in _alvos.keys():
+	var cam := get_viewport().get_camera_3d()
+	var olho := cam.global_position if cam != null else Vector3.ZERO
+	for chave in _alvos:
 		var no := _achar(chave)
 		if no == null:
 			no = _vivo(_marcadores.get(chave))
 		if no == null:
 			if Time.get_ticks_usec() - inicio > CRIAR_US:
 				continue                                       # os outros corpos nascem nos próximos quadros
+			if cam != null and olho.distance_squared_to((_alvos[chave] as Array)[0]) > CRIAR_LONGE * CRIAR_LONGE and not _e_do_anfitriao(chave):
+				continue                                       # outra ilha: o corpo nasce quando o convidado chegar perto
 			no = _marcador(chave, int((_alvos[chave] as Array)[2]), (_alvos[chave] as Array)[0], String((_alvos[chave] as Array)[3]), float((_alvos[chave] as Array)[1]))      # sem peça aqui (NPC, besta, animal, spawn): um marcador visual no lugar
 		if _vidas_pendentes.has(chave):
 			_mostrar_vida(chave, float(_vidas_pendentes[chave]))
+		if not no.has_meta("espelhado"):
+			no.set_meta("espelhado", true)                      # é do anfitrião: aqui não se fere nem se conta dano
 		var alvo: Array = _alvos[chave]
-		var falta := Vector2(no.global_position.x - (alvo[0] as Vector3).x, no.global_position.z - (alvo[0] as Vector3).z).length()
+		var destino: Vector3 = alvo[0]
 		var antes_de_andar := no.global_position
-		no.global_position = no.global_position.lerp(alvo[0], k)
+		var chegou := antes_de_andar.distance_squared_to(destino) < 0.0004
+		# Longe da câmera (24/12/2026): são ~700 entidades; movê-las e animá-las todo tick custava 30 ms por quadro no convidado.
+		var longe := cam != null and antes_de_andar.distance_squared_to(olho) > ANIMAR_LONGE * ANIMAR_LONGE \
+			and destino.distance_squared_to(olho) > ANIMAR_LONGE * ANIMAR_LONGE
+		if longe and no.get_meta("longe_coop", false):       # o 1º tick longe ainda passa abaixo, para desligar os clipes
+			if not chegou:
+				no.global_position = destino
+				no.global_rotation.y = float(alvo[1])
+			continue
+		no.set_meta("longe_coop", longe)
+		var falta := Vector2(antes_de_andar.x - destino.x, antes_de_andar.z - destino.z).length()
+		if not chegou:
+			no.global_position = antes_de_andar.lerp(destino, k)
 		if no is AnimalDaIlha and no.has_meta("chave_coop"):
 			_animar_fantoche(no, (no.global_position - antes_de_andar) / maxf(dt, 0.001), dt)
 		elif no is PersonagemMinePiece and (no as PersonagemMinePiece).player_de_animacao() != null:
-			var cam := no.get_viewport().get_camera_3d()
 			(no as PersonagemMinePiece).animar_fantoche((no.global_position - antes_de_andar) / maxf(dt, 0.001), dt,
-				cam == null or cam.global_position.distance_squared_to(no.global_position) < VidaDoNpc.LONGE * VidaDoNpc.LONGE)
+				cam == null or olho.distance_squared_to(no.global_position) < VidaDoNpc.LONGE * VidaDoNpc.LONGE)
 		elif Fantoches.e_daqui(no):
 			Fantoches.animar(no, (no.global_position - antes_de_andar) / maxf(dt, 0.001), dt, String(alvo[3]))
 		elif falta > 0.12:                                      # sem clipes (marcador, aliado): um pulinho de passo enquanto anda para o ponto novo
 			no.global_position.y += absf(sin(Time.get_ticks_msec() * 0.011 + float(chave.hash() % 7))) * 0.07
-		no.global_rotation.y = lerp_angle(no.global_rotation.y, float(alvo[1]), k)
+		var giro_atual := no.global_rotation.y
+		if absf(angle_difference(giro_atual, float(alvo[1]))) > 0.005:
+			no.global_rotation.y = lerp_angle(giro_atual, float(alvo[1]), k)
 
 
 ## O bicho do convidado não roda IA: o clipe (ou a passada procedural) sai do deslocamento que o espelho lhe dá.
@@ -305,6 +330,14 @@ static func _desenho(no: Node3D) -> Node3D:
 		if filho is Node3D and not filho is Label3D:
 			return filho
 	return null
+
+
+## Convidado: há um barco do anfitrião a até `alcance` metros?
+func navio_perto(de: Vector3, alcance: float) -> bool:
+	for chave in _alvos:
+		if str((_alvos[chave] as Array)[3]).begins_with("navio|") and ((_alvos[chave] as Array)[0] as Vector3).distance_to(de) <= alcance:
+			return true
+	return false
 
 
 ## Convidado: o nó que representa a entidade `chave` (peça do mapa ou marcador), ou null.
@@ -566,7 +599,10 @@ func _hora_do_anfitriao(hora: float, vento: Vector3) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _remover(rodada: int, chaves: PackedStringArray) -> void:
-	if multiplayer.is_server() or raiz == null:
+	if multiplayer.is_server():
+		return
+	if raiz == null:                                              # convidado ainda carregando o mapa: aplica quando ele existir
+		_remocoes_na_carga.append([rodada, chaves])
 		return
 	var agora := Time.get_ticks_msec()
 	for k in _removidos.keys():

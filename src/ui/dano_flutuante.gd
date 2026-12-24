@@ -28,7 +28,7 @@ func _physics_process(_dt: float) -> void:
 
 
 static func e_inimigo(a: Node) -> bool:
-	return a is Node3D and a.get("health") != null and not a.is_in_group("player") and not a.is_in_group("npc") \
+	return a is Node3D and a.get("health") != null and not a.has_meta("espelhado") and not a.is_in_group("fantoche_coop") and not a.is_in_group("player") and not a.is_in_group("npc") \
 		and not a.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) and not a.is_in_group("pets_historia")
 
 

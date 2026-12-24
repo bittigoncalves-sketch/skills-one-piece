@@ -759,7 +759,7 @@ func _contato(alvo: Node3D, posicao: Vector3, viagem: Vector3) -> void:
 			var direcao := Vector3(viagem.x, 0.0, viagem.z)
 			direcao = direcao.normalized() if direcao.length_squared() > 0.000001 else ator.base_do_corpo() * Vector3.FORWARD
 			var mult := multiplicador_de_dano * (multiplicador_desarmado if estilo == _estilo_desarmado else 1.0)
-			if not _so_o_anfitriao_fere():
+			if not _so_o_anfitriao_fere(alvo):
 				CombatResolver.aplicar(alvo, golpe.dano * mult, 0, 0.0, posicao, direcao * golpe.empurrao,
 					golpe.hitstun, 0.0, false, ator.corpo())
 	pausar(golpe.hitstop)
@@ -767,9 +767,11 @@ func _contato(alvo: Node3D, posicao: Vector3, viagem: Vector3) -> void:
 
 
 ## Co-op da história: no convidado o golpe é só gesto; quem fere é o mesmo golpe repetido no anfitrião (`AcoesDoConvidado`).
-func _so_o_anfitriao_fere() -> bool:
+## O que o convidado cria nas missões dele (só nesta máquina) continua levando dano aqui.
+func _so_o_anfitriao_fere(alvo: Node) -> bool:
 	var corpo := ator.corpo()
-	return corpo.has_meta("corpo_historia") and corpo.multiplayer.has_multiplayer_peer() and not corpo.multiplayer.is_server()
+	return corpo.has_meta("corpo_historia") and corpo.multiplayer.has_multiplayer_peer() and not corpo.multiplayer.is_server() \
+		and (alvo.has_meta("espelhado") or alvo.has_meta("chave_coop") or alvo.is_in_group("fantoche_coop") or alvo.is_in_group("player"))
 
 
 ## Entra em GUARDA se ela foi pedida e o estado atual deixa.

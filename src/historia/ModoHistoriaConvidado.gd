@@ -1,171 +1,128 @@
-extends Node3D
-## CENA DO CONVIDADO no Modo História em rede (30/11/2026, docs/MODO_HISTORIA_COOP_PLANO.md, etapa 1).
+extends "res://src/historia/ModoHistoria.gd"
+## CENA DO CONVIDADO no Modo História em rede (30/11/2026; refeita em 24/12/2026, pedido do dono: "colocar tudo existente ao jogador convidado").
 ##
-## O anfitrião roda a história inteira (`ModoHistoria`). Quem entra na sala carrega ESTA cena enxuta: o mesmo relevo das ilhas, o oceano e o céu, mais o
-## `MultiplayerSpawner` que recebe os jogadores (inclusive o próprio, que o servidor cria quando este convidado pede). A raiz TEM de se chamar "ModoHistoria"
-## (ver o .tscn): os caminhos do spawner e do `Players` precisam ser idênticos nos dois lados.
-## ETAPA 1: o convidado vê o terreno e os outros jogadores. Peças das ilhas (casas, árvores), NPCs, inimigos e missões são a etapa 2 do plano
-## (gatilho: o dono pedir que os convidados vejam e enfrentem os mesmos inimigos).
+## HERDA o Modo História: HUD, lojas, conversas, missões, pets, pesca, baús, inventário e o save são os dele, com o progresso no PC do convidado.
+## Só muda o que é do anfitrião:
+##   · inimigos, bestas, animais e personagens do mapa são FANTOCHES movidos pelo `EspelhoDeEntidades`, e quem os fere é o anfitrião;
+##   · o corpo nasce pelo `MultiplayerSpawner` do servidor;
+##   · soco, espada, guarda e o leme do barco do anfitrião viram pedidos (`AcoesDoConvidado`).
+## Missões são do progresso DELE: os inimigos que elas criam existem só nesta máquina.
+## A raiz TEM de se chamar "ModoHistoria" (ver o .tscn): os caminhos do spawner e do `Players` precisam ser idênticos nos dois lados.
 
-const ModoHistoriaScript := preload("res://src/historia/ModoHistoria.gd")        # a história do anfitrião (constantes e funções estáticas dela)
-const RelevoDasIlhas := preload("res://src/historia/ilhas/relevo_das_ilhas.gd")
+const ModoHistoriaScript := preload("res://src/historia/ModoHistoria.gd")
+const AcoesDoConvidadoNet := preload("res://src/historia/acoes_do_convidado.gd")
 
-var _jogadores: Node3D
-var raiz_do_mapa: Node3D
-var itens_no_chao: ItensNoChao
-var pronto := false                                            # as peças carregaram e o pedido de nascer foi mandado (as sondas esperam isto)
-var _streaming: StreamingDeIlhas
-var progressao: ProgressaoDoPersonagem          # a do PRÓPRIO save dele; a HUD a lê (nada é gravado daqui)
-var _hud: HistoriaHud
-var _perfil: PerfilGrafico
-var _na_agua: JogadorNaAgua
-
-
-## Só os pontos de status e o item na mão voltam para o save da história dele; o resto do save não é tocado pela partida em rede.
-func _guardar_escolhas() -> void:
-	var caminho: String = ModoHistoriaScript.caminho_do_progresso()
-	if not fruta_forcada.is_empty() or not FileAccess.file_exists(caminho):
-		return
-	var salvo := ProgressaoDoPersonagem.carregar(caminho)
-	salvo.pontos_de_status = progressao.pontos_de_status.duplicate()
-	salvo.item_ativo = progressao.item_ativo
-	salvo.salvar(caminho)
-
-
-## Trocou o item na mão, a fruta ou gastou pontos: aplica aqui e avisa o anfitrião.
-func _ao_mudar_progresso() -> void:
-	var eu := jogador_local()
-	if eu == null:
-		return
-	ModoHistoriaScript.aplicar_progressao(eu, progressao)
-	_guardar_escolhas()
-	GameFlow.rpc_id(1, "_ficha_na_historia", progressao.para_dict())
-
-
-func _ready() -> void:
-	add_to_group("modo_historia_convidado")
-	WorldEnv.apply(self)
-	_ligar_hud_local()
-	# A MESMA HUD do anfitrião (24/12/2026): vida, técnicas, barra de itens, menu ESC e M. Antes o convidado só tinha o contador.
-	progressao = ProgressaoDoPersonagem.carregar(ModoHistoriaScript.caminho_do_progresso())
-	if not fruta_forcada.is_empty():                                # só em teste: a fruta já vem na mão
-		progressao.comer_fruta(fruta_forcada)
-		progressao.item_ativo = "fruta"
-	_hud = HistoriaHud.new()
-	_hud.name = "HistoriaHud"
-	add_child(_hud)
-	_hud.ligar_progressao(progressao)
-	var clima := VentoDoMar.new()                        # vento e chuva vêm do anfitrião, pelo espelho
-	clima.automatico = false
-	add_child(clima)
-	var ciclo := CicloDiaNoite.new()                     # céu, sol e névoa por hora do dia, como na história; sem `ligar` o ciclo não acha o ambiente e a névoa sai esverdeada
-	add_child(ciclo)
-	ciclo.ligar(self)
-	var lido := MapaArquivo.carregar(ModoHistoriaScript.MAPA_INICIAL)
-	if not lido["ok"]:
-		push_error("Mapa do Modo História inválido para o convidado: %s" % str(lido["erros"]))
-		MonitorDeCarga.terminar()
-		return
-	var mapa: Dictionary = lido["mapa"]
-	MapaMontador.sem_geometria_do_terreno = not RelevoDasIlhas.desligado
-	var raiz := MapaMontador.criar_raiz(self)
-	raiz_do_mapa = raiz
-	# As PEÇAS do mapa (casas, árvores, e os modelos de inimigos e NPCs, que o espelho move) entram ilha por ilha, perto do jogador, como na história.
-	var bib := MapaMontador.biblioteca_em_uso()
-	var caixas: Dictionary = ModoHistoriaScript.DetectorDeIlha.Ilhas.caixas(mapa)
-	_streaming = StreamingDeIlhas.new()
-	_streaming.name = "StreamingDeIlhas"
-	add_child(_streaming)
-	_streaming.configurar(raiz, mapa, bib, caixas)
-	_streaming.jogador_de = jogador_local
-	_streaming.ao_ligar = _ligar_ilha_do_convidado                                  # as peças + os personagens como FANTOCHES (sem IA); a vida deles é do anfitrião
-	_perfil = PerfilGrafico.new()                       # modos de desempenho e distância, como no anfitrião
-	_perfil.name = "PerfilGrafico"
-	_perfil.raiz_do_mapa = raiz
-	_perfil.streaming = _streaming
-	add_child(_perfil)
-	_streaming.ao_desligar = func(_id: String, _ids: Array, _nos: Array) -> void: pass      # mesma assinatura do `ao_desligar.call(id, ids, nos)` (04/12: com 1 argumento a descarga parava no meio)
-	RelevoDasIlhas.montar(raiz, mapa)
-	MapaMontador.marcar_cenario(raiz)
-	var oceano := preload("res://src/world/oceano_historia.gd").new()
-	oceano.name = "Oceano"
-	add_child(oceano)
-	oceano.configurar(mapa)
-	AguaDoMundo.registrar(mapa, oceano)       # o jogo sabe onde é água (sem isto a câmera é tratada como submersa: tudo sai com um tom verde)
-	_na_agua = JogadorNaAgua.new()                    # rasa, nado e fôlego, como no anfitrião (24/12/2026)
-	_na_agua.name = "JogadorNaAgua"
-	_na_agua.jogador_de = jogador_local
-	_na_agua.progressao = progressao
-	add_child(_na_agua)
-	_hud.ligar_agua(_na_agua)
-	var mergulho := preload("res://src/historia/agua/luz_de_mergulho.gd").new()
-	mergulho.name = "LuzDeMergulho"
-	mergulho.jogador_de = jogador_local
-	add_child(mergulho)
-	_jogadores = Node3D.new()
-	_jogadores.name = "Players"
-	add_child(_jogadores)
-	ModoHistoriaScript.ligar_spawner(self, _jogadores)
-	var espelho := EspelhoDeEntidades.new()
-	espelho.name = "EspelhoDeEntidades"
-	espelho.raiz = raiz
-	add_child(espelho)
-	var acoes := preload("res://src/historia/acoes_do_convidado.gd").new()      # soco, espada, guarda e leme: pedidos ao anfitrião
-	acoes.jogadores = _jogadores
-	acoes.espelho = espelho
-	acoes.jogador_de = jogador_local
-	add_child(acoes)
-	# Itens largados no chão (16/12/2026): o convidado os vê (e, quando tiver mochila, pega: `capacidade`/`receptor`). O servidor manda o que já existe.
-	itens_no_chao = ItensNoChao.new()
-	itens_no_chao.name = "ItensNoChao"
-	itens_no_chao.jogador_de = jogador_local
-	add_child(itens_no_chao)
-	GameFlow.rpc_id(1, "_item_chao_pedir_tudo")
-	var onde: Vector3 = mapa["spawn"]["posicao"]
-	var tudo := OS.get_environment("SOP_COOP_CARREGAR_TUDO") == "1"          # só em teste: carrega todas as ilhas (como o anfitrião de teste faz)
-	_streaming.descarrega = not tudo
-	await _streaming.carregar_inicial(onde, tudo)
-	multiplayer.server_disconnected.connect(_servidor_caiu)
-	# Pede ao servidor para nascer, com o corpo e a aparência do PRÓPRIO save (o progresso de cada convidado fica no PC dele).
-	var prog := progressao
-	var fruta := fruta_forcada if not fruta_forcada.is_empty() else prog.fruta_a_equipar()      # a fruta do PRÓPRIO save dele
-	progressao.mudou.connect(_ao_mudar_progresso)
-	GameFlow.rpc_id(1, "_pedir_nascer_na_historia", prog.corpo, prog.tom_de_pele, prog.aparencia, fruta, prog.para_dict())
-	pronto = true
-	MonitorDeCarga.terminar()
-
-
-## Os personagens do East Blue (a maioria dos inimigos e aliados do mapa) nascem das peças, com o mesmo nome "MP_<id>" que o anfitrião usa. Aqui são FANTOCHES: o corpo e o
-## visual idênticos, mas sem processamento próprio (sem IA, sem física, sem dano): quem os move é o `EspelhoDeEntidades`, pelo nome.
-func _ligar_ilha_do_convidado(_id: String, sub: Dictionary) -> void:
-	var bib := MapaMontador.biblioteca_em_uso()
-	for p: Dictionary in sub["pecas"]:                                              # as áreas de animais são do editor: no jogo não se veem (como em PopulacaoDeAnimais.ligar)
-		if p["tipo"] == "area_animais":
-			var area := raiz_do_mapa.get_node_or_null(NodePath(String(p["id"]))) as Node3D
-			if area != null:
-				area.visible = false
-	EspelhoDeEntidades.Fantoches.ligar_pecas(raiz_do_mapa, sub, bib)                  # NPCs e bestas, idem (23/12/2026)
-	_aplicar_crises()
-	for pers in PersonagensEastBlue.ligar_no_mapa(raiz_do_mapa, sub, bib):
-		pers.process_mode = Node.PROCESS_MODE_DISABLED
-		EspelhoDeEntidades.acordar_visual(pers)
-		pers.add_to_group("fantoche_coop")
-	_perfil.cobrir(raiz_do_mapa)
-
-
-## Golpe simples no inimigo do espelho (até 3,2 m). O jogo usa o soco direcional (`AcoesDoConvidado`); este fica para a sonda de rede.
-const ALCANCE_DO_GOLPE := 3.2
-
-
-const ARQUIVO_LOCAL := "user://coop_convidado.json"          # progresso do convidado: fica no PC dele (decisão do dono, 30/11)
+const ARQUIVO_LOCAL := "user://coop_convidado.json"          # contador de golpes e XP das partidas em rede
 static var fruta_forcada := ""                                 # só em teste: a fruta que o convidado leva sem depender do save
 var golpes_dados := 0
 var xp := 0
+var pronto := false                                            # o pedido de nascer foi mandado (as sondas esperam isto)
 var _rotulo: Label
+var _espelho: EspelhoDeEntidades
+var _acoes: Node
+
+var raiz_do_mapa: Node3D:
+	get: return _raiz_do_mapa
 
 
-## Lê o total de golpes do arquivo local e põe um contador discreto na tela.
-func _ligar_hud_local() -> void:
+func _ready() -> void:
+	convidado = true
+	add_to_group("modo_historia_convidado")
+	multiplayer.server_disconnected.connect(_servidor_caiu)
+	_ligar_contador()
+	# Os dois nós que recebem RPC existem ANTES da carga: o anfitrião já transmite enquanto o mapa daqui ainda monta.
+	_espelho = EspelhoDeEntidades.new()
+	_espelho.name = "EspelhoDeEntidades"
+	add_child(_espelho)
+	_acoes = AcoesDoConvidadoNet.new()
+	_acoes.espelho = _espelho
+	_acoes.jogador_de = jogador_local
+	add_child(_acoes)
+	await super()
+
+
+## Chamado pelo `_ready` do Modo História depois que o mapa está de pé.
+func _nascer_jogador(_posicao: Vector3) -> void:
+	ModoHistoriaScript.ligar_spawner(self, _jogadores)
+	_espelho.raiz = _raiz_do_mapa
+	_acoes.jogadores = _jogadores
+	move_child(_acoes, -1)                  # nasceu antes da carga (RPC); no teclado ele vem na frente: o Y do barco é dele quando há barco
+	if not fruta_forcada.is_empty():
+		progressao.comer_fruta(fruta_forcada)
+		progressao.item_ativo = "fruta"
+	GameFlow.rpc_id(1, "_pedir_nascer_na_historia", progressao.corpo, progressao.tom_de_pele, progressao.aparencia,
+		progressao.fruta_a_equipar(), progressao.para_dict())
+	pronto = true
+	var jogador: Player = null
+	while jogador == null and is_inside_tree():
+		await get_tree().physics_frame
+		jogador = jogador_local()
+	if jogador == null:
+		return
+	await get_tree().process_frame                              # o spawn instala o combate no quadro seguinte
+	aplicar_progressao(jogador, progressao, true)
+	if Prontos.por_id(perfil_ativo) != null:
+		Prontos.por_id(perfil_ativo).vestir(jogador)
+	if _animais != null:
+		_animais.definir_jogador(jogador)
+	GameFlow.rpc_id(1, "_item_chao_pedir_tudo")
+	_terminar_carga()
+
+
+## Uma ilha entrou: o que é local (NPCs com conversa e loja, casas, pomar, coleta, pets) como no anfitrião; o que ele governa vira fantoche.
+func _ligar_ilha(id: String, sub: Dictionary) -> void:
+	var bib := MapaMontador.biblioteca_em_uso()
+	var raiz := _raiz_do_mapa
+	_subs_de_ilha[id] = sub
+	_companhia.ligar_no_mapa(raiz, sub, bib)
+	_navegacao.ligar_no_mapa(raiz, sub, bib)
+	var n0 := _npcs.npcs.size()
+	_npcs.ligar_no_mapa(raiz, sub, bib)
+	var entidades: Array = []
+	entidades.append_array(_npcs.npcs.slice(n0))
+	if casas != null:
+		casas.ligar_no_mapa(raiz, sub, bib)
+	if props_dos_macacos != null:
+		props_dos_macacos.ligar_no_mapa(raiz, sub)
+	for p: Dictionary in sub["pecas"]:                           # as áreas de animais são do editor: no jogo não se veem
+		if p["tipo"] == "area_animais":
+			var area := raiz.get_node_or_null(NodePath(String(p["id"]))) as Node3D
+			if area != null:
+				area.visible = false
+	EspelhoDeEntidades.Fantoches.ligar_pecas(raiz, sub, bib, false)        # bestas (os NPCs são os locais, acima)
+	for pers in PersonagensEastBlue.ligar_no_mapa(raiz, sub, bib):
+		pers.process_mode = Node.PROCESS_MODE_DISABLED
+		EspelhoDeEntidades.acordar_visual(pers)
+		pers.add_to_group("fantoche_coop")
+		entidades.append(pers)
+	_pomar.ligar(raiz, sub, bib, id)
+	_coleta.ligar(raiz, sub, bib, progressao, _pomar)
+	if not id.is_empty():
+		_lod.ligar_ilha(id, raiz, sub["pecas"], bib, _ilhas.caixas)
+	_lod.registrar(entidades)
+	if _perfil != null:
+		_perfil.cobrir(raiz)                                   # objetos pequenos somem de longe, como no anfitrião
+
+
+## O progresso dele é gravado; o lugar onde está no mundo do anfitrião não (a campanha solo continua de onde parou).
+func gravar_local(_fechando := false) -> void:
+	if progressao != null:
+		progressao.salvar(caminho_do_progresso())
+
+
+## Povoar/despovoar ilha é decisão do anfitrião.
+func trocar_povoada(_novo: String) -> void:
+	pass
+
+
+## Trocou o item na mão, a fruta, a armadura ou os pontos: aplica e grava aqui (como na história) e avisa o anfitrião.
+func _ao_mudar_progresso() -> void:
+	super()
+	if jogador_local() != null and multiplayer.has_multiplayer_peer():
+		GameFlow.rpc_id(1, "_ficha_na_historia", progressao.para_dict())
+
+
+func _ligar_contador() -> void:
 	if FileAccess.file_exists(ARQUIVO_LOCAL):
 		var lido: Variant = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_LOCAL))
 		if lido is Dictionary:
@@ -174,36 +131,47 @@ func _ligar_hud_local() -> void:
 	var camada := CanvasLayer.new()
 	_rotulo = Label.new()
 	_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER       # no topo ao centro: o canto é das barras de vida
-	_rotulo.add_theme_font_size_override("font_size", 18)
+	_rotulo.add_theme_font_size_override("font_size", 16)
 	_rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
 	_rotulo.add_theme_constant_override("outline_size", 6)
 	camada.add_child(_rotulo)
 	_rotulo.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_rotulo.offset_top = 6.0
+	_rotulo.offset_top = 4.0
 	add_child(camada)
-	_atualizar_hud_local()
+	_atualizar_contador()
 
 
-func _atualizar_hud_local() -> void:
+func _atualizar_contador() -> void:
 	if _rotulo != null:
-		_rotulo.text = "CO-OP · nível %d · XP %d · golpes %d" % [nivel(), xp, golpes_dados]
+		_rotulo.text = "CO-OP"
 
 
-func _gravar_local() -> void:
+func _gravar_contador() -> void:
 	var f := FileAccess.open(ARQUIVO_LOCAL, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"golpes": golpes_dados, "xp": xp}))
 
 
-func nivel() -> int:
-	return 1 + xp / 100
-
-
-## Chamado pelo servidor (via GameFlow): XP ganho com o golpe validado.
+## Chamado pelo servidor (via GameFlow): XP ganho com o golpe validado, na ficha do convidado.
 func ganhar_xp(quanto: int) -> void:
 	xp += maxi(quanto, 0)
-	_atualizar_hud_local()
-	_gravar_local()
+	if progressao != null:
+		progressao.ganhar_xp(maxi(quanto, 0))
+	_gravar_contador()
+
+
+## Um inimigo do anfitrião caiu perto: o mesmo prêmio de abate, na ficha do convidado.
+func premio_de_abate(nivel_inimigo: int, tipo: int) -> void:
+	if progressao == null:
+		return
+	var moedas: int = progressao.ganhar_ouro_de_abate(nivel_inimigo, tipo)
+	progressao.ganhar_xp_de_abate(nivel_inimigo, tipo)
+	if _hud != null:
+		_hud.avisar("Inimigo derrotado  ·  +%d moedas" % moedas)
+
+
+## Golpe simples no inimigo do espelho (até 3,2 m). O jogo usa o soco direcional; este fica para a sonda de rede.
+const ALCANCE_DO_GOLPE := 3.2
 
 
 func golpear_mais_proximo() -> bool:
@@ -225,35 +193,13 @@ func golpear_mais_proximo() -> bool:
 		return false
 	GameFlow.rpc_id(1, "_golpe_na_historia", chave)
 	golpes_dados += 1
-	_atualizar_hud_local()
-	_gravar_local()
-	SunaVisual.estouro(get_tree(), melhor.global_position + Vector3.UP, 0.4, 14, 4.0)     # um respingo de acerto (a vida real é do servidor)
+	_gravar_contador()
+	SunaVisual.estouro(get_tree(), melhor.global_position + Vector3.UP, 0.4, 14, 4.0)
 	return true
 
 
-## Quem leva as teclas de técnica à fruta no anfitrião é a `HistoriaHud`, que o convidado não tem.
-func _tecla_de_fruta(k: InputEventKey) -> bool:
-	var eu := jogador_local()
-	var ctl := ControladorFrutaMinePiece.de(eu) if eu != null else null
-	if ctl == null or not ctl.fruta_ativa() or not ctl.has_method("usar_tecla"):
-		return false
-	var t := OS.get_keycode_string(k.keycode if k.keycode != 0 else k.physical_keycode)
-	if not (t in ["Z", "X", "C", "V", "B", "N"] or (t in ["F", "G"] and k.pressed and not AkumaRegras.golpe(ctl.fruta_id, t).is_empty())):
-		return false
-	ctl.usar_tecla(t, k.pressed)
-	return true
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and not event.echo and _tecla_de_fruta(event):
-		get_viewport().set_input_as_handled()
-		return
-
-
-## Fruta dos OUTROS jogadores trocada no meio da sessão (02/12/2026, achado pela sonda de rede da Moku): a fruta só vinha
-## nos dados do nascimento, então se o host comia outra fruta depois, este convidado não criava o controlador dela e
-## os efeitos dele (eventos `mostrar_*`) caíam em "Node not found". `current_fruit_id` já é replicado: quando ele muda,
-## reequipa aqui pelo mesmo caminho do nascimento. Só desenho/cópias; o dano continua decidido no servidor.
+## Fruta dos OUTROS jogadores trocada no meio da sessão (02/12/2026): a fruta só vinha no nascimento; `current_fruit_id` é replicado e,
+## quando muda, reequipa aqui. Só desenho; o dano continua no servidor.
 var _frutas_t := 0.0
 func _physics_process(dt: float) -> void:
 	_frutas_t -= dt
@@ -265,7 +211,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		var id := str(j.current_fruit_id)
 		if precisa_reequipar(j, id):
-			load("res://src/historia/ModoHistoria.gd").equipar_fruta(j, id)      # sem class_name; carregado sob demanda (cacheado pelo ResourceLoader)
+			ModoHistoriaScript.equipar_fruta(j, id)
 
 
 static func precisa_reequipar(j: Player, id: String) -> bool:
@@ -274,7 +220,7 @@ static func precisa_reequipar(j: Player, id: String) -> bool:
 	if do_mod:
 		return ctl == null or ctl.fruta_id != id
 	if ctl != null:
-		return true                                    # trocou para fruta sem controlador do mod: o antigo sai
+		return true
 	return id == GoroGoroMinePiece.ID and GoroGoroMinePiece.de(j) == null
 
 
@@ -300,7 +246,7 @@ func _aplicar_crises() -> void:
 		var c: Dictionary = Crises.TABELA.get(id, {})
 		if c.is_empty():
 			continue                                     # veio da rede: só o que a tabela conhece
-		for n in raiz_do_mapa.get_children():
+		for n in _raiz_do_mapa.get_children():
 			if n is NpcDaIlha and n.tipo in c["npcs"]:
 				n.queue_free()
 		if not _tumulos.has(id):
@@ -309,10 +255,6 @@ func _aplicar_crises() -> void:
 				_tumulos[id] = Tumulo.new(c["tumulo"])
 				add_child(_tumulos[id])
 				_tumulos[id].global_transform = lugar
-
-
-func jogador_local() -> Player:
-	return _jogadores.get_node_or_null(str(multiplayer.get_unique_id())) as Player if _jogadores != null and multiplayer.has_multiplayer_peer() else null      # saindo da partida: já sem rede
 
 
 func _servidor_caiu() -> void:
