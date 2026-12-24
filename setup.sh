@@ -25,6 +25,11 @@ echo "==> Importando assets (a primeira vez demora — são ~275 MB)"
 echo "==> Registrando os class_name (gera o cache global)"
 "$GODOT" --headless --path "$PROJ" --editor --quit
 
+if [ ! -f "$PROJ/src/minecraft/gerado/variaveis_do_mod.gd" ]; then
+    echo "AVISO: faltam os arquivos locais do Mine Piece (src/minecraft/gerado e outras pastas fora do git)." >&2
+    echo "       O jogo roda sem as funções do mod. Como copiar: docs/BUG_MODO_HISTORIA_CARREGANDO_2026-12-24.md" >&2
+fi
+
 if [ -f "$PROJ/.godot/global_script_class_cache.cfg" ]; then
     echo "==> Pronto. Rode ./jogar.sh"
 else

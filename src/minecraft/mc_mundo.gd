@@ -235,12 +235,12 @@ var _variaveis := {}
 ## `MapVariables`/`WorldVariables` deste mundo (uma instância cada, com os padrões do mod).
 func variaveis(tipo: String) -> Variant:
 	if not _variaveis.has(tipo):
-		_variaveis[tipo] = McVariaveisDoMod.MapVariables.new() if tipo == "MapVariables" else McVariaveisDoMod.WorldVariables.new()
+		_variaveis[tipo] = Mc.SEM_MOD.variaveis("MapVariables" if tipo == "MapVariables" else "WorldVariables")
 	return _variaveis[tipo]
 
 
 # ------------------------------------------------------------ regras de jogo (GameRules)
-## As do mod com o padrão do mod (`McVariaveisDoMod.REGRAS`); as vanilla que o mod lê, com o padrão
+## As do mod com o padrão do mod (`McVariaveisDoMod.REGRAS`, via `Mc.SEM_MOD`); as vanilla que o mod lê, com o padrão
 ## do Minecraft. `getRule(r).get()` passa por `Mc.obter0` → `obter()`.
 const REGRAS_VANILLA := {&"RULE_MOBGRIEFING": true, &"RULE_DOFIRETICK": true, &"RULE_KEEPINVENTORY": false,
 	&"RULE_DOBLOCKDROPS": true, &"RULE_DOMOBLOOT": true, &"RULE_DOENTITYDROPS": true,
@@ -262,8 +262,9 @@ var _regras := {}
 func valor_da_regra(r: StringName) -> Variant:
 	if _regras.has(r):
 		return _regras[r]
-	if McVariaveisDoMod.REGRAS.has(r):
-		return McVariaveisDoMod.REGRAS[r]
+	var do_mod: Dictionary = Mc.SEM_MOD.regras()
+	if do_mod.has(r):
+		return do_mod[r]
 	if REGRAS_VANILLA.has(r):
 		return REGRAS_VANILLA[r]
 	Mc._falta("regra", String(r))

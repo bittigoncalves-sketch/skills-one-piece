@@ -299,7 +299,7 @@ func _hostil_a(n: Node) -> bool:
 		if bool(corpo.ficha.get("invocado", false)) and n.is_in_group("enemy") and not n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR):
 			return true            # inimigo do jogo: o aliado do jogador o ataca sem passar pela conta de bando do mod
 		var eu := McEntidade.de(corpo)
-		return bool(Mc.proc(&"LogicAttackProcedure").execute(eu.level(), eu, McEntidade.de(n)))
+		return Mc.proc(&"LogicAttackProcedure").execute(eu.level(), eu, McEntidade.de(n)) == true
 	# O jogador da MARINHA (honra > recompensa, `Reputacao`, 04/12/2026) é "marinha": marinheiros não o atacam, piratas sim. Pirata e civil: como antes.
 	var do_jogador := "marinha" if Reputacao.lado_do_jogador == Reputacao.MARINHA else "pirata:jogador"
 	var dele := do_jogador if n.is_in_group("player") or n.is_in_group(McAliadoDoMod.GRUPO_DO_JOGADOR) or n.has_meta("membro_tripulacao") else str((n as PersonagemMinePiece).ficha.get("faccao", "nenhuma")) if n is PersonagemMinePiece else "nenhuma"

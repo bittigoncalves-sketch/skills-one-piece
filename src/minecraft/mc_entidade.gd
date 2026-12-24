@@ -554,14 +554,14 @@ class Opcional:
 	func isPresent() -> bool: return valor != null
 
 
-var _variaveis: McVariaveisDoMod.PlayerVariables
+var _variaveis: RefCounted
 
 
 ## `getCapability(PLAYER_VARIABLES_CAPABILITY, lado)`: as variáveis do mod desta entidade (no mod
 ## só o jogador tem; aqui todo corpo tem, com os padrões — o mod lê o padrão para quem não tem).
 func getCapability(cap: Variant, _lado: Variant = null) -> Opcional:
 	if _variaveis == null:
-		_variaveis = McVariaveisDoMod.PlayerVariables.new()
+		_variaveis = Mc.SEM_MOD.variaveis("PlayerVariables")
 	var o := Opcional.new()
 	if str(cap) == "ITEM_HANDLER":                               # `ForgeCapabilities.ITEM_HANDLER`: o inventário
 		o.valor = Manipulador.new(self) if no.is_in_group("player") else null

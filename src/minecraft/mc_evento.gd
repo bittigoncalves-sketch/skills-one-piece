@@ -60,7 +60,7 @@ static func _de(tipo_: StringName) -> Array:
 				_handlers[StringName(t)] = []
 				for par in d["eventos"][t]:
 					var s := Mc.proc(StringName(par[0]))
-					if s != null:
+					if s != null and s != Mc.SEM_MOD:      # sem o mod não há handler nenhum
 						_handlers[StringName(t)].append([s, StringName(par[1])])
 		Cronometro.fim(&"McEvento.montar_tabela", t_montar)
 	return _handlers.get(tipo_, [])

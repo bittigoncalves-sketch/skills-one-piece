@@ -13,6 +13,7 @@ extends RefCounted
 # ============================================================================
 
 const PROCEDURES := "res://src/minecraft/gerado/procedures/"
+const SEM_MOD := preload("res://src/minecraft/mc_sem_mod.gd")
 const NOME_DO_MUNDO := "McMundo"
 
 ## "tipo:nome" → quantas vezes foi pedido sem implementação.
@@ -89,7 +90,7 @@ static var aquecimento_ligado := true
 ## Sem isto o `load()` de cada uma acontece no meio da partida: 12,4 + 3,7 ms num quadro só (medido 04/11/2026).
 ## Devolve quantas carregou agora; idempotente (quem já está em cache não custa nada).
 static func aquecer() -> int:
-	if not aquecimento_ligado or not FileAccess.file_exists(AQUECIMENTO):
+	if not SEM_MOD.presente or not aquecimento_ligado or not FileAccess.file_exists(AQUECIMENTO):
 		return 0
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(AQUECIMENTO))
 	var novas := 0
@@ -133,6 +134,8 @@ const OTIMIZADAS := {
 
 
 static func proc(nome: StringName) -> GDScript:
+	if not SEM_MOD.presente:
+		return SEM_MOD
 	if not _procedures.has(nome):
 		var t_load := Cronometro.ini()
 		_procedures[nome] = load(_caminho_da_procedure(nome))
@@ -444,7 +447,7 @@ static func novo(tipo: StringName, args: Array) -> Variant:
 		&"CommandSourceStack":
 			return McComandos.fonte_de(args)
 		&"PlayerVariables":
-			return McVariaveisDoMod.PlayerVariables.new()
+			return SEM_MOD.variaveis("PlayerVariables")
 		&"HurtByTargetGoal", &"NearestAttackableTargetGoal", &"MeleeAttackGoal", &"RandomStrollGoal", \
 				&"LookAtPlayerGoal", &"RandomLookAroundGoal", &"FloatGoal", &"WaterAvoidingRandomStrollGoal":
 			return McEntidade.Meta.de(tipo, args)

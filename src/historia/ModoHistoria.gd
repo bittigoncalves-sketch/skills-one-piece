@@ -194,6 +194,9 @@ func _ready() -> void:
 	_hud.name = "HistoriaHud"
 	add_child(_hud)
 	_hud.ligar_progressao(progressao)
+	if not Mc.SEM_MOD.presente:
+		push_warning(Mc.SEM_MOD.AVISO)
+		_hud.avisar(Mc.SEM_MOD.AVISO)
 	_dar_frutas_de_teste()
 	_dar_espada_de_teste()
 	await MonitorDeCarga.etapa("Recrutamento, companhia e fruta na mão")

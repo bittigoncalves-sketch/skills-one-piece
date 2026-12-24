@@ -80,3 +80,18 @@ Em 2026-09-01 o `git pull` / `git reset --hard origin/master` foi rodado com `su
 projeto (mais 9 dentro do `.git`) ficaram com dono root. Depois disso o git do usuário normal não conseguia
 trocar de branch. Resolvido com
 `sudo chown -R administrador:administrador ~/dev/skills-one-piece`. Use o git sempre sem `sudo`.
+
+## Resolução (2026-12-24, PC principal)
+
+O jogo agora compila e carrega **sem** as pastas locais. `src/minecraft/mc_sem_mod.gd` entrega um procedure que
+não faz nada e variáveis de reserva quando `src/minecraft/gerado/` não existe; o Modo História avisa na tela e o
+`setup.sh` avisa no terminal. Com os arquivos presentes, o caminho é o mesmo de antes.
+
+Sem o mod faltam: técnicas e eventos que vêm das procedures (Haki, modo de batalha, estilos e golpes de arma do
+mod, patentes de recompensa, parte da hostilidade entre facções do mod). Para ter o jogo completo, ainda é preciso
+copiar as pastas (seção Contorno). No co-op, o ideal é os dois PCs terem os mesmos arquivos: a combinação
+"um com, outro sem" não foi testada.
+
+Testado num clone sem as pastas ignoradas (e sem `art_src/` e `remaster/`, só para caber no disco): Modo História
+carrega, co-op em 2 processos 22/22 na mesma máquina, 64 frutas equipadas com dano recebido e Z/X/C/V/clique sem
+`SCRIPT ERROR` (isso não confere se cada técnica produz efeito). No PC principal: co-op 22/22 e 64 frutas sem erro.
