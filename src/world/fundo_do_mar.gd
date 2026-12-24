@@ -29,6 +29,7 @@ const SHADER := preload("res://src/world/fundo_do_mar.gdshader")
 const OCEANO := preload("res://src/world/oceano_historia.gd")
 ## Quanto o fundo detalhado avança mar adentro além da ilha mais externa.
 const ALCANCE := 600.0
+const MalhaCompacta := preload("res://src/world/malha_compacta.gd")
 const CELULA := 4.0
 const CELULAS_POR_BLOCO := 32
 const BLOCO := CELULA * CELULAS_POR_BLOCO
@@ -432,7 +433,7 @@ func _bloco(grade: Dictionary, i0: int, j0: int, r: Rect2) -> void:
 	arrays[Mesh.ARRAY_COLOR] = cores
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var malha := ArrayMesh.new()
-	malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	MalhaCompacta.superficie(malha, arrays, 1.0 / 256.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "Bloco_%d_%d" % [roundi(r.position.x), roundi(r.position.y)]
 	mi.mesh = malha

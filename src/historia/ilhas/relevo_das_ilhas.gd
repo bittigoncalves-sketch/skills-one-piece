@@ -46,7 +46,9 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 	var relevos: Array[RelevoEmBlocos] = []
 	for ilha in ids:
 		relevos.append(RelevoEmBlocos.new())
-	var tarefa := WorkerThreadPool.add_group_task(func(k: int) -> void: relevos[k].calcular_ou_ler(grupos[ids[k]], ids[k]),
+	var tarefa := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		relevos[k].calcular_ou_ler(grupos[ids[k]], ids[k])
+		relevos[k].preparar_malha(relevos[k].calculado),
 		ids.size())
 	WorkerThreadPool.wait_for_group_task_completion(tarefa)
 	print("RELEVO_EM_BLOCOS %d ilhas calculadas em %d ms" % [ids.size(), Time.get_ticks_msec() - t0])

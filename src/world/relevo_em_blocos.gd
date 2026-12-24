@@ -33,6 +33,7 @@ extends RefCounted
 
 const BLOCO := 0.88
 ## Meta do corpo do relevo em blocos de uma ilha (o valor é o próprio `RelevoEmBlocos`).
+const MalhaCompacta := preload("res://src/world/malha_compacta.gd")
 const META := "relevo_em_blocos"
 ## Grupo dos corpos de relevo (um por ilha): quem escava (`McRelevoCavavel`) os procura por ele.
 const GRUPO := &"relevo_em_blocos"
@@ -592,17 +593,29 @@ func triangulos() -> Dictionary:
 	return {"vertices": v, "normais": n, "cores": c}
 
 
-func malha(tri: Dictionary) -> ArrayMesh:
+var _malha_pronta: Array = []              # compactação feita na thread (`preparar_malha`), consumida por `malha`
+
+
+## A parte cara da malha, sem nós nem recursos: chamar na mesma thread que calculou os triângulos.
+func preparar_malha(tri: Dictionary) -> void:
+	if (tri.get("vertices", PackedVector3Array()) as PackedVector3Array).is_empty():
+		return
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = tri["vertices"]
 	arrays[Mesh.ARRAY_NORMAL] = tri["normais"]
 	arrays[Mesh.ARRAY_COLOR] = tri["cores"]
+	_malha_pronta = MalhaCompacta.preparar(arrays, MEIO / 32.0)       # sem fresta: ver `malha_compacta.gd`
+
+
+func malha(tri: Dictionary) -> ArrayMesh:
+	if _malha_pronta.is_empty():
+		preparar_malha(tri)
 	var m := ArrayMesh.new()
-	if (tri["vertices"] as PackedVector3Array).is_empty():
+	if _malha_pronta.is_empty():
 		return m
-	# Sem compressão: vértice quantizado abriria fresta entre faces vizinhas.
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, 0)
+	MalhaCompacta.aplicar(m, _malha_pronta)
+	_malha_pronta = []
 	return m
 
 
