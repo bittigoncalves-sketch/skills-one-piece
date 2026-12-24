@@ -19,6 +19,8 @@ if [ -z "$GODOT" ] || [ ! -x "$GODOT" ]; then
     exit 1
 fi
 
+"$PROJ/tools/preparar_stands.sh" || true      # antes do import: os modelos gerados entram nele
+
 echo "==> Importando assets (a primeira vez demora — são ~275 MB)"
 "$GODOT" --headless --path "$PROJ" --import
 

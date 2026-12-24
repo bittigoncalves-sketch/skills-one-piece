@@ -31,12 +31,23 @@ enum Modo { AUTO = 0, MODERNO = 1, CONSIDERAVEL = 2, FRACO = 3, BATATA = 4, NORM
 ## MODOS DE DESEMPENHO (19/12/2026, pedido do dono). `sombra`: 0 = como é; 2 = duas cascatas; 1 = uma só. `sombra_dist`/`escala`: 0/1 = como é.
 ## `pixels`: objeto menor que isto some (0 = nada some). `grama`: alcance da grama 3D em m (0 = só os blocos). `arvore_2d`: além disto a
 ## árvore vira foto (0 = nunca). `npc`: NPC mais longe que isto de todo jogador dorme (some e não processa).
+## `sombra` 3 = sem sombra do sol. `distancia`: até onde se desenha (m; `SEM_LIMITE` = tudo). `ssao`/`glow`/`contorno`/`contra`: efeitos de
+## tela e luz de apoio. `ceu`: oitavas das nuvens. `lod`: erro em pixels aceito antes de trocar a malha por uma mais simples.
+const SEM_LIMITE := 4000
 const NIVEIS := {
-	Modo.MODERNO: {"sombra": 0, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 0.0, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 90.0, "sombra_de_personagem": 30.0, "mar": 256, "mar_pixel": true},
-	Modo.CONSIDERAVEL: {"sombra": 2, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 2.5, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 70.0, "sombra_de_personagem": 24.0, "mar": 192, "mar_pixel": true},
-	Modo.FRACO: {"sombra": 2, "sombra_dist": 60.0, "msaa": false, "escala": 0.75, "pixels": 4.0, "grama": 24.0, "pisada": false, "arvore_2d": 70.0, "npc": 60.0, "sombra_de_personagem": 16.0, "mar": 128, "mar_pixel": true},
-	Modo.BATATA: {"sombra": 1, "sombra_dist": 25.0, "msaa": false, "escala": 0.6, "pixels": 6.0, "grama": 0.0, "pisada": false, "arvore_2d": 40.0, "npc": 50.0, "sombra_de_personagem": 0.0, "mar": 96, "mar_pixel": false},
+	Modo.MODERNO: {"sombra": 0, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 0.0, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 90.0, "sombra_de_personagem": 30.0, "mar": 256, "mar_pixel": true, "distancia": SEM_LIMITE, "ssao": true, "glow": true, "contorno": true, "contra": true, "ceu": 5, "lod": 1.0, "reflexo": true, "nuvens": true, "astros": true, "mar_agitado": true, "vento": true, "estrelas": true, "textura": 1},
+	Modo.CONSIDERAVEL: {"sombra": 2, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 2.5, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 70.0, "sombra_de_personagem": 24.0, "mar": 192, "mar_pixel": true, "distancia": SEM_LIMITE, "ssao": true, "glow": true, "contorno": true, "contra": true, "ceu": 5, "lod": 1.0, "reflexo": true, "nuvens": true, "astros": true, "mar_agitado": true, "vento": true, "estrelas": true, "textura": 1},
+	Modo.FRACO: {"sombra": 2, "sombra_dist": 60.0, "msaa": false, "escala": 0.75, "pixels": 4.0, "grama": 24.0, "pisada": false, "arvore_2d": 70.0, "npc": 60.0, "sombra_de_personagem": 16.0, "mar": 128, "mar_pixel": true, "distancia": 400, "ssao": false, "glow": true, "contorno": true, "contra": true, "ceu": 4, "lod": 2.0, "reflexo": false, "nuvens": true, "astros": true, "mar_agitado": true, "vento": true, "estrelas": true, "textura": 2},
+	Modo.BATATA: {"sombra": 3, "sombra_dist": 25.0, "msaa": false, "escala": 0.5, "pixels": 8.0, "grama": 0.0, "pisada": false, "arvore_2d": 30.0, "npc": 40.0, "sombra_de_personagem": 0.0, "mar": 64, "mar_pixel": false, "distancia": 200, "ssao": false, "glow": false, "contorno": false, "contra": false, "ceu": 2, "lod": 4.0, "reflexo": false, "nuvens": false, "astros": true, "mar_agitado": false, "vento": false, "estrelas": false, "textura": 3},
 }
+## Lista do menu ESC (24/12/2026): [nome, metros]. 0 = a do modo de desempenho.
+const DISTANCIAS := [["Automática", 0], ["Muito curta (120 m)", 120], ["Curta (200 m)", 200], ["Média (350 m)", 350], ["Longa (600 m)", 600], ["Máxima", SEM_LIMITE]]
+## "Configurações de otimização" (menu ESC): cada uma segue o modo de desempenho até o jogador mexer nela.
+const OPCOES_SIM_NAO := [["nuvens", "Nuvens no céu"], ["sombras", "Sombras"], ["astros", "Sol e lua no céu"],
+	["mar_agitado", "Agitação do mar e dos barcos"], ["vento", "Vento visível"], ["estrelas", "Estrelas no céu"]]
+const TEXTURAS := [["Automático", 0], ["Máximo", 1], ["Médio", 2], ["Mínimo", 3]]
+## Por nível de textura: [viés de mipmap, filtro anisotrópico]. Reduz nitidez e custo de amostragem; NÃO libera memória de vídeo.
+const TEXTURA_NA_JANELA := {1: [0.0, Viewport.ANISOTROPY_4X], 2: [1.0, Viewport.ANISOTROPY_2X], 3: [2.5, Viewport.ANISOTROPY_DISABLED]}
 ## EMERGÊNCIA DE FPS: abaixo de `FPS_BAIXO` por `TEMPO_PARA_APERTAR` s sobe um degrau; acima de `FPS_BOM` por `TEMPO_PARA_SOLTAR` s desce um.
 ## A folga entre os dois números evita ficar ligando e desligando.
 const FPS_BAIXO := 30.0
@@ -58,6 +69,10 @@ static var modo: int = Modo.AUTO
 static var _lido := false
 static var _efeitos_de_tela := true      # quadro de impacto e borrão dos golpes (23/12/2026); opção no menu de pausa
 static var _nivel_em_uso: int = Modo.MODERNO
+static var distancia := 0              # m escolhidos no menu (0 = a do modo)
+static var sombras_ligadas := true     # o `CicloDiaNoite` reescreve a sombra a cada quadro e consulta isto
+static var opcoes := {}                # só o que o jogador mexeu: nome → bool ("textura" → 1..3)
+static var _ativos := {}               # o que está valendo agora (vazio fora do Modo História: tudo ligado)
 
 ## Quem diz se o aparelho está na bateria. Troca-se nos testes.
 var na_bateria: Callable = PerfilGrafico.bateria_do_sistema
@@ -65,6 +80,11 @@ var na_bateria: Callable = PerfilGrafico.bateria_do_sistema
 var respeitar_headless := true
 ## Onde moram as peças do mapa (o corte só olha aqui).
 var raiz_do_mapa: Node
+## A carga por distância das ilhas: a distância de renderização também encolhe o raio dela (é o que poupa RAM).
+var streaming: StreamingDeIlhas
+var distancia_em_uso: int = SEM_LIMITE
+var _camera_vista := 0
+var _ar_original := {}
 var economia := false               # algum corte do modo CONSIDERAVEL para baixo está valendo
 var nivel_aplicado: int = Modo.MODERNO
 var emergencia := 0                 # 0 (nada), 1 ou 2
@@ -94,6 +114,7 @@ func _process(delta: float) -> void:
 			_relogio_npc = 0.5
 			SonoDosNpcs.atualizar(get_tree(), float(_valendo.get("npc", 90.0)))
 			SonoDosNpcs.sombras(get_tree(), float(_valendo.get("sombra_de_personagem", 30.0)))
+	_camera()
 	_tempo += delta
 	if _tempo >= INTERVALO:
 		_tempo = 0.0
@@ -109,6 +130,11 @@ static func carregar_uma_vez() -> void:
 	if cfg.load(ARQUIVO) == OK:
 		modo = clampi(int(cfg.get_value("grafico", "modo", Modo.AUTO)), Modo.AUTO, Modo.BATATA)
 		_efeitos_de_tela = bool(cfg.get_value("grafico", "efeitos_de_tela", true))
+		distancia = clampi(int(cfg.get_value("grafico", "distancia", 0)), 0, SEM_LIMITE)
+		opcoes = {}
+		if cfg.has_section("otimizacao"):
+			for k in cfg.get_section_keys("otimizacao"):
+				opcoes[k] = cfg.get_value("otimizacao", k)
 
 
 ## O jogador escolheu: grava no aparelho e avisa quem está em jogo.
@@ -125,7 +151,54 @@ static func _gravar() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("grafico", "modo", modo)
 	cfg.set_value("grafico", "efeitos_de_tela", _efeitos_de_tela)
+	cfg.set_value("grafico", "distancia", distancia)
+	for k in opcoes:
+		cfg.set_value("otimizacao", k, opcoes[k])
 	cfg.save(ARQUIVO)
+
+
+static func definir_distancia(metros: int, arvore: SceneTree = null) -> void:
+	carregar_uma_vez()
+	distancia = clampi(metros, 0, SEM_LIMITE)
+	_gravar()
+	if arvore != null:
+		for no in arvore.get_nodes_in_group(GRUPO):
+			(no as PerfilGrafico).reavaliar()
+
+
+## Lido por quem anima o mundo (mar, barcos, vento).
+static func ligada(nome: String) -> bool:
+	return bool(_ativos.get(nome, true))
+
+
+## O valor que o menu mostra: o em uso, ou o escolhido quando não há mundo aplicando.
+static func valor_de(nome: String) -> Variant:
+	if nome == "textura":
+		return int(opcoes.get("textura", 0))
+	return bool(opcoes.get(nome, _ativos.get(nome, true)))
+
+
+static func definir_opcao(nome: String, valor: Variant, arvore: SceneTree = null) -> void:
+	carregar_uma_vez()
+	if nome == "textura" and int(valor) == 0:
+		opcoes.erase(nome)
+	else:
+		opcoes[nome] = valor
+	_gravar_e_reavaliar(arvore)
+
+
+## Volta tudo a seguir o modo de desempenho.
+static func restaurar_opcoes(arvore: SceneTree = null) -> void:
+	carregar_uma_vez()
+	opcoes = {}
+	_gravar_e_reavaliar(arvore)
+
+
+static func _gravar_e_reavaliar(arvore: SceneTree) -> void:
+	_gravar()
+	if arvore != null:
+		for no in arvore.get_nodes_in_group(GRUPO):
+			(no as PerfilGrafico).reavaliar()
 
 
 static func definir_efeitos_de_tela(ligado: bool) -> void:
@@ -194,6 +267,22 @@ func ajustes() -> Dictionary:
 		a.arvore_2d = minf(a.arvore_2d, 40.0)
 		a.grama = 0.0
 		a.mar_pixel = false
+	for k in opcoes:                       # a escolha do jogador vale sobre o modo e a emergência
+		match k:
+			"sombras":
+				if not bool(opcoes[k]):
+					a.sombra = 3
+					a.sombra_de_personagem = 0.0
+				elif int(a.sombra) == 3:
+					a.sombra = 1
+					a.sombra_de_personagem = 16.0
+			"textura":
+				a.textura = clampi(int(opcoes[k]), 1, 3)
+			_:
+				a[k] = bool(opcoes[k])
+	if not a.mar_agitado:
+		a.mar_pixel = false
+	a.sombras = int(a.sombra) != 3
 	return a
 
 
@@ -201,14 +290,25 @@ func ajustes() -> Dictionary:
 ## Compara o que deveria valer agora com o que está valendo e só mexe se mudou (ou se a janela mudou de altura).
 func reavaliar() -> void:
 	var quer := ajustes()
-	if quer == _valendo and not (economia and _altura_usada != _altura_da_janela()):
+	var metros: int = distancia if distancia > 0 else int(quer.distancia)
+	if quer == _valendo and metros == distancia_em_uso and not (economia and _altura_usada != _altura_da_janela()):
 		return
+	distancia_em_uso = metros
+	_camera_vista = 0
 	_valendo = quer
+	_ativos = quer
 	nivel_aplicado = nivel_escolhido()
 	_nivel_em_uso = nivel_aplicado
 	economia = float(quer.pixels) > 0.0 or int(quer.sombra) != 0
+	sombras_ligadas = int(quer.sombra) != 3
 	_sombras(quer)
 	_janela(quer)
+	_ar(quer)
+	_camera()
+	if streaming != null:
+		var carga := clampf(float(metros) + 100.0, 250.0, StreamingDeIlhas.RAIO_DE_CARGA)
+		streaming.raio_de_carga = carga
+		streaming.raio_de_descarga = carga + StreamingDeIlhas.RAIO_DE_DESCARGA - StreamingDeIlhas.RAIO_DE_CARGA
 	_restaurar(raiz_do_mapa)
 	_altura_usada = -1
 	if float(quer.pixels) > 0.0:
@@ -243,16 +343,77 @@ func _janela(a: Dictionary) -> void:
 		return
 	var v := get_viewport()
 	if _originais_janela.is_empty():
-		_originais_janela = {"msaa": v.msaa_3d, "escala": v.scaling_3d_scale}
+		_originais_janela = {"msaa": v.msaa_3d, "escala": v.scaling_3d_scale, "lod": v.mesh_lod_threshold, "vies": v.texture_mipmap_bias, "aniso": v.anisotropic_filtering_level}
 	v.msaa_3d = _originais_janela.msaa if a.msaa else Viewport.MSAA_DISABLED
 	v.scaling_3d_scale = minf(float(a.escala), float(_originais_janela.escala))
+	v.mesh_lod_threshold = maxf(float(a.lod), float(_originais_janela.lod))
+	v.texture_mipmap_bias = float(_originais_janela.vies) + float(TEXTURA_NA_JANELA[int(a.textura)][0])
+	v.anisotropic_filtering_level = TEXTURA_NA_JANELA[int(a.textura)][1]
+
+
+## Alcance da câmera. Só escreve quando a câmera ou a distância mudam; fora disso apenas impede de passar do limite, para não desfazer o
+## encurtamento da `ZonaDeCombate`.
+func _camera() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	if not cam.has_meta(&"pg_far"):
+		cam.set_meta(&"pg_far", cam.far)
+	var alvo := float(cam.get_meta(&"pg_far"))
+	if distancia_em_uso < SEM_LIMITE:
+		alvo = minf(alvo, float(distancia_em_uso))
+	if cam.get_instance_id() != _camera_vista or cam.far > alvo:
+		cam.far = alvo
+		_camera_vista = cam.get_instance_id()
+
+
+## Efeitos de tela, luz de apoio, nuvens e a névoa que esconde o corte da distância.
+func _ar(a: Dictionary) -> void:
+	var cena := get_tree().current_scene if is_inside_tree() else null
+	if cena == null:
+		return
+	var contra := cena.get_node_or_null("LuzDeContra") as DirectionalLight3D
+	if contra != null:
+		contra.visible = bool(a.contra)
+	var contorno := cena.get_node_or_null("Contorno") as Node3D
+	if contorno != null:
+		contorno.visible = bool(a.contorno)
+	var we := cena.get_node_or_null("Ambiente") as WorldEnvironment
+	if we == null or we.environment == null:
+		return
+	var env := we.environment
+	if _ar_original.is_empty():
+		_ar_original = {"ssao": env.ssao_enabled, "glow": env.glow_enabled, "modo": env.fog_mode, "densidade": env.fog_density,
+			"ini": env.fog_depth_begin, "fim": env.fog_depth_end,
+			"reflexo": env.reflected_light_source, "radiancia": env.sky.radiance_size if env.sky != null else Sky.RADIANCE_SIZE_256}
+	env.ssao_enabled = bool(a.ssao) and bool(_ar_original.ssao)
+	env.glow_enabled = bool(a.glow) and bool(_ar_original.glow)
+	var limitada := distancia_em_uso < SEM_LIMITE
+	env.fog_mode = Environment.FOG_MODE_DEPTH if limitada else _ar_original.modo
+	env.fog_density = 1.0 if limitada else float(_ar_original.densidade)
+	env.fog_depth_begin = distancia_em_uso * 0.6 if limitada else float(_ar_original.ini)
+	env.fog_depth_end = float(distancia_em_uso) if limitada else float(_ar_original.fim)
+	if env.sky != null and env.sky.sky_material is ShaderMaterial:
+		var ceu := env.sky.sky_material as ShaderMaterial
+		ceu.set_shader_parameter("oitavas", int(a.ceu))
+		for par in [["com_nuvens", "nuvens"], ["com_astros", "astros"], ["com_estrelas", "estrelas"]]:
+			ceu.set_shader_parameter(par[0], bool(a[par[1]]))
+	# O céu animado redesenha o mapa de reflexo o tempo todo; a luz ambiente aqui é cor, então sem reflexo ele não faz falta.
+	env.reflected_light_source = _ar_original.reflexo if a.reflexo else Environment.REFLECTION_SOURCE_DISABLED
+	if env.sky != null:
+		env.sky.radiance_size = _ar_original.radiancia if a.reflexo else Sky.RADIANCE_SIZE_32
 
 
 ## Sai do Modo História: a janela e os ajustes globais voltam ao que eram.
 func _exit_tree() -> void:
+	sombras_ligadas = true
+	_ativos = {}
 	if not _originais_janela.is_empty():
 		get_viewport().msaa_3d = _originais_janela.msaa
 		get_viewport().scaling_3d_scale = _originais_janela.escala
+		get_viewport().mesh_lod_threshold = _originais_janela.lod
+		get_viewport().texture_mipmap_bias = _originais_janela.vies
+		get_viewport().anisotropic_filtering_level = _originais_janela.aniso
 	GramaInterativa.configurar(40.0, true)
 
 
@@ -307,7 +468,9 @@ func _sombras(a: Dictionary) -> void:
 		if not _sombras_originais.has(luz):
 			_sombras_originais[luz] = [luz.directional_shadow_mode, luz.directional_shadow_max_distance]
 		var antes: Array = _sombras_originais[luz]
-		luz.directional_shadow_mode = {0: antes[0], 1: DirectionalLight3D.SHADOW_ORTHOGONAL, 2: DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS}[int(a.sombra)]
+		luz.directional_shadow_mode = {0: antes[0], 1: DirectionalLight3D.SHADOW_ORTHOGONAL, 2: DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, 3: DirectionalLight3D.SHADOW_ORTHOGONAL}[int(a.sombra)]
+		if nome == "Sol":
+			luz.shadow_enabled = sombras_ligadas      # sem ciclo de dia e noite; com ele, o ciclo decide quem faz sombra
 		luz.directional_shadow_max_distance = float(a.sombra_dist) if float(a.sombra_dist) > 0.0 else float(antes[1])
 
 

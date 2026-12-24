@@ -178,8 +178,8 @@ func aplicar() -> void:
 		# Uma sombra por vez: quem ilumina mais.
 		var sol_manda := _sol == null or _sol.light_energy >= _lua.light_energy
 		if _sol != null:
-			_sol.shadow_enabled = sol_manda
-		_lua.shadow_enabled = not sol_manda
+			_sol.shadow_enabled = sol_manda and PerfilGrafico.sombras_ligadas
+		_lua.shadow_enabled = not sol_manda and PerfilGrafico.sombras_ligadas
 	if _contra != null:
 		_contra.light_color = p["contra"]
 		_contra.light_energy = p["contra_energia"]

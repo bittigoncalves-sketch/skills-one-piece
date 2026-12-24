@@ -106,7 +106,7 @@ func _mostrar() -> void:
 	_gotas.amount_ratio = clampf(molha, 0.01, 1.0)
 	(_gotas.process_material as ParticleProcessMaterial).direction = (Vector3.DOWN + direcao() * forca * 0.5).normalized()
 	_riscos.global_position = p + Vector3.UP * 1.5
-	_riscos.emitting = no_mar > 0.1 and forca > 0.3
+	_riscos.emitting = no_mar > 0.1 and forca > 0.3 and PerfilGrafico.ligada("vento")
 	_riscos.amount_ratio = clampf(forca * no_mar, 0.01, 1.0)
 	(_riscos.process_material as ParticleProcessMaterial).direction = direcao()
 	_som.volume_db = linear_to_db(maxf(molha * 0.25 + forca * no_mar * 0.05, 0.001))

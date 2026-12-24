@@ -27,6 +27,9 @@ const RelevoDasIlhas := preload("res://src/historia/ilhas/relevo_das_ilhas.gd")
 ## desmontar a mesma ilha quando o jogador anda na borda.
 const RAIO_DE_CARGA := 700.0
 const RAIO_DE_DESCARGA := 950.0
+## Os raios EM USO: o `PerfilGrafico` os encolhe pela distância de renderização.
+var raio_de_carga := RAIO_DE_CARGA
+var raio_de_descarga := RAIO_DE_DESCARGA
 const INTERVALO := 0.5
 ## Peças por quadro ao montar uma ilha durante o jogo (a entrada usa o lote da tela de carregamento).
 const PECAS_POR_QUADRO := 10
@@ -95,7 +98,7 @@ func ids_carregadas() -> Array:
 func carregar_inicial(spawn: Vector3, tudo := false) -> void:
 	await carregar("", true)
 	for id in caixas:
-		if tudo or Ilhas.distancia(caixas[id], spawn) <= RAIO_DE_CARGA:
+		if tudo or Ilhas.distancia(caixas[id], spawn) <= raio_de_carga:
 			await carregar(id, true)
 
 
@@ -192,10 +195,10 @@ func atualizar() -> void:
 		return
 	for id in caixas:
 		var d := Ilhas.distancia(caixas[id], j.global_position)
-		if not carregadas.has(id) and not _carregando.has(id) and d <= RAIO_DE_CARGA:
+		if not carregadas.has(id) and not _carregando.has(id) and d <= raio_de_carga:
 			carregar(id)                          # corrotina solta: monta aos poucos, uma por vez abaixo
 			return
-		if descarrega and carregadas.has(id) and d > RAIO_DE_DESCARGA and _carregando.is_empty():
+		if descarrega and carregadas.has(id) and d > raio_de_descarga and _carregando.is_empty():
 			if pode_descarregar.is_valid() and not bool(pode_descarregar.call(id)):
 				continue
 			descarregar(id)

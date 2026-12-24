@@ -16,6 +16,11 @@ var _tela_cheia: CheckBox
 var _efeitos: CheckBox
 var _sens: HSlider
 var _desempenho: OptionButton
+var _distancia: OptionButton
+var _principal: VBoxContainer
+var _otimizacao: VBoxContainer
+var _textura: OptionButton
+var _opcoes := {}
 ## Ordem da lista → modo gravado.
 const MODOS_DE_DESEMPENHO := [["Automático", PerfilGrafico.Modo.AUTO], ["PC batata", PerfilGrafico.Modo.BATATA], ["PC fraco", PerfilGrafico.Modo.FRACO],
 	["PC considerável", PerfilGrafico.Modo.CONSIDERAVEL], ["PC moderno", PerfilGrafico.Modo.MODERNO]]
@@ -39,7 +44,7 @@ func toggle() -> void:
 
 
 func open_menu() -> void:
-	_sincronizar()
+	_mostrar_otimizacao(false)
 	_open = true
 	visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -76,6 +81,8 @@ func _ready() -> void:
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 12)
 	margem.add_child(coluna)
+	_principal = coluna
+	_criar_otimizacao(margem)
 	coluna.add_child(EstiloDaHistoria.rotulo("Configurações", EstiloDaHistoria.DOURADO, 26))
 	_volume = _controle(coluna, "Volume geral", 0.0, 1.0, 0.05, func(v): _gf().call("set_volume", v))
 	_volume.name = "Volume"
@@ -99,6 +106,22 @@ func _ready() -> void:
 	_desempenho.item_selected.connect(func(i: int): PerfilGrafico.definir_modo(MODOS_DE_DESEMPENHO[i][1], get_tree()))
 	linha.add_child(_desempenho)
 	coluna.add_child(linha)
+	var linha_dist := HBoxContainer.new()
+	linha_dist.add_theme_constant_override("separation", 12)
+	var rot_dist := EstiloDaHistoria.rotulo("Distância de renderização", EstiloDaHistoria.TEXTO, 15)
+	rot_dist.custom_minimum_size = Vector2(190, 0)
+	linha_dist.add_child(rot_dist)
+	_distancia = OptionButton.new()
+	_distancia.name = "Distancia"
+	_distancia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for d in PerfilGrafico.DISTANCIAS:
+		_distancia.add_item(d[0])
+	_distancia.item_selected.connect(func(i: int): PerfilGrafico.definir_distancia(PerfilGrafico.DISTANCIAS[i][1], get_tree()))
+	linha_dist.add_child(_distancia)
+	coluna.add_child(linha_dist)
+	var abrir := EstiloDaHistoria.botao("Configurações de otimização", _mostrar_otimizacao.bind(true), false)
+	abrir.name = "AbrirOtimizacao"
+	coluna.add_child(abrir)
 	_efeitos = CheckBox.new()
 	_efeitos.name = "EfeitosDeTela"
 	_efeitos.text = "Efeitos de tela nos golpes"
@@ -124,6 +147,50 @@ func _ready() -> void:
 	var sair := EstiloDaHistoria.botao("Salvar e sair", salvar_e_sair, false)
 	sair.name = "SalvarESair"
 	coluna.add_child(sair)
+
+
+## O painel das opções de otimização (24/12/2026, pedido do dono), no lugar do menu principal até o "Voltar".
+func _criar_otimizacao(margem: MarginContainer) -> void:
+	_otimizacao = VBoxContainer.new()
+	_otimizacao.name = "Otimizacao"
+	_otimizacao.visible = false
+	_otimizacao.add_theme_constant_override("separation", 12)
+	margem.add_child(_otimizacao)
+	_otimizacao.add_child(EstiloDaHistoria.rotulo("Configurações de otimização", EstiloDaHistoria.DOURADO, 22))
+	for o in PerfilGrafico.OPCOES_SIM_NAO:
+		var cb := CheckBox.new()
+		cb.name = "Opcao_" + str(o[0])
+		cb.text = o[1]
+		cb.toggled.connect(func(b: bool): PerfilGrafico.definir_opcao(o[0], b, get_tree()))
+		_otimizacao.add_child(cb)
+		_opcoes[o[0]] = cb
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 12)
+	var rot := EstiloDaHistoria.rotulo("Nível de textura", EstiloDaHistoria.TEXTO, 15)
+	rot.custom_minimum_size = Vector2(190, 0)
+	linha.add_child(rot)
+	_textura = OptionButton.new()
+	_textura.name = "Textura"
+	_textura.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for t in PerfilGrafico.TEXTURAS:
+		_textura.add_item(t[0])
+	_textura.item_selected.connect(func(i: int): PerfilGrafico.definir_opcao("textura", PerfilGrafico.TEXTURAS[i][1], get_tree()))
+	linha.add_child(_textura)
+	_otimizacao.add_child(linha)
+	var padrao := EstiloDaHistoria.botao("Usar as do modo de desempenho", func():
+		PerfilGrafico.restaurar_opcoes(get_tree())
+		_sincronizar(), false)
+	padrao.name = "OpcoesDoModo"
+	_otimizacao.add_child(padrao)
+	var voltar := EstiloDaHistoria.botao("Voltar", _mostrar_otimizacao.bind(false), true)
+	voltar.name = "Voltar"
+	_otimizacao.add_child(voltar)
+
+
+func _mostrar_otimizacao(sim: bool) -> void:
+	_sincronizar()
+	_principal.visible = not sim
+	_otimizacao.visible = sim
 
 
 func _controle(coluna: VBoxContainer, titulo: String, minimo: float, maximo: float, passo: float, ao_mudar: Callable) -> HSlider:
@@ -159,7 +226,13 @@ func _sincronizar() -> void:
 	for i in MODOS_DE_DESEMPENHO.size():
 		if MODOS_DE_DESEMPENHO[i][1] == PerfilGrafico.modo:
 			_desempenho.select(i)
+	for i in PerfilGrafico.DISTANCIAS.size():
+		if PerfilGrafico.DISTANCIAS[i][1] == PerfilGrafico.distancia:
+			_distancia.select(i)
 	_efeitos.set_pressed_no_signal(PerfilGrafico.efeitos_de_tela(false))
+	for nome in _opcoes:
+		(_opcoes[nome] as CheckBox).set_pressed_no_signal(bool(PerfilGrafico.valor_de(nome)))
+	_textura.select(int(PerfilGrafico.valor_de("textura")))
 	for tipo in _bonecos:
 		(_bonecos[tipo] as CheckBox).set_pressed_no_signal(bool(gf.call("dummy_ligado", tipo)))
 

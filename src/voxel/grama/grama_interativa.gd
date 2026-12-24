@@ -462,5 +462,7 @@ func _process(dt: float) -> void:
 
 
 func _material_vento() -> void:
+	if not PerfilGrafico.ligada("vento"):
+		_vento.z = 0.0
 	material().set_shader_parameter("vento", _vento)
 	material_longe().set_shader_parameter("vento", _vento)

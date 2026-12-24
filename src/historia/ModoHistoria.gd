@@ -860,6 +860,7 @@ func _ready() -> void:
 	_perfil = PerfilGrafico.new()
 	_perfil.name = "PerfilGrafico"
 	_perfil.raiz_do_mapa = raiz_do_mapa
+	_perfil.streaming = _streaming
 	add_child(_perfil)
 	# AGORA as peças: o que não é de ilha nenhuma e a ilha do spawn (e, em testes, todas).
 	_spawn_do_mapa = mapa["spawn"]["posicao"]

@@ -59,6 +59,10 @@ func rodar() -> void:
 	print("\n-- 2. a entrada monta só a ilha do jogador --")
 	var m = load("res://src/historia/ModoHistoria.gd")
 	m.set("progresso_forcado", "user://test_streaming_de_ilhas.json")
+	PerfilGrafico.modo = PerfilGrafico.Modo.MODERNO      # os raios medidos aqui são os cheios; o modo gravado no aparelho não vale
+	PerfilGrafico.distancia = 0
+	PerfilGrafico.opcoes = {}
+	PerfilGrafico._lido = true
 	m.set("carregar_tudo_forcado", 0)                     # liga a carga por distância (headless carrega tudo por padrão)
 	var t0 := Time.get_ticks_msec()
 	root.get_node("GameFlow").start_story()

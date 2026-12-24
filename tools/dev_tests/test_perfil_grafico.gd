@@ -120,8 +120,8 @@ func _executar() -> void:
 	seletor.item_selected.emit(3)
 	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.CONSIDERAVEL and perfil.economia, "PC considerável liga os cortes")
 	seletor.item_selected.emit(1)
-	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.BATATA and is_equal_approx(root.scaling_3d_scale, 0.6) and GramaInterativa.alcance == 0.0,
-		"PC batata: resolução 60% e sem grama 3D")
+	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.BATATA and is_equal_approx(root.scaling_3d_scale, 0.5) and GramaInterativa.alcance == 0.0,
+		"PC batata: resolução 50% e sem grama 3D")
 	seletor.item_selected.emit(4)
 	_ok(not perfil.economia and is_equal_approx(root.scaling_3d_scale, 1.0) and GramaInterativa.alcance == 40.0, "PC moderno devolve tudo")
 	menu.queue_free()

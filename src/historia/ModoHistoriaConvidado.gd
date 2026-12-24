@@ -15,12 +15,21 @@ var raiz_do_mapa: Node3D
 var itens_no_chao: ItensNoChao
 var pronto := false                                            # as peças carregaram e o pedido de nascer foi mandado (as sondas esperam isto)
 var _streaming: StreamingDeIlhas
+var progressao: ProgressaoDoPersonagem          # a do PRÓPRIO save dele; a HUD a lê (nada é gravado daqui)
+var _hud: HistoriaHud
+var _perfil: PerfilGrafico
 
 
 func _ready() -> void:
 	add_to_group("modo_historia_convidado")
 	WorldEnv.apply(self)
 	_ligar_hud_local()
+	# A MESMA HUD do anfitrião (24/12/2026): vida, técnicas, barra de itens, menu ESC e M. Antes o convidado só tinha o contador.
+	progressao = ProgressaoDoPersonagem.carregar(ModoHistoriaScript.caminho_do_progresso())
+	_hud = HistoriaHud.new()
+	_hud.name = "HistoriaHud"
+	add_child(_hud)
+	_hud.ligar_progressao(progressao)
 	var clima := VentoDoMar.new()                        # vento e chuva vêm do anfitrião, pelo espelho
 	clima.automatico = false
 	add_child(clima)
@@ -45,6 +54,11 @@ func _ready() -> void:
 	_streaming.configurar(raiz, mapa, bib, caixas)
 	_streaming.jogador_de = jogador_local
 	_streaming.ao_ligar = _ligar_ilha_do_convidado                                  # as peças + os personagens como FANTOCHES (sem IA); a vida deles é do anfitrião
+	_perfil = PerfilGrafico.new()                       # modos de desempenho e distância, como no anfitrião
+	_perfil.name = "PerfilGrafico"
+	_perfil.raiz_do_mapa = raiz
+	_perfil.streaming = _streaming
+	add_child(_perfil)
 	_streaming.ao_desligar = func(_id: String, _ids: Array, _nos: Array) -> void: pass      # mesma assinatura do `ao_desligar.call(id, ids, nos)` (04/12: com 1 argumento a descarga parava no meio)
 	RelevoDasIlhas.montar(raiz, mapa)
 	MapaMontador.marcar_cenario(raiz)
@@ -73,7 +87,7 @@ func _ready() -> void:
 	await _streaming.carregar_inicial(onde, tudo)
 	multiplayer.server_disconnected.connect(_servidor_caiu)
 	# Pede ao servidor para nascer, com o corpo e a aparência do PRÓPRIO save (o progresso de cada convidado fica no PC dele).
-	var prog := ProgressaoDoPersonagem.carregar(ModoHistoriaScript.caminho_do_progresso())
+	var prog := progressao
 	var fruta := fruta_forcada if not fruta_forcada.is_empty() else prog.fruta_a_equipar()      # a fruta do PRÓPRIO save dele
 	GameFlow.rpc_id(1, "_pedir_nascer_na_historia", prog.corpo, prog.tom_de_pele, prog.aparencia, fruta)
 	pronto = true
@@ -95,6 +109,7 @@ func _ligar_ilha_do_convidado(_id: String, sub: Dictionary) -> void:
 		pers.process_mode = Node.PROCESS_MODE_DISABLED
 		EspelhoDeEntidades.acordar_visual(pers)
 		pers.add_to_group("fantoche_coop")
+	_perfil.cobrir(raiz_do_mapa)
 
 
 ## Clique esquerdo: bate no inimigo ou NPC do espelho mais perto (até 3,2 m) e pede ao servidor para aplicar o dano. Devolve true se mandou o pedido.
@@ -117,11 +132,13 @@ func _ligar_hud_local() -> void:
 			xp = int((lido as Dictionary).get("xp", 0))
 	var camada := CanvasLayer.new()
 	_rotulo = Label.new()
-	_rotulo.position = Vector2(16.0, 40.0)
+	_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER       # no topo ao centro: o canto é das barras de vida
 	_rotulo.add_theme_font_size_override("font_size", 18)
 	_rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
 	_rotulo.add_theme_constant_override("outline_size", 6)
 	camada.add_child(_rotulo)
+	_rotulo.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_rotulo.offset_top = 6.0
 	add_child(camada)
 	_atualizar_hud_local()
 
@@ -190,7 +207,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.echo and _tecla_de_fruta(event):
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not (_hud != null and _hud.is_menu_open()):
 		golpear_mais_proximo()
 
 

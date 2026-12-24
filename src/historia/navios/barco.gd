@@ -372,7 +372,7 @@ func _balançar(amostras: Dictionary, dt: float) -> void:
 	visual.rotation.x = lerp_angle(visual.rotation.x,float(amostras["pitch"]) if _na_agua else 0.0,k)
 	visual.rotation.z = lerp_angle(visual.rotation.z,clampf(float(amostras["roll"])+inclinacao,-.14,.14) if _na_agua else 0.0,k)
 	_balanco_t = fmod(_balanco_t + dt, BALANCO_PERIODO)
-	visual.position.y = lerpf(visual.position.y, sin(_balanco_t * TAU / BALANCO_PERIODO) * BALANCO_ALTURA if _na_agua else 0.0, k)
+	visual.position.y = lerpf(visual.position.y, sin(_balanco_t * TAU / BALANCO_PERIODO) * BALANCO_ALTURA if _na_agua and PerfilGrafico.ligada("mar_agitado") else 0.0, k)
 	for registro in _formas:
 		(registro["no"] as CollisionShape3D).transform = visual.transform * (registro["repouso"] as Transform3D)
 

@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 		if material != null:
 			var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
 			var chuva := 1.0 + 0.25 * clima.chuva if clima != null else 1.0      # chuva encrespa o mar (teto: não cobrir a praia)
-			material.set_shader_parameter("altura_ondas", altura_ondas * minf(_mar_da_hora.x * chuva, 2.25))
+			material.set_shader_parameter("altura_ondas", altura_ondas * minf(_mar_da_hora.x * chuva, 2.25) if PerfilGrafico.ligada("mar_agitado") else 0.0)
 	# A rapidez acumula no relógio: multiplicar o tempo inteiro faria as ondas pularem quando a hora muda.
 	_tempo_simulado += delta * (_mar_da_hora.y if _mar_da_hora != Vector2.ZERO else 1.0)
 	if material != null:

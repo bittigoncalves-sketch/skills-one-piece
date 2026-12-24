@@ -95,3 +95,10 @@ copiar as pastas (seção Contorno). No co-op, o ideal é os dois PCs terem os m
 Testado num clone sem as pastas ignoradas (e sem `art_src/` e `remaster/`, só para caber no disco): Modo História
 carrega, co-op em 2 processos 22/22 na mesma máquina, 64 frutas equipadas com dano recebido e Z/X/C/V/clique sem
 `SCRIPT ERROR` (isso não confere se cada técnica produz efeito). No PC principal: co-op 22/22 e 64 frutas sem erro.
+
+## Stands no clone (2026-12-24)
+
+`assets/models/stands/` está fora do git, por isso os Stands não apareciam. `tools/preparar_stands.sh` (chamado pelo
+`setup.sh` e pelo `checar_cache.sh`) gera os modelos a partir dos scripts versionados: 11 saíram byte a byte iguais
+aos do PC principal. O OCEAN MAN precisa de `sudo apt install python3-numpy python3-pil`. Os sons e texturas de
+terceiros dele continuam só no PC principal (a licença não permite redistribuir).

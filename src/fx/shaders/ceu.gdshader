@@ -73,6 +73,10 @@ uniform float pika_v_dourado : hint_range(0.0, 1.0) = 0.0;
 // Estrelas (10/10/2026, ciclo de dia e noite do Modo História): 0 = dia, sem custo
 // (o laço nem roda); 1 = noite fechada. Atrás das nuvens elas somem. A arena fica em 0.
 uniform float estrelas : hint_range(0.0, 1.0) = 0.0;
+// Menu "Configurações de otimização" (24/12/2026).
+uniform bool com_nuvens = true;
+uniform bool com_astros = true;
+uniform bool com_estrelas = true;
 // Curva pequena = transição CURTA E DURA (o expoente é 1/curva). O chão em
 // 0.04 vira expoente 25: cinco graus abaixo do horizonte já é quase o fundo
 // escuro — que é exatamente a regra 1 lá de cima.
@@ -209,6 +213,10 @@ void sky() {
 		// Expoente que faz o halo cair pela metade no raio pedido.
 		float exp_halo = log(0.5) / log(max(cos(radians(raio_halo)), 0.0001));
 		float halo = pow(max(cs, 0.0), exp_halo) * forca_halo;
+		if (!com_astros) {
+			halo = 0.0;
+			disco = 0.0;
+		}
 		fundo += cor_sol * (halo + disco * 1.35);
 
 		// ---------------------------------------------------------------- NUVEM
@@ -228,37 +236,43 @@ void sky() {
 			oit = min(oit, 2);
 		}
 
-		float d = massa(uvp, oit);
+		float silhueta = 0.0;
+		float relevo = 0.5;
+		float perto = 0.0;
+		COLOR = fundo;
+		if (com_nuvens) {      // sem nuvem nem o ruído é calculado
+			float d = massa(uvp, oit);
 
-		// Borda dura, mas ANTISSERRILHADA: a largura da transição acompanha o quanto
-		// o ruído muda de um pixel para o vizinho (`fwidth`), do mesmo jeito que a
-		// grade do chão em `cel.gdshader` mantém a linha com a mesma grossura perto e
-		// longe. Largura fixa daria escada nas nuvens de cima e chuvisco nas de longe.
-		float limiar = 1.0 - cobertura;
-		float aa = clamp(fwidth(d) * 1.1, 0.003, 0.25);
-		float silhueta = smoothstep(limiar - aa, limiar + aa, d);
+			// Borda dura, mas ANTISSERRILHADA: a largura da transição acompanha o quanto
+			// o ruído muda de um pixel para o vizinho (`fwidth`), do mesmo jeito que a
+			// grade do chão em `cel.gdshader` mantém a linha com a mesma grossura perto e
+			// longe. Largura fixa daria escada nas nuvens de cima e chuvisco nas de longe.
+			float limiar = 1.0 - cobertura;
+			float aa = clamp(fwidth(d) * 1.1, 0.003, 0.25);
+			silhueta = smoothstep(limiar - aa, limiar + aa, d);
 
-		// Relevo: uma segunda amostra deslocada NA DIREÇÃO DO SOL. Se lá também há
-		// massa, este ponto está atrás de nuvem e recebe a faixa escura; se a massa
-		// afina para aquele lado, ele é a borda que pega sol. É sombreamento de duas
-		// dimensões fingindo três — e num desenho chapado é tudo o que se pede.
-		vec2 dir_plano = normalize(dsol.xz + vec2(0.0001, 0.0));
-		float d_sol = massa(uvp + dir_plano * passo_luz, oit);
-		float relevo = clamp((d - d_sol) * ganho_relevo + 0.5, 0.0, 1.0);
-		vec3 nuvem = mix(cor_nuvem_sombra, cor_nuvem_luz, degrau(relevo, faixas, suavidade));
+			// Relevo: uma segunda amostra deslocada NA DIREÇÃO DO SOL. Se lá também há
+			// massa, este ponto está atrás de nuvem e recebe a faixa escura; se a massa
+			// afina para aquele lado, ele é a borda que pega sol. É sombreamento de duas
+			// dimensões fingindo três — e num desenho chapado é tudo o que se pede.
+			vec2 dir_plano = normalize(dsol.xz + vec2(0.0001, 0.0));
+			float d_sol = massa(uvp + dir_plano * passo_luz, oit);
+			relevo = clamp((d - d_sol) * ganho_relevo + 0.5, 0.0, 1.0);
+			vec3 nuvem = mix(cor_nuvem_sombra, cor_nuvem_luz, degrau(relevo, faixas, suavidade));
 
-		// Regra 2: a nuvem morre no ar do horizonte em vez de ficar branca em cima de
-		// um horizonte lavado pela névoa.
-		float perto = smoothstep(nuvem_perto, nuvem_longe, EYEDIR.y);
-		nuvem = mix(cor_horizonte, nuvem, perto);
+			// Regra 2: a nuvem morre no ar do horizonte em vez de ficar branca em cima de
+			// um horizonte lavado pela névoa.
+			perto = smoothstep(nuvem_perto, nuvem_longe, EYEDIR.y);
+			nuvem = mix(cor_horizonte, nuvem, perto);
 
-		COLOR = mix(fundo, nuvem, silhueta * perto);
+			COLOR = mix(fundo, nuvem, silhueta * perto);
+		}
 
 		// ------------------------------------------------------------- ESTRELAS
 		// Uma estrela por célula sorteada, numa grade sobre a projeção estereográfica
 		// do céu (sem costura no zênite). Ponto duro com brilho que pisca devagar; some
 		// rente ao horizonte (névoa) e atrás de nuvem. Fora do mapa de radiância.
-		if (estrelas > 0.001 && !AT_CUBEMAP_PASS) {
+		if (com_estrelas && estrelas > 0.001 && !AT_CUBEMAP_PASS) {
 			vec2 ps = EYEDIR.xz / (1.0 + EYEDIR.y) * 90.0;
 			vec2 cel = floor(ps);
 			float h = hash21(cel);
