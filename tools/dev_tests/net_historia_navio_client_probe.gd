@@ -13,7 +13,7 @@ func rodar() -> void:
 	var modo = load("res://src/historia/ModoHistoria.gd")
 	modo.set("mapa_forcado", "res://tools/dev_tests/fixtures/mapa_baseplate.json")
 	modo.set("progresso_forcado", "user://coop_cliente_navio.json")
-	root.get_node("GameFlow").join_room("127.0.0.1", 24565)
+	root.get_node("GameFlow").join_room("127.0.0.1", int(OS.get_environment("SOP_PORTA")) if OS.get_environment("SOP_PORTA") != "" else 24565)
 	for i in 2400:
 		await physics_frame
 		if current_scene != null and current_scene.is_in_group("modo_historia_convidado"): break

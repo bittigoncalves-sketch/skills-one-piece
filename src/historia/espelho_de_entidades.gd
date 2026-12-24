@@ -291,6 +291,11 @@ func _mostrar_vida(chave: String, vida: float) -> void:
 			ReacaoDeGolpe.ao_ferir(no, desenho, Vector3.ZERO, Vector3.ZERO, 0.0, false)
 		no.set_meta("ferido_coop_ms", Time.get_ticks_msec())
 	no.set_meta("vida_coop", vida)
+	# A barra do chefe e o resto da HUD leem o corpo: sem isto mostravam a vida de fábrica do fantoche (24/12/2026).
+	if no.get("health") != null:
+		if maxima > 0 and no.get("max_health") != null:
+			no.set("max_health", float(maxima))
+		no.set("health", vida)
 	rotulo.text = ("❤ %d / %d" % [int(ceil(vida)), maxima]) if maxima > 0 else "❤ %d" % int(ceil(vida))
 	_vidas_pendentes.erase(chave)
 

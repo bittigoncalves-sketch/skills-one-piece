@@ -1568,7 +1568,17 @@ func estilo_atual() -> String:
 # `energy` é campo de TRÊS domínios (ciclo, skills, respawn) e está reservada
 # para a Fase 8 — por isso é pedido, não escrita direta.
 func gastar_energia(custo: float) -> void:
-	_vida.gastar(custo * _fator_de_energia_no_ar_gelado())
+	var total := custo * _fator_de_energia_no_ar_gelado()
+	_vida.gastar(total)
+	# Co-op da história (24/12/2026): o servidor executa a técnica do convidado, mas a energia é do dono do corpo.
+	if not _is_authority and has_meta("corpo_historia") and is_inside_tree() and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		_energia_cobrada.rpc_id(get_multiplayer_authority(), total)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _energia_cobrada(total: float) -> void:
+	if _is_authority and multiplayer.get_remote_sender_id() == 1 and total > 0.0:
+		_vida.gastar(total)
 
 
 ## Ice Age da Hie Hie (27/11/2026): no AR, dentro da zona, o gasto de energia dobra e o deslocamento cai à metade.

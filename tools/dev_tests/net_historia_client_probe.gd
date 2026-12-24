@@ -46,6 +46,12 @@ func rodar() -> void:
 	ok(eu_no != null and eu_no.perfil_de_frutas != null and eu_no.capacidades.can_use_fruit, "CONVIDADO: o próprio jogador tem a fruta equipada e pode usá-la")
 	for i in 120:
 		await physics_frame
+	# 24/12/2026: o convidado joga com a ficha dele (não com os números da arena), com as peças do corpo, a água e o dash da história.
+	var ficha: ProgressaoDoPersonagem = current_scene.progressao
+	ok(int(eu_no.max_health) == ficha.hp_maximo() and int(eu_no.max_energy) == ficha.energia_maxima(), "CONVIDADO: vida e energia são as da ficha (%d/%d)" % [eu_no.max_health, eu_no.max_energy])
+	ok(eu_no.capacidades.recarga_dash_no_ar == ficha.capacidades().recarga_dash_no_ar, "CONVIDADO: recarga do dash no ar é a da história (%.1f s)" % eu_no.capacidades.recarga_dash_no_ar)
+	ok(eu_no.has_node("AlimentacaoVisual") and jogadores.get_node("1").has_node("AlimentacaoVisual"), "CONVIDADO: os dois jogadores têm as peças que o anfitrião chama por rede")
+	ok(current_scene.has_node("JogadorNaAgua") and eu_no.get("controle_da_agua") != null, "CONVIDADO: a água reage ao corpo dele")
 	var energia_antes: float = eu_no.energy
 	eu_no._request_cast("Z")                                      # a técnica Z da fruta: o cliente PEDE, o servidor valida e executa
 	for i in 60:

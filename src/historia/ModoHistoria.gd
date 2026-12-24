@@ -1282,7 +1282,7 @@ func _antes_de_sair() -> void:
 func _nascer_jogador(posicao: Vector3) -> void:
 	var jogador: Player
 	if _spawner_coop != null:                                    # sala de rede: o anfitrião nasce pelo spawner (os convidados o veem) e ganha o combate depois
-		jogador = _spawner_coop.spawn(_dados_de_spawn(multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)) as Player
+		jogador = _spawner_coop.spawn(_dados_de_spawn(multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia, "", progressao.para_dict())) as Player
 		instalar_combate_direcional(jogador)
 	else:
 		jogador = colocar_civil(_jogadores, multiplayer.get_unique_id(), posicao, progressao.corpo, progressao.tom_de_pele, progressao.aparencia)
@@ -1315,12 +1315,12 @@ func _ligar_coop() -> void:
 	print("[ModoHistoria] sala de co-op aberta: convidados nascem em %s" % str(_jogadores.get_path()))
 
 
-static func _dados_de_spawn(id: int, posicao: Vector3, corpo: String, tom, aparencia: Dictionary, fruta := "") -> Dictionary:
-	return {"id": id, "pos": [posicao.x, posicao.y, posicao.z], "corpo": corpo, "tom": tom, "aparencia": aparencia, "fruta": fruta}
+static func _dados_de_spawn(id: int, posicao: Vector3, corpo: String, tom, aparencia: Dictionary, fruta := "", ficha: Dictionary = {}) -> Dictionary:
+	return {"ficha": ficha, "id": id, "pos": [posicao.x, posicao.y, posicao.z], "corpo": corpo, "tom": tom, "aparencia": aparencia, "fruta": fruta}
 
 
 ## Chamado pelo `GameFlow` quando um convidado pede para nascer (ele manda o corpo, o tom e a aparência do próprio save). Só o servidor.
-func nascer_convidado(id: int, corpo: String, tom, aparencia: Dictionary, fruta := "") -> Node:
+func nascer_convidado(id: int, corpo: String, tom, aparencia: Dictionary, fruta := "", ficha: Dictionary = {}) -> Node:
 	if _spawner_coop == null or _jogadores.has_node(str(id)):
 		return null
 	var base := _spawn_do_mapa if _spawn_do_mapa != Vector3.INF else Vector3(0.0, 4.0, 0.0)
@@ -1334,7 +1334,7 @@ func nascer_convidado(id: int, corpo: String, tom, aparencia: Dictionary, fruta 
 	for n in _jogadores.get_children():
 		_mostrar_para(n, id)
 	var fruta_ok := fruta if fruta.length() <= 64 and fruta.is_valid_identifier() else ""      # o servidor não confia no cliente: só um identificador simples
-	var novo := _spawner_coop.spawn(_dados_de_spawn(id, base + lado, corpo, tom, aparencia, fruta_ok))
+	var novo := _spawner_coop.spawn(_dados_de_spawn(id, base + lado, corpo, tom, aparencia, fruta_ok, ficha))
 	for pronto in _prontos_coop:
 		_mostrar_para(novo, pronto)
 	if VilaDestruida.esta(progressao):
@@ -2028,6 +2028,16 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 		sync.public_visibility = false          # NO SERVIDOR o jogador só aparece (spawn) para quem já avisou que a cena está pronta: ver `nascer_convidado`
 	jogador.add_child(sync)
 	var fruta := str(dados.get("fruta", ""))
+	# 24/12/2026: o jogador de rede leva a FICHA dele (vida, energia, dash, fruta) e as peças do corpo, nos dois lados. O do próprio anfitrião é
+	# montado por `_nascer_jogador`. Sem isto o convidado ficava com os números da arena (2048/4096) e o anfitrião mandava RPC a nós que não existiam.
+	var ficha: Variant = dados.get("ficha", {})
+	var do_anfitriao := id == 1 and arvore != null and arvore.get_multiplayer().has_multiplayer_peer() and arvore.get_multiplayer().is_server()
+	if ficha is Dictionary and not (ficha as Dictionary).is_empty() and not do_anfitriao:
+		instalar_pecas_de_coop(jogador)
+		var prog := ProgressaoDoPersonagem.de_dict(ficha)        # veio da rede: a leitura prende tudo a valores possíveis
+		jogador.ready.connect(func() -> void:
+			(func() -> void: aplicar_progressao(jogador, prog, true)).call_deferred(), CONNECT_ONE_SHOT)
+		return jogador
 	if fruta.is_empty():
 		jogador.call_deferred("equip_fruit", "")                # o Civil não tem fruta (adiado: equipar mexe no modelo montado no `_ready`)
 	else:
@@ -2038,13 +2048,36 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 	return jogador
 
 
+## As peças do corpo que um jogador de rede precisa fora do anfitrião. O combate direcional e a espada ficam de fora: eles aplicam dano
+## localmente, e no convidado quem decide o dano é o servidor (gatilho para revisitar: o dono pedir soco direcional ou espada no convidado).
+static func instalar_pecas_de_coop(jogador: Player) -> void:
+	var alimentacao := preload("res://src/historia/equipamentos/alimentacao_visual.gd").new()
+	alimentacao.name = "AlimentacaoVisual"
+	jogador.add_child(alimentacao)
+	var bicicleta := preload("res://src/historia/equipamentos/bicicleta_de_gelo.gd").new()
+	bicicleta.name = "BicicletaDeGelo"
+	jogador.add_child(bicicleta)
+	var vel := VelocidadeMinePiece.new()
+	vel.name = "VelocidadeMinePiece"
+	vel.jogador = jogador
+	jogador.add_child(vel)
+	jogador.knockback_minecraft = KnockbackMinecraft.new()
+
+
+## O convidado trocou o item na mão, a fruta ou os pontos: o anfitrião reaplica no corpo dele.
+func atualizar_ficha(id: int, ficha: Dictionary) -> void:
+	var jogador := _jogadores.get_node_or_null(str(id)) as Player
+	if jogador != null and id != 1:
+		aplicar_progressao(jogador, ProgressaoDoPersonagem.de_dict(ficha))
+
+
 ## A mesma lista de propriedades replicadas do `Main._make_player_sync` (cópia: unificar num ponto só quando surgir um 3º usuário).
 static func sync_do_jogador() -> MultiplayerSynchronizer:
 	var cfg := SceneReplicationConfig.new()
 	for p in ["position", "net_velocity", "net_facing", "net_on_floor", "net_charge_pose",
 			"net_charge_progress", "current_fruit_id", "combat_mode", "current_style_idx",
 			"net_parkour", "net_agachado", "net_assento", "net_assento_yaw", "net_escalando", "net_parede_lado", "net_subida", "net_inclinacao",
-			"net_acao_clipe", "net_acao_tempo"]:
+			"net_acao_clipe", "net_acao_tempo", "energy"]:
 		cfg.add_property(NodePath(".:" + p))
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"

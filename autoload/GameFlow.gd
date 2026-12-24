@@ -308,12 +308,22 @@ func _receber_modo_da_sala(modo: String) -> void:
 
 ## O convidado, já na cena enxuta, pede ao servidor para nascer mandando o corpo, o tom e a aparência do PRÓPRIO save (o progresso fica no PC de cada um).
 @rpc("any_peer", "call_remote", "reliable")
-func _pedir_nascer_na_historia(corpo: String, tom, aparencia: Dictionary, fruta := "") -> void:
+func _pedir_nascer_na_historia(corpo: String, tom, aparencia: Dictionary, fruta := "", ficha: Dictionary = {}) -> void:
 	if not multiplayer.is_server():
 		return
 	var cena := get_tree().current_scene
 	if cena != null and cena.has_method("nascer_convidado"):
-		cena.nascer_convidado(multiplayer.get_remote_sender_id(), corpo, tom, aparencia, fruta)
+		cena.nascer_convidado(multiplayer.get_remote_sender_id(), corpo, tom, aparencia, fruta, ficha)
+
+
+## A ficha do convidado mudou no meio da partida (item na mão, fruta, pontos de status).
+@rpc("any_peer", "call_remote", "reliable")
+func _ficha_na_historia(ficha: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("atualizar_ficha"):
+		cena.atualizar_ficha(multiplayer.get_remote_sender_id(), ficha)
 
 
 ## O convidado bateu numa entidade do mapa (a `chave` é o caminho do nó sob a raiz do mapa): o SERVIDOR valida e aplica o dano.

@@ -826,6 +826,16 @@ func _atualizar_recargas(delta: float) -> void:
 func iniciar_recarga(numero: int, segundos: float) -> void:
 	_recargas[numero] = segundos
 	_recargas_totais[numero] = segundos
+	# Co-op (24/12/2026): a HUD de quem joga lê a recarga do lado dele.
+	if servidor() and is_inside_tree() and multiplayer.has_multiplayer_peer() and ator.get_multiplayer_authority() != multiplayer.get_unique_id():
+		_recarga_no_dono.rpc_id(ator.get_multiplayer_authority(), numero, segundos)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _recarga_no_dono(numero: int, segundos: float) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and not servidor():
+		_recargas[numero] = segundos
+		_recargas_totais[numero] = segundos
 
 
 func recarga_da_tecnica(numero: int) -> float:

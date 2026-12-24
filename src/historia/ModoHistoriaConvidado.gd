@@ -18,6 +18,16 @@ var _streaming: StreamingDeIlhas
 var progressao: ProgressaoDoPersonagem          # a do PRÓPRIO save dele; a HUD a lê (nada é gravado daqui)
 var _hud: HistoriaHud
 var _perfil: PerfilGrafico
+var _na_agua: JogadorNaAgua
+
+
+## Trocou o item na mão, a fruta ou gastou pontos: aplica aqui e avisa o anfitrião. Nada é gravado no save.
+func _ao_mudar_progresso() -> void:
+	var eu := jogador_local()
+	if eu == null:
+		return
+	ModoHistoriaScript.aplicar_progressao(eu, progressao)
+	GameFlow.rpc_id(1, "_ficha_na_historia", progressao.para_dict())
 
 
 func _ready() -> void:
@@ -26,6 +36,9 @@ func _ready() -> void:
 	_ligar_hud_local()
 	# A MESMA HUD do anfitrião (24/12/2026): vida, técnicas, barra de itens, menu ESC e M. Antes o convidado só tinha o contador.
 	progressao = ProgressaoDoPersonagem.carregar(ModoHistoriaScript.caminho_do_progresso())
+	if not fruta_forcada.is_empty():                                # só em teste: a fruta já vem na mão
+		progressao.comer_fruta(fruta_forcada)
+		progressao.item_ativo = "fruta"
 	_hud = HistoriaHud.new()
 	_hud.name = "HistoriaHud"
 	add_child(_hud)
@@ -67,6 +80,16 @@ func _ready() -> void:
 	add_child(oceano)
 	oceano.configurar(mapa)
 	AguaDoMundo.registrar(mapa, oceano)       # o jogo sabe onde é água (sem isto a câmera é tratada como submersa: tudo sai com um tom verde)
+	_na_agua = JogadorNaAgua.new()                    # rasa, nado e fôlego, como no anfitrião (24/12/2026)
+	_na_agua.name = "JogadorNaAgua"
+	_na_agua.jogador_de = jogador_local
+	_na_agua.progressao = progressao
+	add_child(_na_agua)
+	_hud.ligar_agua(_na_agua)
+	var mergulho := preload("res://src/historia/agua/luz_de_mergulho.gd").new()
+	mergulho.name = "LuzDeMergulho"
+	mergulho.jogador_de = jogador_local
+	add_child(mergulho)
 	_jogadores = Node3D.new()
 	_jogadores.name = "Players"
 	add_child(_jogadores)
@@ -89,7 +112,8 @@ func _ready() -> void:
 	# Pede ao servidor para nascer, com o corpo e a aparência do PRÓPRIO save (o progresso de cada convidado fica no PC dele).
 	var prog := progressao
 	var fruta := fruta_forcada if not fruta_forcada.is_empty() else prog.fruta_a_equipar()      # a fruta do PRÓPRIO save dele
-	GameFlow.rpc_id(1, "_pedir_nascer_na_historia", prog.corpo, prog.tom_de_pele, prog.aparencia, fruta)
+	progressao.mudou.connect(_ao_mudar_progresso)
+	GameFlow.rpc_id(1, "_pedir_nascer_na_historia", prog.corpo, prog.tom_de_pele, prog.aparencia, fruta, prog.para_dict())
 	pronto = true
 	MonitorDeCarga.terminar()
 
