@@ -1,0 +1,988 @@
+{
+  "urso_tigre": {
+    "glb": "mapas/modelos/fera_urso_tigre.glb",
+    "caixas": 120,
+    "altura": 5.0,
+    "clipes": {
+      "idle": {
+        "quadros": 60,
+        "duracao": 2.5,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 32,
+        "duracao": 1.3333333333333333,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "patada": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.6666666666666666
+      },
+      "agarrao": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": 1.0416666666666667
+      },
+      "rugido": {
+        "quadros": 52,
+        "duracao": 2.1666666666666665,
+        "laco": false,
+        "impacto": 0.8333333333333334
+      },
+      "damage": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "tigre_elefante": {
+    "glb": "mapas/modelos/fera_tigre_elefante.glb",
+    "caixas": 139,
+    "altura": 7.0,
+    "clipes": {
+      "idle": {
+        "quadros": 72,
+        "duracao": 3.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 22,
+        "duracao": 0.9166666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "presas": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 1.0833333333333333
+      },
+      "tromba": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": false,
+        "impacto": 0.7083333333333334
+      },
+      "pisao": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": 1.0416666666666667
+      },
+      "attack": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": false,
+        "impacto": 0.7083333333333334
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "atordoado": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "tartaruga_vaca": {
+    "glb": "mapas/modelos/fera_tartaruga_vaca.glb",
+    "caixas": 100,
+    "altura": 6.0,
+    "clipes": {
+      "idle": {
+        "quadros": 72,
+        "duracao": 3.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": true,
+        "impacto": null
+      },
+      "chifres": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "casco": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "giro": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "queda": {
+        "quadros": 46,
+        "duracao": 1.9166666666666667,
+        "laco": false,
+        "impacto": 1.125
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "atordoado": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 54,
+        "duracao": 2.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "komainu": {
+    "glb": "mapas/modelos/fera_komainu.glb",
+    "caixas": 191,
+    "altura": 5.0,
+    "clipes": {
+      "idle": {
+        "quadros": 56,
+        "duracao": 2.3333333333333335,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "bote": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 1.0833333333333333
+      },
+      "juba": {
+        "quadros": 46,
+        "duracao": 1.9166666666666667,
+        "laco": false,
+        "impacto": 0.9166666666666666
+      },
+      "damage": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "besouro_hercules": {
+    "glb": "mapas/modelos/fera_besouro_hercules.glb",
+    "caixas": 123,
+    "altura": 4.4,
+    "clipes": {
+      "idle": {
+        "quadros": 60,
+        "duracao": 2.5,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "chifre": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "arremesso": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "carapaca": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 1.6666666666666667
+      },
+      "asas": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "damage": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": false,
+        "impacto": null
+      },
+      "atordoado": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "leao_gordo": {
+    "glb": "mapas/modelos/fera_leao_gordo.glb",
+    "caixas": 98,
+    "altura": 5.2,
+    "clipes": {
+      "idle": {
+        "quadros": 64,
+        "duracao": 2.6666666666666665,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": true,
+        "impacto": null
+      },
+      "rolar": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "giro": {
+        "quadros": 36,
+        "duracao": 1.5,
+        "laco": false,
+        "impacto": null
+      },
+      "barrigada": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "rugido": {
+        "quadros": 46,
+        "duracao": 1.9166666666666667,
+        "laco": false,
+        "impacto": 0.8333333333333334
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "atordoado": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 52,
+        "duracao": 2.1666666666666665,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "passaro_gigante": {
+    "glb": "mapas/modelos/fera_passaro_gigante.glb",
+    "caixas": 111,
+    "altura": 5.3,
+    "clipes": {
+      "idle": {
+        "quadros": 64,
+        "duracao": 2.6666666666666665,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "bicada": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "vendaval": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "batidas": {
+        "quadros": 32,
+        "duracao": 1.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "decola": {
+        "quadros": 32,
+        "duracao": 1.3333333333333333,
+        "laco": false,
+        "impacto": 1.3333333333333333
+      },
+      "rasante": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "ofegante": {
+        "quadros": 32,
+        "duracao": 1.3333333333333333,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "damage": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "triceratops": {
+    "glb": "mapas/modelos/fera_triceratops.glb",
+    "caixas": 121,
+    "altura": 6.0,
+    "clipes": {
+      "idle": {
+        "quadros": 68,
+        "duracao": 2.8333333333333335,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": true,
+        "impacto": null
+      },
+      "investida": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": 1.25
+      },
+      "chifrada": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "pisao": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": 1.2083333333333333
+      },
+      "attack": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "atordoado": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 54,
+        "duracao": 2.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "white_walkie": {
+    "glb": "mapas/modelos/fera_white_walkie.glb",
+    "caixas": 118,
+    "altura": 5.5,
+    "clipes": {
+      "idle": {
+        "quadros": 72,
+        "duracao": 3.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 36,
+        "duracao": 1.5,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": true,
+        "impacto": null
+      },
+      "ergue": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": 1.25
+      },
+      "pisada": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": 1.2083333333333333
+      },
+      "mordida": {
+        "quadros": 32,
+        "duracao": 1.3333333333333333,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "garrada": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.75
+      },
+      "tremor": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": 1.125
+      },
+      "rugido": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": 0.9166666666666666
+      },
+      "inverno": {
+        "quadros": 62,
+        "duracao": 2.5833333333333335,
+        "laco": false,
+        "impacto": 1.5833333333333333
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5416666666666666
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 56,
+        "duracao": 2.3333333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "lapahn": {
+    "glb": "mapas/modelos/fera_lapahn.glb",
+    "caixas": 78,
+    "altura": 5.6,
+    "clipes": {
+      "idle": {
+        "quadros": 60,
+        "duracao": 2.5,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "garras": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "esmaga": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 1.4166666666666667
+      },
+      "avalanche": {
+        "quadros": 58,
+        "duracao": 2.4166666666666665,
+        "laco": false,
+        "impacto": 1.625
+      },
+      "rugido": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": 0.7916666666666666
+      },
+      "chama": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 1.25
+      },
+      "crava": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 0.9166666666666666
+      },
+      "nevasca": {
+        "quadros": 74,
+        "duracao": 3.0833333333333335,
+        "laco": false,
+        "impacto": 2.0
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5416666666666666
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 50,
+        "duracao": 2.0833333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "escorpiao": {
+    "glb": "mapas/modelos/fera_escorpiao.glb",
+    "caixas": 152,
+    "altura": 5.9,
+    "clipes": {
+      "idle": {
+        "quadros": 64,
+        "duracao": 2.6666666666666665,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "pincas": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "ferroada": {
+        "quadros": 42,
+        "duracao": 1.75,
+        "laco": false,
+        "impacto": 1.0416666666666667
+      },
+      "emerge": {
+        "quadros": 62,
+        "duracao": 2.5833333333333335,
+        "laco": false,
+        "impacto": 1.6666666666666667
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5416666666666666
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 54,
+        "duracao": 2.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "louva_a_deus": {
+    "glb": "mapas/modelos/fera_louva_a_deus.glb",
+    "caixas": 129,
+    "altura": 5.8,
+    "clipes": {
+      "idle": {
+        "quadros": 64,
+        "duracao": 2.6666666666666665,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": true,
+        "impacto": null
+      },
+      "foices": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "bote": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": false,
+        "impacto": 0.875
+      },
+      "corte_x": {
+        "quadros": 52,
+        "duracao": 2.1666666666666665,
+        "laco": false,
+        "impacto": 1.3333333333333333
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5416666666666666
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 54,
+        "duracao": 2.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "dragao_milenar": {
+    "glb": "mapas/modelos/fera_dragao_milenar.glb",
+    "caixas": 142,
+    "altura": 7.8,
+    "clipes": {
+      "idle": {
+        "quadros": 72,
+        "duracao": 3.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 36,
+        "duracao": 1.5,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": true,
+        "impacto": null
+      },
+      "cauda": {
+        "quadros": 44,
+        "duracao": 1.8333333333333333,
+        "laco": false,
+        "impacto": 1.0833333333333333
+      },
+      "mergulho": {
+        "quadros": 62,
+        "duracao": 2.5833333333333335,
+        "laco": false,
+        "impacto": 1.625
+      },
+      "rajada": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 1.1666666666666667
+      },
+      "rugido": {
+        "quadros": 60,
+        "duracao": 2.5,
+        "laco": false,
+        "impacto": 1.2916666666666667
+      },
+      "attack": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": 0.625
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "ofegante": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 60,
+        "duracao": 2.5,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "tiranossauro": {
+    "glb": "mapas/modelos/fera_tiranossauro.glb",
+    "caixas": 109,
+    "altura": 7.6,
+    "clipes": {
+      "idle": {
+        "quadros": 64,
+        "duracao": 2.6666666666666665,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 34,
+        "duracao": 1.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "mordida": {
+        "quadros": 36,
+        "duracao": 1.5,
+        "laco": false,
+        "impacto": 0.8333333333333334
+      },
+      "giro": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": 1.125
+      },
+      "investida": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": 1.25
+      },
+      "rugido": {
+        "quadros": 58,
+        "duracao": 2.4166666666666665,
+        "laco": false,
+        "impacto": 1.2083333333333333
+      },
+      "attack": {
+        "quadros": 26,
+        "duracao": 1.0833333333333333,
+        "laco": false,
+        "impacto": 0.5833333333333334
+      },
+      "damage": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": null
+      },
+      "ofegante": {
+        "quadros": 36,
+        "duracao": 1.5,
+        "laco": true,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 56,
+        "duracao": 2.3333333333333335,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  }
+}
