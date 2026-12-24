@@ -307,6 +307,12 @@ static func _desenho(no: Node3D) -> Node3D:
 	return null
 
 
+## Convidado: o nó que representa a entidade `chave` (peça do mapa ou marcador), ou null.
+func no_de(chave: String) -> Node3D:
+	var no := _achar(chave)
+	return no if no != null else _vivo(_marcadores.get(chave))
+
+
 func vida_mostrada(chave: String) -> String:
 	var no := _achar(chave)
 	if no == null:

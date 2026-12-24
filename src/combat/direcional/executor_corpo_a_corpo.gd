@@ -759,10 +759,17 @@ func _contato(alvo: Node3D, posicao: Vector3, viagem: Vector3) -> void:
 			var direcao := Vector3(viagem.x, 0.0, viagem.z)
 			direcao = direcao.normalized() if direcao.length_squared() > 0.000001 else ator.base_do_corpo() * Vector3.FORWARD
 			var mult := multiplicador_de_dano * (multiplicador_desarmado if estilo == _estilo_desarmado else 1.0)
-			CombatResolver.aplicar(alvo, golpe.dano * mult, 0, 0.0, posicao, direcao * golpe.empurrao,
-				golpe.hitstun, 0.0, false, ator.corpo())
+			if not _so_o_anfitriao_fere():
+				CombatResolver.aplicar(alvo, golpe.dano * mult, 0, 0.0, posicao, direcao * golpe.empurrao,
+					golpe.hitstun, 0.0, false, ator.corpo())
 	pausar(golpe.hitstop)
 	contato.emit(id, alvo, resultado, lado, posicao, golpe)
+
+
+## Co-op da história: no convidado o golpe é só gesto; quem fere é o mesmo golpe repetido no anfitrião (`AcoesDoConvidado`).
+func _so_o_anfitriao_fere() -> bool:
+	var corpo := ator.corpo()
+	return corpo.has_meta("corpo_historia") and corpo.multiplayer.has_multiplayer_peer() and not corpo.multiplayer.is_server()
 
 
 ## Entra em GUARDA se ela foi pedida e o estado atual deixa.

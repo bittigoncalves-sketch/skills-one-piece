@@ -1306,6 +1306,7 @@ func _e_sala_de_historia() -> bool:
 
 
 func _ligar_coop() -> void:
+	_ligar_acoes_do_convidado.call_deferred()
 	_spawner_coop = ligar_spawner(self, _jogadores)
 	multiplayer.peer_disconnected.connect(_convidado_saiu)
 	var espelho := EspelhoDeEntidades.new()                      # inimigos e NPCs do mapa: os convidados os veem se mexer (etapa 2a)
@@ -1409,6 +1410,9 @@ func golpe_de_convidado(id: int, chave: String) -> bool:
 
 func _convidado_saiu(id: int) -> void:
 	_golpes_coop.erase(id)
+	var acoes := get_node_or_null("AcoesDoConvidado")
+	if acoes != null:
+		acoes.liberar(id)                        # saiu com a mão no leme: o barco volta a ficar livre
 	_prontos_coop.erase(id)
 	var no := _jogadores.get_node_or_null(str(id)) if _jogadores != null else null
 	if no != null:
@@ -2033,10 +2037,18 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 	var ficha: Variant = dados.get("ficha", {})
 	var do_anfitriao := id == 1 and arvore != null and arvore.get_multiplayer().has_multiplayer_peer() and arvore.get_multiplayer().is_server()
 	if ficha is Dictionary and not (ficha as Dictionary).is_empty() and not do_anfitriao:
-		instalar_pecas_de_coop(jogador)
 		var prog := ProgressaoDoPersonagem.de_dict(ficha)        # veio da rede: a leitura prende tudo a valores possíveis
 		jogador.ready.connect(func() -> void:
-			(func() -> void: aplicar_progressao(jogador, prog, true)).call_deferred(), CONNECT_ONE_SHOT)
+			(func() -> void:
+				instalar_combate_direcional(jogador)             # as peças inteiras; o que lê teclado fica só no dono do corpo
+				aplicar_progressao(jogador, prog, true)
+				var acoes := jogador.get_parent().get_parent().get_node_or_null("AcoesDoConvidado")
+				if acoes != null:
+					if jogador.is_multiplayer_authority():
+						acoes.ligar_local(jogador)
+					elif jogador.multiplayer.is_server():
+						acoes.ligar_corpo(jogador)
+			).call_deferred(), CONNECT_ONE_SHOT)
 		return jogador
 	if fruta.is_empty():
 		jogador.call_deferred("equip_fruit", "")                # o Civil não tem fruta (adiado: equipar mexe no modelo montado no `_ready`)
@@ -2048,20 +2060,16 @@ static func spawn_civil_data(dados: Dictionary) -> Node:
 	return jogador
 
 
-## As peças do corpo que um jogador de rede precisa fora do anfitrião. O combate direcional e a espada ficam de fora: eles aplicam dano
-## localmente, e no convidado quem decide o dano é o servidor (gatilho para revisitar: o dono pedir soco direcional ou espada no convidado).
-static func instalar_pecas_de_coop(jogador: Player) -> void:
-	var alimentacao := preload("res://src/historia/equipamentos/alimentacao_visual.gd").new()
-	alimentacao.name = "AlimentacaoVisual"
-	jogador.add_child(alimentacao)
-	var bicicleta := preload("res://src/historia/equipamentos/bicicleta_de_gelo.gd").new()
-	bicicleta.name = "BicicletaDeGelo"
-	jogador.add_child(bicicleta)
-	var vel := VelocidadeMinePiece.new()
-	vel.name = "VelocidadeMinePiece"
-	vel.jogador = jogador
-	jogador.add_child(vel)
-	jogador.knockback_minecraft = KnockbackMinecraft.new()
+const AcoesDoConvidado := preload("res://src/historia/acoes_do_convidado.gd")
+
+
+func _ligar_acoes_do_convidado() -> void:
+	var acoes := AcoesDoConvidado.new()
+	acoes.jogadores = _jogadores
+	acoes.espelho = get_node("EspelhoDeEntidades")
+	add_child(acoes)
+	acoes.xp_ganho.connect(func(id: int, derrotou: bool) -> void:
+		GameFlow.rpc_id(id, "_xp_do_coop", XP_POR_GOLPE_DO_CONVIDADO + (XP_POR_DERROTA_DO_CONVIDADO if derrotou else 0)))
 
 
 ## O convidado trocou o item na mão, a fruta ou os pontos: o anfitrião reaplica no corpo dele.
@@ -2183,22 +2191,25 @@ static func instalar_combate_direcional(jogador: Player) -> ExecutorCorpoACorpo:
 	vel_mp.jogador = jogador
 	jogador.add_child(vel_mp)
 	# Vida zero: a morte de sempre (câmera lenta, texto, fade). Sem ressurreição desde 19/12/2026 (pedido do dono).
-	jogador.ao_morrer = MorteDoJogador.iniciar
+	if jogador.is_multiplayer_authority():
+		jogador.ao_morrer = MorteDoJogador.iniciar
 	# Vida baixa desacelera o mundo ao redor (20 m) e, abaixo de 25 %, mostra as hitboxes dos disparos.
-	var tempo_local := TempoLocalDaHistoria.new()
-	tempo_local.name = "TempoLocalDaHistoria"
-	tempo_local.jogador = jogador
-	jogador.add_child(tempo_local)
+	if jogador.is_multiplayer_authority():
+		var tempo_local := TempoLocalDaHistoria.new()
+		tempo_local.name = "TempoLocalDaHistoria"
+		tempo_local.jogador = jogador
+		jogador.add_child(tempo_local)
 	jogador.combate_direcional = executor
 	executor.armadura_no_preparo = true      # a sequência de socos não é cortada por quem bate pelas costas (decisão do dono, 15/11/2026)
 	# A entrada é do jogador; a IA chama o executor direto e não tem uma destas.
-	var entrada := EntradaCorpoACorpo.new()
-	entrada.name = "EntradaCorpoACorpo"
-	entrada.montar(executor, Player.MOUSE_SENS)
-	executor.add_child(entrada)
-	jogador.entrada_combate_direcional = entrada
-	jogador.zoom_por_teclas = true          # I/O aproximam e afastam a câmera; a roda é da hotbar
-	instalar_clique_de_blocos(jogador, entrada)
+	if jogador.is_multiplayer_authority():                # teclado e mouse só no corpo de quem joga aqui (co-op, 24/12/2026)
+		var entrada := EntradaCorpoACorpo.new()
+		entrada.name = "EntradaCorpoACorpo"
+		entrada.montar(executor, Player.MOUSE_SENS)
+		executor.add_child(entrada)
+		jogador.entrada_combate_direcional = entrada
+		jogador.zoom_por_teclas = true          # I/O aproximam e afastam a câmera; a roda é da hotbar
+		instalar_clique_de_blocos(jogador, entrada)
 	var arma := load("res://src/historia/equipamentos/espada_da_historia.gd").new() as Node
 	arma.name = "EspadaDaHistoria"
 	jogador.add_child(arma)

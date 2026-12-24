@@ -28,6 +28,23 @@ func rodar() -> void:
 		var j: Node = cena.get_node_or_null("Players")
 		if j != null and j.get_child_count() >= 2: break
 	for i in 600: await physics_frame
+	# LEME do convidado: o casco vai para junto dele; o pedido e o comando têm de chegar.
+	var guest: Node3D = null
+	for n in cena.get_node("Players").get_children():
+		if n.name != &"1": guest = n
+	barco.global_position += guest.global_position - barco.posto()
+	var pegou := false
+	var comandou := false
+	for i in 900:
+		await physics_frame
+		pegou = pegou or barco.has_meta("piloto")
+		comandou = comandou or barco.get("_acelerador") > 0.5
+		if comandou: break
+	print(("PASS " if pegou else "FALHA ") + "HOST: o convidado assumiu o leme")
+	print(("PASS " if comandou else "FALHA ") + "HOST: o comando do convidado move o leme do barco")
+	for i in 240: await physics_frame
+	print(("PASS " if not barco.has_meta("piloto") else "FALHA ") + "HOST: o leme ficou livre quando o convidado soltou")
+	barco.definir_pilotado(false)
 	var companheiros := get_nodes_in_group("pets_historia")
 	print(("PASS " if not companheiros.is_empty() else "FALHA ") + "HOST: o companheiro tem corpo (%d)" % companheiros.size())
 	barco.take_damage(200.0)

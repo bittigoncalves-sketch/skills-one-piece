@@ -17,7 +17,32 @@ func rodar() -> void:
 	for i in 2400:
 		await physics_frame
 		if current_scene != null and current_scene.is_in_group("modo_historia_convidado"): break
-	for i in 1500: await physics_frame
+	for i in 720: await physics_frame
+	var tecla := func(codigo: int, apertada: bool) -> void:
+		var e := InputEventKey.new()
+		e.keycode = codigo
+		e.physical_keycode = codigo
+		e.pressed = apertada
+		Input.parse_input_event(e)
+	var acoes := current_scene.get_node("AcoesDoConvidado")
+	var no_leme := false
+	for i in 600:                                        # o host leva o casco até este corpo; pede o leme até ser aceito
+		if i % 30 == 0 and not acoes.ativo():
+			tecla.call(KEY_Y, true)
+			tecla.call(KEY_Y, false)
+		await physics_frame
+		if acoes.ativo():
+			no_leme = true
+			break
+	ok(no_leme, "CONVIDADO: assumiu o leme com Y")
+	tecla.call(KEY_W, true)
+	for i in 90: await physics_frame
+	tecla.call(KEY_W, false)
+	tecla.call(KEY_Y, true)
+	tecla.call(KEY_Y, false)
+	for i in 30: await physics_frame
+	ok(not acoes.ativo() and current_scene.jogador_local().navegacao == null, "CONVIDADO: soltou o leme com Y")
+	for i in 780: await physics_frame
 	var espelho := current_scene.get_node_or_null("EspelhoDeEntidades")
 	ok(espelho != null, "CONVIDADO: tem o espelho")
 	var navio: Node = null

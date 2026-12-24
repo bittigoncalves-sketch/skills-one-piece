@@ -60,7 +60,8 @@ func pode_iniciar() -> bool:
 	if not _jogador.capacidades.can_attack:
 		return false
 	var hud := _jogador.get_tree().get_first_node_in_group("hud") if _jogador.is_inside_tree() else null
-	if hud and hud.has_method("is_menu_open") and hud.is_menu_open():
+	# O menu de quem hospeda não trava o corpo do convidado.
+	if hud and _jogador.is_multiplayer_authority() and hud.has_method("is_menu_open") and hud.is_menu_open():
 		return false
 	return true
 

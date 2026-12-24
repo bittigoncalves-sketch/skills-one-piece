@@ -97,5 +97,30 @@ func rodar() -> void:
 	ok(true, "HOST: o inimigo de teste andou %.1f m e foi liberado" % 9.0)
 	for i in 300:
 		await physics_frame
+	# SOCO DIRECIONAL do convidado (24/12/2026): o mesmo golpe é repetido pelo corpo dele AQUI, e é este que fere.
+	var soco := StaticBody3D.new()
+	soco.set_script(fonte)
+	soco.name = "soco_teste"
+	soco.add_to_group("enemy")
+	var forma := CollisionShape3D.new()
+	var capsula := CapsuleShape3D.new()
+	forma.shape = capsula
+	soco.add_child(forma)
+	raiz.add_child(soco)
+	var socado := false
+	for i in 1500:
+		await physics_frame
+		var c: Node3D = jogadores.get_node_or_null(convidado)
+		if c == null:
+			break
+		soco.global_position = c.global_position - c._char_model.global_basis.z * 1.1
+		if soco.get("golpes") > 0.0:
+			socado = true
+			break
+	ok(socado, "HOST: o soco direcional do convidado feriu no anfitrião (dano %.1f)" % float(soco.get("golpes")))
+	var copia: Node3D = jogadores.get_node_or_null(convidado)
+	ok(copia != null and copia.get("combate_direcional") != null and copia.get("entrada_combate_direcional") == null, "HOST: o corpo do convidado tem o combate e não lê o teclado daqui")
+	for i in 300:
+		await physics_frame
 	print("net_historia_host_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)

@@ -322,6 +322,8 @@ func _ao_encerrar_golpe(_id: int, motivo: StringName) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if _jogador != null and not _jogador.is_multiplayer_authority():
+		return
 	if evento is InputEventKey and evento.keycode == KEY_T and not evento.echo:      # 19/12, pedido do dono: era R (que é do Soru)
 		if evento.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			var ok_ := iniciar_carga() if habilidade.has("clipe_carga") else usar_habilidade()

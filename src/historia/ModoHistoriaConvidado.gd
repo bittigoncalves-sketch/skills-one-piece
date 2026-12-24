@@ -21,12 +21,24 @@ var _perfil: PerfilGrafico
 var _na_agua: JogadorNaAgua
 
 
-## Trocou o item na mão, a fruta ou gastou pontos: aplica aqui e avisa o anfitrião. Nada é gravado no save.
+## Só os pontos de status e o item na mão voltam para o save da história dele; o resto do save não é tocado pela partida em rede.
+func _guardar_escolhas() -> void:
+	var caminho: String = ModoHistoriaScript.caminho_do_progresso()
+	if not fruta_forcada.is_empty() or not FileAccess.file_exists(caminho):
+		return
+	var salvo := ProgressaoDoPersonagem.carregar(caminho)
+	salvo.pontos_de_status = progressao.pontos_de_status.duplicate()
+	salvo.item_ativo = progressao.item_ativo
+	salvo.salvar(caminho)
+
+
+## Trocou o item na mão, a fruta ou gastou pontos: aplica aqui e avisa o anfitrião.
 func _ao_mudar_progresso() -> void:
 	var eu := jogador_local()
 	if eu == null:
 		return
 	ModoHistoriaScript.aplicar_progressao(eu, progressao)
+	_guardar_escolhas()
 	GameFlow.rpc_id(1, "_ficha_na_historia", progressao.para_dict())
 
 
@@ -98,6 +110,11 @@ func _ready() -> void:
 	espelho.name = "EspelhoDeEntidades"
 	espelho.raiz = raiz
 	add_child(espelho)
+	var acoes := preload("res://src/historia/acoes_do_convidado.gd").new()      # soco, espada, guarda e leme: pedidos ao anfitrião
+	acoes.jogadores = _jogadores
+	acoes.espelho = espelho
+	acoes.jogador_de = jogador_local
+	add_child(acoes)
 	# Itens largados no chão (16/12/2026): o convidado os vê (e, quando tiver mochila, pega: `capacidade`/`receptor`). O servidor manda o que já existe.
 	itens_no_chao = ItensNoChao.new()
 	itens_no_chao.name = "ItensNoChao"
@@ -136,7 +153,7 @@ func _ligar_ilha_do_convidado(_id: String, sub: Dictionary) -> void:
 	_perfil.cobrir(raiz_do_mapa)
 
 
-## Clique esquerdo: bate no inimigo ou NPC do espelho mais perto (até 3,2 m) e pede ao servidor para aplicar o dano. Devolve true se mandou o pedido.
+## Golpe simples no inimigo do espelho (até 3,2 m). O jogo usa o soco direcional (`AcoesDoConvidado`); este fica para a sonda de rede.
 const ALCANCE_DO_GOLPE := 3.2
 
 
@@ -231,8 +248,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.echo and _tecla_de_fruta(event):
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not (_hud != null and _hud.is_menu_open()):
-		golpear_mais_proximo()
 
 
 ## Fruta dos OUTROS jogadores trocada no meio da sessão (02/12/2026, achado pela sonda de rede da Moku): a fruta só vinha

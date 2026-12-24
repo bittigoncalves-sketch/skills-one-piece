@@ -105,5 +105,16 @@ func rodar() -> void:
 			sumiu = true
 			break
 	ok(sumiu, "CONVIDADO: viu o inimigo SUMIR quando o anfitrião o liberou")
+	var eu2 = current_scene.jogador_local()
+	ok(eu2 != null and eu2.combate_direcional != null and eu2.entrada_combate_direcional != null and eu2.has_node("EspadaDaHistoria"), "CONVIDADO: tem o soco direcional e o encaixe da espada")
+	eu2.capacidades.can_attack = true
+	var golpes := [0]
+	if eu2 != null and eu2.combate_direcional != null:
+		eu2.combate_direcional.golpe_iniciado.connect(func(_g, _i) -> void: golpes[0] += 1)
+		for i in 900:
+			if i % 45 == 0:
+				eu2.combate_direcional.pedir_ataque(0)
+			await physics_frame
+	ok(golpes[0] > 0, "CONVIDADO: deu %d golpe(s) direcionais" % golpes[0])
 	print("net_historia_client_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)
