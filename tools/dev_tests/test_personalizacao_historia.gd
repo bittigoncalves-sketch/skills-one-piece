@@ -39,7 +39,7 @@ func executar() -> void:
 					for no: Node in modelo.find_children("*", "Node3D", true, false):
 						if no.get_meta("cabelo_historia", "") == id: achou = true
 					ok(achou, "cabelo 3D carregado e preso ao rig")
-				if categoria == "nariz" and id != "original":
+				if categoria == "nariz" and id != "original" and id != "nenhum":
 					var nariz := modelo.find_child("NarizPersonalizado", true, false) as MeshInstance3D
 					ok(nariz != null and nariz.get_parent().name == "Head" and nariz.mesh.get_aabb().size.z > .02, "nariz altera a geometria e acompanha Head")
 				modelo.free()

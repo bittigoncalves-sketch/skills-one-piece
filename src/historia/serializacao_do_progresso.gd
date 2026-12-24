@@ -72,6 +72,9 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	var db: Variant = d.get("desbloqueios", {})
 	for chave in p.desbloqueios:
 		p.desbloqueios[chave] = db is Dictionary and db.get(chave) == true
+	if db is Dictionary and db.get("geppo") == true:      # Geppo grátis, retirado em 23/12/2026: quem pagou por ele fica com o pulo no ar e o dash do Barba Negra
+		p.desbloqueios["pulo_duplo"] = true
+		p.desbloqueios["dash"] = true
 	# Fruta do arquivo só vale se EXISTIR no jogo: id inventado à mão vira "" em vez de
 	# deixar o corpo com uma fruta que ninguém sabe montar.
 	var fr: Variant = d.get("fruta", "")
@@ -139,7 +142,6 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	if quebradas is Dictionary:
 		for id in quebradas:
 			p.ef_quebradas[LaminasEpicFight.resolver(str(id))] = true
-			p.equipamentos.erase(LaminasEpicFight.resolver(str(id)))
 	var gasto: Variant = d.get("durabilidade_ef", {})
 	if gasto is Dictionary:
 		for id in gasto:
@@ -193,6 +195,7 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 				var id_atual := CatalogoFrutasMinePiece.atual(str(id))
 				p.frutas_do_pomar[id_atual] = mini(int(p.frutas_do_pomar.get(id_atual, 0)) + qtd, 9999)
 	p.recolher_frutas_para_o_inventario()          # saves antigos: as frutas das listas passam para o inventário (25/11/2026)
+	_devolver_armas_quebradas(p)
 	# Missões: só as da tabela, estado conhecido, abates entre 0 e a meta.
 	var ms2: Variant = d.get("missoes", {})
 	if ms2 is Dictionary:
@@ -253,15 +256,6 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 		for nome in si:
 			if si[nome] is Dictionary and str(nome).length() <= 32:
 				p.sistemas[str(nome)] = (si[nome] as Dictionary).duplicate(true)
-	var rea: Variant = d.get("reanimacoes", [])
-	if rea is Array:
-		var lista: Array[int] = []
-		for t in rea:
-			var ms := _inteiro(t)
-			if ms > 0:
-				lista.append(ms)
-		lista.sort()
-		p.reanimacoes_ms.assign(lista.slice(maxi(lista.size() - ProgressaoDoPersonagem.MAX_REANIMACOES_GUARDADAS, 0)))
 	# Último local pisado: só ilha do cadastro e números finitos (arquivo editado à mão não pode jogar o corpo no infinito).
 	var ls: Variant = d.get("local_salvo", {})
 	if ls is Dictionary and ProgressaoDoPersonagem.Ilhas.existe(str(ls.get("ilha", ""))):
@@ -277,11 +271,12 @@ static func de_dict(d: Variant) -> ProgressaoDoPersonagem:
 	# 10/12/2026: quem entregou a despedida do Coby antes de Orange Town existir ganha a rota agora (o prêmio só era dado na entrega).
 	if p.estado_da_missao("a_despedida_do_coby") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
 		p.desbloqueios["ilha_quinta"] = true
+	ProgressaoDoPersonagem.Consequencias.sanear(p)      # antes da migração do Merry: a perda decide se ele é devolvido
 	if p.estado_da_missao("rumo_a_syrup") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
 		p.desbloqueios["ilha_sexta"] = true
 	if p.estado_da_missao("o_going_merry") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
 		p.desbloqueios["ilha_setima"] = true
-		if not p.desbloqueios["navio_merry"]:     # 18/12/2026: quem já tinha entregue ganha o Merry uma vez
+		if not p.desbloqueios["navio_merry"] and not ProgressaoDoPersonagem.Consequencias.sem_barco(p, "navio_going_merry"):     # 18/12/2026: quem já tinha entregue ganha o Merry uma vez
 			p.desbloqueios["navio_merry"] = true
 			p.barcos["navio_going_merry"] = true
 	if p.estado_da_missao("rumo_ao_all_blue") == ProgressaoDoPersonagem.Missoes.ENTREGUE:
@@ -327,3 +322,13 @@ static func _inteiro(v: Variant) -> int:
 	return 0
 
 
+## Armas não quebram mais (19/12/2026): quem perdeu uma por desgaste a recebe de volta, com o item na mochila (o fantasma vira a arma).
+static func _devolver_armas_quebradas(p: ProgressaoDoPersonagem) -> void:
+	for id: String in p.ef_quebradas.keys():
+		if not LaminasEpicFight.existe(id):
+			continue
+		if p.inventario.contar(ItensEpicFight.id_do_item(id)) == 0 and not p.inventario.inserir(ItensEpicFight.nova_pilha(id)).isEmpty():
+			continue                               # mochila cheia: fica na lista e volta na próxima carga
+		p.equipamentos[id] = true
+		p.ef_quebradas.erase(id)
+		p.durabilidade_ef.erase(id)

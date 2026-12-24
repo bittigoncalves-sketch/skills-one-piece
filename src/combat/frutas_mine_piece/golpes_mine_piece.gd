@@ -3,7 +3,7 @@ extends RefCounted
 ## Golpes do corpo que várias técnicas do Mine Piece v14 chamam no meio delas.
 const B := preload("res://src/combat/goro_mine_piece/mundo_mine_piece.gd")
 const IMPACTO := "res://assets/mine_piece/combate/mp_impacto.glb"   # EntityStrike (slash_white)
-const SOM := "res://assets/mine_piece/combate/hit_strong.ogg"
+const SOM := "res://assets/audio/gomu_gear3_impact.wav"
 
 
 ## AttackStrongPunchProcedure, o tick do golpe (cnt2 = 1): cubo de 6 × alcance a 2,5 ×

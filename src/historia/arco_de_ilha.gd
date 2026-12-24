@@ -8,10 +8,14 @@ extends Node3D
 
 const Missoes := preload("res://src/historia/missoes/missoes.gd")
 const Marcador := preload("res://src/ui/marcador_de_missao.gd")
+const AtorMorador := preload("res://src/historia/npcs/ator_morador.gd")
 
 const ALCANCE := 3.4
-const VIDA_POR_NIVEL := 0.15
-const TETO_DO_NIVEL := 2.0
+## VIDA DO CHEFE (23/12/2026, dono: "alguns têm muita vida e demora para matar mesmo que não sejam muito fortes"): ficha × `vida_extra`, presa nesta
+## faixa (a dos chefes soltos no mapa vai até 700). O nível entra UMA vez, em `NivelDosInimigos` (topo da faixa da ilha); antes o arco ainda dobrava.
+const VIDA_MINIMA_DO_CHEFE := 120.0
+const VIDA_MAXIMA_DO_CHEFE := 700.0
+const SEM_TETO_DE_VIDA: Array[String] = ["mp_smoker"]          # Loguetown: não é para vencer, é para fugir
 
 var progressao: ProgressaoDoPersonagem
 var hud: Node
@@ -20,9 +24,10 @@ var biblioteca: BibliotecaDeModelos
 var ao_derrotar: Callable                         # (PersonagemMinePiece) -> void: XP e moedas
 var cena: CenaCinematografica
 var inimigos: Array[PersonagemMinePiece] = []
-## Nível em que o chefe tem a vida da ficha; acima disso, +15 % por nível (teto ×2). Chefe fica fora do `NivelDosInimigos`.
+## Nível esperado do jogador neste arco (só informativo desde 23/12/2026: o nível do chefe vem da faixa da ilha).
 var nivel_de_referencia := 8
 var _objetos: Array[Node3D] = []
+var _escondidos: Array[Node3D] = []               # NPCs de verdade fora de vista enquanto o ator deles está em cena
 
 
 func _ready() -> void:
@@ -63,7 +68,7 @@ func tocar(planos: Array[Dictionary]) -> void:
 
 
 # ------------------------------------------------------------------ inimigos de missão
-## Um inimigo da missão em `onde` (x, z do mundo; a altura vem do chão). `vida_extra` multiplica a ficha; chefe soma o fator do nível.
+## Um inimigo da missão em `onde` (x, z do mundo; a altura vem do chão). `vida_extra` multiplica a ficha; chefe passa por `vida_de_chefe`.
 func nascer(modelo: String, nome: String, onde: Vector3, missao: String, faccao: String, chefe := false, vida_extra := 1.0,
 		giro := PI, corpo := "") -> PersonagemMinePiece:
 	var ficha := DadosEastBlue.ficha_do_modelo(modelo).duplicate(true)
@@ -73,7 +78,7 @@ func nascer(modelo: String, nome: String, onde: Vector3, missao: String, faccao:
 	ficha["faccao_original"] = str(ficha.get("faccao", ""))
 	ficha["faccao"] = faccao
 	ficha["alcance_de_perseguicao"] = 70.0
-	ficha["vida"] = float(ficha.get("vida", 20.0)) * vida_extra * (fator_de_nivel() if chefe else 1.0)
+	ficha["vida"] = vida_de_chefe(modelo, float(ficha.get("vida", 20.0)) * vida_extra) if chefe else float(ficha.get("vida", 20.0)) * vida_extra
 	ficha["nome"] = nome
 	if chefe:
 		ficha["chefe"] = true
@@ -96,10 +101,8 @@ func nascer(modelo: String, nome: String, onde: Vector3, missao: String, faccao:
 	return p
 
 
-## Vida extra do chefe pelo nível do jogador acima da referência.
-func fator_de_nivel() -> float:
-	var nivel := progressao.nivel if progressao != null else nivel_de_referencia
-	return minf(TETO_DO_NIVEL, 1.0 + VIDA_POR_NIVEL * maxi(0, nivel - nivel_de_referencia))
+static func vida_de_chefe(modelo: String, vida: float) -> float:
+	return vida if modelo in SEM_TETO_DE_VIDA else clampf(vida, VIDA_MINIMA_DO_CHEFE, VIDA_MAXIMA_DO_CHEFE)
 
 
 ## Tira os caídos da lista (chamar uma vez por quadro, antes de decidir se nascem).
@@ -177,8 +180,39 @@ func _legenda(falante: String, texto: String) -> Dictionary:
 func _modelo(id: String) -> Node3D:
 	var remaster := VariantesDeHumanoide.substituto(id)
 	if remaster != "":
-		return VariantesDeHumanoide.objeto_de_cena(remaster)
-	return biblioteca.instanciar(id) if biblioteca != null and biblioteca.tem(id) else null
+		return _ator_do_remaster(remaster)
+	var no := biblioteca.instanciar(id) if biblioteca != null and biblioteca.tem(id) else null
+	if no != null and id.begins_with("npc_"):      # personagem sem clipe nenhum (voxel parado): só respira; objetos de cena não
+		VidaDoNpc.instalar(no, no)
+	return no
+
+
+func _ator_do_remaster(id: String) -> Node3D:
+	var ator := VariantesDeHumanoide.objeto_de_cena(id)
+	if ator == null:
+		return null
+	Articulacoes.instalar(ator, ator)
+	VidaDoNpc.instalar(ator, ator, ator.get_child(0) as Node3D)       # idle vivo com fase por ator; a frente é a do .glb
+	return ator
+
+
+## Um NPC da ilha em cena, com o MESMO corpo e roupa que ele tem no mapa; o de verdade some até a cena acabar.
+func _morador(tipo: String, onde: Vector3, olhar: Vector3) -> Node3D:
+	var remaster := str(NpcDaIlha.ficha(tipo).get("remaster", ""))
+	var no: Node3D
+	if remaster != "":
+		no = _ator_do_remaster(remaster)
+	elif VariantesDeHumanoide.substituto(tipo) == "" and VisualDeMorador.tem(tipo):
+		no = AtorMorador.new(tipo)
+	else:
+		no = _modelo(tipo)
+	_objeto(no, onde)
+	_encarar(no, olhar)
+	for n in get_tree().get_nodes_in_group("npc"):
+		if n is NpcDaIlha and (n as NpcDaIlha).tipo == tipo and (n as Node3D).visible:
+			(n as Node3D).visible = false
+			_escondidos.append(n)
+	return no
 
 
 func _objeto(no: Node3D, onde: Vector3, escala := 1.0) -> Node3D:
@@ -203,6 +237,10 @@ func _limpar_objetos() -> void:
 		if is_instance_valid(o):
 			o.queue_free()
 	_objetos.clear()
+	for n in _escondidos:
+		if is_instance_valid(n):
+			n.visible = true
+	_escondidos.clear()
 
 
 # ------------------------------------------------------------------ apoio

@@ -279,9 +279,9 @@ func interagir() -> bool:
 			assumir(b)
 		return true
 	if janela != null:
-		# Navegar? → escolher a tripulação → só então o leme. A resposta chega nos sinais.
+		# 18/12/2026 (pedido do dono): sem menu — a tripulação embarca sozinha e o jogador vai direto ao leme.
 		_pendente = b
-		janela.perguntar(str(b.get_meta("frota", "")))
+		_ao_zarpar(tripulacao_automatica())
 		return true
 	assumir(b)
 	return true
@@ -294,6 +294,38 @@ func ligar_tripulacao(a_janela: JanelaDaTripulacao, a_companhia: Node3D) -> void
 	janela.recusou.connect(_ao_recusar)
 	janela.insuficiente.connect(_ao_faltar_tripulacao)
 	janela.zarpou.connect(_ao_zarpar)
+
+
+const Canhoes := preload("res://src/historia/navios/canhoes.gd")
+var _canhoes := Canhoes.new()
+
+
+## No leme: clique esquerdo = bordo esquerdo (-1), direito = bordo direito (+1). Devolve quantas balas saíram.
+func disparar_canhoes(lado: int) -> int:
+	if not ativo():
+		return 0
+	var r: Dictionary = _canhoes.disparar(barco, lado, tripulacao.size(), jogador)
+	var bordo := "esquerdo" if lado < 0 else "direito"
+	if int(r.tiros) > 0:
+		aviso.emit("Bordo %s: %d canhões  ·  %s" % [bordo, int(r.tiros), "no alvo" if r.alvo != null else "sem alvo, à frente"])
+	elif str(r.motivo) != "Recarregando":
+		aviso.emit(str(r.motivo))
+	return int(r.tiros)
+
+
+## Quem embarca sozinho: primeiro os das vagas da equipe, depois os outros disponíveis, até o limite de vagas.
+func tripulacao_automatica() -> Array[String]:
+	var ids: Array[String] = []
+	if progressao == null:
+		return ids
+	var Provisoes := preload("res://src/historia/tripulantes/provisoes.gd")
+	for id in Provisoes.estado(progressao).vagas:
+		if not str(id).is_empty():
+			ids.append(str(id))
+	for a in Tripulacao.disponiveis(progressao):
+		if not ids.has(str(a.id)):
+			ids.append(str(a.id))
+	return Tripulacao.validos(ids, progressao).slice(0, Provisoes.CARGOS.size())
 
 
 func _ao_recusar() -> void:
@@ -715,7 +747,7 @@ func assumir(b: CharacterBody3D) -> bool:
 	if not j.corpo_livre_para_golpe() or j.esta_atacando() or j._voo.ativo() or j.esquivando():
 		aviso.emit("Termine a ação atual para assumir o leme")
 		return false
-	var posicao: Vector3 = b.leme.global_position + Vector3.UP * .85
+	var posicao: Vector3 = b.posto() + Vector3.UP * .85
 	var forma := CapsuleShape3D.new()
 	forma.height = 1.6
 	forma.radius = .38
@@ -782,8 +814,7 @@ func atualizar(delta: float) -> bool:
 	return true
 
 func _sincronizar(delta: float) -> void:
-	var comando: Node3D = barco.get("leme")
-	jogador.global_position = comando.global_position + Vector3.UP * .85
+	jogador.global_position = barco.posto() + Vector3.UP * .85
 	jogador.velocity = barco.get_real_velocity()
 	jogador._char_model.global_rotation = Vector3(0, barco.global_rotation.y, 0)
 	if jogador._proc_anim != null:
@@ -867,7 +898,7 @@ func dica() -> String:
 		if float(barco.get("health")) < float(barco.get("max_health")):
 			casco = "   |   casco %d/%d" % [ceili(float(barco.get("health"))), roundi(float(barco.get("max_health")))]
 		var nami := "   |   " + fala_da_navegadora() if tem_navegadora() else ""
-		return "Y · Soltar leme   |   W/S · Acelerar/frear   A/D · Virar   |   %.1f m/s%s%s" % [absf(float(barco.velocidade_atual())), casco, nami]
+		return "Y · Soltar leme   |   W/S · Acelerar/frear   A/D · Virar   |   Clique esq./dir. · Canhões   |   %.1f m/s%s%s" % [absf(float(barco.velocidade_atual())), casco, nami]
 	var b := candidato()
 	if viagem_ativa and nami_conduz:
 		# A faixa NAVEGANDO já diz tudo; o leme é da Nami. Só oferece subir a bordo quando ela parou.

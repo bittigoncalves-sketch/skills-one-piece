@@ -114,6 +114,7 @@ func _ready() -> void:
 		"aparencia": {"cabelo": str(cabelos[_rng.randi() % cabelos.size()]), "cor_cabelo": str(CORES_CABELO[_rng.randi() % CORES_CABELO.size()])},
 		"capa": (ROUPAS[_rng.randi() % ROUPAS.size()] as Color).to_html(false), "calca": (CALCAS[_rng.randi() % CALCAS.size()] as Color).to_html(false)}
 	_rig = vestir_corpo(_corpo, _visual)
+	_rig.dessincronizar()
 	HurtboxDeCombate.instalar(self, Vector3(0.7, ALTURA, 0.7))
 	HurtboxDeCombate.redimensionar(self, Vector3(0.7, ALTURA, 0.7), ALTURA * 0.5)
 	var rotulo := Label3D.new()
@@ -222,8 +223,7 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	if amount <= 0.0 or not vivo():
 		return
 	health = maxf(health - amount, 0.0)
-	if _rig != null and _rig.modelo() != null:
-		FxUtil.flash_red(_rig.modelo())
+	ReacaoDeGolpe.ao_ferir(self, _rig.modelo() if _rig != null else null, from_pos, knockback, _hitstun, false)
 	_empurrao += knockback * 0.6
 	terminar_conversa()
 	if health <= 0.0:
@@ -240,6 +240,8 @@ func _morrer(from_pos: Vector3) -> void:
 		capturado.emit(self)
 	else:
 		morreu.emit(self, _do_jogador(from_pos))
+		ReacaoDeGolpe.limpar(self)
+		VidaDoNpc.queda(self, _rig.modelo() if _rig != null else null, from_pos)
 	queue_free()
 
 

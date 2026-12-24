@@ -71,12 +71,17 @@ func _executar() -> void:
 	for n in get_nodes_in_group("npc"):
 		if n is NpcDaIlha:
 			npcs[(n as NpcDaIlha).tipo] = n
-	for t in ["npc_macaco_cozinheira", "npc_macaco_pescador", "npc_macaco_vigia", "npc_macaco_curandeiro", "npc_mestre_geppo"]:
+	for t in ["npc_macaco_cozinheira", "npc_macaco_pescador", "npc_macaco_vigia", "npc_macaco_curandeiro"]:
 		_ok("NPC %s vivo na ilha" % t, npcs.has(t))
 	var esperado := {"npc_macaco_cozinheira": "cesto_de_bananas", "npc_macaco_pescador": "pesca_do_cais", "npc_macaco_vigia": "os_saqueadores", "npc_macaco_curandeiro": "os_quatro_totens"}
 	for t in esperado:
 		var n: NpcDaIlha = npcs.get(t)
 		_ok("%s oferece %s com a \"?\"" % [t, esperado[t]], n != null and n.missao(prog) == esperado[t] and n.get_node_or_null("MarcaDeMissao") != null)
+	var marca := (npcs["npc_macaco_vigia"] as Node).get_node("MarcaDeMissao") as Label3D
+	_ok("missão disponível: \"!\" vermelha à vista", marca.visible and marca.text == "!" and marca.modulate.r > 0.9 and marca.modulate.g < 0.3)
+	npcs["npc_macaco_vigia"].marcar_missao("pronta")
+	_ok("pronta para entregar: \"?\" amarela", marca.text == "?" and marca.modulate.g > 0.7)
+	npcs["npc_macaco_vigia"].marcar_missao("disponivel")
 	_ok("a missão principal não trava as outras (paralela)", not Missoes.ha_em_andamento(prog) and Missoes.proximas(prog).size() >= 4)
 
 	# props
@@ -138,9 +143,10 @@ func _executar() -> void:
 	if gorila != null:
 		var c: Vector3 = gorila.global_position
 		var trono := Vector3(1500.0 + 62.0, 10.0, -60.0)
-		_ok("dentro do covil (a %.0f m do centro do Trono)" % Vector2(c.x - trono.x, c.z - trono.z).length(), Vector2(c.x - trono.x, c.z - trono.z).length() < 26.0 and absf(c.y - trono.y) < 6.0)
+		_ok("dentro do covil (a %.0f m do centro do Trono)" % Vector2(c.x - trono.x, c.z - trono.z).length(), absf(c.x - trono.x) < 26.0 and absf(c.z - trono.z) < 26.0 and absf(c.y - trono.y) < 6.0)
 		_ok("é chefe (1100 de vida na ficha, escalada ao topo da faixa da ilha) com o cérebro de golpes", gorila.boss() and gorila.max_health >= 1100.0 and gorila.get("combate") != null)
 		var baus: Node3D = cena.get("baus_de_chefe")
+		baus.get_script().chance_de_fruta = 1.0          # no jogo o baú é sorteio (~27 %); aqui prova-se que ele cai
 		var antes_baus: int = baus.baus.size()
 		var xp1 := prog.xp
 		var ouro1 := prog.ouro

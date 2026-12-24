@@ -7,6 +7,8 @@ uniform vec4 cor_espuma : source_color = vec4(0.83, 0.96, 1.0, 1.0);
 uniform vec4 bases[64]; // centro XZ, semitamanho XZ
 uniform vec2 giros[64]; // cos/sin do giro Y
 uniform int quantidade_bases = 0;
+// PC batata: sem o relevo calculado por pixel (a espuma das cristas usa a altura do vértice).
+uniform bool relevo_por_pixel = true;
 uniform float largura_raso : hint_range(10.0, 250.0) = 85.0;
 uniform float altura_ondas : hint_range(0.0, 3.0) = 0.65;
 uniform float velocidade : hint_range(0.0, 3.0) = 1.0;
@@ -63,9 +65,15 @@ void fragment() {
 	agua *= 1.0 + variacao*0.10;
 	// Normais de ondas longas + ondulação curta animada: superfície tem volume
 	// também na distância onde não vale deslocar geometria.
-	float h = ondulacao(p, d, t);
-	float hx = ondulacao(p + vec2(0.35, 0.0), costa(p + vec2(0.35, 0.0)), t);
-	float hz = ondulacao(p + vec2(0.0, 0.35), costa(p + vec2(0.0, 0.35)), t);
+	float h = altura;
+	float hx = h;
+	float hz = h;
+	if (relevo_por_pixel) {
+		// Além de 66 m da costa a onda não depende mais dela: reaproveitar `d` poupa duas voltas na lista de ilhas, sem mudar a imagem.
+		h = ondulacao(p, d, t);
+		hx = ondulacao(p + vec2(0.35, 0.0), d < 66.0 ? costa(p + vec2(0.35, 0.0)) : d, t);
+		hz = ondulacao(p + vec2(0.0, 0.35), d < 66.0 ? costa(p + vec2(0.0, 0.35)) : d, t);
+	}
 	vec2 miudo = vec2(0.91, 0.41)*cos(dot(p, vec2(0.91, 0.41))*1.7 - t*2.1 + variacao)*0.018;
 	miudo += vec2(-0.35, 0.94)*cos(dot(p, vec2(-0.35, 0.94))*2.3 - t*1.7)*0.009;
 	vec3 normal_mundo = normalize(vec3((h-hx)/0.35 + miudo.x, 1.0, (h-hz)/0.35 + miudo.y));

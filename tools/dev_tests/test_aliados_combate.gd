@@ -45,7 +45,7 @@ func _rodar() -> void:
 	_ok(not Regras.ficha_permitida(DadosEastBlue.ficha("bandit")), "bandido não é permitido")
 	_ok(not Regras.ficha_permitida(DadosEastBlue.ficha("alvida")), "chefe (Alvida) não é permitido")
 	_ok(not Regras.ficha_permitida({}) and not Regras.ficha_permitida(null), "sem ficha não é permitido")
-	_ok(not Regras.especie_de_pet_permitida("caranguejo") and not Regras.especie_de_pet_permitida("gaivota") and not Regras.especie_de_pet_permitida("vaca"), "pets antigos (caranguejo, gaivota, domados) estão desligados")
+	_ok(Regras.PETS_ANTIGOS_ATIVOS and Regras.especie_de_pet_permitida("caranguejo") and Regras.especie_de_pet_permitida("gaivota"), "pets antigos religados (decisão do dono, 17/12/2026)")
 	_ok(not Regras.ROLETA_ATIVA, "a roleta de tripulantes está desligada")
 	var loja := preload("res://src/historia/npcs/loja_do_barba_negra.gd").new()
 	var prog := ProgressaoDoPersonagem.new()

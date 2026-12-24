@@ -39,7 +39,7 @@ func _rodar() -> void:
 	ok("duelo usa a arte da Alvida chefe", chefe != null and chefe.modelo_visual_id == "sop_alvida_boss")
 	if chefe == null:
 		quit(1); return
-	ok("chefe tem IA, barra e vida originais", chefe.cerebro != null and chefe.ia_do_mod != null and chefe.is_in_group("chefes") and chefe.health == chefe.max_health)
+	ok("chefe tem o combate próprio (cérebro, sem a IA do mod retirada em 19/12), barra e vida cheia", chefe.cerebro != null and chefe.lutador and chefe.is_in_group("chefes") and chefe.health == chefe.max_health)
 	var modelo = chefe.get("_modelo")
 	var anim := modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var mao := modelo.find_child("itemMainHand", true, false) as Node3D

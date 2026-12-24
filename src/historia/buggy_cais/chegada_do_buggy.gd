@@ -272,11 +272,12 @@ func _encerrar_efeitos_do_navio() -> void:
 func _modelo(id: String) -> Node3D:
 	var remaster := VariantesDeHumanoide.substituto(id)
 	if remaster != "":
-		return VariantesDeHumanoide.objeto_de_cena(remaster, true)   # aqui a frente é −Z
+		var ator := VariantesDeHumanoide.objeto_de_cena(remaster, true)   # aqui a frente é −Z
+		Articulacoes.instalar(ator, ator)
+		VidaDoNpc.instalar(ator, ator, ator.get_child(0) as Node3D)   # idle vivo com fase por ator; a frente é a do .glb
+		return ator
 	if biblioteca != null and biblioteca.tem(id):
-		var cena := load(biblioteca.caminho_do_arquivo(id)) as PackedScene
-		if cena != null:
-			return cena.instantiate() as Node3D
+		return biblioteca.instanciar(id)          # passa pela biblioteca: modelo do mod que saiu vem como caixa branca
 	var caixa := MeshInstance3D.new()                  # sem o modelo (cópia sem os assets locais): um bloco, para a cena não quebrar
 	var b := BoxMesh.new()
 	b.size = Vector3(1, 2, 1)

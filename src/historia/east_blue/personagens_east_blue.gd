@@ -36,6 +36,7 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 			push_warning("[PersonagensEastBlue] modelo sem ficha: " + modelo)
 			continue
 		var pers := PersonagemMinePiece.new()
+		pers.set_meta("peca_do_mapa", true)      # o convidado do co-op monta a mesma peça (ver `EspelhoDeEntidades._descrever`)
 		pers.set_meta("semente_da_variante", absi(String(p["id"]).hash()))      # a mesma peça, sempre o mesmo corpo
 		# Ficha com arte própria (`pi_*`, 25/11/2026): a peça do mapa pode ainda citar o modelo do mod; o visual é o da ficha.
 		var onde := NinhoDeInimigo.pe_da_peca(p)

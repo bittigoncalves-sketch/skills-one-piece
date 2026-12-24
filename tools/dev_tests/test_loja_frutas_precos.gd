@@ -20,12 +20,17 @@ func rodar() -> void:
 	var p := ProgressaoDoPersonagem.new()
 	var loja := Loja.new()
 	for id in PerfilDeFrutas.frutas_a_venda():
+		ok(PerfilDeFrutas.preco_na_loja(id) == 1, id + ": 1 moeda no modo de teste")
+	PerfilDeFrutas.preco_de_teste = 0            # daqui para baixo: os preços normais
+	var digitais := {}
+	var em_branco: PackedStringArray = []
+	for id in PerfilDeFrutas.frutas_a_venda():
 		if id == KitDoBuilder.ID: continue
 		# 18/11/2026: preço pelo PODER da fruta, de 1000 (comum) a 40000 (lendária).
 		var poder := PerfilDeFrutas.poder_da_fruta(id)
-		var so_do_mod := PerfilDeFrutas.frutas_so_do_mod().has(id)
-		var esperado: int = PerfilDeFrutas.PRECO_POR_PODER[poder - 1]
-		ok(poder >= 1 and poder <= 5 and esperado >= 1000, id + ": poder %d (%s), preço mínimo 1000" % [poder, PerfilDeFrutas.raridade_da_fruta(id)])
+		var de_teste := PerfilDeFrutas.FRUTAS_DO_CODEX.has(id)           # 1 moeda para o dono testar (18/12/2026)
+		var esperado: int = 1 if de_teste else PerfilDeFrutas.PRECO_POR_PODER[poder - 1]
+		ok(poder >= 1 and poder <= 5 and (de_teste or esperado >= 1000), id + ": poder %d (%s), preço mínimo 1000" % [poder, PerfilDeFrutas.raridade_da_fruta(id)])
 		ok(PerfilDeFrutas.PODER_DAS_FRUTAS.has(id), id + ": poder classificado na tabela (não cai no padrão)")
 		ok(PerfilDeFrutas.preco_na_loja(id) == esperado, id + ": preço correto")
 		p.ouro = esperado - 1
@@ -37,16 +42,37 @@ func rodar() -> void:
 		p.remover_akuma(id, 99)                       # a mochila tem 36 vagas e a loja recusa (sem cobrar) quando cheia: libera a vaga
 		var caminho := PerfilDeFrutas.imagem_na_loja(id)
 		var imagem := load(caminho) as Texture2D
-		var sufixo := id + "_mine_piece.png" if so_do_mod else id + ".png"
-		if id == "hito_hito_daibutsu":                  # a Buda tem miniatura própria autorada (`PerfilDeFrutas.imagem_na_loja`), fora do padrão `<id>_mine_piece.png`
-			sufixo = "buda_loja.png"
-		ok(caminho.ends_with(sufixo) and imagem != null and (so_do_mod or imagem.get_width() == 128), id + ": miniatura própria importada")
+		var opacos := 0
+		var digital := ""
+		if imagem != null:
+			var img := imagem.get_image()
+			if img.is_compressed(): img.decompress()
+			for y in img.get_height():
+				for x in img.get_width():
+					if img.get_pixel(x, y).a > 0.1: opacos += 1
+			digital = "%dx%d:%s" % [img.get_width(), img.get_height(), img.get_data().hex_encode().md5_text()]
+		ok(imagem != null and opacos >= 16, "%s: ícone existe, carrega e não está vazio (%d px opacos, %s)" % [id, opacos, caminho])
+		if ConteudoDoMod.fruta_em_branco(id):           # sem arte nossa (dono, 19/12/2026): quadrado branco DE PROPÓSITO, listado no fim
+			ok(caminho == "res://assets/ui/frutas/em_branco.png", id + ": fruta em branco usa o ícone branco (" + caminho + ")")
+			em_branco.append(id)
+			continue
+		var propria := caminho.get_file().begins_with(id)
+		if CatalogoFrutasMinePiece.contem(id):
+			propria = propria or caminho == str(CatalogoFrutasMinePiece.FICHAS[id].icone)
+		ok(propria, "%s: o ícone é o da própria fruta (%s)" % [id, caminho])
+		ok(not digitais.has(digital), "%s: os pixels não repetem os de %s (%s)" % [id, digitais.get(digital, "-"), caminho])
+		digitais[digital] = id
+	print("NOTA frutas com ícone EM BRANCO (%d): %s" % [em_branco.size(), ", ".join(em_branco)])
+	var ids_na_ordem: Array = loja.linhas(p, null).map(func(l: Dictionary) -> String: return str(l.id))
+	ok(ids_na_ordem.slice(0, PerfilDeFrutas.FRUTAS_NOVAS.size()) == Array(PerfilDeFrutas.FRUTAS_NOVAS), "as frutas novas vêm no topo, na ordem da lista")
+	var primeira: Dictionary = loja.linhas(p, null)[0]
+	ok(ItensDeFruta.STANDS.has(str(primeira.id)) and int(primeira.preco) > 0 and load(PerfilDeFrutas.imagem_na_loja("ocean_man")) != null, "um Stand no topo da loja, e o OCEAN MAN, com ícone e preço (%s, %s)" % [primeira.id, primeira.preco])
 	var anterior := -1
 	var ordem := true
-	for l in loja.linhas(p, null):
+	for l in loja.linhas(p, null).slice(PerfilDeFrutas.FRUTAS_NOVAS.size()):
 		ordem = ordem and int(l.preco) >= anterior
 		anterior = int(l.preco)
-	ok(ordem, "catálogo ordenado por preço crescente")
+	ok(ordem, "as demais por preço crescente")
 	var moedas := p.ouro
 	loja.executar(p, null, "comprar", "fruta_inexistente")
 	ok(p.ouro == moedas and p.quantas_akuma("fruta_inexistente") == 0, "id inválido não entrega fruta")
@@ -61,7 +87,7 @@ func rodar() -> void:
 		for i in 3: await process_frame
 		var r := status.get_global_rect()
 		var canvas_x := status.get_viewport_rect().size.x     # o esticamento do projeto ("expand") faz o canvas ser MAIS LARGO que a janela abaixo de 16:9 (1024 px → canvas 1280): o canto é do canvas
-		ok(absf(r.end.x - (canvas_x - Sobrevivencia.MARGEM)) < 1 and absf(r.position.y - (Sobrevivencia.MARGEM + VidaEnergiaHud.FAIXA_DO_NIVEL)) < 1 and absf(r.size.x - VidaEnergiaHud.LARGURA) < 1 and absf(r.size.y - (Sobrevivencia.Y_DA_ARMADURA + Sobrevivencia.ALTURA_DA_ARMADURA)) < 1, "fome/sede do tamanho de vida/energia, no canto superior direito em %d px (canvas %.0f)" % [largura, canvas_x])
+		ok(absf(r.end.x - (canvas_x - Sobrevivencia.MARGEM)) < 1 and absf(r.position.y - Sobrevivencia.TOPO) < 1 and absf(r.size.x - VidaEnergiaHud.LARGURA) < 1 and absf(r.size.y - Sobrevivencia.ALTURA_DA_ARMADURA) < 1, "cartão da armadura (sem aliados) sob a bússola, na largura da lateral, à direita em %d px (canvas %.0f)" % [largura, canvas_x])
 	root.size = Vector2i(1280, 720)
 	var janela := JanelaDeLoja.new()
 	hud.add_child(janela)

@@ -66,6 +66,14 @@ static func dar_o_bote(prog: ProgressaoDoPersonagem) -> void:
 func aplicar() -> void:
 	if streaming == null or not esta(progressao):
 		return
+	tirar_da_particao(streaming)
+	var espelho := get_parent().get_node_or_null("EspelhoDeEntidades") if get_parent() != null else null
+	if espelho != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		espelho.vila_destruida.rpc()
+
+
+## Só o mapa, sem save nem bote: também serve ao convidado do co-op.
+static func tirar_da_particao(streaming: StreamingDeIlhas) -> void:
 	streaming.particao[Ilhas.INICIAL] = (streaming.particao.get(Ilhas.INICIAL, []) as Array).filter(sobrevive)
 	if streaming.esta_carregada(Ilhas.INICIAL):
 		streaming.descarregar(Ilhas.INICIAL)

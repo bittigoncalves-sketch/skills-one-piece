@@ -27,11 +27,11 @@ static var _anims := {}             # id da skill → {"punho": clipe, "espada":
 static var _lido := false
 
 
-## Personagens que não vêm do mod (o JSON é gerado dele): a Doll, mini-chefe de katana (18/12/2026). Os golpes são os de espada comuns.
+## Personagens que não vêm do mod (o JSON é gerado dele): a Doll, mini-chefe. Corpo e golpes (socos e chutes) em `OficialDaMarinha` (19/12/2026).
 const FICHAS_PROPRIAS := [{"id": "doll", "nome": "Doll", "modelo": "pi_doll_ref", "modelos": [], "chefe": false, "mini_chefe": true,
-	"faccao": "marinha", "vida": 180.0, "armadura": 4.0, "velocidade": 0.32, "dano_corpo": 1.0, "resistencia_a_empurrao": 0.5,
-	"alcance_de_perseguicao": 20.0, "forca": -1.0, "resistencia": 0.0, "altura": 1.8, "largura": 0.6, "espada": true, "arma_de_fogo": false,
-	"escala_do_golpe": 0.65, "arma_do_remaster": "katana", "tecnicas": [], "comuns": ["mpeb_comum_corte", "mpeb_comum_forte"]}]
+	"faccao": "marinha", "vida": 180.0, "armadura": 4.0, "velocidade": 0.32, "dano_corpo": 5.5, "resistencia_a_empurrao": 0.5,
+	"alcance_de_perseguicao": 20.0, "forca": -1.0, "resistencia": 0.0, "altura": 1.8, "largura": 0.6, "espada": false, "arma_de_fogo": false,
+	"escala_do_golpe": 0.65, "tecnicas": [], "comuns": ["mpeb_comum_corte", "mpeb_comum_forte"]}]
 
 
 static func _ler() -> void:

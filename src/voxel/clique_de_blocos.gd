@@ -283,6 +283,8 @@ func _physics_process(delta: float) -> void:
 	var ativa: bool = mira_ativa.call()
 	var luta := jogador.get_node_or_null("FrutaMinePiece")
 	var socando: bool = luta != null and str(luta.get("fruta_id")) == "estilo_de_combate_base" and bool(luta.get("_clique_local"))
+	var soco := CliqueDaLuta.do_jogador(jogador)                 # o mesmo soco, com fruta sem clique próprio
+	socando = socando or (soco != null and soco._clique_local)
 	var atirando := jogador.get_node_or_null("MosqueteDoJogador")
 	var esq: bool = ativa and assume_as_maos() and not socando and not (atirando != null and atirando.na_mao()) and Input.is_action_pressed(EntradaCorpoACorpo.ACAO_ATACAR)
 	var dir := ativa and assume_as_maos() and Input.is_action_pressed(EntradaCorpoACorpo.ACAO_DEFENDER)
@@ -429,7 +431,7 @@ func _comer_akuma_da_mao() -> bool:
 			func():
 				var r := ItensDeFruta.comer(prog, tag, true)
 				avisou.emit(str(r.texto)),
-			func(): avisou.emit("Você parou de comer a %s" % ItensDeFruta.nome(tag)))
+			func(): avisou.emit("Você baixou a %s" % ItensDeFruta.nome(tag) if ItensDeFruta.e_flecha(tag) else "Você parou de comer a %s" % ItensDeFruta.nome(tag)))
 		return true
 	avisou.emit(str(v.texto))
 	return true

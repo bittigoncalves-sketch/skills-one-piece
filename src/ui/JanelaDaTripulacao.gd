@@ -313,7 +313,29 @@ func especie_do_aliado(id: String) -> String:
 class Vitrine extends SubViewportContainer:
 	var _pivo: Node3D
 
+	var girar := true
+
+	## Foto parada de um modelo já montado (o card de companheiro).
+	func montar_modelo(modelo: Node3D, lado: int) -> void:
+		girar = false
+		_cenario(lado)
+		_pivo.rotation.y = PI            # os modelos olham para −Z; a câmera está em +Z
+		_pivo.add_child(modelo)
+
 	func montar(especie: String, bib: BibliotecaDeModelos, lado: int) -> void:
+		_cenario(lado)
+		var modelo := Tripulacao.modelo_de_vitrine(especie, bib)
+		if modelo != null:
+			_pivo.add_child(modelo)
+		else:
+			# Sem modelo (espécie removida): uma caixa neutra, para a vaga não ficar vazia.
+			var m := MeshInstance3D.new()
+			m.mesh = BoxMesh.new()
+			(m.mesh as BoxMesh).size = Vector3(0.5, 0.5, 0.5)
+			m.position.y = 0.3
+			_pivo.add_child(m)
+
+	func _cenario(lado: int) -> void:
 		stretch = true
 		custom_minimum_size = Vector2(lado, lado)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,19 +364,9 @@ class Vitrine extends SubViewportContainer:
 		camera.look_at_from_position(camera.position, Vector3(0, 0.45, 0))
 		_pivo = Node3D.new()
 		vp.add_child(_pivo)
-		var modelo := Tripulacao.modelo_de_vitrine(especie, bib)
-		if modelo != null:
-			_pivo.add_child(modelo)
-		else:
-			# Sem modelo (espécie removida): uma caixa neutra, para a vaga não ficar vazia.
-			var m := MeshInstance3D.new()
-			m.mesh = BoxMesh.new()
-			(m.mesh as BoxMesh).size = Vector3(0.5, 0.5, 0.5)
-			m.position.y = 0.3
-			_pivo.add_child(m)
 
 	func _process(delta: float) -> void:
-		if _pivo != null and is_visible_in_tree():
+		if girar and _pivo != null and is_visible_in_tree():
 			_pivo.rotate_y(delta * 0.9)
 
 

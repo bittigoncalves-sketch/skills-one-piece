@@ -30,6 +30,9 @@ const LUGARES := [
 	{"missao": "os_piratas_do_ruivo", "alvo": "piratas_do_ruivo", "local": "bar", "dica": "E — sentar à mesa do canto", "roteiro": "ruivo"},
 ]
 
+const SABO_CRIANCA := "pi_sabo_crianca_ref"
+const BARQUINHO := 0.6          # o `boat` tem 9 m: inteiro, a borda escondia o menino até o peito
+
 var progressao: ProgressaoDoPersonagem
 var hud: Node
 var jogador_de: Callable
@@ -184,25 +187,19 @@ func _planos_sabo(p: Vector3) -> Array[Dictionary]:
 	var mar := p + Vector3(0, -p.y + 0.2, -45)
 	var inicio := mar + Vector3(-25, 0, 0)
 	var destino := mar + Vector3(10, 0, 0)
-	var barco := _objeto(_modelo("boat"), inicio, 1.0)
+	var barco := _objeto(_modelo("boat"), inicio, BARQUINHO)
 	var sabo: Node3D = null
 	if barco != null:
 		# A proa do modelo é −Z: girada para +X, aponta na direção da viagem.
 		barco.rotation.y = -PI * 0.5
-		sabo = _modelo("mp_sabo")
+		sabo = _personagem("sabo", SABO_CRIANCA)       # aos 10 anos; a ficha do Sabo no jogo é a do adulto
 		if sabo != null:
 			sabo.name = "Sabo"
 			barco.add_child(sabo)
-			sabo.position = Vector3(0, 1.2, 0)
-			sabo.scale = Vector3.ONE * 0.58
+			sabo.position = Vector3(0, 0.46, 0)          # o piso do barco, no espaço dele
+			sabo.scale = Vector3.ONE / BARQUINHO          # o barco encolhe, o menino não
 			# O plano da fala está a bombordo; o rosto fica voltado para ele.
 			sabo.rotation.y = -PI * 0.5
-			for no in sabo.find_children("*", "AnimationPlayer", true, false):
-				var anim := no as AnimationPlayer
-				if anim.has_animation("idle"):
-					anim.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
-					anim.play("idle")
-					break
 			# Luz suave acompanhando o barco: o sol pode ficar atrás do Sabo
 			# neste plano, tornando o rosto uma silhueta mesmo com a câmera correta.
 			var preenchimento := OmniLight3D.new()
@@ -242,18 +239,17 @@ func _planos_sabo(p: Vector3) -> Array[Dictionary]:
 ## Plano acompanha o barco em vez de olhar um ponto fixo enquanto ele sai do quadro.
 func _enquadrar_sabo(plano: Dictionary, barco: Node3D, sabo: Node3D) -> void:
 	var centro := barco.global_position
-	plano["de"] = centro + Vector3(1.5, 3.1, 6.2)
-	plano["para"] = sabo.global_position + Vector3.UP * 0.65 if is_instance_valid(sabo) else centro + Vector3.UP * 1.5
+	plano["de"] = centro + Vector3(0.8, 2.3, 3.4)
+	plano["para"] = sabo.global_position + Vector3.UP * 0.85 if is_instance_valid(sabo) else centro + Vector3.UP * 1.5
 
 
 func _planos_ruivo(p: Vector3) -> Array[Dictionary]:
 	var bando := [["mp_shanks", Vector3(-0.8, 0, -0.6)], ["mp_benn_beckman", Vector3(0.8, 0, -0.7)], ["mp_lucky_roux", Vector3(0.9, 0, 0.6)],
 		["mp_yasopp", Vector3(-0.9, 0, 0.7)]]
 	for b: Array in bando:
-		var o := _objeto(_modelo(str(b[0])), p + (b[1] as Vector3) + Vector3(0, 0, -1.0), 1.0)
+		var o := _objeto(_personagem(str(b[0])), p + (b[1] as Vector3) + Vector3(0, 0, -1.0), 1.0)
 		if o != null:
-			o.look_at(p + Vector3(0, 0, -1.0), Vector3.UP)
-			o.rotate_y(PI)
+			o.look_at(p + Vector3(0, 0, -1.0), Vector3.UP)       # o rosto é −Z: o bando olha para o meio da roda
 	var lista: Array[Dictionary] = [
 		{"dur": 3.4, "de": p + Vector3(2.4, 1.8, 1.8), "para": p + Vector3(0, 1.0, -1.0), "fade_in": 0.6,
 			"legenda": _legenda("Makino", "Era aqui que eles bebiam. O bar inteiro tremia de tanto rir.")},
@@ -268,6 +264,19 @@ func _planos_ruivo(p: Vector3) -> Array[Dictionary]:
 # ------------------------------------------------------------------ objetos da cena
 func _modelo(id: String) -> Node3D:
 	return biblioteca.instanciar(id) if biblioteca != null and biblioteca.tem(id) else null
+
+
+## Personagem de pé, parado no `idle` e na altura em que nasce no jogo: o corpo próprio dele (`VariantesDeHumanoide`) ou, sem ele, o modelo da biblioteca.
+## `corpo` pedido pela cena vale antes da troca de sempre.
+func _personagem(id: String, corpo := "") -> Node3D:
+	if corpo == "":
+		corpo = VariantesDeHumanoide.substituto(id)
+	if corpo == "" or not ResourceLoader.exists("res://mapas/modelos/%s.glb" % corpo):
+		return _modelo(id)
+	var raiz := VariantesDeHumanoide.objeto_de_cena(corpo, true)
+	var ficha := DadosEastBlue.ficha_do_modelo(id)
+	(raiz.get_child(0) as Node3D).scale = Vector3.ONE * PersonagemMinePiece.escala_do_humanoide(ficha, corpo)
+	return raiz
 
 
 func _objeto(no: Node3D, onde: Vector3, escala: float) -> Node3D:

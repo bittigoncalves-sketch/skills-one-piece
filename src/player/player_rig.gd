@@ -72,6 +72,10 @@ func montar_em(dono: Node3D) -> void:
 func modelo() -> Node3D:            return _char_model
 func animador() -> CharacterAnimator: return _animator
 func procedural() -> ProceduralAnimator: return _proc_anim
+## Só NPC: fase sorteada do idle.
+func dessincronizar() -> void:
+	if _proc_anim != null:
+		_proc_anim.dessincronizar()
 func esqueletal() -> SkeletalAnimator: return _skel_anim
 func cabeca() -> Node3D:            return _head_node
 func pistolas() -> Array:           return _pistols

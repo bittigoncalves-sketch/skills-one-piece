@@ -16,6 +16,9 @@ var _queimando := {}                   # alvo -> [fim, próximo pulso]
 var _pecas: Array[Node3D] = []
 var _forma_ligada := false
 var _saindo := false
+var _estagio := 1
+var _avancado := false
+var _porte := 1.0                      # corpo aumentado (Shiro, segundo estágio): só o desenho, a cápsula não muda
 
 
 func _montar() -> void:
@@ -43,6 +46,7 @@ func _passo(dt: float) -> void:
 		return
 	if t >= ocupado_ate:
 		_largar_o_corpo()
+	_avancar()
 	_queimar()
 	if str(_c.forma) == "corvos":
 		_passo_dos_corvos()
@@ -67,8 +71,18 @@ func _dentro() -> Array[Node3D]:
 		"arco":
 			return alvos_no_cone(origem, dir, float(_c.raio), float(_c.graus))
 		"area":
-			return alvos_perto(origem + dir * float(_c.get("centro", 0.0)) + Vector3.UP, lerpf(float(_c.raio) * 0.4, float(_c.raio), cresce))
+			return alvos_perto((pes() if _c.has("avanco") else origem) + dir * float(_c.get("centro", 0.0)) + Vector3.UP,      # mergulho: a área é onde se emerge
+				 lerpf(float(_c.raio) * 0.4, float(_c.raio), cresce))
 	return []
+
+
+## `avanco` = [de, ate, metros]: o corpo vai para a frente nesse trecho do clipe (mergulho, mordida).
+func _avancar() -> void:
+	if _avancado or not _c.has("avanco") or t < float(_c.avanco[0]):
+		return
+	_avancado = true
+	var dur := maxf(float(_c.avanco[1]) - float(_c.avanco[0]), 0.05)
+	mover(dir * float(_c.avanco[2]) / dur, dur)
 
 
 func _ferir(a: Node3D, dano: float, primeiro: bool) -> void:
@@ -82,6 +96,10 @@ func _ferir(a: Node3D, dano: float, primeiro: bool) -> void:
 		var fora := a.global_position - origem
 		fora.y = 0.0
 		empurrar(a, fora, float(_c.empurra))
+	if _c.has("puxar"):                    # correntes: traz para perto, sem passar do usuário
+		var para := origem - a.global_position
+		para.y = 0.0
+		empurrar(a, para, minf(float(_c.puxar), maxf(para.length() - 1.6, 0.0)), 0.35)
 	if _c.has("prender"):
 		prender(a, float(_c.prender))
 	if _c.has("queimar"):
@@ -100,6 +118,11 @@ func _queimar() -> void:
 		elif t >= float(q[1]):
 			q[1] = float(q[1]) + 0.5
 			acertar(a, float(_c.queimar[0]))
+
+
+func _canal_voltou(_seg: float) -> void:
+	_bicadas = 0
+	_vis.pular_para(t)
 
 
 func _passo_dos_corvos() -> void:
@@ -125,7 +148,10 @@ func _passo_da_forma() -> void:
 		dono.set_meta("codex_defesa", float(_c.get("defesa", 1.0)))
 		dono.set_meta("codex_forca", float(_c.get("forca", 1.0)))
 		var modelo: Node3D = dono.call("modelo_visual") if dono.has_method("modelo_visual") else null
-		_pecas = _vis.vestir(modelo, _corpo, float(_c.get("pose", ENTRADA_DA_FORMA)))
+		_pecas = _vis.vestir(modelo, _corpo, float(_c.get("pose", ENTRADA_DA_FORMA)), float(_c.get("porte", 1.0)))
+		if modelo != null and _c.has("porte"):
+			_porte = float(_c.porte)
+			modelo.scale *= _porte
 	if _forma_ligada:
 		_vis.manter(float(_c.get("pose", 1.0)), float(_c.get("volta", 2.2)))
 		if t >= float(_c.dur):
@@ -143,8 +169,29 @@ func _desfazer() -> void:
 func repetir() -> bool:
 	if str(_c.forma) != "forma" or not _forma_ligada or _saindo:
 		return false
+	if _c.has("estagio2") and _estagio == 1:          # Shiro: F de novo cresce para o Castelo Gigante; o terceiro desfaz
+		_crescer()
+		return true
 	_desfazer()
 	return true
+
+
+func _crescer() -> void:
+	_estagio = 2
+	_tirar_bonus()
+	_c = (_c.estagio2 as Dictionary).duplicate()
+	_c.forma = "forma"
+	t = 0.0
+	var caminho := CLIPE % [fruta, "F2"]
+	_corpo = load(caminho) as Animation if ResourceLoader.exists(caminho) else null
+	var anim := _animador()
+	if anim != null and _corpo != null:
+		anim.play_baked(_corpo, 1.0, 0.0, "", ENTRADA_DA_FORMA)
+	dono.set_meta("custom_pose", POSE)
+	if is_instance_valid(_vis):
+		_vis.queue_free()
+	_vis = CodexVisual.criar(self, fruta, "F2")
+	_vis.posicionar(pes(), _frente_do_corpo())
 
 
 func _frente_do_corpo() -> Vector3:
@@ -167,6 +214,9 @@ func _tirar_bonus() -> void:
 		if is_instance_valid(p):
 			p.queue_free()
 	_pecas.clear()
+	if _porte != 1.0 and is_instance_valid(dono) and dono.has_method("modelo_visual") and dono.call("modelo_visual") != null:
+		(dono.call("modelo_visual") as Node3D).scale /= _porte
+		_porte = 1.0
 	if _forma_ligada and is_instance_valid(dono):
 		for m in ["akg_fator_andar", "codex_defesa", "codex_forca"]:
 			if dono.has_meta(m):

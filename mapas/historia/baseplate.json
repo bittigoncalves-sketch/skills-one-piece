@@ -440,7 +440,8 @@
 		"thriller_bark.json",
 		"sabaody.json",
 		"amazon_lily.json",
-		"marineford.json"
+		"marineford.json",
+		"ilhas_de_animais.json"
 	],
 	"pecas": [
 		{
@@ -29239,9 +29240,9 @@
 				0.0
 			],
 			"tamanho": [
-				1.065,
-				1.9775,
-				0.41915
+				1.06500005722046,
+				1.97749996185303,
+				0.419149994850159
 			],
 			"cor": "#ffffff",
 			"material": "liso",
@@ -85843,30 +85844,6 @@
 			"quantidade": 2
 		},
 		{
-			"id": "macacos_floresta_0",
-			"tipo": "modelo",
-			"modelo": "npc_mestre_geppo",
-			"grupo": "macacos_floresta",
-			"posicao": [
-				1496.0,
-				3.38970041275024,
-				-10.0
-			],
-			"rotacao_graus": [
-				0.0,
-				-96.0,
-				0.0
-			],
-			"tamanho": [
-				1.06500005722046,
-				1.97750008106232,
-				0.419149994850159
-			],
-			"cor": "#ffffff",
-			"material": "liso",
-			"colisao": false
-		},
-		{
 			"id": "macacos_floresta_1",
 			"tipo": "modelo",
 			"modelo": "mp_macaco_humanoide",
@@ -93713,7 +93690,7 @@
 			"posicao": [
 				1358.94995117188,
 				1.07500004768372,
-				1.09280973159542e-09
+				0.00000000109280973159542
 			],
 			"rotacao_graus": [
 				0.0,
@@ -94720,9 +94697,9 @@
 			"modelo": "npc_mestre_ferreiro",
 			"grupo": "vila_comercial",
 			"posicao": [
-				168.2,
+				168.199996948242,
 				4.08749961853027,
-				34.4
+				34.4000015258789
 			],
 			"rotacao_graus": [
 				0.0,
@@ -106787,585 +106764,6 @@
 			"colisao": true
 		},
 		{
-			"id": "animais_porto_pelicano",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				238.0,
-				2.95296239852905,
-				100.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				30.0,
-				7.82542514801025,
-				40.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_pelicano",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_praia_caranguejo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				90.0,
-				2.33991241455078,
-				247.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				120.0,
-				6.59932518005371,
-				12.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_caranguejo",
-			"quantidade": 4
-		},
-		{
-			"id": "animais_planicie_bufalo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				100.0,
-				3.5009458065033,
-				165.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				70.0,
-				8.38154220581055,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_bufalo",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_planicie_bisao",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				180.0,
-				4.42916250228882,
-				175.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				60.0,
-				7.12697505950928,
-				50.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_bisao",
-			"quantidade": 2
-		},
-		{
-			"id": "animais_floresta_coelho",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-100.0,
-				4.24539995193481,
-				20.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				60.0,
-				7.65310001373291,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_coelho",
-			"quantidade": 4
-		},
-		{
-			"id": "animais_floresta_cervo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-120.0,
-				6.67599582672119,
-				-30.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				70.0,
-				12.4665088653564,
-				50.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_cervo",
-			"quantidade": 3,
-			"forca": 0.85
-		},
-		{
-			"id": "animais_floresta_alce",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-200.0,
-				4.0174126625061,
-				20.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				7.19712543487549,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_alce",
-			"quantidade": 2
-		},
-		{
-			"id": "animais_floresta_raposa",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-95.0,
-				4.05909585952759,
-				95.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				7.30590915679932,
-				40.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_raposa",
-			"quantidade": 2
-		},
-		{
-			"id": "animais_rio_sapo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				4.0,
-				3.11740827560425,
-				20.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				16.0,
-				7.81169986724854,
-				34.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_sapo",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_coliseu_lagarto",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-100.0,
-				4.20625829696655,
-				195.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				60.0,
-				7.33895015716553,
-				40.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_lagarto",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_floresta_macaco",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-205.0,
-				7.94606685638428,
-				-40.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				15.4102668762207,
-				50.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_macaco",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_floresta_urso",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-205.0,
-				4.08222532272339,
-				110.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				7.3816499710083,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_urso",
-			"quantidade": 1,
-			"forca": 0.6
-		},
-		{
-			"id": "animais_floresta_aguia",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-80.0,
-				11.1356000900269,
-				140.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				80.0,
-				21.6287002563477,
-				80.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_aguia",
-			"quantidade": 1
-		},
-		{
-			"id": "animais_morros_gorila",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-205.0,
-				18.1572113037109,
-				-118.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				40.0,
-				22.053674697876,
-				44.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_gorila_montanhas",
-			"quantidade": 1
-		},
-		{
-			"id": "animais_morros_harpia",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-142.0,
-				25.5685997009277,
-				-160.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				80.0,
-				37.1631507873535,
-				70.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "fauna_harpia",
-			"quantidade": 1
-		},
-		{
-			"id": "animais_floresta_javali",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-150.0,
-				4.32546234130859,
-				60.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				60.0,
-				7.24287557601929,
-				50.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_javali",
-			"quantidade": 3,
-			"forca": 0.5
-		},
-		{
-			"id": "animais_floresta_corvo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-130.0,
-				7.17519569396973,
-				0.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				90.0,
-				13.4649085998535,
-				80.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_corvo",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_morros_lobo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-170.0,
-				25.5028839111328,
-				-135.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				14.0957164764404,
-				40.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_lobo",
-			"quantidade": 2,
-			"forca": 0.5
-		},
-		{
-			"id": "animais_rio_sapo_sul",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-34.0,
-				4.03698301315308,
-				-150.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				24.0,
-				7.96216678619385,
-				40.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_sapo",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_coliseu_rato",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				-100.0,
-				4.32317495346069,
-				185.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				50.0,
-				7.140700340271,
-				30.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_rato",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_fazenda_rato",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				110.0,
-				6.29042482376099,
-				-150.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				60.0,
-				9.51665019989014,
-				50.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_rato",
-			"quantidade": 3
-		},
-		{
-			"id": "animais_fazenda_corvo",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				125.0,
-				8.73552513122559,
-				-140.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				70.0,
-				14.7301502227783,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_corvo",
-			"quantidade": 2
-		},
-		{
-			"id": "animais_porto_gaivota",
-			"tipo": "area_animais",
-			"grupo": "animais",
-			"posicao": [
-				230.0,
-				6.70077514648438,
-				120.0
-			],
-			"rotacao_graus": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"tamanho": [
-				40.0,
-				15.2966499328613,
-				60.0
-			],
-			"cor": "#40f0a8",
-			"material": "liso",
-			"colisao": false,
-			"especie": "dawn_animal_gaivota",
-			"quantidade": 3
-		},
-		{
 			"id": "baseplate_comercio",
 			"tipo": "caixa",
 			"grupo": "ilha_vila_comercio",
@@ -117836,9 +117234,9 @@
 			"modelo": "galeao_naval",
 			"grupo": "st_ancorados",
 			"posicao": [
-				3076.173,
-				13.065,
-				-492.41
+				3076.17309570312,
+				13.0649995803833,
+				-492.410003662109
 			],
 			"rotacao_graus": [
 				0.0,
@@ -117846,9 +117244,9 @@
 				0.0
 			],
 			"tamanho": [
-				15.18,
-				33.83,
-				58.1735
+				15.1800003051758,
+				33.8300018310547,
+				58.1735000610352
 			],
 			"cor": "#ffffff",
 			"material": "liso",
@@ -117861,8 +117259,8 @@
 			"grupo": "st_personagens",
 			"posicao": [
 				3077.0,
-				6.64,
-				-494.21
+				6.6399998664856,
+				-494.209991455078
 			],
 			"rotacao_graus": [
 				0.0,
@@ -117885,8 +117283,8 @@
 			"grupo": "st_personagens",
 			"posicao": [
 				3083.0,
-				6.64,
-				-494.21
+				6.6399998664856,
+				-494.209991455078
 			],
 			"rotacao_graus": [
 				0.0,
@@ -117909,8 +117307,8 @@
 			"grupo": "st_personagens",
 			"posicao": [
 				3077.0,
-				6.64,
-				-490.61
+				6.6399998664856,
+				-490.609985351562
 			],
 			"rotacao_graus": [
 				0.0,
@@ -117933,8 +117331,8 @@
 			"grupo": "st_personagens",
 			"posicao": [
 				3083.0,
-				6.64,
-				-490.61
+				6.6399998664856,
+				-490.609985351562
 			],
 			"rotacao_graus": [
 				0.0,
@@ -132358,6 +131756,660 @@
 			"cor": "#ffffff",
 			"material": "liso",
 			"colisao": false
+		},
+		{
+			"id": "animais_porto_pelicano",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				238.0,
+				2.95296239852905,
+				100.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				30.0,
+				7.82542514801025,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_pelicano",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_praia_caranguejo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				90.0,
+				2.33991241455078,
+				247.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				120.0,
+				6.59932518005371,
+				12.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_caranguejo",
+			"quantidade": 4
+		},
+		{
+			"id": "animais_planicie_bufalo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				100.0,
+				3.5009458065033,
+				165.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				70.0,
+				8.38154220581055,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_bufalo",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_planicie_bisao",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				180.0,
+				4.42916250228882,
+				175.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				60.0,
+				7.12697505950928,
+				50.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_bisao",
+			"quantidade": 2
+		},
+		{
+			"id": "animais_floresta_coelho",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-100.0,
+				4.24539995193481,
+				20.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				60.0,
+				7.65310001373291,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_coelho",
+			"quantidade": 4
+		},
+		{
+			"id": "animais_floresta_cervo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-120.0,
+				6.67599582672119,
+				-30.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				70.0,
+				12.4665088653564,
+				50.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_cervo",
+			"quantidade": 3,
+			"forca": 0.85
+		},
+		{
+			"id": "animais_floresta_alce",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-200.0,
+				4.0174126625061,
+				20.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				7.19712543487549,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_alce",
+			"quantidade": 2
+		},
+		{
+			"id": "animais_floresta_raposa",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-95.0,
+				4.05909585952759,
+				95.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				7.30590915679932,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_raposa",
+			"quantidade": 2
+		},
+		{
+			"id": "animais_rio_sapo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				4.0,
+				3.11740827560425,
+				20.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				16.0,
+				7.81169986724854,
+				34.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_sapo",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_coliseu_lagarto",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-100.0,
+				4.20625829696655,
+				195.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				60.0,
+				7.33895015716553,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_lagarto",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_floresta_macaco",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-205.0,
+				7.94606685638428,
+				-40.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				15.4102668762207,
+				50.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_macaco",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_floresta_urso",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-205.0,
+				4.08222532272339,
+				110.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				7.3816499710083,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_urso",
+			"quantidade": 1,
+			"forca": 0.6
+		},
+		{
+			"id": "animais_floresta_aguia",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-80.0,
+				11.1356000900269,
+				140.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				80.0,
+				21.6287002563477,
+				80.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_aguia",
+			"quantidade": 1
+		},
+		{
+			"id": "animais_morros_gorila",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-205.0,
+				18.1572113037109,
+				-118.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				40.0,
+				22.053674697876,
+				44.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_gorila_montanhas",
+			"quantidade": 1
+		},
+		{
+			"id": "animais_morros_harpia",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-142.0,
+				25.5685997009277,
+				-160.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				80.0,
+				37.1631507873535,
+				70.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fauna_harpia",
+			"quantidade": 1
+		},
+		{
+			"id": "animais_floresta_javali",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-150.0,
+				4.32546234130859,
+				60.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				60.0,
+				7.24287557601929,
+				50.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_javali",
+			"quantidade": 3,
+			"forca": 0.5
+		},
+		{
+			"id": "animais_floresta_corvo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-130.0,
+				7.17519569396973,
+				0.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				90.0,
+				13.4649085998535,
+				80.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_corvo",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_morros_lobo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-170.0,
+				25.5028839111328,
+				-135.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				14.0957164764404,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_lobo",
+			"quantidade": 2,
+			"forca": 0.5
+		},
+		{
+			"id": "animais_rio_sapo_sul",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-34.0,
+				4.03698301315308,
+				-150.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				24.0,
+				7.96216678619385,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_sapo",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_coliseu_rato",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				-100.0,
+				4.32317495346069,
+				185.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				50.0,
+				7.140700340271,
+				30.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_rato",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_fazenda_rato",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				110.0,
+				6.29042482376099,
+				-150.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				60.0,
+				9.51665019989014,
+				50.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_rato",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_fazenda_corvo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				125.0,
+				8.73552513122559,
+				-140.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				70.0,
+				14.7301502227783,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_corvo",
+			"quantidade": 2
+		},
+		{
+			"id": "animais_porto_gaivota",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				230.0,
+				6.70077514648438,
+				120.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				40.0,
+				15.2966499328613,
+				60.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "dawn_animal_gaivota",
+			"quantidade": 3
+		},
+		{
+			"id": "animais_fera_komainu",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				3684.0,
+				4.05477523803711,
+				564.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				44.0,
+				6.58864974975586,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fera_komainu",
+			"quantidade": 1
+		},
+		{
+			"id": "animais_fera_besouro_hercules",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				3682.0,
+				3.31820011138916,
+				-484.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				40.0,
+				8.09230041503906,
+				40.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fera_besouro_hercules",
+			"quantidade": 1
+		},
+		{
+			"id": "animais_fera_leao_gordo",
+			"tipo": "area_animais",
+			"grupo": "animais",
+			"posicao": [
+				2294.0,
+				4.04104995727539,
+				-468.0
+			],
+			"rotacao_graus": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"tamanho": [
+				40.0,
+				6.70149993896484,
+				36.0
+			],
+			"cor": "#40f0a8",
+			"material": "liso",
+			"colisao": false,
+			"especie": "fera_leao_gordo",
+			"quantidade": 1
 		}
 	]
 }

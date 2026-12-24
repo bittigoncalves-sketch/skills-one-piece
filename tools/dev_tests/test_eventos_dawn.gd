@@ -208,8 +208,12 @@ func estouro() -> void:
 	await quadros(2)
 	ok(not ev.dica().is_empty(), "perto de um fugitivo, a dica do E aparece: \"%s\"" % ev.dica())
 	ok(ev.interagir() and int(e2.get("devolvidos")) == 1, "E devolve o bicho ao curral")
+	ok(not (e2.restantes() as Array).has(fug[0]), "o bicho devolvido não conta de novo enquanto encolhe")
 	j.global_position += Vector3(200, 0, 0)
-	await quadros(2)
+	await quadros(60)
+	ok(ev.ativo == e2 and (e2.restantes() as Array).size() == E2.BICHOS.size() - 1, "afastar-se 200 m não encerra o evento")
+	if ev.ativo != e2:
+		return
 	ok(not ev.interagir(), "longe de todos, E não pega nada (o HUD segue para a mochila)")
 	var ouro0 := prog.ouro
 	for a: AnimalDaIlha in e2.restantes():
@@ -243,7 +247,7 @@ func matilha() -> void:
 		ok(McVisual._stream("mc_mob_wolf_howl1") != null and McVisual._stream("mc_mob_hoglin_angry1") != null, "uivo e rugido carregam (ogg local)")
 		var tocando := root.find_children("*", "AudioStreamPlayer3D", true, false).filter(func(n: Node) -> bool:
 			return (n as AudioStreamPlayer3D).stream == McVisual._stream("mc_mob_wolf_howl1") or (n as AudioStreamPlayer3D).stream == McVisual._stream("mc_mob_wolf_howl2"))
-		ok(not tocando.is_empty(), "o uivo do alfa SOA junto do clipe (%d emissor)" % tocando.size())
+		ok(not tocando.is_empty() or not McVisual.SONS_DO_MOD, "(sons do mod desligados pelo dono em 19/12: mudo é o esperado) o uivo do alfa SOA junto do clipe (%d emissor)" % tocando.size())
 		ok(EventosDaDawn.som(alfa, "entity.hoglin.angry", 0.6), "o rugido do Javali-Rei toca pelo mesmo caminho")
 	else:
 		print("  (aviso) sons vanilla não extraídos: rodar tools/mine_piece/extrair_sons_minecraft.py")

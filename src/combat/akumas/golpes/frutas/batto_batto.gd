@@ -303,7 +303,7 @@ class MePerdoe extends AkumaGolpe:
 		if _zzz == null:
 			return
 		if _presos.is_empty() or not is_instance_valid(_alvo) or float(_alvo.get("health")) < _vida - 0.01:
-			_presos.clear()                                         # qualquer dano acorda
+			soltar_presos()                                         # qualquer dano acorda
 			_zzz.queue_free()
 			_zzz = null
 			return

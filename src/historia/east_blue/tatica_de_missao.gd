@@ -66,6 +66,8 @@ static func papel_de(ficha: Dictionary, id: String) -> Papel:
 
 ## O cérebro pergunta a cada quadro: true = a tática anda e encara por este quadro.
 func dirige(alvo: Node3D) -> bool:
+	if corpo != null and corpo.has_meta(Formacao.META):
+		return false              # em formação quem anda é a `Formacao`
 	if papel == Papel.ESPADACHIM and (_ataque_total or not cercar_o_jogador):
 		return false
 	return papel != Papel.NENHUM and _contexto and alvo != null and is_instance_valid(alvo)
@@ -119,7 +121,7 @@ func _physics_process(delta: float) -> void:
 		if novo != papel:
 			_largar_posto()
 			papel = novo
-	var alvo: Node3D = corpo.cerebro.alvo if corpo.cerebro != null else null
+	var alvo: Node3D = corpo.cerebro.alvo if corpo.cerebro != null and is_instance_valid(corpo.cerebro.alvo) else null
 	if not dirige(alvo) or corpo.esta_caido():
 		if estado != Estado.SEM_POSTO:
 			_largar_posto()

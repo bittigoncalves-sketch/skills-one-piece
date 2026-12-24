@@ -62,11 +62,11 @@ func _loja() -> void:
 	print("— loja do Barba Negra")
 	var loja := load("res://src/historia/npcs/loja_do_barba_negra.gd").new() as LojaDeNpc
 	var p := ProgressaoDoPersonagem.new()
-	var l := loja.linhas(p, null).filter(func(x: Dictionary) -> bool: return not ["pirata", "marinheiro"].has(x["id"]))      # o recrutamento entrou na loja (18/12)
+	var l := loja.linhas(p, null).filter(func(x: Dictionary) -> bool: return not ["pirata_magro", "pirata_gordo", "pirata_normal", "marinheiro"].has(x["id"]))      # o recrutamento entrou na loja (18/12)
 	# Por preço: retirar (0), pulo e dash (10, empate pela ordem da lista). A roleta de tripulantes saiu em 26/11/2026 (aliados são só pirata e marinheiro básicos).
-	_ok("3 linhas por preço: retirar fruta (0), pulo no ar (10), dash no ar (10), sem roleta", l.size() == 3 and l[0]["id"] == "retirar_fruta" and l[1]["id"] == "pulo_duplo" and l[2]["id"] == "dash")
+	_ok("5 linhas por preço: retirar fruta (0), Soru e Mira (1), pulo e dash (50), sem roleta", l.map(func(x): return x["id"]) == ["retirar_fruta", "soru", "mira", "pulo_duplo", "dash"])
 	_ok("sem fruta: Retirar desativado", not bool(l[0]["botoes"][0]["ativo"]))
-	_ok("sem ouro: comprar desativado", not bool(l[1]["botoes"][0]["ativo"]) and not bool(l[2]["botoes"][0]["ativo"]))
+	_ok("sem ouro: comprar desativado", l.slice(1).all(func(x): return not bool(x["botoes"][0]["ativo"])))
 	p.comer_fruta("rocket")
 	p.ouro = 50
 	l = loja.linhas(p, null)

@@ -7029,3 +7029,166 @@ Erro "Expected 1 argument(s)" → a função abortava: os nós da ilha descarreg
   terreno mergulha e a caixa aparece.
 - **Correção:** com `recorte > 0` a placa desce para topo −0,98; `oceano_historia.gd` usa `max(topo, 0)` no nível do mar.
 - **Lição:** conferir a costa de ilha nova por captura do alto E do porto; mexer em placa-base muda o mar do mundo.
+
+## 23/12/2026 — Preso por técnica, mas continuava batendo (selvagem, bestas do mar e chefes-bicho)
+- **Sintoma:** preso pelo Mero, Soru, esgrima V ou Mochi, o selvagem andava 3,86 m e a besta do mar 9,99 m; Gorila-rei, Javali-Rei e as feras completavam o golpe.
+- **Causa:** `PresoNoCombo` é só um prazo no corpo: cada corpo precisa consultá-lo. Selvagem e besta não consultavam; nos chefes-bicho o cérebro
+  de golpes roda ANTES da física do `AnimalDaIlha`, onde estava a checagem. Gelo e `ImobilizacaoMinePiece` desligam a física e por isso funcionavam.
+- **Correção:** checagem antes do cérebro (preso = perde o golpe). Teste: `test_prisao_de_criaturas`.
+- **Achado junto:** `animal_da_ilha.gd` testava `corpo == "ave"`, valor que não existe (`voador`): bicho que voa caía enquanto apanhava. Agora `FichaDeAnimal.voa`.
+- **Achado junto:** na pausa por dano o relógio do golpe parava e o clipe não; o gesto se adiantava ao vermelho.
+- **`test_imobilizacao` (Doll, 4 falhas antigas):** o combo dela a teleporta para as costas do jogador antes de o golpe chegar. É esquiva, não defeito; o teste
+  agora a segura até o contato. **Lição:** antes de culpar a prisão, conferir se o golpe acertou.
+- **Barrigada do Lucky Roux:** `fly_front`/`fly_back` levam as pernas dos `pi_*` a 6250 m; trocado por `headbutt_1`.
+
+## 23/12/2026 — `chao()` dos golpes devolvia a cabeça do inimigo
+- **Sintoma:** a Caixa Negra (Kage V) flutuava 1,7 m; raio e lanças paravam na cabeça; teletransporte pousava em cima do alvo. Só as fotos mostraram; o dano saía certo.
+- **Causa:** inimigos e piso dividem a camada 1, e o raio de `AkumaGolpe.chao` não excluía alvos.
+- **Correção:** `chao` usa `bate_parede`, que pula quem está no grupo de alvos. Vale para todas as frutas nativas.
+
+## 23/12/2026 — Material de efeito usado como matéria comum sai preto
+- **Sintoma:** braços da Gomu, biscoitos da Bisu e pedras da Ope pretos, embora a cor fosse clara.
+- **Causa:** `material_vivo` foi feito para brilho; com energia baixa quase não devolve cor.
+- **Correção:** `GolpeDePacote.solido(cor)` para pele, massa e pedra.
+
+## 23/12/2026 — Número de técnica repetido entre frutas
+- **Sintoma:** nenhum visível; achado lendo a tabela. As frutas novas repetiam a faixa 1501–1556 das do Codex.
+- **Risco:** o número é a chave da recarga no controlador. **Correção:** faixa 1701–1804. Conferir a faixa antes de criar outra.
+
+## 23/12/2026 — Teste verde com SCRIPT ERROR no meio (Stand)
+- **Sintoma:** 139/139, mas um erro interrompia o bloco do V e pulava verificações sem reprovar.
+- **Lição:** procurar `SCRIPT ERROR` no log mesmo com o total verde.
+
+## 23/12/2026 — Gotas pretas no voo do Stand
+- **Causa (confirmada por foto antes/depois):** o contorno do jogo pinta a borda; em partícula miúda a borda é a partícula inteira.
+- **Correção:** marca de rugosidade 0,435 = efeito que o contorno não risca (`contorno.gdshader`).
+
+## 23/12/2026 — Grama embaixo do Baratie e barco que não nascia
+- **Causa:** a placa do navio-ilha era tratada como terra (com grama) e não havia água sobre ela.
+- **Correção:** `gerador_de_ilha.gd`, `baratie.json`, `agua_do_mundo.gd`. Teste: `test_barcos_no_baratie`.
+
+## 23/12/2026 — Reação do chefe não disparava; arcos "quebrados" por classe não importada
+- **Dano perdido:** `ReacaoDeChefe` guardava a vida nova e só depois testava a paralisia; como todo golpe paralisa, a queda de vida nunca era vista. Regra: ler o evento ANTES de qualquer retorno por estado.
+- **Testes em lote falsos:** criar `class_name` com uma fila de testes rodando derruba os próximos ("not declared in the current scope"). Regra: importar antes, ou esperar a fila.
+- **Vida de chefe em dobro:** o arco e o `NivelDosInimigos` multiplicavam pelo nível. O nível entra em um lugar só.
+
+## 23/12/2026 — Jogador paralisado na quina do tronco; árvores a 0,44 m do chão
+- **Quina:** `CharacterBody3D` com cápsula contra malha côncava (blocos), empurrando a quina por ~1,5 s: penetração de 0,0001 m com `safe_margin` 0,001 faz `test_move` bater em TODAS as direções. Margem 0,01 só enquanto está preso resolve (fixa, atrapalha `SubirDegrau`). Empurrão curto (0,6 s) não reproduz.
+- **Vão:** `ceili` do chão em meio bloco pulava a célula da laje. `floori` + o tronco substitui a laje.
+
+## 23/12/2026 — Besta do mar parava no meio do mar e nunca mergulhava
+- **Sintoma:** `test_rotina_oceano_bestas` 16/32; no jogo, quem está na praia via o bicho sair nadando e congelar.
+- **Causa:** `IaDosAnimais` põe a besta para dormir a 90 m do jogador, e o ponto de mergulho fica a mais de 100 m da praia. Dormindo, só acorda a 60 m.
+- **Correção:** `Besta.em_passeio()` conta como motivo para ficar acordada (`IaDosAnimais.em_combate`). Passeio começado termina; ela dorme na praia.
+- **Diagnóstico errado antes:** culpei a `ZonaDeCombate` (também suspende a 90 m) só pela distância. Desligá-la não mudou nada; a marca `ia_dormente` no nó mostrou a causa.
+- **Como detectar:** criatura parada com relógio congelado → imprimir `is_physics_processing()` e `get_meta_list()`.
+
+## 23/12/2026 — Testes que acusavam defeito inexistente
+- Sem janela, o Godot usa tela de 64×64 (quadrada): teste de enquadramento precisa de `root.size = Vector2i(1280, 720)`.
+- `test_subir_degrau`: tempo de caminhada curto para a velocidade atual. `test_missoes_macacos`: baú de chefe é sorteio; forçar `chance_de_fruta = 1.0`.
+- `test_pika_z_paralisa`: cobrava o Skills Builder, desligado desde 06/12. `test_ope_animacoes`: conta antiga da mão, sem o `Grip_R` do corpo novo.
+
+## 23/12/2026: `test_varredura_relevo` acusava "jogador preso" onde há um obstáculo de verdade
+- **Sintoma:** 47/48, "sobe 1 (255,622)→(0,-1) … parado 61". Parecia o jogador travado ao subir meio bloco.
+- **Causa:** estrutura de blocos de 5,28 m no caminho. Ela fica na mesma malha do chão (`Secao_*`), mas não na grade do relevo; `RelevoEmBlocos.e_relevo` não separa as duas.
+- **Dois erros meus no caminho:** o raio vertical nascia dentro da estrutura; e os raios saíam antes de o jogador chegar (a colisão dos blocos só existe perto dele).
+- **Correção:** o teste mede o caminho com raios horizontais DEPOIS da chegada, pula e diz o que há; mais de 1/4 pulado reprova.
+
+## 23/12/2026: "a cena do aceite acabou" antes de começar
+- **Sintoma:** o relógio da crise da Kaya parecia parado no teste do mapa.
+- **Causa:** `CenasDeMissao` enfileira a cena e a toca instantes depois; `CenaCinematografica.alguma_rodando` ainda diz não.
+- **Correção:** esperar também `not CenasDeMissao.ocupado(arvore)`.
+
+## 24/12/2026: morador liso, sem rosto nem cabelo, nas cenas de seis ilhas
+- **Causa:** `_morador`, copiado em seis arcos, instanciava o `.glb` cru e pintava só capa e calça. Os testes de arco não olham a imagem.
+- **Correção:** `src/historia/npcs/ator_morador.gd` (o corpo do `NpcDaIlha`) e um `_morador` só, em `ArcoDeIlha`; o NPC de verdade some durante a cena.
+
+## 24/12/2026: Estouro da Fazenda (Dawn) acabava sozinho e pagava o mesmo bicho duas vezes
+- **Causa:** `restantes()` filtrava por `visible`; o nível de detalhe esconde bicho longe, e o devolvido continua visível enquanto encolhe.
+- **Correção:** filtrar pela meta `fugitivo`. Não usar `visible` como estado de jogo.
+
+## 24/12/2026: jato da serpente do mar matava num golpe
+- **Causa:** `perfis.json` era da vida antiga (20). Com ×5 da vida, ×1,5 de chefe e ×1,44 do nível, a bolha tirava 51 (medido) e o jato, o dobro (conta).
+- **Correção:** dano de base menor e jato de 2,0× para 1,4× a bolha. Serpente, com o nível: bolha 24,8 (medido), jato ~35 (conta).
+
+## 24/12/2026: tabela-fonte da fauna traria a serpente de volta à 1ª ilha
+- **Causa:** o pedido de 18/12 (sem cobras) mudou o mapa, não `tools/mapa_ilha/areas_de_animais.json`, de onde o mapa é gerado.
+- **Correção:** `rio_serpente` saiu da fonte. Tirar bicho do mapa exige tirar da fonte também.
+
+## 24/12/2026: gaivotas do Baratie voavam dentro d'água
+- **Causa:** o raio que acha o chão só vê o leito (−9,2 m) em alto-mar; com 7 m de altura de voo, o alvo ficava em −2,2 m.
+- **Correção:** para voador, chão = maior entre o raio e `AguaDoMundo.nivel_em`, ao nascer (`populacao_de_animais.gd`) e no voo (`animal_da_ilha.gd`).
+
+## 24/12/2026: os avisos da crise da Kaya nunca apareciam na tela
+- **Causa:** saíam por `HistoriaHud.avisar`, faixa desligada em 17/12 (`MOSTRAR_AVISOS := false`). Os testes conferiam o estado, não a visibilidade.
+- **Correção:** faixa própria, `src/ui/aviso_de_crise.gd`. Aviso que o jogador precisa ler: testar `is_visible_in_tree()`.
+- Na mesma revisão: o menu de pausa gastava o relógio (a árvore não pausa no Modo História) e o nível do risco, escrito à mão, dizia 11 numa ilha 180–230.
+- A cena da perda começava com a tela de morte ainda preta: `Player.morrendo` volta a falso no escuro, ~1 s antes de a tela abrir. Perguntar a `MorteDoJogador.na_tela(arvore)`.
+
+## 24/12/2026: teste parado 55 min sem nenhum Godot rodando
+- **Causa:** `flock /tmp/sop_godot.lock tools/dev_tests/godot_seguro.sh …`: o script já pega a mesma trava, e o de dentro espera o de fora para sempre.
+- **Correção:** chamar `godot_seguro.sh` e `testar.sh` SEM `flock` por fora (só `run_captura_npcs.sh` precisa). Tarefa em segundo plano: conferir em ~1 min se há processo do Godot.
+
+## 24/12/2026: aviso vermelho enterrado no relevo em blocos
+- **Causa:** o desenho é um plano na altura do chefe; em chão com degraus, o bloco mais alto o cobre. Os testes conferem geometria, não a vista: só a foto mostrou.
+- **Correção:** `aviso_vermelho.gd` `_subir_ao_relevo()` sobe o desenho (até 1,8 m) ao degrau mais alto da área. A geometria do dano não muda.
+
+## 24/12/2026: golpe que "joga para o alto" não jogava
+- **Causa:** `KnockbackMinecraft.empurrar` (jogador da história) ignora a vertical do golpe e dá sempre um pulinho de 0,88 m.
+- **Correção:** vertical ≥ 12 m/s (`ARREMESSO_MINIMO`) vale a do golpe. Contatos do mesmo golpe precisam de mais de 0,5 s entre si (invulnerabilidade do jogador).
+
+## 24/12/2026: marinheiros e Doll nascendo dentro do covil da fera
+- **Causa:** o spawn natural só evitava vila.
+- **Correção:** `SpawnNaturalMinePiece.perto_de_covil` (45 m das áreas com fera de `golpes_de_fera.gd`), também para a Doll.
+
+## 24/12/2026: barra de chefe de outra ilha na tela
+- **Causa:** `BarrasDeChefes` mostrava todo chefe com `em_combate()`, a qualquer distância e contra qualquer alvo: um capitão brigando no Baratie aparecia a 960 m. Só a foto mostrou.
+- **Correção:** em combate, até 200 m (`ALCANCE_EM_COMBATE`). `test_barras_de_chefes` voltou a rodar (esperava o gorila antigo, que não nasce desde 02/12).
+
+## 24/12/2026: vermelho do salto das feras flutuava; investida parava em degrau de 0,44 m
+- **Causa:** o centro do disco era `_alvo.global_position` (meio do corpo do jogador, e ele pode estar pulando); a corrida usava só `move_and_slide` e acabava no primeiro encosto horizontal. O teste rodava em mapa plano e só comparava x e z. Quem achou foi o validador.
+- **Correção:** `CombateGorila.chao_sob`; `EscaladaDeMob` na corrida e no salto; `_travou` (parede E sem avançar por 0,15 s); `_ate` (não passa do fim da área). `test_feras_gigantes` mede a altura do vermelho.
+
+## 24/12/2026: "clareira de terra" dos covis aparecia como capim e picotava o aviso vermelho
+- **Causa:** `COR_DOS_SOLOS` dá o mesmo verde a auto, grama, terra, areia, rocha e mata (decisão do dono); só estrada, calçada, neve e deserto têm topo próprio e sem capim. O gerador aceitava SOLO_TERRA sem avisar. Só a foto mostrou.
+- **Correção:** arena de chefe usa `SOLO_ESTRADA`. Feito na Ilha do Ninho; falta na Ilha dos Animais Raros.
+
+## 24/12/2026: teste da parede do cânion acusou defeito que não existia
+- **Sintoma:** o tricerátops "emendava" a investida em vez de ficar tonto na parede.
+- **Causa:** o teste punha a fera no lugar e esperava 40 quadros; nesse tempo ela andou uns 10 m, e a corrida de 17,2 m acabava antes da parede. O segundo caso (oeste) apontava para a boca do corredor, sem parede.
+- **Correção:** posicionar no instante de iniciar o golpe, medir a distância andada e usar paredes que existem (leste e norte). Conclusão tirada antes de medir quadro a quadro estava errada.
+
+## 24/12/2026: fera emendava golpe em jogador morto; gesto fora do compasso ao apanhar
+- **Morto:** `_emendar` não conferia vida, e a vida sozinha não basta: ela regenera entre os quadros da cena de morte. O sinal confiável é `morrendo`. Corrigido em `AnimalDaIlha._vivo_no`, usado por todos os animais.
+- **Compasso:** `_parar_clipe(false)` voltava o clipe a 1,0×, e não à velocidade do golpe (`impacto / aviso`). Agora guarda `_ritmo`.
+- **Por que os testes não viam:** usavam `_elos = 99` (só a 1ª investida) e nunca batiam na fera nem matavam o jogador no meio do golpe. `test_feras_gigantes` agora faz os dois.
+- **Aviso no ar:** golpe iniciado descendo um degrau desenhava o vermelho na altura do corpo; agora procura o chão.
+- **Decorador:** em solo de neve (plantável) ele punha gelo dentro da arena; usar `livres` no estilo da ilha.
+
+## 24/12/2026: enfeite de cenário em miniatura nas ilhas de feras
+- **Sintoma:** árvore de 26 m com 2 m, tronco oco com 1 m, arco de gelo pequeno demais para atravessar.
+- **Causa:** o 2º campo de `construcoes` no gerador de ilha é a LARGURA em metros (0 = natural), e foi escrito como se fosse escala (1,0; 1,25; 3,0).
+- **Correção:** larguras em metros em árvores, deserto, congelada e tundra. Conferir sempre o `tamanho` gravado no anexo, não só a contagem.
+
+## 24/12/2026: escorpião enterrado parava antes do círculo vermelho
+- **Causa:** só o desenho afunda; o corpo físico continuava esbarrando no jogador no caminho.
+- **Correção:** exceção de colisão com jogadores e pets enquanto dura o golpe que `cava`; paredes continuam barrando.
+
+## 24/12/2026: "0 nascidos" no Baratie em `test_spawn_natural_mine_piece`
+- **Causa:** em 23/12 o Baratie virou navio em mar aberto (chão a -8,5 m ou sob o convés), mas `ilhas.gd` ainda pedia piratas soltos nele. Não era defeito do nascimento.
+- **Correção:** `elenco_mp: ["nenhum"]`; os inimigos do Baratie vêm do arco.
+
+## 24/12/2026: dois jogadores no mesmo ponto subiam sem parar (co-op)
+- **Sintoma:** o anfitrião "andava" 19 m sozinho e o clique dele não feria ninguém.
+- **Causa:** os corpos dos dois jogadores se bloqueavam; sobrepostos, um empurrava o outro para cima a cada quadro.
+- **Correção:** `ModoHistoria._atravessar_companheiros`: no modo história os jogadores não colidem entre si.
+
+## 24/12/2026: áreas extras do golpe chegavam ao convidado fora de ordem e sem conferência
+- **Causa:** cada disco extra era enviado ao nascer, antes do principal, e a sonda só olhava o primeiro aviso.
+- **Correção:** `_comecar_aviso` envia todas juntas, a principal primeiro; a sonda compara cor, símbolo, lugar e raio de cada uma.
+- **Junto:** `faixa()` deixava o raio de um golpe anterior no aviso reaproveitado; agora zera.
+
+## 24/12/2026: efeito de pacote baixado não aparecia, sem erro nenhum (gelo e trevas dos Stands)
+- **Trevas:** mudar o tamanho com o nó já na cena, ou desligar `autostart`, faz o pacote remontar as peças e apagar o disparo. Correção: ajustes antes do `add_child`.
+- **Gelo:** `burst_at` com normal exatamente para cima monta uma base espelhada; a escala lida sai negativa e as peças nascem debaixo do chão. Correção: posicionar e chamar `trigger`.
+- **Por que os testes não viam:** sem janela o efeito nem é criado. Só a galeria de fotos mostrou.

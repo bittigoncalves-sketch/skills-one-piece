@@ -139,6 +139,8 @@ func _rodar() -> void:
 	ok("aceita", prog.aceitar_missao("o_duelo_de_elbaf"))
 	await _esperar_chegada("vale")
 	ok("dois gigantes (%d)" % arco.inimigos.size(), arco.inimigos.size() == 2)
+	ok("Dorry e Brogy com os corpos próprios", ["pi_dorry_ref", "pi_brogy_ref"].all(func(id: String) -> bool:
+		return arco.inimigos.any(func(p) -> bool: return p.modelo_visual_id == id and p.player_de_animacao() != null)))
 	for i in 6:
 		arco.podar_inimigos()
 		if arco.inimigos.is_empty():
@@ -153,6 +155,7 @@ func _rodar() -> void:
 	await _esperar_chegada("pantano")
 	var chefe := _chefe()
 	ok("Mr. 3 aparece", chefe != null)
+	ok("Mr. 3 com o corpo próprio", chefe != null and chefe.modelo_visual_id == "pi_mr_3_ref" and chefe.player_de_animacao() != null)
 	if chefe != null:
 		await _derrubar(chefe)
 	ok("conta", prog.estado_da_missao("a_cera_do_mr_3") == Missoes.PRONTA and prog.entregar_missao("a_cera_do_mr_3"))

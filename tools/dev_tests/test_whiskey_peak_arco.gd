@@ -161,6 +161,7 @@ func _rodar() -> void:
 	await _esperar_chegada("rua")
 	var chefe := _chefe()
 	ok("Mr. 5 aparece", chefe != null)
+	ok("Mr. 5 com o corpo próprio", chefe != null and chefe.modelo_visual_id == "pi_mr_5_ref")
 	if chefe != null:
 		await _derrubar(chefe)
 	ok("conta", prog.estado_da_missao("os_agentes_da_ordem") == Missoes.PRONTA and prog.entregar_missao("os_agentes_da_ordem"))

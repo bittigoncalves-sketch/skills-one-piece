@@ -108,6 +108,7 @@ func _jogo() -> void:
 	mapa["pecas"].append({"id": "parede_teste", "tipo": "caixa", "posicao": primeiro + Vector3(0, 1.5, -1.1), "rotacao_graus": Vector3.ZERO,
 		"tamanho": Vector3(3.0, 3.0, 0.4), "cor": Color.GRAY, "material": "liso", "colisao": true})
 	_ok("mapa de teste gravado (%d NPCs)" % tipos.size(), MapaArquivo.salvar(MAPA, mapa) == OK and tipos.size() >= 4)
+	get_root().size = Vector2i(1280, 720)          # sem janela o Godot usa 64×64: quadrada, e o enquadramento é de 16:9
 	var modo = load("res://src/historia/ModoHistoria.gd")
 	modo.set("mapa_forcado", MAPA)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROGRESSO))
@@ -170,7 +171,9 @@ func _jogo() -> void:
 		var pitch := rad_to_deg(cam.global_rotation.x)
 		_ok("câmera: inclinação %.1f° e horizonte nivelado (rolagem %.2f°)" % [pitch, rad_to_deg(cam.global_rotation.z)],
 			pitch >= ConversaComNpc.INCLINACAO_MIN - 0.5 and pitch <= ConversaComNpc.INCLINACAO_MAX + 0.5 and absf(rad_to_deg(cam.global_rotation.z)) < 0.5)
-		_ok("câmera vê o NPC e o jogador", cam.is_position_in_frustum(alvo.global_position + Vector3.UP * 1.5) and cam.is_position_in_frustum(p.global_position + Vector3.UP * 1.2))
+		# com a loja aberta a câmera gira de propósito (o NPC sai de trás da janela) e o jogador pode sair do quadro
+		_ok("câmera vê o NPC e, sem loja aberta, o jogador", cam.is_position_in_frustum(alvo.global_position + Vector3.UP * 1.5)
+			and (hud.loja_aberta() or cam.is_position_in_frustum(p.global_position + Vector3.UP * 1.2)))
 	# imortal
 	var vida0: float = p.get("health")
 	p.take_damage(30.0, alvo.global_position, Vector3(5, 2, 0), 0.3)

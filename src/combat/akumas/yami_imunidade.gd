@@ -45,7 +45,7 @@ static func bloqueia(quem: Node, dano: float, autor: Node, origem: Vector3) -> b
 		return false
 	if autor != null and is_instance_valid(autor) and bool(autor.get_meta("kairoseki", false)):
 		return false
-	var absorvedor: Variant = quem.get_meta(ABSORVEDOR, null)
+	var absorvedor: Variant = quem.get_meta(ABSORVEDOR) if quem.has_meta(ABSORVEDOR) else null
 	if absorvedor != null and is_instance_valid(absorvedor) and absorvedor.has_method("absorver"):
 		absorvedor.absorver(dano, origem)
 	return true

@@ -169,13 +169,13 @@ func rodar() -> void:
 	var alvo_c := alvo_em(na_mira.call(14.0))
 	await quadros(3)
 	ok(m.iniciar("C"), "C: apertar começa a SEGURAR")
-	await quadros(50)
+	await quadros(20)                          # antes do preparo de 0,5 s; com a tecla presa além dele a chuva já começa (23/12/2026)
 	br = filhos_de("MaguBraco")
-	ok(br.size() == 1 and not br[0].gigante and br[0].alfa >= 0.99, "o braço de lava (menor) está erguido")
+	ok(br.size() == 1 and not br[0].gigante, "o braço de lava (menor) está se erguendo")
 	ok(not ombro.visible, "braço do jogador some também no C")
 	ok(filhos_de("MaguMeteoro").is_empty() and alvo_c.hits == 0, "segurando: nada cai ainda")
 	ok(m.soltar("C"), "C: soltar começa a chuva")
-	await quadros(25)
+	await quadros(40)
 	var mets := filhos_de("MaguMeteoro")
 	ok(mets.size() >= 1, "meteoros no ar (%d)" % mets.size())
 	var perto := 99.0
@@ -191,6 +191,25 @@ func rodar() -> void:
 	ok(filhos_de("MaguMeteoro").is_empty(), "os meteoros acabaram")
 	ok(ombro.visible and not m.paralisa(), "o braço do jogador voltou e o jogador foi solto")
 	ok(filhos_de("MaguBraco").is_empty(), "o braço de lava recolheu")
+	var da_leva_so: float = alvo_c.recebido
+	# C PRESO (23/12/2026): a chuva passa dos 12 meteoros, segue enquanto a tecla está apertada e para ao soltar
+	c._recargas.clear()
+	jogador._skill_cooldowns.clear()
+	await limpar_alvos()
+	alvo_c = alvo_em(na_mira.call(14.0))
+	jogador.energy = 3000.0
+	jogador.max_energy = 3000.0
+	await quadros(3)
+	ok(m.iniciar("C"), "C preso: começa")
+	await quadros(60 * 6)
+	ok(m._chuva_presa and m._chuva_i > MaguRegras.C_METEOROS * 2 - 2, "C preso: passou dos 12 meteoros (%d)" % m._chuva_i)
+	ok(m.paralisa(), "C preso: o corpo segue preso no lugar")
+	m.soltar("C")
+	var ao_soltar: int = m._chuva_i
+	await quadros(60 * 5)
+	ok(m._chuva_i <= ao_soltar + 1 and not m.paralisa(), "C preso: soltar encerra (%d → %d)" % [ao_soltar, m._chuva_i])
+	ok(alvo_c.recebido > da_leva_so * 1.3, "C preso: fere mais que uma leva só (%.0f contra %.0f)" % [alvo_c.recebido, da_leva_so])
+	ok(filhos_de("MaguMeteoro").is_empty() and filhos_de("MaguBraco").is_empty(), "C preso: nada sobra")
 
 	# ------------------------------------------------ V (09/12/2026): DOMÍNIO DE LAVA — o chão vira lava (blocos), quem está dentro queima e fica lento; nada de monstro
 	await limpar_alvos()

@@ -100,7 +100,7 @@ func _rodar() -> void:
 		anterior = m
 	ok("5 missões em cadeia depois da partida, todas em Shells Town", em_ordem)
 	ok("a 4ª ilha é Shells Town", Ilhas.QUARTA == "ilha_marinha_153" and Ilhas.nome(Ilhas.QUARTA) == "Shells Town")
-	ok("pular a ordem não vale (Morgan antes do Zoro)", not prog.aceitar_missao("o_capitao_morgan"))
+	ok("a ordem só vale dentro do mesmo NPC (dono, 19/12): Morgan (Coby) não espera a mãe da Rika", not Missoes.falta_a_anterior("o_capitao_morgan", prog))
 	cena.call("ir_a_ilha", Ilhas.QUARTA)
 	await create_timer(12.0).timeout
 	for t in ["npc_coby", "npc_rika", "npc_mae_da_rika"]:
@@ -153,7 +153,7 @@ func _rodar() -> void:
 	ok("o Helmeppo é chefe, hostil e marcado", helmeppo != null and bool(helmeppo.ficha.get("chefe")) and str(helmeppo.ficha["faccao"]).begins_with("raid:")
 		and helmeppo.is_in_group("objetivo_de_missao") and str(helmeppo.ficha["nome"]) == "Helmeppo")
 	ok("o Helmeppo tem 4× a vida do mod no nível %d (%.0f)" % [prog.nivel, float(helmeppo.ficha["vida"]) if helmeppo else 0.0],
-		helmeppo != null and is_equal_approx(float(helmeppo.ficha["vida"]), 20.0 * ArcoDoMorgan.VIDA_HELMEPPO * arco.fator_de_nivel()))
+		helmeppo != null and is_equal_approx(float(helmeppo.ficha["vida"]), ArcoDeIlha.vida_de_chefe("", 20.0 * ArcoDoMorgan.VIDA_HELMEPPO)))
 	ok("a estátua do Morgan está de pé diante do quartel", arco.estatua != null and not arco.estatua_caida)
 	await _ir(base + Vector3(0, 0, 200), 60)
 	ok("indo embora, eles somem", arco.inimigos.is_empty())
@@ -188,7 +188,7 @@ func _rodar() -> void:
 	ok("o Capitão Morgan nasce com %d marinheiros" % (arco.inimigos.size() - 1), morgan != null and str(morgan.ficha["nome"]).begins_with("Capitão Morgan")
 		and arco.inimigos.size() == ArcoDoMorgan.MARINHEIROS_M4 + 1)
 	ok("o Morgan tem 4,5× a vida do mod × o nível (%.0f)" % float(morgan.ficha["vida"]), morgan != null
-		and is_equal_approx(float(morgan.ficha["vida"]), 80.0 * ArcoDoMorgan.VIDA_MORGAN * arco.fator_de_nivel()))
+		and is_equal_approx(float(morgan.ficha["vida"]), ArcoDeIlha.vida_de_chefe("", 80.0 * ArcoDoMorgan.VIDA_MORGAN)))
 	var xp0 := prog.xp + prog.nivel * 1000000
 	golpes = await _derrubar(morgan)
 	await q(5)
@@ -231,12 +231,8 @@ func _rodar() -> void:
 	# o morador capturado (modelo + visual) também mantém o visual na ficha lida
 	cheio.sistemas["recrutas"] = {"recruta_1": {"modelo": "mp_pirate", "nome": "Morador", "vida": 80.0, "visual": {"corpo": "feminino", "tom": "claro"}}}
 	ok("morador capturado: a ficha lida mantém o visual", Tripulacao.ficha_recrutada(cheio, "recruta_1").get("visual", {}).get("corpo") == "feminino")
-	var antes := prog.nivel
-	prog.nivel = ArcoDoMorgan.NIVEL_DE_REFERENCIA + 4
-	ok("4 níveis acima da referência, o chefe ganha +60%% de vida (%.2f)" % arco.fator_de_nivel(), is_equal_approx(arco.fator_de_nivel(), 1.6))
-	prog.nivel = ArcoDoMorgan.NIVEL_DE_REFERENCIA + 40
-	ok("com teto ×2", is_equal_approx(arco.fator_de_nivel(), 2.0))
-	prog.nivel = antes
+	ok("vida-base de chefe de arco presa em 120–700 (23/12/2026)", ArcoDeIlha.vida_de_chefe("mp_x", 60.0) == 120.0 and ArcoDeIlha.vida_de_chefe("mp_crocodile", 1350.0) == 700.0
+		and ArcoDeIlha.vida_de_chefe("mp_kuro", 576.0) == 576.0 and ArcoDeIlha.vida_de_chefe("mp_smoker", 2000.0) == 2000.0)
 
 	print("\n-- 5. a despedida do Coby --")
 	ok("aceita (mãe da Rika)", prog.aceitar_missao("a_despedida_do_coby"))

@@ -29,6 +29,7 @@ var boneco: Node3D
 
 
 func _init() -> void:
+	PerfilDeFrutas.preco_de_teste = 0      # este teste confere os preços normais
 	_executar.call_deferred()
 
 

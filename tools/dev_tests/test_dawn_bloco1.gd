@@ -77,8 +77,9 @@ func _rodar() -> void:
 	ok("o prefeito está na praça do moinho (Foosha)", woop != null and Vector2(woop.global_position.x - 2250, woop.global_position.z - 165).length() < 20.0)
 	ok("o bando está no esconderijo do Colubo", dadan != null and Vector2(dadan.global_position.x - 2175, dadan.global_position.z + 25).length() < 15.0)
 
-	print("\n-- antes do Higuma: travada --")
-	ok("o recado não pode ser aceito antes do Higuma", not prog.aceitar_missao("recado_do_prefeito"))
+	print("\n-- antes do Higuma: já pode (19/12/2026) --")
+	ok("o recado (outro NPC) pode ser aceito antes do Higuma", prog.aceitar_missao("recado_do_prefeito"))
+	prog.missoes.erase("recado_do_prefeito")
 	prog.missoes["o_bandido_higuma"] = {"estado": Missoes.ENTREGUE, "abates": 1}
 	prog.ilhas_visitadas.append(Ilhas.COMERCIO)
 

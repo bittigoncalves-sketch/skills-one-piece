@@ -43,7 +43,7 @@ func rodar() -> void:
 	var bib := BibliotecaDeModelos.padrao()
 	var mapa: Dictionary = MapaArquivo.carregar("res://tools/dev_tests/fixtures/mapa_baseplate.json")["mapa"]
 	mapa.pecas[0].tamanho = Vector3(128, 2, 128)
-	mapa.pecas.append({"id": "area_gorila", "tipo": "area_animais", "especie": "gorilla_-_animated_low_poly",
+	mapa.pecas.append({"id": "area_gorila", "tipo": "area_animais", "especie": "fera_leao_gordo",      # 24/12/2026: o gorila antigo não nasce mais (CHEFES_NASCEM)
 		"quantidade": 1, "posicao": Vector3(-30, 4, -30), "tamanho": Vector3(8, 6, 8), "rotacao_graus": Vector3.ZERO,
 		"colisao": false, "cor": Color.WHITE, "material": "liso", "grade_celula": 4.0})
 	var tam := bib.tamanho_padrao("besta_mar_serpente")
@@ -79,16 +79,16 @@ func rodar() -> void:
 	jogador.global_position = gorila.global_position + Vector3(0, 0, 25)
 	await quadros(12)
 	var l := _linhas()
-	ok(l.size() == 1 and l[0].begins_with(gorila.nome_de_exibicao()) and l[0].ends_with("900 / 900"),
+	ok(l.size() == 1 and l[0].begins_with(gorila.nome_de_exibicao()) and l[0].ends_with("%d / %d" % [roundi(gorila.max_health), roundi(gorila.max_health)]),
 		"a 25 m do gorila, a barra dele com nome e vida (%s)" % str(l))
 	await _foto("chefe_gorila")
 	# 3. Dano.
-	gorila.health -= 300.0
+	gorila.health = gorila.max_health * 0.6
 	await quadros(12)
 	l = _linhas()
 	var barra: BarraHud = barras.get("_linhas")[0].barra
-	ok(l.size() == 1 and l[0].ends_with("600 / 900") and absf(barra.get("_r") - 600.0 / 900.0) < 0.01,
-		"o dano baixa a barra (600 / 900, %.2f)" % barra.get("_r"))
+	ok(l.size() == 1 and l[0].ends_with("%d / %d" % [ceili(gorila.health), roundi(gorila.max_health)]) and absf(barra.get("_r") - 0.6) < 0.01,
+		"o dano baixa a barra (%s, %.2f)" % [str(l), barra.get("_r")])
 	# 4. Dois perto: o mais perto em cima.
 	serpente.global_position = gorila.global_position + Vector3(45, 0, 0)
 	jogador.global_position = gorila.global_position + Vector3(10, 0, 0)
@@ -104,6 +104,11 @@ func rodar() -> void:
 	await quadros(12)
 	l = _linhas()
 	ok(l.size() == 1 and l[0].begins_with(serpente.nome_de_exibicao()), "a Sea Serpent agressiva aparece mesmo longe (%s)" % str(l))
+	serpente.global_position = Vector3(900, 0, 40)
+	await quadros(12)
+	ok(_linhas() == [], "brigando a 950 m, em outra ilha: sem barra (%s)" % str(_linhas()))
+	serpente.global_position = Vector3(110, 0, 40)
+	await quadros(12)
 	# 6. Menu aberto: some.
 	var hud := current_scene.find_child("HistoriaHud", true, false)
 	if hud == null:

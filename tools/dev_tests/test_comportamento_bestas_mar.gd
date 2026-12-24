@@ -103,7 +103,9 @@ func rodar() -> void:
 	verificar(vistos.has("irritado") and vistos.has("disparando_ataque"), "reação transita para ameaça e ataque")
 	jogador.global_position = Vector3(-50, .9, 50)
 	jogador.velocity = Vector3.ZERO
-	await quadros(400)
+	for i in 700:          # ataque em curso (~1,7 s) + 5 s sem ver o jogador até esquecer
+		if not mansa.agressiva: break
+		await quadros(1)
 	verificar(not mansa.agressiva and not mansa.is_in_group("enemy"), "afastamento acalma o pacífico")
 	verificar(mansa.estado in ["nadando_walk", "dormindo", "idle", "comendo"], "volta à rotina na praia")
 	# Natação com flutuação: a besta mantém a superfície na parte baixa do tronco.
@@ -121,8 +123,12 @@ func rodar() -> void:
 	verificar(absf(mansa.global_position.y - (nivel - mansa._calado)) < 1.0, "flutua na superfície real do oceano")
 	jogador.global_position = mansa.global_position + Vector3(18, 3.0, 0)
 	mansa.take_damage(1, jogador.global_position)
-	await quadros(160)
-	verificar(mansa.estado == "nadando_run" or mansa.estado == "disparando_ataque", "revide nadando usa run e alcança ataque")
+	var no_revide := {}
+	for i in 400:
+		no_revide[mansa.estado] = true
+		if no_revide.has("disparando_ataque"): break
+		await quadros(1)
+	verificar(mansa.nadando and no_revide.has("disparando_ataque"), "revide nadando usa run e alcança ataque")
 	jogador.global_position = Vector3(-50, .9, 50)
 	mansa.global_position = Vector3(125, -3.85, -35)
 	mansa.velocity = Vector3.ZERO
@@ -189,14 +195,19 @@ func rodar() -> void:
 	jogador.global_position = Vector3(0, .9, 0)
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
+	jogador.knockback_minecraft._resta = 0.0
 	var hp: float = jogador.health
 	var tiro_teste = load("res://src/historia/bestas_mar/bolha_de_agua.gd").new()
 	tiro_teste.atirador = boss
+	tiro_teste.dano = float(boss.ficha.dano)      # o do jogo, não o padrão da classe
 	tiro_teste.rumo = Vector3.BACK
 	current_scene.add_child(tiro_teste)
 	tiro_teste.global_position = jogador.global_position + Vector3(0, 0, -4)
 	await quadros(40)
-	verificar(is_equal_approx(hp - jogador.health, 6.0) and not is_instance_valid(tiro_teste), "bolha acerta jogador uma vez e desaparece")
+	print("MEDIDA bolha da serpente (chefe) tira %.1f, fator de nível %.2f" % [hp - jogador.health, float(boss.get_meta("fator_dano_nivel", 1.0))])
+	verificar(hp - jogador.health > 0.0 and hp - jogador.health <= 35.0, "bolha da serpente fere e fica no teto de chefe (35): %.1f" % (hp - jogador.health))
+	verificar((hp - jogador.health) * float(boss.FORCA_DO_JATO) <= 35.5, "jato da serpente (conta sobre a bolha medida) no teto: %.1f" % ((hp - jogador.health) * float(boss.FORCA_DO_JATO)))
+	verificar(hp - jogador.health > 0.0 and not is_instance_valid(tiro_teste), "bolha acerta jogador uma vez e desaparece")
 	var wall := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

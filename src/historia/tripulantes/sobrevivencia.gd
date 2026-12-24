@@ -81,7 +81,25 @@ func _sincronizar() -> void:
 		var modo: StringName = ModoDoPet.SEGUIR if d.alinhamento == "amigavel" else (ModoDoPet.AGRESSIVO if d.alinhamento == "maligno" else ModoDoPet.GUARDA)
 		for c in corpos.values():
 			if is_instance_valid(c) and c.has_method("definir_modo") and c.get("modo") != modo: c.call("definir_modo", modo)
+	mostrar_niveis()
 	_sincronizando = false
+
+
+## NÍVEL DOS ALIADOS (23/12/2026, pedido do dono: "o nível dos aliados não vem mudando"): o dano deles já seguia o nível do jogador
+## (`Companheiros.fator_de_dano`), mas nenhum corpo levava o número e a barra dizia sempre "N1". A vida NÃO sobe com o nível, de propósito: o dono
+## reclama que os aliados resistem demais aos chefes.
+func mostrar_niveis() -> void:
+	for lista: Dictionary in [corpos, vigias]:
+		for id in lista:
+			var c = lista[id]
+			if not is_instance_valid(c): continue
+			c.set_meta("nivel", C.nivel(progressao))
+			var texto := (c as Node).get_node_or_null("Etiqueta") as Label3D
+			if texto != null and not caidos.has(id): texto.text = _etiqueta(str(id))
+
+
+func _etiqueta(id: String) -> String:
+	return "N%d · %s · %s" % [C.nivel(progressao), Tripulacao.aliado(progressao, biblioteca, id).get("nome", id), C.CLASSES[C.dados(progressao, id).classe].nome]
 
 func _ao_mudar_o_ouro() -> void:
 	var ganho := progressao.ouro - _ouro_visto
@@ -100,7 +118,7 @@ func _por_nome(corpo: Node3D, id: String) -> void:
 	l.pixel_size = 0.0045
 	l.position.y = 2.35
 	l.visibility_range_end = 30.0
-	l.text = "%s · %s" % [Tripulacao.aliado(progressao, biblioteca, id).get("nome", id), C.CLASSES[C.dados(progressao, id).classe].nome]
+	l.text = _etiqueta(id)
 	corpo.add_child(l)
 
 
@@ -140,8 +158,9 @@ func _vigiar_o_navio(d: Dictionary, grupo: Array[String]) -> void:
 	barco.set_meta("protecao_dos_vigias", minf(protecao, 0.4))
 
 
-## Caídos: o jogador (ou o médico) perto por `REANIMAR_S` levanta; sem socorro em `QUEDA_S`, volta ao navio magoado.
+## Caídos: o jogador (ou o médico) perto por `REANIMAR_S` levanta; sem socorro em `QUEDA_S`, ressuscita com a vida cheia ao lado do jogador.
 func _process(delta: float) -> void:
+	_contar_mortos(delta)
 	if caidos.is_empty(): return
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
 	for id in caidos.keys():
@@ -160,19 +179,43 @@ func _process(delta: float) -> void:
 		var texto := c.get_node_or_null("Etiqueta") as Label3D
 		if texto != null:
 			texto.modulate = Color(1, 0.35, 0.3)
-			texto.text = "CAÍDO · %s" % ("reanimando %d%%" % int(q.ajuda / C.REANIMAR_S * 100.0) if socorro else "%d s" % ceili(q.resta))
+			texto.text = "CAÍDO · %s" % ("reanimando %d%%" % int(q.ajuda / C.REANIMAR_S * 100.0) if socorro else "volta em %d s" % ceili(q.resta))
 		if q.ajuda >= C.REANIMAR_S:
 			levantar(id)
 		elif q.resta <= 0.0:
-			var m := C.dados(progressao, id)
-			caidos.erase(id)
-			m.vida = float(m.vida_max) * 0.5
-			m.segue = false
-			C.mudar_lealdade(progressao, id, -15.0)
-			aviso.emit("%s voltou ferido para o navio." % Tripulacao.aliado(progressao, biblioteca, id).get("nome", id))
-			_guardar_corpo(id)
-			P.estado(progressao).membros[id].vida = float(m.vida_max) * 0.5
-			progressao.mudou.emit()
+			_ressuscitar_caido(id, j)
+
+
+## Fim do cronômetro: levanta com a vida cheia ao lado do jogador, ainda no grupo.
+func _ressuscitar_caido(id: String, j: Node3D) -> void:
+	var c = corpos.get(id)
+	levantar(id)
+	var m := C.dados(progressao, id)
+	m.vida = float(m.vida_max)
+	if is_instance_valid(c):
+		c.set("health", float(m.vida_max))
+		if is_instance_valid(j):
+			(c as Node3D).global_position = j.global_position + Vector3(1.8, 0.5, 1.2)
+	aviso.emit("%s voltou para o seu lado." % Tripulacao.aliado(progressao, biblioteca, id).get("nome", id))
+	progressao.mudou.emit()
+
+
+## Quem morreu de vez (corpo sumiu) também volta: o tempo que falta fica no próprio membro (`volta_em`), e atravessa o save.
+func _contar_mortos(delta: float) -> void:
+	var d := P.estado(progressao)
+	for id in d.membros:
+		var m: Dictionary = d.membros[id]
+		if not bool(m.get("morto", false)) or not m.has("volta_em"): continue
+		m.volta_em = float(m.volta_em) - delta
+		if m.volta_em > 0.0: continue
+		m.erase("volta_em")
+		m.morto = false
+		m.vida = float(m.vida_max)
+		var livre: int = d.vagas.find("")
+		if livre >= 0 and not d.vagas.has(id): d.vagas[livre] = id
+		d.historico_membros.erase(id)
+		aviso.emit("%s voltou para o seu lado." % Tripulacao.aliado(progressao, biblioteca, id).get("nome", id))
+		progressao.mudou.emit()
 
 
 func _derrubar(corpo: Node, id: String) -> void:
@@ -181,7 +224,7 @@ func _derrubar(corpo: Node, id: String) -> void:
 	P.estado(progressao).membros[id].vida = 1.0
 	corpo.set_physics_process(false)
 	(corpo as Node3D).rotation.z = PI * 0.47
-	aviso.emit("%s caiu! Fique perto para reanimar." % Tripulacao.aliado(progressao, biblioteca, id).get("nome", id))
+	aviso.emit("%s caiu! Volta em %d s, ou antes se você reanimar de perto." % [Tripulacao.aliado(progressao, biblioteca, id).get("nome", id), int(C.QUEDA_S)])
 
 
 func levantar(id: String) -> void:
@@ -196,7 +239,7 @@ func levantar(id: String) -> void:
 	var texto := c.get_node_or_null("Etiqueta") as Label3D
 	if texto != null:
 		texto.modulate = Color.WHITE
-		texto.text = "%s · %s" % [Tripulacao.aliado(progressao, biblioteca, id).get("nome", id), C.CLASSES[m.classe].nome]
+		texto.text = _etiqueta(id)
 	C.mudar_lealdade(progressao, id, 5.0)
 	progressao.mudou.emit()
 
@@ -337,6 +380,7 @@ func registrar_morte(id: String) -> void:
 	if not d.membros.has(id): return
 	d.membros[id].vida = 0.0
 	d.membros[id].morto = true
+	d.membros[id].volta_em = C.QUEDA_S
 	d.historico_membros[id] = d.membros[id].duplicate(true)
 	for i in d.vagas.size():
 		if d.vagas[i] == id: d.vagas[i] = ""

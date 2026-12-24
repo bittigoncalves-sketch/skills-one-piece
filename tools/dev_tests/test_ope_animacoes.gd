@@ -91,7 +91,8 @@ func _measure_cast(p: RigSubject, sword: Node3D, cid: String, state: String) -> 
 	_check(amp_r > 0.20 and amp_l > 0.08, cid + " " + state + ": mãos percorrem arco real")
 	_check(leg_amp > 0.04, cid + " " + state + ": apoio das pernas participa")
 	_check(roll < 20.0, cid + " " + state + ": tronco permanece em pé")
-	_check(hand_error < 0.035, cid + " " + state + ": VFX permanece no punho real")
+	# O corpo base tem ponto de pega próprio (`Grip_R/L`), ~7 cm além da ponta do antebraço que `_sample` calcula.
+	_check(hand_error < (0.10 if (p._char_model as Node).find_child("Grip_R", true, false) != null else 0.035), cid + " " + state + ": VFX permanece no punho real")
 	if state == OpePoses.GAMMA:
 		var coil := _at(samples, 0.23)
 		var thrust := _at(samples, 0.36)

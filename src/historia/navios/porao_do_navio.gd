@@ -126,6 +126,37 @@ func pegar(indice: int) -> String:
 	return "Pegou do porão"
 
 
+## Guarda a pilha presa ao mouse (grade do navio). "" = guardou; senão, o motivo.
+func guardar_do_cursor() -> String:
+	var id := navio_perto()
+	var p := progressao.inventario.cursor
+	if id.is_empty() or p.isEmpty():
+		return "Chegue perto do seu navio"
+	if not pode_guardar(p):
+		return "Este item não vai para o porão"
+	var lista := itens(id)
+	if lista.size() >= VAGAS:
+		return "O porão está cheio"
+	lista.append({"id": InventarioMinecraft.id_de(p), "n": p.quantidade, "d": p.dano})
+	progressao.inventario.cursor = InventarioMinecraft.vazia()
+	_gravar(id, lista)
+	return ""
+
+
+func pegar_no_cursor(indice: int) -> String:
+	var id := navio_perto()
+	var lista := itens(id) if not id.is_empty() else []
+	if indice < 0 or indice >= lista.size() or not progressao.inventario.cursor.isEmpty():
+		return ""
+	var e: Dictionary = lista[indice]
+	var p := InventarioMinecraft.nova(str(e.id), int(e.n))
+	p.dano = int(e.get("d", 0))
+	progressao.inventario.cursor = p
+	lista.remove_at(indice)
+	_gravar(id, lista)
+	return ""
+
+
 func _gravar(id: String, lista: Array) -> void:
 	var todos := progressao.dados_de(SISTEMA)
 	todos[id] = lista
@@ -137,9 +168,9 @@ func _gravar(id: String, lista: Array) -> void:
 func interagir() -> bool:
 	if navio_perto().is_empty() or hud == null:
 		return false
-	hud.abrir_loja(self)
+	hud.abrir_mochila()          # a mochila com a grade do navio ao lado (18/12/2026); quem fica a bordo se escolhe na aba COMPANHEIROS
 	return true
 
 
 func dica() -> String:
-	return "[E] Porão do navio" if not navio_perto().is_empty() else ""
+	return "[E] Inventário do navio" if not navio_perto().is_empty() else ""

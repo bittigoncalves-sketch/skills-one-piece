@@ -123,7 +123,8 @@ func validar_corpo(j: Node3D, tipo: String) -> void:
 	ok(modelo.find_child("Biceps", true, false) == null and modelo.find_child("Peitoral", true, false) == null, tipo + ": sem volumes musculares extras")
 	ok(modelo.find_child("BustoR", true, false) != null if tipo == "feminino" else modelo.find_child("Abdominal", true, false) == null, tipo + ": busto preservado e abdômen agora na textura")
 	ok(cabeca.material_override.albedo_texture != null, tipo + ": rosto integrado na textura")
-	ok((modelo.find_child("CabeloLongo", true, false) != null) == (tipo == "feminino"), tipo + ": cabelo longo somente no feminino")
+	var cabelo_original: bool = str(current_scene.progressao.aparencia.get("cabelo", "original")) == "original"      # o personagem novo começa careca (18/12/2026)
+	ok((modelo.find_child("CabeloLongo", true, false) != null) == (tipo == "feminino" and cabelo_original), tipo + ": cabelo longo somente no feminino com o cabelo original")
 	var perfil := BodyScanner.scan(modelo)
 	for papel: String in BodyScanner.ROLES:
 		ok(perfil.nodes.has(papel), tipo + ": animação resolve " + papel)

@@ -12,7 +12,6 @@ extends SceneTree
 #    • SUB-BOSQUE: árvores médias (escala 2,6–4,2 ×), arbustos, cogumelos gigantes (4 ×), pedras e troncos caídos;
 #    • MACACOS HUMANOIDES (`mp_macaco_humanoide`, 4 bandos) e o MACACO-REI (o chefe agora é o Gorila-rei, v2): peças `modelo` com
 #      comportamento `mine_piece`; no jogo a peça vira o personagem vivo (`PersonagensEastBlue`);
-#    • o MESTRE DO GEPPO (`npc_mestre_geppo`) na clareira central, que ensina a técnica Geppo.
 #  Mesma proteção do gerador da ilha: cópia do mapa antes, e NÃO grava se o arquivo mudou durante a execução.
 #  Os macacos quadrúpedes (área de animais) continuam; os humanoides são ADICIONAIS.
 # ============================================================================
@@ -67,7 +66,7 @@ func _executar() -> void:
 		quit(1)
 		return
 	_bib = BibliotecaDeModelos.padrao()
-	for id in GIGANTES + MEDIAS + ARBUSTOS + CHAO + ["mp_macaco_humanoide", "npc_mestre_geppo"]:
+	for id in GIGANTES + MEDIAS + ARBUSTOS + CHAO + ["mp_macaco_humanoide"]:
 		if not _bib.tem(id):
 			push_error("falta na loja: " + id)
 			quit(1)
@@ -88,7 +87,6 @@ func _executar() -> void:
 		push_error("sem relevo no mapa")
 		quit(1)
 		return
-	_mestre()
 	_bandos()
 	_arvores(GIGANTES, QUANTIDADE_GIGANTES, Vector2(7.0, 10.0), "gigantes", 0.4, 260)
 	_arvores(MEDIAS, QUANTIDADE_MEDIAS, Vector2(2.6, 4.2), "medias", 0.5, 120)
@@ -262,13 +260,6 @@ func _bandos() -> void:
 			if _pe(p, "mp_macaco_humanoide", false):
 				feitos += 1
 				_contagem["macacos"] += 1
-
-
-## O Mestre do Geppo fica na vila plana. (O Macaco-rei, as plataformas do Geppo e a marca do baú saíram na v2, 22/11/2026: o chefe agora é o Gorila-rei, colocado por `colocar_construcoes_macacos.gd`.)
-func _mestre() -> void:
-	var p := CENTRO + Vector2(-4, -10)       # em frente à cabana do Mestre (v2)
-	if not _pe(p, "npc_mestre_geppo", true):
-		push_error("Mestre do Geppo fora do relevo")
 
 
 ## Uma peça `modelo` de personagem/NPC com o pé no chão (a origem da peça é o centro do volume; `NinhoDeInimigo.pe_da_peca` desce meia altura).

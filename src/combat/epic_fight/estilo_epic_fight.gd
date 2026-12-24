@@ -52,7 +52,7 @@ static func criar(tipo: String, velocidade := 0.0, dual := false, variante := ""
 	var corrida := _clipe_existente(tipo + ("_dual_dash" if dual else ("_sheath_dash" if variante == "sheath" else "_dash")))
 	if corrida != "":
 		golpes.append(_golpe(modelo, GolpeDirecional.Direcao.CORRIDA, corrida, velocidade, dual))
-	# Habilidade inata da arma (tecla R): um golpe do mod no encaixe HABILIDADE; os do tipo "modo" (Liechtenauer) não têm golpe próprio.
+	# Habilidade inata da arma (tecla T): um golpe do mod no encaixe HABILIDADE; os do tipo "modo" (Liechtenauer) não têm golpe próprio.
 	var hab := HabilidadesDeArma.para(tipo, dual)
 	if not hab.is_empty() and hab.tipo == "golpe":
 		var parte := 0

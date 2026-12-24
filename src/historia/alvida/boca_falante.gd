@@ -89,6 +89,12 @@ func _montar(caixa: AABB) -> void:
 	_quadro.rotation.y = PI
 	# z: a face MAIS À FRENTE entre a cabeça e a sobreposição de cabelo/chapéu (`armor*`, ligeiramente maior): sem isso o quadro ficaria escondido DENTRO dela
 	_quadro.position = Vector3(caixa.get_center().x, caixa.position.y + caixa.size.y * 0.17, minf(caixa.position.z, _frente_com_sobreposicao(cabeca)) - 0.006)
+	# Corpo que já traz a boca modelada (chefe Alvida): o quadro cobre essa boca, em vez do terço de baixo da caixa com cabelo.
+	var modelada := cabeca.find_child("boca", true, false) as MeshInstance3D
+	if modelada != null and modelada.mesh != null:
+		var a: AABB = (cabeca.global_transform.affine_inverse() * modelada.global_transform) * modelada.mesh.get_aabb()
+		q.size = Vector2(a.size.x, a.size.x * 0.5)
+		_quadro.position = Vector3(a.get_center().x, a.get_center().y, a.position.z - 0.02)      # à frente do lábio
 	add_child(_quadro)
 	_aplicar(0)
 

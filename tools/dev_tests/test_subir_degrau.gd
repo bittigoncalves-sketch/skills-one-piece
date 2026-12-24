@@ -117,7 +117,7 @@ func rodar() -> void:
 		"subiu sem pular (subiu %.2f m, pico %.2f m acima do topo, z %.1f)" % [fim.y - y0, pico - y0 - M, fim.z])
 
 	print("\n-- escada CORRENDO --")
-	fim = await andar(Vector3(8, y0, 0), 50, true)
+	fim = await andar(Vector3(8, y0, 0), 70, true)          # corrida do Minecraft (5,6 m/s): 50 quadros paravam antes do topo
 	ok(absf(fim.y - (y0 + B)) < 0.06 and fim.z < -6.0 and pico - (y0 + B) < 0.15,
 		"no topo sem pular (subiu %.2f m, pico %.2f m acima do topo, z %.1f)" % [fim.y - y0, pico - y0 - B, fim.z])
 
@@ -140,7 +140,7 @@ func rodar() -> void:
 	current_scene.add_child(corpo)
 	await quadros(3)
 	var chao0 := relevo.altura(40.0, 6.0)
-	fim = await andar(Vector3(40, chao0 + (y0 - 0.0) + 0.05, 6), 220)
+	fim = await andar(Vector3(40, chao0 + (y0 - 0.0) + 0.05, 6), 270)
 	var chao_fim := relevo.altura(fim.x, fim.z)
 	ok(fim.z < -12.0 and fim.y - chao_fim < 1.0, "subiu a rampa em blocos sem prender (z %.1f, %.2f m acima do início)" % [fim.z, fim.y - chao0 - y0])
 

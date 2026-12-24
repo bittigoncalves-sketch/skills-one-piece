@@ -73,6 +73,7 @@ func _ready() -> void:
 	add_child(_rig)
 	_rig.montar_em(self)
 	_rig.montar("base")
+	_rig.dessincronizar()
 
 	var executor := ExecutorCorpoACorpo.new()
 	executor.name = "CombateDirecional"
@@ -130,7 +131,7 @@ func _physics_process(delta: float) -> void:
 func _physics_process_corpo(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= GRAVIDADE * delta
-	var caminhada := _andar * (combate_direcional.fator_de_movimento() if combate_direcional != null else 1.0) \
+	var caminhada := (Vector3.ZERO if ReacaoDeGolpe.paralisado(self) else _andar) * (combate_direcional.fator_de_movimento() if combate_direcional != null else 1.0) \
 		* Lentidao.fator(self)          # lentidão de skill do Builder
 	if Vector2(_empurrao.x, _empurrao.z).length() > ESTONTEADO:
 		caminhada = Vector3.ZERO        # estontado: o empurrão manda (senão a caminhada o anulava e o alvo "não saía do lugar")
@@ -176,7 +177,7 @@ func take_damage(amount: float, _attacker_pos: Vector3 = Vector3.ZERO,
 	IaUnificada.acordar_por_dano(self)      # IA unificada: levar dano acorda (10/11/2026)
 	health = maxf(health - amount, 0.0)
 	if amount > 0.0:
-		FxUtil.flash_dano(modelo_visual())
+		ReacaoDeGolpe.ao_ferir(self, modelo_visual(), _attacker_pos, base_knockback, _hitstun_duration, health > amount, combate_direcional == null)
 		if is_inside_tree():
 			FxUtil.damage_number(get_tree().current_scene, global_position + Vector3.UP * 1.7, amount, Color(1.0, 0.75, 0.2))
 	_empurrao += Vector3(base_knockback.x, 0.0, base_knockback.z)
@@ -188,6 +189,13 @@ func take_damage(amount: float, _attacker_pos: Vector3 = Vector3.ZERO,
 		_salto = maxf(_salto, base_knockback.y)
 	if health <= 0.0:
 		_concluir_derrota()
+
+
+## Paralisado enquanto recebe o dano: o golpe em preparo é cortado.
+func ao_paralisar(_segundos: float) -> void:
+	_andar = Vector3.ZERO
+	if combate_direcional != null:
+		combate_direcional.cancelar(&"paralisado")
 
 
 func _concluir_derrota() -> void:

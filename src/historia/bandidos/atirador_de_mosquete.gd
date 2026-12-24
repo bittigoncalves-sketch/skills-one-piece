@@ -24,6 +24,7 @@ const RAIO_DA_BALA := 0.2
 var corpo: PersonagemMinePiece
 var estado := Estado.PRONTO
 var disparos := 0
+var segurar := false                   # a `Formacao` segura a mira até o atirador chegar ao lugar dele
 var ultimo_projetil: Node = null
 var _t := 0.0
 var _clipes_ok := false
@@ -31,6 +32,14 @@ var _arma: Node3D
 var _mao: Node3D
 var _laser: MeshInstance3D
 var _mira := Vector3.ZERO             # o ponto em que o laser aponta (e para onde a bala vai)
+## CO-OP (23/12/2026): o convidado pode ser o alvo, então vê o laser antes do tiro. O anfitrião manda começo, trava e fim (confiáveis) e a mira a
+## cada MIRA_S (não confiável); lá o mesmo nó só desenha (`so_visual`: sem alvo, sem bala, sem dano).
+enum Mira { COMECOU, SEGUE, TRAVOU, ATIROU, PAROU }
+const MIRA_S := 0.1
+var so_visual := false
+var _mandada := Mira.PAROU             # anfitrião: a última fase mandada
+var _mira_t := 0.0
+var _mira_vista := Vector3.ZERO        # convidado: o último ponto recebido
 
 
 func _ready() -> void:
@@ -93,16 +102,81 @@ func _alvo() -> Node3D:
 	return corpo.cerebro.alvo if corpo != null and corpo.cerebro != null else null
 
 
+## Anfitrião: conta ao convidado o que mudou desde o quadro anterior (um lugar só: a mira pode parar por morte, prisão, paralisia ou alvo longe).
+func _contar_ao_convidado(delta: float) -> void:
+	var fase := _mandada
+	if estado != Estado.MIRANDO:
+		if _mandada == Mira.PAROU:
+			return
+		fase = Mira.ATIROU if estado == Estado.RECARREGANDO else Mira.PAROU
+	elif _mandada == Mira.PAROU:
+		fase = Mira.COMECOU
+	elif _t >= MIRAR_S - TRAVA_S:
+		fase = Mira.TRAVOU
+	else:
+		_mira_t += delta
+		if _mira_t < MIRA_S:
+			return
+		fase = Mira.SEGUE
+	if fase == _mandada and fase == Mira.TRAVOU:
+		return
+	_mira_t = 0.0
+	EspelhoDeEntidades.difundir_mira(corpo, fase, _mira)
+	_mandada = Mira.PAROU if fase == Mira.ATIROU else fase
+
+
+## Convidado: a fase que chegou. Um SEGUE atrasado não reacende o laser nem mexe na mira travada.
+func ver_mira(fase: int, ponto: Vector3) -> void:
+	match fase:
+		Mira.COMECOU:
+			estado = Estado.MIRANDO
+			_t = 0.0
+			_mira = ponto
+			_mira_vista = ponto
+			_mandada = fase
+		Mira.SEGUE:
+			if estado == Estado.MIRANDO and _mandada != Mira.TRAVOU:
+				_mira_vista = ponto
+		Mira.TRAVOU:
+			_mira = ponto
+			_mira_vista = ponto
+			_mandada = fase
+		Mira.ATIROU:
+			estado = Estado.RECARREGANDO
+			_t = 0.0
+		Mira.PAROU:
+			estado = Estado.PRONTO
+
+
+func _passo_visual(delta: float) -> void:
+	_t += delta
+	if estado == Estado.MIRANDO:
+		_mira = _mira.lerp(_mira_vista, clampf(delta * 14.0, 0.0, 1.0))
+		if _t > MIRAR_S * 3.0:                  # o fim não chegou (anfitrião caiu): o laser não fica preso
+			estado = Estado.PRONTO
+	elif estado == Estado.RECARREGANDO and _t >= RECARGA_S:
+		estado = Estado.PRONTO
+
+
 func _physics_process(delta: float) -> void:
+	if so_visual:
+		_passo_visual(delta)
+		return
+	_contar_ao_convidado(delta)
 	if corpo == null or not corpo.vivo() or corpo.esta_caido():
 		if estado == Estado.MIRANDO:
 			estado = Estado.PRONTO
 		_t = 0.0 if estado != Estado.RECARREGANDO else _t
 		return
+	if PresoNoCombo.preso(corpo) or ReacaoDeGolpe.paralisado(corpo) or bool(corpo.get_meta("is_frozen", false)) or corpo.interrompido():      # preso não mira nem atira
+		if estado == Estado.MIRANDO:
+			estado = Estado.PRONTO
+			_t = 0.0
+		return
 	match estado:
 		Estado.PRONTO:
 			var alvo := _alvo()
-			if alvo != null and is_instance_valid(alvo) and _distancia(alvo) <= ALCANCE and _linha_livre(alvo):
+			if not segurar and alvo != null and is_instance_valid(alvo) and _distancia(alvo) <= ALCANCE and _linha_livre(alvo):
 				estado = Estado.MIRANDO
 				_t = 0.0
 				_mira = _peito(alvo)
@@ -132,6 +206,10 @@ func _physics_process(delta: float) -> void:
 
 ## A cada quadro (depois da animação): o rifle na mão, apontado; o laser enquanto mira.
 func _process(_delta: float) -> void:
+	if so_visual:
+		var cam := corpo.get_viewport().get_camera_3d()
+		if cam != null and estado != Estado.MIRANDO and cam.global_position.distance_squared_to(corpo.global_position) > VidaDoNpc.LONGE * VidaDoNpc.LONGE:
+			return                              # longe só importa o laser
 	_apontar_a_arma()
 	_desenhar_o_laser()
 

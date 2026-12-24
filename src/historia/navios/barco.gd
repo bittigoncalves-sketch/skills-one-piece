@@ -18,6 +18,13 @@ var max_health := 0.0
 var afundando := false
 const Esteira := preload("res://src/historia/navios/esteira.gd")
 var leme: Node3D
+var posto_local := Vector3.ZERO      # onde o corpo do piloto fica (`posto_do_piloto.gd`), no espaço do `visual`
+
+
+func posto() -> Vector3:
+	return visual.to_global(posto_local)
+
+
 var ficha: Dictionary = {}
 var modelo_id := ""
 var nome_exibido := ""
@@ -90,6 +97,7 @@ func configurar(bib: BibliotecaDeModelos, id: String, tamanho: Vector3) -> bool:
 	leme.name = "Leme"
 	leme.position = perfil["leme"]
 	visual.add_child(leme)
+	posto_local = preload("res://src/historia/navios/posto_do_piloto.gd").achar(visual, tamanho_casco, altura_conves, leme.position)
 	_criar_colisoes()
 	_esteira = Esteira.new()
 	_esteira.name = "Esteira"
@@ -317,7 +325,17 @@ func _physics_process(delta: float) -> void:
 	# inclui a recuperação de sobreposição: reinjetá-la criava impulso entre cascos.
 	_balançar(amostras,dt)
 	_sincronizar_conves()
+	_levar_o_piloto()
 	_esteira.atualizar(global_position,frente,_velocidade,dt,_na_agua)
+
+
+## O piloto é reposicionado DEPOIS de o barco andar: só pelo lado do jogador ele ficava um quadro atrás (e mais no posto alto, que balança).
+func _levar_o_piloto() -> void:
+	if not has_meta("piloto"):
+		return
+	var piloto := instance_from_id(int(get_meta("piloto"))) as Node3D
+	if piloto != null and bool(piloto.get_meta("pilotando", false)):
+		piloto.global_position = posto() + Vector3.UP * 0.85
 
 
 func _amostrar() -> Dictionary:

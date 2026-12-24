@@ -8,7 +8,7 @@ static var _cache: Dictionary = {}
 
 static func textura(tipo: String, tom: String, opcoes: Dictionary) -> Texture2D:
 	var a := Catalogo.normalizar(opcoes)
-	if Catalogo.original(a):
+	if Catalogo.original(a) and Tons.normalizar(tom) != Catalogo.TOM_DO_NOVO:      # o cinza não tem arquivo pronto: é composto
 		return load(Tons.caminho(tipo, tom))
 	var chave := tipo + "/" + Tons.normalizar(tom) + "/" + JSON.stringify(a)
 	if _cache.has(chave): return _cache[chave]
@@ -20,9 +20,19 @@ static func textura(tipo: String, tom: String, opcoes: Dictionary) -> Texture2D:
 			if linha == 0:
 				parte = dados.cabeca[tipo][lado]
 				if a.cabelo == "original": parte += dados.cabelo[tipo][lado]
+				elif lado == 4 and not a.cabelo in ["careca", "moicano"]:
+					# 23/12/2026: 33 cortes têm o casco a ~4 mm do crânio e o topo piscava entre cabelo e pele; o topo do crânio já sai na cor do cabelo.
+					parte = '<rect x="0" y="0" width="64" height="64" fill="{cabelo}"/>'
 				if lado == 0:
-					parte += dados.olhos[tipo][a.olhos] + dados.sobrancelhas[tipo][a.sobrancelhas]
+					if a.boca == "nenhum": parte = dados.original[tipo][7][lado]         # a face lisa: a boca vem desenhada na base da cabeça
+					if a.olhos != "nenhum": parte += dados.olhos[tipo][a.olhos]
+					if a.sobrancelhas != "nenhum": parte += dados.sobrancelhas[tipo][a.sobrancelhas]
 					if a.nariz == "original": parte += dados.nariz[tipo]
+			elif linha in [1, 2, 6] and a.roupa == "nenhuma":
+				# pele; no corpo feminino o peito leva a peça de baixo
+				parte = '<rect x="0" y="0" width="64" height="64" fill="#e9e9ee"/>' if linha == 1 and tipo == "feminino" else str(dados.original[tipo][7][lado])
+			elif (linha in [3, 4] and a.calca == "nenhuma") or (linha == 5 and a.sapatos == "nenhuma"):
+				parte = dados.original[tipo][7][lado]
 			elif linha in [1, 2, 6] and a.roupa != "original" and not Catalogo.ROUPAS_EM_MALHA.has(a.roupa):      # sobretudo e moletom são malha própria (`DetalhesHistoria`); por baixo fica a camisa original
 				parte = dados.roupas[a.roupa][str(linha)][lado]
 			elif linha == 4 and a.calca != "original" and a.calca != "pregueada":      # a calça pregueada é malha (`DetalhesHistoria`)

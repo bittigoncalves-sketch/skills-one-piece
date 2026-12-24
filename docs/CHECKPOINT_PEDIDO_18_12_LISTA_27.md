@@ -14,29 +14,29 @@ Estados: [ ] a fazer · [~] em andamento · [x] feito e testado · [v] falta ver
 
 ## B — Combate, facções e companheiros
 - [v] 6  Espada/katana: arco com volume e ondas com as camadas sólidas (antes NUNCA ligavam: `forte` era definido depois do _ready). Visto em captura 3ª pessoa; test_esgrima só com a falha antiga do save
-- [ ] 12 Golpe de espada/katana trava a ação do inimigo (menos chefe e mini-chefe)
-- [ ] 15 Ferir um marinheiro faz os marinheiros próximos atacarem quem feriu
-- [ ] 17 Piratas e marinheiros brigam entre si
-- [ ] 22 Chefes e mini-chefes de facções diferentes brigam
-- [ ] 16 Piratas não nascem perto das vilas
-- [ ] 21 Recrutador: recruta qualquer NPC inimigo ou chefe; todos entram em nível baixo, força de pirata comum
-- [ ] 28 Doll luta com o corpo a corpo que o jogador está usando (combo e animações do jogador)
-- [ ] 26 Companheiro morto volta em 1 min, ao lado do jogador, com cronômetro
-- [ ] 23 Companheiros em cards com foto; tirar "consumir" da aba
+- [x] 12 Espada/katana corta o golpe do inimigo comum por 0,7 s (soco, aviso e técnica); chefe e mini-chefe seguem. test_lamina_interrompe 0 falhas. Falta playtest
+- [x] 15 Ferir marinheiro chama os marinheiros a até 20 m contra quem feriu (test_brigas_de_npc)
+- [x] 17 Marinha x pirata brigam. A briga NÃO mata (piso de 10 % da vida): morte conta missão/XP sem olhar quem matou. Falta playtest
+- [x] 22 Chefes e mini-chefes de facções diferentes brigam (mesma regra; bandos diferentes)
+- [x] 16 Spawn natural de pirata não nasce a menos de 45 m de vila (77 casas de vila achadas). Piratas fixos de missão/mapa seguem. test_spawn_natural: só o Baratie falha, igual sem a mudança
+- [x] 21 Recrutador oferece todo NPC/chefe derrotado (aparência dele, combate e vida de pirata comum, 40 moedas). test_recrutar_derrotado 0 falhas; test_comercio_macacos velho (espera 100 moedas)
+- [x] 28 Doll copia o combo do estilo que o jogador tem na mão (nº de golpes, peso, ritmo, arma), com os clipes dela e aviso vermelho; esqueleto dela não aceita as poses do jogador. 20,4 % da vida no golpe forte (test_doll_espelha)
+- [x] 26 Companheiro caído ou morto volta em 60 s ao lado do jogador, vida cheia, com cronômetro na etiqueta e no HUD (test_companheiros 42/0)
+- [v] 23 Cards de companheiro com foto 3D parada; botões "Consumir" saíram da aba. Visto em captura
 
 ## C — Navio
-- [ ] 7  Pilotar coloca a tripulação no navio sozinho (sem menu)
-- [ ] 8  Leme atrás e no alto (sobre a cabine do capitão, se houver)
-- [ ] 9  Clique esquerdo/direito dispara os canhões daquele lado no alvo mais próximo (senão, em frente); nº de tiros = canhões do lado e tripulantes
-- [ ] 10 Inventário do navio: segundo inventário ao lado do do jogador, com desenhos 2D
+- [x] 7  Y no barco embarca sozinho (equipe e disponíveis) e vai ao leme, sem janela; com a Nami, ela conduz. test_tripulacao 56/0
+- [v] 8  Posto do piloto sobre a cabine nos 4 navios do remaster (visto em captura); nos demais fica o leme, que já era alto. test_navios 42/0, navio_base 16/0
+- [x] 9  Clique esq./dir. no leme dispara aquele bordo: alvo mais próximo (70 m) ou à frente; balas = min(canhões do bordo, tripulantes); recarga 4 s, 60 de dano. navio_base ganhou 8 canhões no catálogo. test_canhoes 0 falhas
+- [x] 10 Mochila e inventário do navio lado a lado em grade com ícones; E no barco abre; clicar move os itens (test_porao 17/0). Falta ver em tela
 - [x] 19 Sobe-e-desce lento: ±0,16 m, ciclo de 4,5 s (barco.gd BALANCO_*). Falta ver em tela
 
 ## D — Inventário, personagem, mundo
-- [ ] 11 Tirar os textos à direita do inventário (pesca, armas, materiais)
-- [ ] 13 Tirar a armadura tira também a roupa
-- [ ] 14 Personagem inicial cinza, sem rosto, só de cueca; o jogador personaliza
-- [ ] 3  Grama baixa e sem grama conforme o bloco; regiões de grama alta pré-programadas
-- [ ] 27 Chef que vende comida em todas as vilas de todas as ilhas, com facho de luz amarela
+- [x] 11 Painel da direita (pesca, armas, materiais) oculto; lâminas se empunham pelo botão direito no item
+- [x] 13 Tirar a armadura deixa a parte sem roupa (vestes 15/0)
+- [v] 14 Personagem novo: cinza, careca, sem rosto, descalço, de cueca; opções "sem …" na personalização. Visto em captura; save existente não muda
+- [v] 3  Grama: manchas fixas sem grama (17 %), curta (18 %), alta (18 %) e curta na borda com estrada/pedra/areia. Visto em captura
+- [x] 27 Chef com facho amarelo em toda vila (23) e, sem vila, ao lado do cais: 29 de 29 ilhas (test_chefs_das_vilas). Falta ver em tela
 
 ## Contexto que continua valendo
 - Frutas do Codex: lote 1 entregue e sem playtest (docs/frutas/FRUTAS_CODEX_LOTE_1.md). Nada commitado.

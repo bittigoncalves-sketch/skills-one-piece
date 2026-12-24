@@ -35,6 +35,9 @@ var _corpo_y := 0.0
 
 
 func montar(modelo: Node3D) -> void:
+	_tempo = randf() * 10.0
+	_proximo_olhar = randf_range(0.2, 2.5)
+	_proxima_bicada = randf_range(1.0, 5.0)
 	_corpo = modelo.find_child("Corpo", true, false)
 	_cabeca = modelo.find_child("Cabeca", true, false)
 	_cauda = modelo.find_child("Cauda", true, false)
@@ -96,6 +99,10 @@ func animar(delta: float, alvos: Dictionary, curva: float, subida: float, andand
 	if _cauda != null:
 		_cauda.rotation.x = lerpf(-0.05, 0.12, chao) + pouso * 0.25
 		_cauda.scale = Vector3(1.0 + 0.35 * maxf(pouso, voo * (1.0 - batida) * 0.3), 1.0, 1.0)
+
+	# respira parada no chão
+	var sopro := sin(_tempo * 2.6) * 0.025 * chao * (1.0 - clampf(andando * 2.0, 0.0, 1.0))
+	_corpo.scale = Vector3(1.0 - sopro * 0.4, 1.0 + sopro, 1.0)
 
 	_cabeca_viva(delta, chao, andando)
 

@@ -150,6 +150,8 @@ func executar(acao: String, id: String) -> String:
 		_girar_roleta(giro)
 	if loja.fecha_a_janela():
 		fechar()
+	elif acao == "avisar_risco" or acao == "desistir":
+		atualizar.call_deferred()              # só a conversa mudou, não o progresso
 	return texto
 
 

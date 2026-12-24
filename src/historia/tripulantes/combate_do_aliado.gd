@@ -28,7 +28,15 @@ static func perfil_de_ficha(ficha_id: String) -> Dictionary:
 ## Perfil de quem tem `modelo` (modelo da biblioteca do recruta).
 static func perfil_do_modelo(modelo: String) -> Dictionary:
 	var f := DadosEastBlue.ficha_do_modelo(modelo) if not modelo.is_empty() else {}
-	return perfil_de_ficha(str(f.get("id", "")))
+	var id := str(f.get("id", ""))
+	if not PERFIS.has(id):
+		# As variantes (`pi_marine_m_ref`, `pi_pirate_f_gordo4_ref`…) não estão na ficha: o perfil sai do nome do corpo.
+		var corpo := modelo.trim_prefix("pi_").trim_prefix("mp_")
+		for chave: String in PERFIS:
+			if corpo == chave or corpo.begins_with(chave + "_"):
+				id = chave
+				break
+	return perfil_de_ficha(id)
 
 
 static func id_de_golpe() -> int:

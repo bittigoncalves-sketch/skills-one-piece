@@ -69,6 +69,62 @@ const ESTILOS := {
 		{"paleta": TORAS, "qtd": 20, "escala": Vector2(1.0, 1.6), "arvore": false},
 		{"paleta": PEDRAS, "qtd": 30, "escala": Vector2(1.0, 1.8), "arvore": false}]},
 	# Vila Syrup (10/12/2026, docs/SYRUP_VILLAGE_PLANO.md): vila no mato — bosques nos morros e atrás da mansão.
+	# Ilha dos Animais Raros (23/12/2026): mata fechada em volta de clareiras de terra (os covis ficam limpos: solo 2 não se planta).
+	"baseplate_animais_raros": {"centro": Vector2(4450, -150), "meia": 160.0, "grupos": [
+		{"paleta": CARVALHOS, "qtd": 120, "escala": Vector2(1.7, 2.8), "arvore": true, "fator": 0.42},
+		{"paleta": PALMEIRAS, "qtd": 24, "escala": Vector2(1.4, 2.0), "arvore": true, "fator": 0.5, "regiao": [Vector2(0, 118), 60.0]},
+		{"paleta": ARBUSTOS, "qtd": 90, "escala": Vector2(1.2, 2.0), "arvore": false},
+		{"paleta": COGUMELOS, "qtd": 30, "escala": Vector2(1.4, 2.6), "arvore": false},
+		{"paleta": TORAS, "qtd": 16, "escala": Vector2(1.2, 1.8), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 34, "escala": Vector2(1.0, 2.2), "arvore": false}]},
+	# Ilha da Tundra (24/12/2026): neve em manchas, pinheiros ralos.
+	"baseplate_tundra": {"centro": Vector2(650, 850), "meia": 160.0, "grupos": [
+		{"paleta": PINHEIROS, "qtd": 46, "escala": Vector2(1.0, 1.9), "arvore": true},
+		{"paleta": PEDRAS, "qtd": 44, "escala": Vector2(0.9, 2.2), "arvore": false},
+		{"paleta": ARBUSTOS, "qtd": 50, "escala": Vector2(0.8, 1.3), "arvore": false},
+		{"paleta": ["gelo_bloco"], "qtd": 14, "escala": Vector2(0.7, 1.3), "arvore": false},
+		{"paleta": TORAS, "qtd": 10, "escala": Vector2(1.0, 1.6), "arvore": false}]},
+	# Deserto Congelado (24/12/2026): nenhuma árvore; gelo e algumas pedras.
+	"baseplate_congelada": {"centro": Vector2(0, 1200), "meia": 160.0, "livres": [[Vector2(-6, -40), 30.0]], "grupos": [
+		{"paleta": ["gelo_agulhas", "gelo_agulhas", "gelo_bloco"], "qtd": 46, "escala": Vector2(0.6, 1.9), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 16, "escala": Vector2(0.9, 1.8), "arvore": false}]},
+	# Árvores Gigantes (24/12/2026): poucas árvores, enormes; o chão é de samambaia, cogumelo e tora. Escala × 1,4 (`ESCALA_DE_ARVORE`).
+	"baseplate_arvores": {"centro": Vector2(1300, 1000), "meia": 192.0, "livres": [[Vector2(-10, -46), 31.0], [Vector2(6, 46), 14.0]], "grupos": [
+		{"paleta": ["arvore_colossal"], "qtd": 78, "escala": Vector2(0.45, 0.95), "arvore": true, "fator": 0.45},
+		{"paleta": ARBUSTOS, "qtd": 90, "escala": Vector2(1.2, 2.4), "arvore": false},
+		{"paleta": COGUMELOS, "qtd": 40, "escala": Vector2(1.6, 3.4), "arvore": false},
+		{"paleta": TORAS, "qtd": 18, "escala": Vector2(1.4, 2.4), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 20, "escala": Vector2(1.0, 2.2), "arvore": false}]},
+	# Montanha (24/12/2026): pinheiros no pé, pedra na encosta (o topo é solo de rocha, 4).
+	"baseplate_montanha": {"centro": Vector2(4250, 900), "meia": 160.0, "solos": [0, 5, 8], "livres": [[Vector2(-4, -26), 33.0], [Vector2(0, 126), 18.0]], "grupos": [
+		{"paleta": PINHEIROS, "qtd": 70, "escala": Vector2(0.9, 1.6), "arvore": true},
+		{"paleta": PEDRAS, "qtd": 90, "escala": Vector2(1.0, 3.2), "arvore": false},
+		{"paleta": ARBUSTOS, "qtd": 40, "escala": Vector2(0.9, 1.6), "arvore": false}]},
+	# Ilha Gigante (24/12/2026): selva de Little Garden em escala; árvore colossal, palmeira e samambaia grande.
+	"baseplate_gigante": {"centro": Vector2(1100, -950), "meia": 320.0, "livres": [[Vector2(-20, -70), 40.0], [Vector2(34, 120), 20.0]], "grupos": [
+		{"paleta": ["arvore_colossal"], "qtd": 130, "escala": Vector2(0.45, 1.0), "arvore": true, "fator": 0.45},
+		{"paleta": PALMEIRAS, "qtd": 90, "escala": Vector2(1.6, 2.6), "arvore": true, "fator": 0.5},
+		{"paleta": ARBUSTOS, "qtd": 90, "escala": Vector2(2.2, 4.2), "arvore": false},
+		{"paleta": COGUMELOS, "qtd": 30, "escala": Vector2(2.0, 4.0), "arvore": false},
+		{"paleta": TORAS, "qtd": 20, "escala": Vector2(1.6, 2.6), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 40, "escala": Vector2(1.4, 3.6), "arvore": false}]},
+	# Ilha do Deserto (24/12/2026): areia (solo 6); cactos, rochas gastas e pedras.
+	"baseplate_deserto": {"centro": Vector2(4850, 700), "meia": 192.0, "solos": [6], "livres": [[Vector2(12, -52), 33.0]], "grupos": [
+		{"paleta": ["rocha_do_deserto"], "qtd": 16, "escala": Vector2(0.6, 1.7), "arvore": false},
+		{"paleta": ["cacto_gigante"], "qtd": 48, "escala": Vector2(0.45, 1.1), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 40, "escala": Vector2(1.0, 2.4), "arvore": false},
+		{"paleta": PALMEIRAS, "qtd": 8, "escala": Vector2(1.2, 1.7), "arvore": true, "fator": 0.4, "regiao": [Vector2(-46, 44), 24.0]}]},
+	# Ilha do Cânion (24/12/2026): pedra nua (solo 8 = pedregulho); só rochas, tocos e poucos arbustos secos.
+	"baseplate_canion": {"centro": Vector2(5650, -600), "meia": 128.0, "solos": [8], "grupos": [
+		{"paleta": PEDRAS, "qtd": 90, "escala": Vector2(1.2, 3.2), "arvore": false},
+		{"paleta": TORAS, "qtd": 14, "escala": Vector2(1.0, 1.8), "arvore": false},
+		{"paleta": ARBUSTOS, "qtd": 16, "escala": Vector2(0.9, 1.4), "arvore": false}]},
+	# Ilha do Ninho (24/12/2026): mini ilha aberta, palmeiras só na borda para o ninho aparecer do mar.
+	"baseplate_ninho": {"centro": Vector2(4300, 300), "meia": 64.0, "grupos": [
+		{"paleta": PALMEIRAS, "qtd": 9, "escala": Vector2(1.2, 1.7), "arvore": true, "fator": 0.5, "regiao": [Vector2(-34, 34), 34.0]},
+		{"paleta": ARBUSTOS, "qtd": 18, "escala": Vector2(1.0, 1.6), "arvore": false},
+		{"paleta": FLORES, "qtd": 26, "escala": Vector2(1.0, 1.7), "arvore": false},
+		{"paleta": PEDRAS, "qtd": 14, "escala": Vector2(1.0, 2.0), "arvore": false}]},
 	"baseplate_marineford": {"centro": Vector2(15500, 1200), "meia": 160.0, "solos": [0], "grupos": [
 		{"paleta": ARBUSTOS, "qtd": 25, "escala": Vector2(1.0, 1.6), "arvore": false}]},
 	"baseplate_amazon_lily": {"centro": Vector2(14700, 1200), "meia": 160.0, "solos": [0], "grupos": [
@@ -290,6 +346,8 @@ func _decorar(base: String, ilha: String) -> void:
 			var p := centro + Vector2(_rng.randf_range(-meia, meia), _rng.randf_range(-meia, meia))
 			if g.has("regiao"):
 				p = centro + (g["regiao"][0] as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * float(g["regiao"][1]) * sqrt(_rng.randf())
+			if estilo.get("livres", []).any(func(z: Array) -> bool: return (p - centro).distance_to(z[0]) < float(z[1])):
+				continue                                                    # arena de chefe em solo que aceita plantas (neve)
 			if _plantar(modelo, p, _rng.randf_range(faixa.x, faixa.y) * (ESCALA_DE_ARVORE if bool(g["arvore"]) else 1.0), bool(g["arvore"]), float(g.get("fator", 1.0)), centro, meia):
 				n += 1
 		feitas += n

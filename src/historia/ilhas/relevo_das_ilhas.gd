@@ -12,6 +12,8 @@ extends RefCounted
 
 const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
 const LodDasIlhas := preload("res://src/historia/ilhas/lod_das_ilhas.gd")
+## Ilha a até esta distância do ponto de partida nasce já com colisão (folga sobre o `StreamingDeIlhas.RAIO_DE_CARGA`).
+const RAIO_DA_COLISAO_JA := 500.0
 ## Só para medir/comparar (o medidor de desempenho liga para ter o "antes", relevo liso).
 static var desligado := false
 ## Terreno em BLOCOS de verdade (11/11/2026, docs/MUNDO_VOXEL_PLANO.md, V2b): o relevo antigo fica só como malha DISTANTE (sem colisão)
@@ -21,7 +23,8 @@ static var voxel := OS.get_environment("RELEVO_VOXEL") != "0"     # RELEVO_VOXEL
 
 
 ## Monta o relevo em blocos de cada ilha dentro de `raiz` (o nó `Mapa`). Devolve os corpos.
-static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
+## `adiada`: a colisão em faixas das ilhas fora de `perto` fica para depois (só o Modo História pede).
+static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, perto: Array[Vector3] = []) -> Array[StaticBody3D]:
 	if desligado:
 		return []
 	var caixas := Ilhas.caixas(mapa)
@@ -51,7 +54,13 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 	var faixas_por_ilha: Array = []
 	if voxel:
 		faixas_por_ilha.resize(ids.size())
-		var t_faixas := WorkerThreadPool.add_group_task(func(k: int) -> void: faixas_por_ilha[k] = _triangular_em_faixas(relevos[k]), ids.size())
+		var agora: Array[int] = []
+		for k in ids.size():
+			if adiada == null or perto.any(func(q: Vector3) -> bool: return Ilhas.distancia(caixas[ids[k]], q) <= RAIO_DA_COLISAO_JA):
+				agora.append(k)
+			else:
+				faixas_por_ilha[k] = []
+		var t_faixas := WorkerThreadPool.add_group_task(func(i: int) -> void: faixas_por_ilha[agora[i]] = _triangular_em_faixas(relevos[agora[i]]), agora.size())
 		WorkerThreadPool.wait_for_group_task_completion(t_faixas)
 		print("RELEVO_EM_BLOCOS colisão em faixas pronta em %d ms" % (Time.get_ticks_msec() - t0))
 	var sementes_das_ilhas := _sementes_das_arvores(mapa, ids, relevos)
@@ -97,15 +106,12 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 				grade.material = _material()
 			grade.material_longe = material_longe as ShaderMaterial
 			grade.alvo_de = func() -> Node: return corpo.get_tree().get_first_node_in_group("player") if corpo.is_inside_tree() else null
-			for par: Array in faixas_por_ilha[k]:
-				var cs := CollisionShape3D.new()
-				cs.name = "Faixa_%d_%d" % [(par[0] as Vector2i).x, (par[0] as Vector2i).y]
-				var antiga := ConcavePolygonShape3D.new()
-				antiga.set_faces(par[1])
-				cs.shape = antiga
-				corpo.add_child(cs)
-				grade.tiles_colisao[par[0]] = cs
+			_por_faixas(corpo, grade, faixas_por_ilha[k])
 			corpo.add_child(grade)
+			if adiada != null and (faixas_por_ilha[k] as Array).is_empty():
+				var r := relevo
+				adiada.adiar_ilha(ilha, func() -> Array: return _triangular_em_faixas(r),
+					func(faixas: Array) -> void: _por_faixas(corpo, grade, faixas))
 			grades.append(grade)
 		raiz.add_child(corpo)
 		# A peça lisa fica (é a fonte, e a água do rio é filha dela), mas a malha e a
@@ -128,6 +134,19 @@ static func montar(raiz: Node3D, mapa: Dictionary) -> Array[StaticBody3D]:
 		print("RELEVO_EM_BLOCOS %d árvores viraram blocos" % todas_as_sementes.size())
 	print("RELEVO_EM_BLOCOS total %d ms" % (Time.get_ticks_msec() - t0))
 	return corpos
+
+
+static func _por_faixas(corpo: StaticBody3D, grade: GradeVoxel, faixas: Array) -> void:
+	if not is_instance_valid(corpo):
+		return
+	for par: Array in faixas:
+		var cs := CollisionShape3D.new()
+		cs.name = "Faixa_%d_%d" % [(par[0] as Vector2i).x, (par[0] as Vector2i).y]
+		var antiga := ConcavePolygonShape3D.new()
+		antiga.set_faces(par[1])
+		cs.shape = antiga
+		corpo.add_child(cs)
+		grade.tiles_colisao[par[0]] = cs
 
 
 ## A pegada de cada construção do mapa (posição = centro, tamanho e giro da peça): o chão dentro dela não recebe grama. Vem dos DADOS, não dos
@@ -161,7 +180,11 @@ static func _sementes_das_arvores(mapa: Dictionary, ids: Array, relevos: Array[R
 			continue                                    # (a casa na árvore da missão dos copos de sakê segue como modelo: `ArvoresEmBlocos.DA_HISTORIA`)
 		var pos: Vector3 = p["posicao"]
 		for k in ids.size():
-			var h := relevos[k].altura(pos.x, pos.z)
+			# O chão mais BAIXO dos quatro meios da célula do tronco: num desnível, nenhum lado fica no ar.
+			var h := NAN
+			for q: Vector2 in [Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)]:
+				var hq := relevos[k].altura((floorf(pos.x / GradeVoxel.BLOCO) + q.x) * GradeVoxel.BLOCO, (floorf(pos.z / GradeVoxel.BLOCO) + q.y) * GradeVoxel.BLOCO)
+				h = hq if is_nan(h) else h if is_nan(hq) else minf(h, hq)
 			if is_nan(h):
 				continue
 			var sm := ArvoresEmBlocos.semente_da_peca(p, h)

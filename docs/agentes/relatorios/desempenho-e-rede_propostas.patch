@@ -1,0 +1,319 @@
+--- a/Player.gd
++++ b/Player.gd
+@@ -2631,6 +2631,7 @@
+ 	# portanto o relógio autoritativo do Corpo de Ferro não pode depender da
+ 	# autoridade local.
+ 	_corpo_de_ferro.atualizar(delta)
++	RecepcaoDeDano.tick(self, delta)      # sem isto o tranco e a prisão da cópia nunca acabam
+ 	# No servidor, os corpos dos clientes passam por este caminho. A trava da
+ 	# fruta também precisa andar aqui, senão o servidor recusaria casts deles
+ 	# para sempre depois do primeiro dano.
+@@ -3463,6 +3464,14 @@
+ 			return
+ 	_aplicar_knockback(base_knockback)
+ 
++## Golpe de chefe que prende: vale em todas as cópias; quem trava o corpo é o dono dele. Só o servidor manda.
++@rpc("any_peer", "call_local", "reliable")
++func net_paralisar(segundos: float) -> void:
++	if multiplayer.has_multiplayer_peer() and multiplayer.get_remote_sender_id() not in [0, 1]:
++		return
++	RecepcaoDeDano.paralisar_com_animacao(self, clampf(segundos, 0.0, 3.0))
++
++
+ # Aplica o empurrão. As REGRAS (dobrar no ar, resistir andando contra) e o
+ # número moram no `HealthController`; aqui só se entrega o contexto que é do
+ # Player — chão e mira — e se soma o componente VERTICAL, que a locomoção não
+--- a/src/historia/espelho_de_entidades.gd
++++ b/src/historia/espelho_de_entidades.gd
+@@ -138,9 +138,11 @@
+ 	var cam := bicho.get_viewport().get_camera_3d() if bicho.is_inside_tree() else null
+ 	bicho.animador.ligado = cam == null or cam.global_position.distance_squared_to(bicho.global_position) < VidaDoNpc.LONGE * VidaDoNpc.LONGE
+ 	var visual := bicho.get_node_or_null("Visual") as Node3D
++	vel = (bicho.get_meta("vel_coop", Vector3.ZERO) as Vector3).lerp(vel, clampf(dt * 5.0, 0.0, 1.0))      # pacotes de 10 Hz: sem amaciar, o clipe alterna andar/correr
++	bicho.set_meta("vel_coop", vel)
+ 	var passeio := float(bicho.ficha.get("passeio", 1.0))
+ 	var plano := Vector2(vel.x, vel.z).length()
+-	var estado := "correndo" if plano > passeio * 1.6 else ("andando" if plano > 0.15 else "parado")
++	var estado := "correndo" if plano > passeio * (1.25 if bicho.animador._atual == "correndo" else 1.6) else ("andando" if plano > 0.15 else "parado")
+ 	bicho.animador.animar(dt, visual.global_basis.inverse() * vel if visual != null else vel, passeio,
+ 		float(bicho.ficha.get("corrida", 4.0)), estado, 0.0)
+ 
+@@ -324,6 +326,14 @@
+ 	return bicho
+ 
+ 
++## A vila inicial caiu no save do ANFITRIÃO: o convidado tira as mesmas peças.
++@rpc("authority", "call_remote", "reliable")
++func vila_destruida() -> void:
++	var cena := get_tree().current_scene
++	if not multiplayer.is_server() and cena != null and cena.has_method("destruir_vila"):
++		cena.destruir_vila()
++
++
+ ## Só o casco (sem física, sem leme): quem move é o espelho.
+ func _fantoche_de_navio(descricao: String) -> Node3D:
+ 	var p := descricao.split("|")
+--- a/src/historia/ModoHistoriaConvidado.gd
++++ b/src/historia/ModoHistoriaConvidado.gd
+@@ -171,7 +171,22 @@
+ 	return true
+ 
+ 
++## Técnicas da fruta pelo teclado: na história quem roteia é a `HistoriaHud`, que o convidado não tem.
++func _tecla_de_fruta(k: InputEventKey) -> bool:
++	var ctl := ControladorFrutaMinePiece.de(jogador_local()) if jogador_local() != null else null
++	if ctl == null or not ctl.fruta_ativa() or not ctl.has_method("usar_tecla"):
++		return false
++	var t := OS.get_keycode_string(k.keycode if k.keycode != 0 else k.physical_keycode)
++	if not (t in ["Z", "X", "C", "V", "B", "N"] or (t in ["F", "G"] and k.pressed and not AkumaRegras.golpe(ctl.fruta_id, t).is_empty())):
++		return false
++	ctl.usar_tecla(t, k.pressed)
++	return true
++
++
+ func _unhandled_input(event: InputEvent) -> void:
++	if event is InputEventKey and not event.echo and _tecla_de_fruta(event):
++		get_viewport().set_input_as_handled()
++		return
+ 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+ 		golpear_mais_proximo()
+ 
+@@ -204,6 +219,10 @@
+ 	return id == GoroGoroMinePiece.ID and GoroGoroMinePiece.de(j) == null
+ 
+ 
++func destruir_vila() -> void:
++	VilaDestruida.tirar_da_particao(_streaming)
++
++
+ func jogador_local() -> Player:
+ 	return _jogadores.get_node_or_null(str(multiplayer.get_unique_id())) as Player if _jogadores != null else null
+ 
+--- a/src/historia/ModoHistoria.gd
++++ b/src/historia/ModoHistoria.gd
+@@ -1318,6 +1318,8 @@
+ 	var novo := _spawner_coop.spawn(_dados_de_spawn(id, base + lado, corpo, tom, aparencia, fruta_ok))
+ 	for pronto in _prontos_coop:
+ 		_mostrar_para(novo, pronto)
++	if VilaDestruida.esta(progressao):
++		get_node("EspelhoDeEntidades").vila_destruida.rpc_id(id)
+ 	return novo
+ 
+ 
+--- a/src/historia/vila_destruida.gd
++++ b/src/historia/vila_destruida.gd
+@@ -66,6 +66,13 @@
+ func aplicar() -> void:
+ 	if streaming == null or not esta(progressao):
+ 		return
++	tirar_da_particao(streaming)
++	var espelho := get_parent().get_node_or_null("EspelhoDeEntidades") if get_parent() != null else null
++	if espelho != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
++		espelho.vila_destruida.rpc()
++
++
++static func tirar_da_particao(streaming: StreamingDeIlhas) -> void:
+ 	streaming.particao[Ilhas.INICIAL] = (streaming.particao.get(Ilhas.INICIAL, []) as Array).filter(sobrevive)
+ 	if streaming.esta_carregada(Ilhas.INICIAL):
+ 		streaming.descarregar(Ilhas.INICIAL)
+--- a/src/historia/east_blue/executor_de_golpes_de_chefe.gd
++++ b/src/historia/east_blue/executor_de_golpes_de_chefe.gd
+@@ -288,7 +288,10 @@
+ 	if alvo.get_meta("is_frozen", false) or quadro < int(alvo.get_meta(LIVRE_PARA_PRENDER, 0)):
+ 		return false
+ 	alvo.set_meta(LIVRE_PARA_PRENDER, quadro + ceili((segundos + IMUNE_A_PRENDER) * Engine.physics_ticks_per_second))
+-	RecepcaoDeDano.paralisar_com_animacao(alvo, segundos)
++	if alvo.has_method("net_paralisar") and alvo.multiplayer.has_multiplayer_peer():
++		alvo.rpc("net_paralisar", segundos)
++	else:
++		RecepcaoDeDano.paralisar_com_animacao(alvo, segundos)
+ 	if corpo.cerebro != null:
+ 		corpo.cerebro._melee_espera = maxf(corpo.cerebro._melee_espera, corpo.cerebro._tempo + segundos + FOLGA_APOS_PRENDER)
+ 	_livre_em = maxf(_livre_em, _relogio + segundos + FOLGA_APOS_PRENDER)
+--- a/src/combat/akumas/golpes/frutas/ocean_man.gd
++++ b/src/combat/akumas/golpes/frutas/ocean_man.gd
+@@ -91,7 +91,7 @@
+ 		return ""
+ 
+ 	func no_ar() -> bool:
+-		return dono.has_method("is_on_floor") and not dono.is_on_floor()
++		return not no_chao()
+ 
+ 	func dados_extras() -> Dictionary:
+ 		return extra
+--- a/src/combat/akumas/ocean_man/aviso_paralisado.gd
++++ b/src/combat/akumas/ocean_man/aviso_paralisado.gd
+@@ -20,6 +20,7 @@
+ 	if no == null:
+ 		no = load("res://src/combat/akumas/ocean_man/aviso_paralisado.gd").new()
+ 		no.name = NOME
++		no.process_mode = Node.PROCESS_MODE_PAUSABLE          # pendurado num fantoche do co-op (corpo desligado) também conta o prazo
+ 		alvo.add_child(no)
+ 	if segundos > no.resta:
+ 		no.resta = segundos
+--- a/src/combat/akumas/ocean_man/guardiao.gd
++++ b/src/combat/akumas/ocean_man/guardiao.gd
+@@ -31,7 +31,7 @@
+ 	var frente := -modelo.global_basis.z if modelo != null else -a.global_basis.z
+ 	frente.y = 0.0
+ 	frente = frente.normalized()
+-	_rumo = frente if _rumo == Vector3.ZERO or _rumo.dot(frente) < -0.9 else _rumo.slerp(frente, 1.0 - exp(-10.0 * dt))
++	_rumo = frente if _rumo == Vector3.ZERO or _rumo.dot(frente) < -0.9 or _rumo.dot(frente) > 0.9999 else _rumo.slerp(frente, 1.0 - exp(-10.0 * dt))
+ 	var alvo: Vector3 = nativa._pes() + Vector3.UP * sin(_t * 1.8) * 0.08
+ 	var pos := alvo if palco.global_position.distance_to(alvo) > 6.0 else palco.global_position.lerp(alvo, 1.0 - exp(-12.0 * dt))
+ 	palco.posicionar(pos, _rumo)
+--- a/src/anim/vida_do_npc.gd
++++ b/src/anim/vida_do_npc.gd
+@@ -12,6 +12,7 @@
+ const PERTO := 18.0
+ const LONGE := 40.0
+ const PASSO_LONGE := 3
++const MUITOS := 24                    # a cada tantos PERTO da câmera, um quadro a mais entre os passos (até 3)
+ 
+ const RESPIRO_S := 3.4                # período da respiração
+ const RESPIRO := 0.016                # fração da altura
+@@ -160,6 +161,29 @@
+ 	return pivo.transform.basis.get_rotation_quaternion().angle_to(_base.basis.get_rotation_quaternion()) if is_instance_valid(pivo) else 0.0
+ 
+ 
++static var _seguinte := 0
++static var _quadro := -1
++static var _perto := 0
++static var _perto_antes := 0
++var _vez := 0
++
++
++func _enter_tree() -> void:
++	_seguinte += 1
++	_vez = _seguinte
++
++
++## De quantos em quantos quadros um personagem PERTO se move: 1 até MUITOS, 2 até o dobro, 3 além. Conta quem esteve perto no quadro anterior.
++static func cada_quantos() -> int:
++	var q := Engine.get_process_frames()
++	if q != _quadro:
++		_quadro = q
++		_perto_antes = _perto
++		_perto = 0
++	_perto += 1
++	return clampi(1 + _perto_antes / MUITOS, 1, PASSO_LONGE)
++
++
+ func _process(delta: float) -> void:
+ 	if not is_instance_valid(pivo) or not is_instance_valid(dono):
+ 		set_process(false)
+@@ -179,7 +203,8 @@
+ 			_pos_antes = Vector3.INF
+ 			_acumulado = 0.0
+ 			return
+-		if d2 > PERTO * PERTO and (Engine.get_process_frames() + get_instance_id()) % PASSO_LONGE != 0:
++		var cada := PASSO_LONGE if d2 > PERTO * PERTO else cada_quantos()
++		if cada > 1 and (Engine.get_process_frames() + _vez) % cada != 0:
+ 			return
+ 	var passo := minf(_acumulado, 0.1)
+ 	_acumulado = 0.0
+@@ -209,6 +234,8 @@
+ 		dessincronizar_clipe(anim)
+ 	_medir(dt)
+ 	_ler_clipe()
++	var pai := pivo.get_parent() as Node3D
++	var inv := pai.global_transform.basis.inverse() if pai != null else Basis.IDENTITY
+ 	var parado := 0.0 if ReacaoDeGolpe.paralisado(dono) else 1.0
+ 
+ 	# no ar (pulo, voo) não há peso de passada
+@@ -235,16 +262,16 @@
+ 	var sopro := sin(_t * TAU / RESPIRO_S) * RESPIRO * quieto
+ 	var escala := Vector3(1.0 - sopro * 0.4, 1.0 + sopro, 1.0 - sopro * 0.4)
+ 
+-	var rumo_local := _local(_rumo)
+-	var q := Quaternion(_local(Vector3.UP), deg_to_rad(OLHAR_PARADO * sin(_t * 0.31) * quieto + _torcao * 0.6 * parado))
++	var rumo_local := _no_pai(inv, _rumo)
++	var q := Quaternion(_no_pai(inv, Vector3.UP), deg_to_rad(OLHAR_PARADO * sin(_t * 0.31) * quieto + _torcao * 0.6 * parado))
+ 	# inclina para onde anda
+-	q = q * Quaternion(_local(Vector3.UP.cross(_rumo).normalized()), deg_to_rad(_inclina))
++	q = q * Quaternion(_no_pai(inv, Vector3.UP.cross(_rumo).normalized()), deg_to_rad(_inclina))
+ 	# pende para dentro da curva
+ 	q = q * Quaternion(rumo_local, deg_to_rad(_torcao * _andando))
+ 	var diante := -frente.global_transform.basis.z
+ 	diante.y = 0.0
+ 	diante = diante.normalized() if diante.length_squared() > 0.01 else Vector3.FORWARD
+-	q = q * Quaternion(_local(diante), deg_to_rad(PESO_PARADO * sin(_t * 0.55) * quieto))
++	q = q * Quaternion(_no_pai(inv, diante), deg_to_rad(PESO_PARADO * sin(_t * 0.55) * quieto))
+ 	var pos := Vector3.ZERO
+ 	if _golpe_t >= 0.0:
+ 		_golpe_t += dt
+@@ -253,8 +280,8 @@
+ 			_golpe_t = -1.0
+ 		else:
+ 			var k := curva_do_golpe(f) * parado
+-			q = q * Quaternion(_local(Vector3.UP.cross(diante).normalized()), deg_to_rad(GOLPE_GRAUS * k * intensidade))
+-			pos = _para_o_pai(diante * GOLPE_AVANCO * k * intensidade)
++			q = q * Quaternion(_no_pai(inv, Vector3.UP.cross(diante).normalized()), deg_to_rad(GOLPE_GRAUS * k * intensidade))
++			pos = inv * (diante * GOLPE_AVANCO * k * intensidade)
+ 	if dor_propria:
+ 		var vida: Variant = dono.get("health")
+ 		if vida is float:
+@@ -268,7 +295,7 @@
+ 		else:
+ 			# tranco para trás, achatando
+ 			var d := sin(_dor_t / DOR_S * PI) * intensidade
+-			q = q * Quaternion(_local(Vector3.UP.cross(-diante).normalized()), deg_to_rad(DOR_GRAUS * d))
++			q = q * Quaternion(_no_pai(inv, Vector3.UP.cross(-diante).normalized()), deg_to_rad(DOR_GRAUS * d))
+ 			escala *= Vector3(1.0 + 0.05 * d, 1.0 - 0.07 * d, 1.0 + 0.05 * d)
+ 	_aplicar(q, escala, pos)
+ 
+@@ -320,6 +347,11 @@
+ 			return
+ 
+ 
++static func _no_pai(inv: Basis, dir: Vector3) -> Vector3:
++	var v := inv * dir
++	return v.normalized() if v.length_squared() > 1e-8 else Vector3.RIGHT
++
++
+ ## Direção do mundo no espaço do pai do pivô (normalizada).
+ func _local(dir: Vector3) -> Vector3:
+ 	var pai := pivo.get_parent() as Node3D
+--- a/src/anim/articulacoes.gd
++++ b/src/anim/articulacoes.gd
+@@ -704,7 +704,7 @@
+ 	if not ligado or not is_instance_valid(dono) or not is_instance_valid(modelo):
+ 		return
+ 	_acumulado += delta
+-	var cada := 2 if _ativas > MUITAS else 1
++	var cada := 2 if _ativas > MUITAS else 1      # sem câmera (testes)
+ 	var cam := modelo.get_viewport().get_camera_3d()
+ 	if cam != null:
+ 		var d2 := cam.global_position.distance_squared_to(dono.global_position)
+@@ -713,8 +713,7 @@
+ 				repousar()
+ 			_acumulado = 0.0
+ 			return
+-		if d2 > PERTO * PERTO:
+-			cada = PASSO_LONGE
++		cada = PASSO_LONGE if d2 > PERTO * PERTO else _cada_quantos(quadro)
+ 	if cada > 1 and (quadro + _vez) % cada != 0:
+ 		return
+ 	var passo := minf(_acumulado, 0.1)
+@@ -723,6 +722,21 @@
+ 		avancar(passo)
+ 
+ 
++static var _quadro := -1
++static var _perto := 0
++static var _perto_antes := 0
++
++
++## Como em `VidaDoNpc.cada_quantos`: conta só quem está PERTO, e não todo mundo que está no mapa.
++static func _cada_quantos(quadro: int) -> int:
++	if quadro != _quadro:
++		_quadro = quadro
++		_perto_antes = _perto
++		_perto = 0
++	_perto += 1
++	return clampi(1 + _perto_antes / 24, 1, PASSO_LONGE)
++
++
+ ## Um passo sem revezamento (testes).
+ func avancar(delta: float) -> void:
+ 	if delta <= 0.0:

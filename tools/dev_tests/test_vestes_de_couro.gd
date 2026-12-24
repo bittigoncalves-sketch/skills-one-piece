@@ -27,7 +27,7 @@ func rodar() -> void:
 	# tirar a peça: clique no slot (vai para o cursor) → a roupa volta ao original
 	visuais.clear()
 	p.inventario.clique(I.ARMADURA_INI + 1, 0)
-	confere(p.aparencia["roupa"] == "original" and visuais == [true], "tirar o casaco tira a roupa do personagem")
+	confere(p.aparencia["roupa"] == "nenhuma" and visuais == [true], "tirar o casaco tira a roupa do personagem")
 	confere(I.id_de(p.inventario.cursor) == "veste:roupa:casaco" and p.pontos_de_couro() == 2, "o casaco fica na mão e a defesa cai para 2")
 	# guardar na mochila e recolocar no slot
 	p.inventario.clique(I.MOCHILA_INI, 0)
@@ -37,10 +37,10 @@ func rodar() -> void:
 	confere(p.aparencia["roupa"] == "casaco" and p.pontos_de_couro() == 5, "recolocar no slot veste de novo")
 	# descartar: tira de vez
 	p.inventario.clique(I.ARMADURA_INI + 2, 0)
-	confere(p.aparencia["calca"] == "original", "calça tirada")
+	confere(p.aparencia["calca"] == "nenhuma", "calça tirada")
 	p.inventario.descartar_cursor()
 	p.sincronizar_vestes()
-	confere(p.aparencia["calca"] == "original" and p.inventario.contar("veste:calca:escura") == 0, "descartada, não volta")
+	confere(p.aparencia["calca"] == "nenhuma" and p.inventario.contar("veste:calca:escura") == 0, "descartada, não volta")
 	# defesa de verdade
 	var A: GDScript = load("res://src/historia/atributos_mine_piece.gd")
 	var sem: float = A.dano_recebido(20.0, 1)

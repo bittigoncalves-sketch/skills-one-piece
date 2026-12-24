@@ -181,7 +181,7 @@ func _rodar() -> void:
 	ok("o Kuro no jardim", kuro != null)
 	if kuro != null:
 		ok("vida do Kuro escalada pelo nível (%.0f)" % float(kuro.ficha["vida"]),
-			is_equal_approx(float(kuro.ficha["vida"]), 180.0 * ArcoDoKuro.VIDA_KURO * arco.fator_de_nivel()))
+			is_equal_approx(float(kuro.ficha["vida"]), ArcoDeIlha.vida_de_chefe("", 180.0 * ArcoDoKuro.VIDA_KURO)))
 		await _derrubar(kuro)
 	ok("Kuro caído conta", prog.estado_da_missao("o_capitao_kuro") == Missoes.PRONTA and prog.entregar_missao("o_capitao_kuro"))
 

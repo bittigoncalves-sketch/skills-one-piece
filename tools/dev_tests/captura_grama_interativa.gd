@@ -52,6 +52,16 @@ func _rodar() -> void:
 	cam.look_at(base + Vector3(0, 0.0, -2.0))
 	await q(8)
 	await foto("1_visao_geral")
+	# X da Mochi (23/12/2026): a grama some numa faixa de 18 m e volta
+	GramaInterativa.abrir_clareira(base + Vector3(0, -0.9, 0), base + Vector3(0, -0.9, -18), 3.0, 5.0)
+	await q(20)
+	await foto("6_clareira_aberta")
+	await q(330)
+	await foto("6_clareira_fechada")
+	if OS.has_environment("SO_CLAREIRA"):
+		print("CAPTURA_GRAMA OK")
+		quit(0)
+		return
 	# horizonte: a grama distante (cartões) deve continuar o gramado dos tufos sem corte visível
 	cam.global_position = base + Vector3(0, 2.6, 4.0)
 	cam.look_at(base + Vector3(-30.0, 0.8, -60.0))

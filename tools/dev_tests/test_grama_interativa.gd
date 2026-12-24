@@ -45,6 +45,7 @@ func _rodar() -> void:
 	TexturasDeBloco.iniciar()
 	var f := GramaInterativa.FLOATS_POR_TUFO
 
+	GramaInterativa.zonas_ligadas = false          # zonas têm teste próprio (test_grama_zonas)
 	print("-- plantio no mesher --")
 	var a: Dictionary = GradeVoxel.malhar(_secao(), _vizinhas(), Vector3i(2, 0, 3))
 	var g: PackedFloat32Array = a["grama"]

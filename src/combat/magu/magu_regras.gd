@@ -57,6 +57,8 @@ const X_RAIO_DE_EXPLOSAO := 6.0
 
 # ---- C: Ryusei Kazan
 const C_METEOROS := 12
+## Tecla C presa (23/12/2026, pedido do dono): a chuva não para nos 12; cada leva a mais custa esta fração da técnica e tem o próprio teto por alvo.
+const C_CUSTO_POR_LEVA_A_MAIS := 0.6
 const C_AREA := 6.0                    # m: raio onde os meteoros caem, ao redor do ponto mirado
 const C_DURACAO := 2.5                 # s que a chuva dura
 const C_BRACO_SEGURADO := 2.9          # s que o braço fica erguido depois de soltar (chuva + 0,4) — o jogador fica PRESO

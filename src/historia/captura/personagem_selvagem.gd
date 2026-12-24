@@ -57,6 +57,7 @@ func montar(qual: String) -> bool:
 	if _corpo == null:
 		return false
 	add_child(_corpo)
+	VidaDoNpc.instalar(self, _corpo, _corpo)
 	_anim = _corpo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	max_health = float(d.vida)
 	health = max_health
@@ -96,17 +97,44 @@ func take_damage(amount: float, _de := Vector3.ZERO, knockback := Vector3.ZERO, 
 	if health <= 0.0 or amount <= 0.0 or has_meta("em_captura"):
 		return
 	health = maxf(0.0, health - amount)
+	if not ReacaoDeGolpe.paralisado(self):      # o passo que vinha dando morre no golpe; o empurrão dos golpes seguintes soma
+		velocity.x = 0.0
+		velocity.z = 0.0
 	velocity += knockback * 0.4
+	ReacaoDeGolpe.ao_ferir(self, _corpo, _de, knockback, _stun, health > 0.0)
+	_provocar()
+	if health <= 0.0 and not has_meta("capturado"):
+		fugiu.emit(id)
+		ReacaoDeGolpe.limpar(self)
+		VidaDoNpc.queda(self, _corpo, _de)
+		queue_free()
+
+
+func _provocar() -> void:
 	if not provocado:
 		provocado = true
 		add_to_group("enemy")
-	if health <= 0.0 and not has_meta("capturado"):
-		fugiu.emit(id)
-		queue_free()
+
+
+## Paralisado enquanto recebe o dano: o golpe armado não sai.
+func ao_paralisar(_segundos: float) -> void:
+	_golpe_em = 0.0
 
 
 func _physics_process(delta: float) -> void:
 	if health <= 0.0 or has_meta("em_captura"):
+		return
+	if PresoNoCombo.preso(self):                # preso por técnica: perde o golpe armado e só a gravidade age
+		_golpe_em = 0.0
+		velocity = Vector3(0.0, velocity.y - 24.0 * delta if not is_on_floor() else maxf(velocity.y, 0.0), 0.0)
+		move_and_slide()
+		tocar_ciclo(0.0)
+		return
+	if ReacaoDeGolpe.paralisado(self):          # não decide nem anda; o empurrão continua e perde força
+		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
+		velocity.y = velocity.y - 24.0 * delta if not is_on_floor() else maxf(velocity.y, 0.0)
+		move_and_slide()
 		return
 	var d: Dictionary = DADOS[id]
 	var j: Node3D = jogador_de.call() if jogador_de.is_valid() else null
@@ -129,7 +157,7 @@ func _physics_process(delta: float) -> void:
 			"desafia":
 				if dist < VER:
 					if dist > 5.0: rumo = para.normalized()
-					if dist < 6.0: take_damage(0.001)        # o duelo começa
+					if dist < 6.0: _provocar()        # o duelo começa (sem golpe: não pisca nem trava)
 			"mantem_distancia":
 				if dist < 6.0: rumo = -para.normalized()
 			_:
@@ -175,9 +203,19 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if olhar.length_squared() > 0.01:
 		_corpo.rotation.y = lerp_angle(_corpo.rotation.y, atan2(-olhar.x, -olhar.z) - global_rotation.y, minf(1.0, delta * 9.0))
-	if _golpe_em <= 0.0 and (_anim == null or not _anim.is_playing() or _anim.current_animation in ["idle", "walk", "sprint"]):
-		var passo := Vector2(velocity.x, velocity.z).length()
+	if _golpe_em <= 0.0:
+		tocar_ciclo(Vector2(velocity.x, velocity.z).length())
+
+
+## Parado, andando ou correndo; não corta um golpe em curso. O convidado do co-op chama com a velocidade que vê (`fantoches_do_coop.gd`).
+func tocar_ciclo(passo: float) -> void:
+	if _anim == null or not _anim.is_playing() or _anim.current_animation in ["idle", "walk", "sprint"]:
 		_tocar("sprint" if passo > 4.8 else ("walk" if passo > 0.4 else "idle"), true)
+
+
+## O clipe de golpe que o anfitrião mandou (mesma assinatura do `PersonagemMinePiece`).
+func tocar_clipe(clipe: String, _duracao: float) -> void:
+	_tocar(clipe, false)
 
 
 ## O importador do Godot tira o "_loop" do nome dos clipes.
@@ -186,3 +224,5 @@ func _tocar(clipe: String, repetir: bool) -> void:
 		return
 	_anim.get_animation(clipe).loop_mode = Animation.LOOP_LINEAR if repetir else Animation.LOOP_NONE
 	_anim.play(clipe, 0.15)
+	if not repetir:
+		EspelhoDeEntidades.difundir_clipe(self, clipe, _anim.get_animation(clipe).length)

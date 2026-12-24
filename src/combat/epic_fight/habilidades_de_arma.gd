@@ -5,7 +5,7 @@ extends RefCounted
 ##   espada(bokken) 1H → Sweeping Edge · tachi 2H → Rushing Tempo · uchigatana → Battojutsu.
 ## RECURSO (`Skill.Resource.WEAPON_CHARGE` + `ServerPlayerPatch`: `container.getResource() + event.getModifiedDamage()`): a habilidade tem uma BARRA que vai de 0 até o seu
 ## `consumption` (`habilidades.json`: Steel Whirlwind 60, Liechtenauer 40…); CADA GOLPE QUE ACERTA soma o dano do golpe (o do item no mod) à barra; cheia, a habilidade pode ser usada e zera.
-## Aqui: tecla R. Dois tipos — `golpe` (um golpe do mod no encaixe `HABILIDADE` do estilo, com o clipe da habilidade) e `modo` (Liechtenauer: por `max_duration` 240 ticks = 12 s a cadeia
+## Aqui: tecla T. Dois tipos — `golpe` (um golpe do mod no encaixe `HABILIDADE` do estilo, com o clipe da habilidade) e `modo` (Liechtenauer: por `max_duration` 240 ticks = 12 s a cadeia
 ## do clique passa a ser a `longsword_liechtenauer_auto1..3`).
 ## Habilidades de VÁRIAS partes (Eviscerate first→second, Blade Rush 1→2→3, Rushing Tempo 1→2→3, Grasping Spire first→second) encadeiam as partes que TÊM clipe extraído: a parte seguinte começa quando a anterior ACERTOU (`EspadaDaHistoria`).
 ## Battojutsu usa `battojutsu_dash` (avanço de ~10 m) quando usada correndo, como no mod. Steel Whirlwind é CARREGADA como no mod (`SteelWhirlwindSkill`: segura R; mínimo 6 ticks = 0,3 s, máximo 30 ticks = 1,5 s; andar fica 80 % mais lento no máximo da carga; soltar executa). Declarado: a carga não escala o dano/rotações (o mod passa `CHARGING_TICKS` à animação) e o `first` da Grasping Spire não tem clipe no pacote extraído.

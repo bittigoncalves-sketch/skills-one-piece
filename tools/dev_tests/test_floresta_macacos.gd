@@ -38,7 +38,7 @@ func _executar() -> void:
 		mestres += 1 if m == "npc_mestre_geppo" else 0
 	_ok("pelo menos 40 árvores imensas (%d, a maior com %.0f m)" % [gigantes, maior], gigantes >= 40 and maior >= 90.0)
 	_ok("a maioria passa dos 60 m (%d de %d)" % [altas, gigantes], altas * 2 >= gigantes)
-	_ok("16 macacos humanoides, nenhum Macaco-rei (virou o Gorila-rei, v2) e 1 Mestre do Geppo (%d / %d / %d)" % [macacos, reis, mestres], macacos == 16 and reis == 0 and mestres == 1)
+	_ok("16 macacos humanoides, nenhum Macaco-rei (virou o Gorila-rei, v2) e nenhum Mestre do Geppo (%d / %d / %d)" % [macacos, reis, mestres], macacos == 16 and reis == 0 and mestres == 0)
 	var plat := minhas.filter(func(p): return String(p["id"]).begins_with("macacos_floresta_plataforma_"))
 	var degraus_ok := plat.size() == 8
 	for i in range(1, plat.size()):
@@ -89,24 +89,19 @@ func _executar() -> void:
 	for n in get_nodes_in_group("npc"):
 		if n is NpcDaIlha and (n as NpcDaIlha).tipo == "npc_mestre_geppo":
 			mestre = n
-	_ok("o Mestre do Geppo existe vivo", mestre != null)
-	if mestre != null:
-		var loja = load(NpcDaIlha.FICHAS["npc_mestre_geppo"]["loja"]).new()
-		_ok("e fala do Geppo", loja.fala().contains("Geppo"))
+	_ok("o Mestre do Geppo saiu da ilha (23/12/2026)", mestre == null)
 	var humano: Node = null
 	for n in get_nodes_in_group("enemy"):
 		if str(n.get("id_personagem")) == "macaco_humanoide":
 			humano = n
 			break
 	if humano != null:
-		_ok("a pele de macaco está aplicada no corpo (textura própria)", _tem_pele(humano))
+		# 23/12/2026: a pele por textura saiu com o modelo antigo; o macaco tem corpo próprio (tools/blender/macaco_saqueador_visual.py)
+		var corpos := {}
+		for n in get_nodes_in_group("enemy"):
+			if str(n.get("id_personagem")) == "macaco_humanoide":
+				corpos[n.modelo_visual_id] = int(corpos.get(n.modelo_visual_id, 0)) + 1
+				_ok("%s: corpo próprio, com cauda e sem caixa branca" % n.name, str(n.modelo_visual_id).begins_with("pi_macaco_saqueador") and n.find_child("Cauda1", true, false) != null and n.find_child("CaixaBranca", true, false) == null)
+		_ok("os três corpos aparecem no bando %s" % [corpos], corpos.size() == 3)
 	print("\nFLORESTA_MACACOS %d conferem | %d divergem" % [_ok_n, _falhas])
 	quit(1 if _falhas > 0 else 0)
-func _tem_pele(no: Node) -> bool:
-	for mi in no.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		for s in m.mesh.get_surface_count() if m.mesh != null else 0:
-			var o := m.get_surface_override_material(s) as StandardMaterial3D
-			if o != null and o.albedo_texture != null and "pelagem_macaco" in o.albedo_texture.resource_path:
-				return true
-	return false

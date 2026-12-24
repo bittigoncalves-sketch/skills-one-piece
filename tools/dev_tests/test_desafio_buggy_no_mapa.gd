@@ -57,32 +57,37 @@ func _rodar() -> void:
 	ok("a câmera da cena é a atual", get_root_camera_is_cena())
 	ok("o mar sob o navio é água (nível acima do fundo)", AguaDoMundo.nivel_em(d.chegada.navio.global_position.x, d.chegada.navio.global_position.z) > -50.0)
 	ok("SEM MÚSICA: a trilha da chegada não toca durante a cena (pedido do dono, 22/11)", not d.musica.tocando("res://assets/audio/musica/buggy_chegada.ogg") and d.musica.get_child_count() == 0)
+	var antes_de_pular: Vector3 = p.global_position
 	d.cena.pular()
 	await frames(90)
-	ok("pular termina a cena e o jogador já está na conversa com o Buggy", (d.etapa == 2 or d.etapa == 3) and not d.cena.rodando())
-	ok("fase = chegou e missão dos copos aceita", R.fase(d.progressao) == R.CHEGOU and d.progressao.estado_da_missao(R.MISSAO_COPOS) == "aceita")
+	ok("pular termina a cena e devolve o jogo, sem abrir conversa", d.etapa == 2 and not d.cena.rodando())
+	ok("fase = chegou; os copos são opcionais: a missão só é aceita ao jogar", R.fase(d.progressao) == R.CHEGOU and d.progressao.estado_da_missao(R.MISSAO_COPOS) != "aceita")
 	ok("ao pular a cena todos aparecem", d.chegada.buggy.visible and d.chegada.tripulacao.all(func(t): return t.visible))
 	var ancora = d.chegada.ancora
 	var db = d.chegada.buggy.global_position.distance_to(ancora)
 	print("  buggy a %.1f m da âncora; pos %s ; âncora %s" % [db, d.chegada.buggy.global_position, ancora])
 	ok("o Buggy já está na praia, sem caminhada (≤ 1 m do ponto dele)", d.chegada.buggy.global_position.distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
 	ok("Barba Negra (rig próprio) não corre com a vila", d.npcs.npcs.all(func(n): return not (is_instance_valid(n) and n.tipo == "npc_barba_negra" and n.correndo())))
-	# 27/11/2026 (pedido do dono): o jogador NÃO nasce em cima do desafio: é posto PERTO (fora do raio da conversa), de frente para o bando, e a bússola aponta o Buggy.
-	var dist_buggy: float = p.global_position.distance_to(d.chegada.buggy.global_position)
-	ok("o jogador foi posto perto do desafio, mas fora do raio da conversa (%.1f m: entre %.0f e 30 m)" % [dist_buggy, d.RAIO_DO_BUGGY], dist_buggy > d.RAIO_DO_BUGGY and dist_buggy <= 30.0)
+	# 17/12/2026 (pedido do dono): sem teleporte; o jogador fica onde estava e vai até o Buggy se quiser.
+	var andou := Vector2(p.global_position.x - antes_de_pular.x, p.global_position.z - antes_de_pular.z).length()
+	ok("a cena NÃO teleporta o jogador (andou %.1f m)" % andou, andou < 1.0)
 	ok("a bússola aponta o Buggy", d.ponto_da_bussola() is Vector3 and (d.ponto_da_bussola() as Vector3).distance_to(d.chegada.ponto_do_buggy_na_praia()) < 1.0)
-	var rumo: Vector3 = d.chegada.buggy.global_position - p.global_position
-	rumo.y = 0.0
-	ok("e de frente para ele (olha para o Buggy)", RosaDosVentos.frente(p._yaw).dot(rumo.normalized()) > 0.95)
-	var a_oeste: bool = p.global_position.x < d.chegada.ponto_no_chao(d.chegada.POS_MESA).x
-	ok("do lado da vila (oeste da mesa)", a_oeste)
 	await frames(60)
 	ok("sem chegar perto, a conversa NÃO abre sozinha", d.etapa == 2)
 	p.global_position = d.chegada.ponto_no_chao(d.chegada.POS_MESA) + Vector3(-3.0, 1.2, 0.0)      # o jogador anda até o desafio
+	await frames(90)
+	ok("chegar perto NÃO abre a conversa: os copos só começam quando o jogador pede", d.etapa == 2 and not hud.caixa_de_fala().ativa())
+	p.global_position = d.chegada.buggy.global_position + Vector3(-1.5, 0.6, 3.5)      # ao lado: em cima da mesa a medida do chão bateria no jogador
+	await frames(20)
+	var tecla := InputEventKey.new()
+	tecla.keycode = KEY_E
+	tecla.physical_keycode = KEY_E
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
 	for i in 240:
 		await physics_frame
 		if d.etapa == 3: break
-	ok("ao chegar perto, a conversa do desafio abre", d.etapa == 3 and hud.caixa_de_fala().ativa())
+	ok("E perto do Buggy abre a conversa do desafio", d.etapa == 3 and hud.caixa_de_fala().ativa())
 	ok("moradores já estão em volta da mesa, sem correr", d.npcs.npcs.all(func(n): return not (is_instance_valid(n) and n.correndo())))
 	var mesa_pos = d.chegada.ponto_no_chao(d.chegada.POS_MESA)
 	var corredores = d.npcs.npcs.filter(func(n): return is_instance_valid(n) and n.global_position.distance_to(d.chegada.ancora) <= d.RAIO_DA_ILHA and not n.has_meta("morto") and not n.get_meta("escravizado", false) and n.tipo != "npc_barba_negra")      # os mesmos que a plateia chama

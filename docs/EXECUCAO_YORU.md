@@ -18,10 +18,8 @@ python3 tools/agentes/gerar_agentes_yoru.py
 #   ~/.claude/agents/  → a cópia que o Claude Code REALMENTE lê
 ```
 
-⚠️ **`.claude/agents/` do projeto nunca é lido**, porque a sessão abre em `~/dev`
-e o Claude Code resolve `.claude/` pela pasta da sessão. E definição nova só fica
-invocável pelo nome **depois de reiniciar a sessão** — antes disso, lance um
-agente genérico mandando ler o arquivo. Ver a última seção do `AGENTES.md`.
+Agentes `yoru-*` aposentados em 23/12/2026: a Yoru foi entregue em 09/09. Rodar o gerador os recria
+nos dois lugares. O Claude Code lê `.claude/agents/` quando a sessão abre na pasta do projeto.
 
 ---
 

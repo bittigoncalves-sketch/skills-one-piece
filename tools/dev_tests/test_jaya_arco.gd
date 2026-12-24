@@ -141,6 +141,7 @@ func _rodar() -> void:
 	await _esperar_chegada("vila")
 	var chefe := _chefe()
 	ok("Bellamy aparece", chefe != null)
+	ok("Bellamy com o corpo próprio", chefe != null and chefe.modelo_visual_id == "pi_bellamy_ref")
 	if chefe != null:
 		await _derrubar(chefe)
 	ok("conta", prog.estado_da_missao("o_cacador_de_sonhos") == Missoes.PRONTA and prog.entregar_missao("o_cacador_de_sonhos"))

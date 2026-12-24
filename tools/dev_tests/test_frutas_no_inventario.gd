@@ -15,6 +15,7 @@ func ok(c: bool, m: String) -> void:
 
 
 func _init() -> void:
+	await process_frame          # os autoloads só existem depois do primeiro quadro
 	var p := ProgressaoDoPersonagem.new()
 	# --- regras do item
 	ok(RegrasDeItens.limite("akuma:mera_mera") == 64 and RegrasDeItens.limite("pomar:fruta_maca") == 64, "frutas empilham até 64")
@@ -47,7 +48,7 @@ func _init() -> void:
 	# --- botão direito com a Akuma na mão (CliqueDeBlocos)
 	var jogador := Node3D.new()
 	root.add_child(jogador)
-	var clique := CliqueDeBlocos.new()
+	var clique: Variant = load("res://src/voxel/clique_de_blocos.gd").new()          # pelo nome, o teste não compilava (cita Player → FruitNet)
 	clique.montar(jogador, p)
 	clique.mira_ativa = func() -> bool: return true
 	p.item_ativo = ProgressaoDoPersonagem.NENHUM_ITEM

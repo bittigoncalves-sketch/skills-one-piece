@@ -50,6 +50,20 @@ func rodar() -> void:
 	ok(porao.hud.loja_aberta(), "a janela abre")
 	porao.hud.fechar_loja()
 	ok(porao.pegar(0) == "Pegou do porão" and prog.inventario.contar("minecraft:iron_ingot") == antes and porao.itens(id).is_empty(), "pega de volta")
+	# 18/12/2026: E abre a mochila com a grade do navio ao lado, sem o painel de textos
+	ok(porao.interagir(), "E perto do navio abre o inventário")
+	for i in 8: await process_frame
+	var grade: Control = porao.hud._grade_do_navio
+	ok(grade.is_visible_in_tree() and porao.hud._mochila.is_visible_in_tree() and not porao.hud._inventario.is_visible_in_tree(), "mochila e navio lado a lado, sem o painel da direita")
+	prog.inventario.cursor = InventarioMinecraft.nova("minecraft:iron_ingot", 3)
+	grade.clicar(0, false)
+	ok(prog.inventario.cursor.isEmpty() and porao.itens(id).size() == 1, "item preso ao mouse vai para o navio")
+	grade.clicar(0, false)
+	ok(InventarioMinecraft.id_de(prog.inventario.cursor) == "minecraft:iron_ingot" and porao.itens(id).is_empty(), "clique pega do navio no mouse")
+	grade.clicar(0, false)
+	grade.clicar(0, true)
+	ok(porao.itens(id).is_empty() and prog.inventario.cursor.isEmpty(), "botão direito manda direto para a mochila")
+	porao.hud.central().fechar()
 	for i in range(9, 45):
 		if not prog.inventario.pilha(i).isEmpty() and porao.pode_guardar(prog.inventario.pilha(i)): porao.guardar(i)
 	ok(prog.inventario.contar("jogo:luta") == 1, "o item fixo não sai da mochila")

@@ -105,20 +105,20 @@ func cura_fora_de_combate() -> void:
 	boss.health = boss.max_health * 0.4
 	boss.estado = AnimalDaIlha.Estado.PERSEGUINDO
 	boss.oponente = j
-	var t0 := boss.health
-	for i in 150:
+	var t0 := boss.health / boss.max_health          # fração: o nível (`NivelDosInimigos`) sobe vida e vida máxima juntas no meio da espera
+	for i in int((boss.CURA_ESPERA + 1.5) * 60.0):         # além da espera da cura: com menos o teste nunca pegaria uma cura indevida
 		boss.oponente = j
 		boss.estado = AnimalDaIlha.Estado.PERSEGUINDO
 		boss.global_position = Vector3(0, 1.0, -22)
 		j.health = 1000.0
 		await physics_frame
-	ok(boss.health <= t0 + 0.01, "lutando (jogador vivo como oponente): não se cura (%.0f → %.0f)" % [t0, boss.health])
+	ok(boss.health / boss.max_health <= t0 + 0.001, "lutando (jogador vivo como oponente): não se cura (%.1f%% → %.1f%%)" % [t0 * 100.0, boss.health / boss.max_health * 100.0])
 	j.health = 0.0                                           # o jogador "morre": o oponente deixa de valer
 	boss.estado = AnimalDaIlha.Estado.VOLTANDO
 	boss.oponente = null
 	await quadros(int((boss.CURA_ESPERA + 1.0) * 60.0))
 	j.health = 1000.0
-	ok(boss.health > t0 + boss.max_health * 0.1, "sem lutar, depois de 3 s cura (%.0f → %.0f de %.0f)" % [t0, boss.health, boss.max_health])
+	ok(boss.health / boss.max_health > t0 + 0.1, "sem lutar, depois de 3 s cura (%.0f%% → %.0f%%)" % [t0 * 100.0, boss.health / boss.max_health * 100.0])
 	await quadros(300)
 	ok(is_equal_approx(boss.health, boss.max_health), "e chega à vida cheia (%.0f/%.0f)" % [boss.health, boss.max_health])
 

@@ -42,12 +42,17 @@ func rodar() -> void:
 		ok(LaminasEpicFight.durabilidade_maxima("ef_wooden_dagger") == 59 and LaminasEpicFight.durabilidade_maxima("ef_netherite_greatsword") == 2031 and LaminasEpicFight.durabilidade_maxima("ef_uchigatana") == 1625, "durabilidade do mod (madeira 59, netherite 2031, uchigatana 1625)")
 	var cheia := LaminasEpicFight.durabilidade_maxima("ef_wooden_dagger")
 	dp.equipar_lamina("ef_wooden_dagger", true)
-	ok(not dp.gastar_durabilidade("ef_wooden_dagger", cheia - 1) and dp.durabilidade_de("ef_wooden_dagger") == 1, "gastar até sobrar 1 uso não quebra")
-	var salvo := ProgressaoDoPersonagem.de_dict(dp.para_dict())
-	ok(salvo.durabilidade_de("ef_wooden_dagger") == 1 and salvo.equipamentos.has("ef_wooden_dagger"), "o desgaste é salvo")
-	ok(dp.gastar_durabilidade("ef_wooden_dagger") and not dp.equipamentos.has("ef_wooden_dagger") and dp.lamina_ef == "" and dp.ef_quebradas.has("ef_wooden_dagger"), "o último uso quebra: some do inventário e sai da mão")
-	var depois := ProgressaoDoPersonagem.de_dict(dp.para_dict())
-	ok(not depois.equipamentos.has("ef_wooden_dagger") and depois.equipamentos.has("ef_iron_dagger"), "a arma quebrada não volta ao carregar o save (as outras ficam)")
+	dp.equipamentos["ef_wooden_dagger"] = true
+	dp.equipar_lamina("ef_wooden_dagger", true)
+	ok(not dp.gastar_durabilidade("ef_wooden_dagger", cheia * 3) and dp.equipamentos.has("ef_wooden_dagger") and dp.lamina_ef == "ef_wooden_dagger", "arma não quebra (19/12/2026)")
+	# save com arma quebrada e o item fantasma na mochila: ela volta, sem duplicar o item
+	var quebrado := dp.para_dict()
+	quebrado["equipamentos"] = {}
+	quebrado["ef_quebradas"] = {"ef_golden_spear": true}
+	quebrado["inventario"] = {"slots": {"42": {"id": "ef:golden_spear", "n": 1, "d": 0}}, "sel": 0}
+	var depois := ProgressaoDoPersonagem.de_dict(quebrado)
+	ok(depois.equipamentos.has("ef_golden_spear") and depois.ef_quebradas.is_empty() and depois.inventario.contar("ef:golden_spear") == 1, "a lança quebrada volta, uma só")
+	ok(depois.equipar_lamina("ef_golden_spear", true), "e pode ser empunhada")
 	# ---- estilo dual (mão esquerda): adaga+adaga / espada+espada, itens diferentes
 	if com_mod:
 		var dd := ProgressaoDoPersonagem.new()
@@ -126,6 +131,7 @@ func rodar() -> void:
 	var ex: ExecutorCorpoACorpo = j.get("combate_direcional")
 	ok(arma != null and ex != null, "cena real tem a espada da história e o executor")
 	var mult0 := ex.multiplicador_de_dano
+	LaminasEpicFight.conceder_a(prog.equipamentos)      # ninguém nasce com armas desde 18/11: o teste as dá
 	ok(prog.equipamentos.has("ef_iron_greatsword"), "jogador da cena tem o montante")
 	prog.equipar_lamina("ef_iron_greatsword", true)
 	await quadros(30)
@@ -161,7 +167,7 @@ func rodar() -> void:
 		bt.inventario.inserir(InventarioMinecraft.nova("minecraft:stick", 2))
 		ok(BancadaEpicFight.pode_fabricar(bt.inventario, "ef_wooden_dagger") or BancadaEpicFight.contagem("ef_wooden_dagger").size() > 0, "ingrediente por TAG (tábuas) é aceito")
 		ok(not BancadaEpicFight.fabricar(ProgressaoDoPersonagem.new(), "ef_diamond_greatsword"), "sem os ingredientes não fabrica nem consome")
-	# ---- habilidade inata: barra de carga (dano dos golpes) e tecla R
+	# ---- habilidade inata: barra de carga (dano dos golpes) e tecla T
 	if com_mod:
 		ok(HabilidadesDeArma.para("greatsword").id == "steel_whirlwind" and is_equal_approx(HabilidadesDeArma.para("greatsword").consumo, 60.0), "montante: Steel Whirlwind, barra de 60")
 		ok(HabilidadesDeArma.para("longsword").id == "liechtenauer" and HabilidadesDeArma.para("uchigatana").id == "battojutsu" and HabilidadesDeArma.para("spear").id == "grasping_spire" and HabilidadesDeArma.para("tachi").id == "rushing_tempo" and HabilidadesDeArma.para("dagger").id == "eviscerate" and HabilidadesDeArma.para("dagger", true).id == "blade_rush" and HabilidadesDeArma.para("sword").id == "sweeping_edge", "mapa moveset → habilidade do mod")
@@ -183,7 +189,14 @@ func rodar() -> void:
 		ok(not arma.soltar_carga() and arma.carga_cheia() and float(j.get_meta("ef_fator_velocidade", 1.0)) == 1.0 and not j.get("_proc_anim").is_playing_baked(), "soltar antes de 0,3 s cancela: a barra fica e a velocidade volta")
 		ok(arma.iniciar_carga(), "carregar de novo")
 		await quadros(35)
-		ok(arma.soltar_carga() and ex.golpe_atual != null and ex.golpe_atual.direcao == GolpeDirecional.Direcao.HABILIDADE and arma.carga == 0.0, "soltar com ≥ 0,3 s executa o Steel Whirlwind e zera a barra")
+		for codigo in [KEY_R, KEY_T]:      # 19/12: a habilidade é do T; soltar o R não faz nada
+			var solta := InputEventKey.new()
+			solta.keycode = codigo
+			solta.pressed = false
+			root.push_input(solta)
+			if codigo == KEY_R:
+				ok(arma.carga > 0.0 and ex.golpe_atual == null, "o R não solta mais a habilidade da espada")
+		ok(ex.golpe_atual != null and ex.golpe_atual.direcao == GolpeDirecional.Direcao.HABILIDADE and arma.carga == 0.0, "soltar com ≥ 0,3 s executa o Steel Whirlwind e zera a barra")
 		ex.cancelar(&"teste")
 		await quadros(10)
 		prog.equipar_lamina("ef_iron_longsword", true)

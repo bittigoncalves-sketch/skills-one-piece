@@ -12,6 +12,7 @@ uniform float dist_sai = 98.0;          // começa a encolher
 uniform float dist_fim = 114.0;         // sumiu
 uniform float laminas = 6.0;            // lâminas por cartão
 #include "res://src/voxel/grama/grama_vento.gdshaderinc"
+#include "res://src/voxel/grama/grama_clareira.gdshaderinc"
 
 varying float v_h;
 varying float v_tom;
@@ -27,7 +28,7 @@ void vertex() {
 	vec3 p = vec3(cs * VERTEX.x - sn * VERTEX.z, VERTEX.y, sn * VERTEX.x + cs * VERTEX.z);
 	float dist = distance(base, CAMERA_POSITION_WORLD);
 	float vivo = smoothstep(dist_entra, dist_cheio, dist) * (1.0 - smoothstep(dist_sai, dist_fim, dist));
-	p *= vivo;
+	p *= vivo * fora_da_clareira(base);
 	float curva = h * h;
 	float inclina = vento_inclinacao(base, INSTANCE_CUSTOM.z);
 	p.xz += vento.xy * inclina * 0.5 * curva / sx;

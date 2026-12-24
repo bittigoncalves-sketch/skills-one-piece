@@ -305,6 +305,9 @@ class SoproDestruidor extends AkumaGolpe:
 		mi.top_level = true
 		return mi
 
+	func _canal_voltou(seg: float) -> void:
+		_tiques -= roundi(seg / 0.2)
+
 
 # ====================================================================================================== B
 ## Kōsanze Ragnaraku: salto de 2,5 m e o kanabo desce no ponto de chão mirado (até 7 m). Arma 240; onda de chão (2,5 m) 100. Sem chão/teto, recusa.

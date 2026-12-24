@@ -21,6 +21,9 @@ extends CharacterBody3D
 signal derrotado(personagem: PersonagemMinePiece)
 
 const GRAVIDADE := 32.0
+## Doll e Tashigi têm modelo, animações e golpes próprios (19/12/2026, `tools/bake_oficiais.gd` + `OficialDaMarinha`).
+const OFICIAIS := ["doll", "tashigi"]
+const CENA_DA_OFICIAL := "res://assets/models/oficiais/%s.scn"
 const GIRO := 8.0                       # rad/s
 ## Velocidade do Minecraft (atributo 0,3) → m/s: ×15 dá 4,5 m/s, a do inimigo do mapa
 ## (`CerebroDeInimigo.VELOCIDADE`): alcança quem anda, quem corre escapa.
@@ -45,6 +48,8 @@ static var _altura_natural: Dictionary = {}
 const COR_DA_FACCAO := {"marinha": Color("#3c78d8"), "aliado": Color("#e8c547"), "nenhuma": Color("#8a5a3c")}
 
 const RegrasDeRecompensa := preload("res://src/historia/recompensa_mine_piece.gd")
+const GolpesDeChefe := preload("res://src/historia/east_blue/golpes_de_chefe.gd")
+const ArmaGuardada := preload("res://src/historia/east_blue/arma_guardada.gd")
 const UniformesFaccoes := preload("res://src/historia/east_blue/uniformes_faccoes.gd")
 
 var ficha: Dictionary = {}
@@ -81,6 +86,8 @@ var ia_do_mod: IaDoMod = null
 var ultimo_agressor: Node3D = null
 var _modelo: Node3D = null
 var _anim: AnimationPlayer = null
+var _vel_fantoche := 0.0                 # m/s amaciados, só no convidado do co-op
+var _vida: VidaDoNpc = null            # respiração, peso, golpe e queda (só visual)
 var _clipe_atual := ""
 var _clipe_trava := 0.0                 # clipe de golpe tocando: andar/parar não troca
 var _mov_skill := Vector3.ZERO
@@ -90,17 +97,6 @@ var _flutuar := false
 var _empurrao := Vector3.ZERO
 ## Acima deste empurrão horizontal (m/s) o personagem não anda por conta própria até ele decair (ver BonecoDeDuelo.ESTONTEADO).
 const ESTONTEADO := 1.5
-## RECEPÇÃO DE DANO (06/12/2026, dono: "os inimigos não fazem a pose de recepção de dano"): os modelos do mod não trazem clipe de dor, então o
-## corpo inteiro inclina para o lado do golpe e volta (procedural, por cima da animação, que mexe só nos ossos). Mesma ideia do `RecepcaoDeDano`
-## do jogador. Dura `REACAO_MIN`..`REACAO_MAX` s conforme a força do golpe; um golpe novo só recomeça quando a anterior já passou da metade.
-const REACAO_MIN := 0.32
-const REACAO_MAX := 0.6
-const REACAO_ANGULO_MIN := 0.28        # rad (~16°)
-const REACAO_ANGULO_MAX := 0.62        # rad (~35°)
-var _reacao_t := 0.0                    # s que faltam
-var _reacao_dur := 0.0
-var _reacao_eixo := Vector3.RIGHT       # eixo local em torno do qual o topo do corpo se inclina
-var _reacao_angulo := 0.0
 ## Empurrão do Minecraft (fixo, longe de quem bateu, pulinho no chão): quem leva golpe sem empurrão próprio também sai do lugar.
 var _kb_mc := KnockbackMinecraft.new()
 var _morto := false
@@ -132,6 +128,8 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 		ficha["nome"] = "Capitão da Marinha" if id_personagem == "marine" else "Capitão Pirata"
 		ficha["vida"] = float(ficha.get("vida", 20.0)) * TropaDoCapitao.VIDA
 		ficha["dano_corpo"] = float(ficha.get("dano_corpo", 1.0)) * TropaDoCapitao.DANO
+	if id_personagem in OFICIAIS and ResourceLoader.exists(CENA_DA_OFICIAL % id_personagem):
+		modelo_id = "of_" + id_personagem
 	modelo_visual_id = modelo_id
 	name = "MP_" + id_personagem
 	max_health = float(ficha.get("vida", 20.0))
@@ -158,7 +156,8 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 	# A origem deste corpo é o PÉ (a do boneco é o meio): a caixa sobe meia altura.
 	HurtboxDeCombate.redimensionar(self, Vector3(largura + 0.2, altura, largura + 0.2), altura * 0.5)
 	_montar_modelo(modelo_id, altura)
-	_por_arma_do_remaster()
+	_vida = VidaDoNpc.instalar(self, _modelo)
+	ArmaGuardada.instalar(_modelo, _anim)
 	_rotulo = Label3D.new()
 	_rotulo.text = str(ficha.get("nome", id_personagem))
 	_rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -188,26 +187,28 @@ func montar(a_ficha: Dictionary, modelo_id: String) -> void:
 		var desvio := DesvioDeChefe.new()           # chefe desvia de projétil: teleporte, 15 s de recarga
 		desvio.name = "DesvioDeChefe"
 		add_child(desvio)
+		var reacao := ReacaoDeChefe.new()           # porradão em quem ataca de longe e tropa igual à do jogador (23/12/2026)
+		reacao.name = "ReacaoDeChefe"
+		add_child(reacao)
 	# Pirata e marinheiro BÁSICOS (17/12/2026): um em cada três é atirador de mosquete; os outros lutam com socos e chutes. Os dois sexos.
-	var basico := VariantesDeHumanoide.tem(id_personagem) and modelo_visual_id.ends_with("_ref")
+	var basico := VariantesDeHumanoide.tem(id_personagem) and modelo_visual_id.ends_with("_ref") and GolpesDeChefe.chave(ficha).is_empty()
 	var atira := VariantesDeHumanoide.e_atirador(modelo_visual_id) or (basico and not capitao and posmod(semente >> 1, 3) == 0)
-	lutador = basico and not atira
+	lutador = not atira      # 19/12/2026: TODO inimigo usa o combate básico (os golpes eram os do mod)
 	if basico:
 		for arma in find_children("*_sabre", "MeshInstance3D", true, false):
 			(arma as MeshInstance3D).visible = false      # quem soca ou atira não leva o sabre na mão
+	if modelo_visual_id.begins_with("of_"):
+		lutador = true
+		var oficial := OficialDaMarinha.new()
+		oficial.name = "Oficial"
+		oficial.id = id_personagem
+		add_child(oficial)
+	if not modelo_visual_id.begins_with("of_"):
+		GolpesDeChefe.instalar(self)                  # golpes próprios do chefe (22/12/2026)
 	if atira:
 		var atirador := AtiradorDeMosquete.new()      # atirador: o mosquete (mira, tiro, recarga) substitui a IA de golpes do mod
 		atirador.name = "AtiradorDeMosquete"
 		add_child(atirador)
-	elif not lutador:                                  # o lutador usa o corpo a corpo do cérebro (`_melee_vanilla`)
-		ia_do_mod = IaDoMod.new()
-		ia_do_mod.name = "IaDoMod"
-		add_child(ia_do_mod)
-		ia_do_mod.montar(self, id_personagem)
-	if is_inside_tree():
-		_equipar_de_fogo()
-	else:
-		tree_entered.connect(_equipar_de_fogo, CONNECT_ONE_SHOT)    # o `McEntidade` precisa da árvore
 
 
 ## O construtor Java do mod põe a arma de fogo na mão (Yasopp/Benn Beckman: fuzil, Helmeppo: pistola…): ver `EquipamentoPadrao`.
@@ -247,13 +248,13 @@ static func e_humanoide_comum(f: Dictionary) -> bool:
 static func altura_do_personagem(f: Dictionary, modelo_id := "") -> float:
 	if not e_humanoide_comum(f):
 		return float(f.get("altura", 1.8))
-	var porte := 1.45 if modelo_id == "pi_morgan_ref" else (1.12 if "_capitao" in modelo_id else 1.0)      # Morgan e os capitães são grandes
+	var porte: float = VariantesDeHumanoide.PORTES_PROPRIOS.get(modelo_id, 1.12 if "_capitao" in modelo_id else 1.0)      # Morgan, Smoker e os capitães são grandes
 	return altura_do_humanoide() * porte * (FATOR_FEMININO if "_f" in modelo_id.get_slice("pi_", 1) else 1.0)
 
 
 ## Escala do modelo: altura desejada ÷ altura natural do .glb (medida uma vez por modelo). 1,0 para quem tem altura própria.
 static func escala_do_humanoide(f: Dictionary, modelo_id := "") -> float:
-	if not e_humanoide_comum(f):
+	if not e_humanoide_comum(f) and modelo_id not in VariantesDeHumanoide.ESCALA_PELA_FICHA:
 		return 1.0
 	var natural := altura_natural_do_modelo(modelo_id)
 	return altura_do_personagem(f, modelo_id) / natural if natural > 0.1 else ESCALA_HUMANOIDE
@@ -265,6 +266,8 @@ static func altura_natural_do_modelo(modelo_id: String) -> float:
 		return _altura_natural[modelo_id]
 	var h := 0.0
 	var caminho := "res://mapas/modelos/%s.glb" % modelo_id
+	if modelo_id.begins_with("of_"):
+		caminho = CENA_DA_OFICIAL % modelo_id.trim_prefix("of_")
 	if ResourceLoader.exists(caminho):
 		var cena := load(caminho) as PackedScene
 		if cena != null:
@@ -295,15 +298,26 @@ static func _caixa_no_repouso(mi: MeshInstance3D, raiz: Node3D) -> AABB:
 
 func _montar_modelo(modelo_id: String, altura: float) -> void:
 	var caminho := "res://mapas/modelos/%s.glb" % modelo_id
-	var cena: PackedScene = load(caminho) as PackedScene if ResourceLoader.exists(caminho) else null
-	if cena != null:
+	if modelo_id.begins_with("of_"):
+		_modelo = _corpo_de_oficial(modelo_id)
+		_modelo.scale = Vector3.ONE * escala_base
+		add_child(_modelo)
+		_anim = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_tocar_base("idle")
+		return
+	var removido := ConteudoDoMod.modelo_removido(modelo_id)
+	var cena: PackedScene = load(caminho) as PackedScene if not removido and ResourceLoader.exists(caminho) else null
+	if removido:                    # do mod: caixa branca com o nome em cima; anda e golpeia como os outros
+		var largo := maxf(float(ficha.get("largura", 0.6)), 0.5)
+		_modelo = ConteudoDoMod.caixa_branca(Vector3(largo, altura, largo * 0.6), Vector3(0, altura * 0.5, 0))
+	elif cena != null:
 		_modelo = cena.instantiate() as Node3D
 	elif McVisual.tem_corpo(id_personagem):
 		_modelo = McVisual.corpo(id_personagem)       # criatura só-visual do mod (mpx_<id>): o desenho GeckoLib já convertido
 	else:
 		_modelo = _capsula_de_reserva(altura)
 	_modelo.name = "Modelo"
-	_modelo.scale = Vector3.ONE * escala_base
+	_modelo.scale = Vector3.ONE if removido else Vector3.ONE * escala_base      # a caixa já nasce na altura certa
 	UniformesFaccoes.aplicar(_modelo, modelo_id)
 	add_child(_modelo)
 	_anim = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -312,6 +326,16 @@ func _montar_modelo(modelo_id: String, altura: float) -> void:
 			if str(nome).ends_with("_loop"):
 				_anim.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 	_tocar_base("idle")
+
+
+## O rig olha para +Z (glTF) e o jogo anda para −Z: o giro fica num filho, porque a reação ao golpe usa a rotação do `_modelo`.
+func _corpo_de_oficial(modelo_id: String) -> Node3D:
+	var envelope := Node3D.new()
+	envelope.name = "Modelo"
+	var rig := (load(CENA_DA_OFICIAL % modelo_id.trim_prefix("of_")) as PackedScene).instantiate() as Node3D
+	rig.rotation.y = PI
+	envelope.add_child(rig)
+	return envelope
 
 
 func _capsula_de_reserva(altura: float) -> Node3D:
@@ -379,16 +403,26 @@ func _physics_process_corpo(delta: float) -> void:
 		move_and_slide()
 		return
 	_clipe_trava = maxf(0.0, _clipe_trava - delta)
-	if _reacao_t > 0.0:
-		_passo_da_reacao(delta)
+	if _interrompido_ate_ms > 0:
+		if interrompido():
+			_quer_andar = Vector3.ZERO
+			_mov_skill_quadro = -100
+		else:
+			_interrompido_ate_ms = 0
+			if ia_do_mod != null and not esta_caido():
+				ia_do_mod.process_mode = Node.PROCESS_MODE_INHERIT
 	_kb_mc.passar_tempo(delta)
 	if (Engine.get_physics_frames() + get_instance_id()) % 30 == 0:
 		_atravessar_jogadores()
 	if capanga and _caido_ate_ms > 0 and not esta_caido():
 		_caido_ate_ms = 0
 		_levantar()
-	_salto_de_perseguicao(delta)
-	_passo_da_esquiva()
+	if ReacaoDeGolpe.paralisado(self):
+		_quer_andar = Vector3.ZERO
+		_mov_skill_quadro = -100
+	else:
+		_salto_de_perseguicao(delta)
+		_passo_da_esquiva()
 	var skill_movendo := Engine.get_physics_frames() - _mov_skill_quadro <= 2
 	if skill_movendo:
 		velocity.x = _mov_skill.x
@@ -433,9 +467,8 @@ func _physics_process_corpo(delta: float) -> void:
 		var alvo_yaw := atan2(-dir.x, -dir.z)
 		rotation.y = lerp_angle(rotation.y, alvo_yaw, clampf(GIRO * delta, 0.0, 1.0))
 	if _clipe_trava <= 0.0:
-		var plano := Vector2(velocity.x, velocity.z).length()
 		var t_b := Cronometro.ini()
-		_tocar_base("walk" if plano > 0.6 else "idle")
+		_tocar_ciclo(Vector2(velocity.x, velocity.z).length())
 		Cronometro.fim(&"PMP.tocar_base", t_b)
 	# Caiu do mapa: volta para casa.
 	if global_position.y < ponto_de_origem.y - 60.0:
@@ -455,9 +488,14 @@ func andar(direcao_vel: Vector3) -> void:
 
 ## O jogador e os inimigos NÃO se bloqueiam fisicamente (08/11/2026): uma roda de piratas em volta do jogador o travava no lugar — o relato
 ## "perdeu o controle do awsd". A camada 1 continua a mesma (golpes e projéteis acham o corpo); só o corpo deixa de empurrar o outro.
+## Quem já foi liberado fica anotado aqui: perguntar ao motor (`get_collision_exceptions`) dava erro por quadro depois que um jogador do co-op saía.
+var _atravessados := {}
+
+
 func _atravessar_jogadores() -> void:
 	for j in get_tree().get_nodes_in_group("player"):
-		if j is CharacterBody3D and not get_collision_exceptions().has(j):
+		if j is CharacterBody3D and not _atravessados.has(j.get_instance_id()):
+			_atravessados[j.get_instance_id()] = true
 			add_collision_exception_with(j)
 			(j as CharacterBody3D).add_collision_exception_with(self)
 
@@ -474,6 +512,60 @@ static func e_capanga(f: Dictionary) -> bool:
 	if str(f.get("faccao", "")).begins_with("raid:"):
 		return true
 	return ZONAS_DE_BANDO.has(str(f.get("zona", "")))
+
+
+const PISO_DE_BRIGA := 0.1            # fração da vida abaixo da qual outro NPC não fere
+const RAIO_DO_SOCORRO := 20.0         # m: colegas de facção que acodem o ferido
+
+
+## Proteção de facção (19/12/2026; antes só a Marinha, 18/12): ferir alguém põe os colegas próximos contra quem feriu — pirata defende o
+## pirata do MESMO bando, marinheiro defende marinheiro. "mod"/"nenhuma" não são grupo de ninguém.
+func _chamar_a_faccao(quem: Node3D) -> void:
+	var minha := str(ficha.get("faccao", ""))
+	if quem == null or quem == self or not is_inside_tree() or not (minha == "marinha" or minha.begins_with("pirata:") or minha.begins_with("raid:")):
+		return
+	if quem is PersonagemMinePiece and str((quem as PersonagemMinePiece).ficha.get("faccao", "")) == minha:
+		return                                  # golpe perdido de um colega não vira briga interna
+	for m in get_tree().get_nodes_in_group("personagens_east_blue"):
+		if m == self or not (m is PersonagemMinePiece) or not (m as PersonagemMinePiece).vivo():
+			continue
+		var colega := m as PersonagemMinePiece
+		if str(colega.ficha.get("faccao", "")) != minha or colega.cerebro == null or colega.global_position.distance_to(global_position) > RAIO_DO_SOCORRO:
+			continue
+		IaUnificada.acordar_por_dano(colega)
+		colega.cerebro.foi_atacado(quem)
+
+
+## Quanto a lâmina do jogador deixa o inimigo comum sem agir (18/12/2026). Cada novo acerto renova.
+const TEMPO_INTERROMPIDO := 0.7
+var _interrompido_ate_ms := 0
+
+
+func interrompido() -> bool:
+	return Time.get_ticks_msec() < _interrompido_ate_ms
+
+
+## Corta o golpe em preparação (soco, aviso, técnica) e segura o inimigo. Chefe e mini-chefe não são interrompidos; false = nada mudou.
+func interromper(segundos := TEMPO_INTERROMPIDO) -> bool:
+	if _morto or esta_caido() or bool(ficha.get("chefe", false)) or bool(ficha.get("mini_chefe", false)):
+		return false
+	_interrompido_ate_ms = Time.get_ticks_msec() + int(segundos * 1000.0)
+	_quer_andar = Vector3.ZERO
+	_mov_skill_quadro = -100
+	if cerebro != null:
+		cerebro.interromper()
+	if ia_do_mod != null:
+		ia_do_mod.interromper_golpe()
+		ia_do_mod.process_mode = Node.PROCESS_MODE_DISABLED
+	return true
+
+
+## A lâmina do jogador (espada ou katana) acertou?
+static func _golpe_de_lamina(quem: Node3D) -> bool:
+	if quem == null or not quem.is_in_group("player"):
+		return false
+	var arma := quem.get_node_or_null("EspadaDaHistoria")
+	return arma != null and bool(arma.get("ativa"))
 
 
 func esta_caido() -> bool:
@@ -526,7 +618,7 @@ var _esquiva_vel := Vector3.ZERO
 
 
 func esquiva_pronta() -> bool:
-	return not _morto and EsquivaDeDisparo.pronta(self) and not esta_caido() \
+	return not _morto and not ReacaoDeGolpe.paralisado(self) and EsquivaDeDisparo.pronta(self) and not esta_caido() \
 		and not is_in_group("invocados_do_jogador") and not get_meta("is_frozen", false)
 
 
@@ -588,6 +680,19 @@ func tocar_clipe(nome: String, duracao: float) -> void:
 	_anim.play(real, 0.08)
 	_clipe_atual = real
 	_clipe_trava = duracao
+	EspelhoDeEntidades.difundir_clipe(self, nome, duracao)
+
+
+## Convidado do co-op: o corpo não processa; o ciclo parado/andar/correr sai do deslocamento que o espelho lhe dá.
+## A posição chega a 10 Hz e anda aos trancos: a velocidade é amaciada para o ciclo não ficar alternando.
+func animar_fantoche(vel: Vector3, dt: float, perto: bool) -> void:
+	if _anim == null:
+		return
+	_anim.active = perto
+	_vel_fantoche = lerpf(_vel_fantoche, Vector2(vel.x, vel.z).length(), clampf(dt * 5.0, 0.0, 1.0))
+	_clipe_trava = maxf(_clipe_trava - dt, 0.0)
+	if perto and _clipe_trava <= 0.0:
+		_tocar_ciclo(_vel_fantoche)
 
 
 ## Técnica do mod (`triggerAnim`): o clipe de mesmo nome; "empty"/"" solta o ciclo base. Clipe em laço (pose
@@ -598,6 +703,7 @@ func tocar_tecnica(nome: String) -> void:
 	if nome.is_empty() or nome == "empty":
 		_clipe_trava = 0.0
 		_clipe_atual = ""
+		EspelhoDeEntidades.difundir_clipe(self, "", 0.0)
 		return
 	var real := _achar_clipe(nome)
 	if real.is_empty():
@@ -606,29 +712,12 @@ func tocar_tecnica(nome: String) -> void:
 	tocar_clipe(nome, 10.0 if a.loop_mode != Animation.LOOP_NONE else a.length)
 
 
-## Arma própria da ficha (a katana da Doll), na mão do corpo: origem no punho, lâmina para a frente e um pouco erguida.
-const GIRO_DA_ARMA := Vector3(-75.0, 0.0, 0.0)
-const ESCALA_DA_ARMA := 1.6
-
-
-func _por_arma_do_remaster() -> void:
-	var cena := ItensDoRemaster.cena(str(ficha.get("arma_do_remaster", ""))) if ficha.has("arma_do_remaster") else null
-	var mao := _modelo.find_child("itemMainHand", true, false) as Node3D if _modelo != null else null
-	if cena == null or mao == null:
-		return
-	var arma := cena.instantiate() as Node3D
-	arma.name = "Arma_MAINHAND"
-	arma.rotation_degrees = GIRO_DA_ARMA
-	arma.scale = Vector3.ONE * ESCALA_DA_ARMA     # o corpo convertido é ~1,6× maior que o rig em que a katana foi modelada
-	mao.add_child(arma)
-
-
 const ARMA_OSSO := {&"MAINHAND": "itemMainHand", &"OFFHAND": "itemOffHand"}
 
 
 ## Prende (ou tira) o item na mão: `mapas/modelos/mpi_<item>.glb` (tools/mine_piece/geo_para_glb.py --itens).
 func equipar_na_mao(espaco: StringName, item: StringName) -> void:
-	if _modelo == null or (espaco == &"MAINHAND" and ficha.has("arma_do_remaster")):
+	if _modelo == null or modelo_visual_id.begins_with("of_"):
 		return
 	if (VariantesDeHumanoide.e_variante(modelo_visual_id) or modelo_visual_id == "pi_morgan_ref") and espaco == &"MAINHAND":
 		return          # as variantes já trazem a arma própria na mão (sabre, espada, terçado, mosquete): o item sorteado do mod ficava duplicado por cima
@@ -643,7 +732,7 @@ func equipar_na_mao(espaco: StringName, item: StringName) -> void:
 		osso.remove_child(antiga)
 		antiga.queue_free()
 	var caminho := "res://mapas/modelos/mpi_%s.glb" % item
-	if item.is_empty() or not ResourceLoader.exists(caminho):
+	if item.is_empty() or ConteudoDoMod.modelo_removido("mpi_" + String(item)) or not ResourceLoader.exists(caminho):
 		return
 	var cena := load(caminho) as PackedScene
 	if cena == null:
@@ -657,13 +746,37 @@ func player_de_animacao() -> AnimationPlayer:
 	return _anim
 
 
+## A perseguição (4,5 m/s na maioria das fichas) é corrida; folga 3,4–4 m/s para não alternar: `sprint`, se o modelo tiver.
+func _tocar_ciclo(plano: float) -> void:
+	var corre := not _gigante() and plano > (3.4 if _clipe_atual.begins_with("sprint") else 4.0) and _anim != null and not _achar_clipe("sprint").is_empty()
+	_tocar_base("sprint" if corre else ("walk" if plano > 0.6 else "idle"))
+	# quadrúpede anda em duas velocidades (1,8 e 3,6 m/s): o ritmo do passo acompanha a real; `play` no mesmo clipe só troca o ritmo
+	if CICLO_DO_PASSO.has(modelo_visual_id) and _anim != null and _clipe_atual.begins_with("walk") and _anim.current_animation == _clipe_atual:
+		var ritmo := clampf(plano / float(CICLO_DO_PASSO[modelo_visual_id]), 0.5, 1.6)
+		if absf(ritmo - _anim.get_playing_speed()) > 0.08 and _anim.speed_scale > 0.0:
+			_anim.play(_clipe_atual, -1.0, ritmo)
+
+
+## m/s em que a pata de apoio do clipe `walk` não escorrega (medido em `test_modelo_do_richie`).
+const CICLO_DO_PASSO := {"pi_richie_ref": 2.7}
+
+
+func _gigante() -> bool:
+	return modelo_visual_id in VariantesDeHumanoide.ESCALA_PELA_FICHA
+
+
+## Ritmo do clipe `walk` para o pé do gigante não escorregar: na escala 1 a passada do rig (perna de 1,08 m, ±45°, 1 s) cobre 3,06 m.
+func _ritmo_do_passo() -> float:
+	return velocidade_de_andar() / (3.06 * escala_base) if _gigante() else 1.0
+
+
 func _tocar_base(tipo: String) -> void:
 	if _anim == null:
 		return
 	var real := _achar_clipe(tipo)
 	if real.is_empty() or real == _clipe_atual:
 		return
-	_anim.play(real, 0.15)
+	_anim.play(real, 0.15, _ritmo_do_passo() if tipo == "walk" else 1.0)
 	_clipe_atual = real
 
 
@@ -717,6 +830,9 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	if is_in_group("invocados_do_jogador") and quem != null and quem != self \
 			and (quem.is_in_group("invocados_do_jogador") or quem.is_in_group("player")):
 		return
+	# Aliado do mapa (Luffy, Zoro…): golpe de jogador não fere nem provoca revide. Era evento da IA do mod, retirada em 19/12/2026.
+	if str(ficha.get("faccao", "")) == "aliado" and quem != null and quem.is_in_group("player"):
+		return
 	# Golpe de alguém do mesmo bando não fere (LogicAttack do mod): a rajada do Krieg
 	# passa pelos piratas dele.
 	if quem is PersonagemMinePiece and quem != self:
@@ -732,7 +848,11 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	var d := DadosEastBlue.dano_recebido(_defesa_viva(), amount)
 	if ia_do_mod != null:
 		d = ia_do_mod.dano_final(d)
-	if capanga and CAPANGA_POR_GOLPES:
+	# BRIGA ENTRE NPCs: fere até o piso e não mata — missão e XP contam a morte sem olhar quem matou, e as zonas não se esvaziam sozinhas.
+	var briga := quem is PersonagemMinePiece and CerebroMinePiece.rivais(ficha, (quem as PersonagemMinePiece).ficha)
+	if briga:
+		d = minf(d, maxf(health - max_health * PISO_DE_BRIGA, 0.0))
+	if capanga and CAPANGA_POR_GOLPES and not briga:
 		# 5 GOLPES: cada golpe tira 1/5 da vida, qualquer que seja o dano; o que passaria da vida que resta não mata — custa 1 golpe e derruba.
 		var agora := Time.get_ticks_msec()
 		if agora < _golpe_livre_ms:
@@ -760,50 +880,37 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 			_kb_mc.atenuar(1.0 - resiste)
 			if salto > 0.0:
 				velocity.y = salto * (1.0 - resiste)
+	_chamar_a_faccao(quem)
 	ultimo_agressor = quem
 	if cerebro != null:
 		cerebro.foi_atacado(ultimo_agressor)
 	if health <= 0.0:
+		FxUtil.flash_dano(_modelo)
 		_morrer()
 	else:
-		_iniciar_reacao(from_pos, knockback, _hitstun)
+		if _golpe_de_lamina(quem):
+			interromper()
+		# Aliado invocado do jogador pisca e sente, mas não trava.
+		ReacaoDeGolpe.ao_ferir(self, null if esta_caido() else _modelo, from_pos, knockback, _hitstun,
+			not is_in_group("invocados_do_jogador"))
 
 
-## Começa a inclinação de dor. Rumo = o do empurrão; sem empurrão, para longe de quem bateu.
-func _iniciar_reacao(de: Vector3, knockback: Vector3, hitstun: float) -> void:
-	if _modelo == null or _morto or esta_caido() or (_reacao_t > _reacao_dur * 0.5):
-		return
-	var rumo := Vector3(knockback.x, 0.0, knockback.z)
-	if rumo.length() < 0.1 and de != Vector3.ZERO:
-		rumo = global_position - de
-		rumo.y = 0.0
-	if rumo.length() < 0.01:
-		rumo = global_transform.basis.z              # sem rumo nenhum: cai para trás
-	var forca := clampf(knockback.length() / 14.0, 0.0, 1.0)
-	var local := global_transform.basis.inverse() * rumo.normalized()
-	_reacao_eixo = Vector3.UP.cross(local).normalized()
-	if _reacao_eixo.length_squared() < 0.01:
-		_reacao_eixo = Vector3.RIGHT
-	_reacao_angulo = lerpf(REACAO_ANGULO_MIN, REACAO_ANGULO_MAX, forca)
-	_reacao_dur = clampf(lerpf(REACAO_MIN, REACAO_MAX, forca), REACAO_MIN, maxf(REACAO_MAX, hitstun))
-	_reacao_t = _reacao_dur
-
-
-func _passo_da_reacao(delta: float) -> void:
-	_reacao_t = maxf(0.0, _reacao_t - delta)
-	if _modelo == null or _morto or esta_caido():
-		_reacao_t = 0.0
-		return
-	var f := 1.0 - _reacao_t / maxf(_reacao_dur, 0.001)             # 0 → 1
-	var curva := sin(f / 0.25 * PI * 0.5) if f < 0.25 else 1.0 - (f - 0.25) / 0.75      # sobe rápido (25 %), volta devagar
-	_modelo.quaternion = Quaternion(_reacao_eixo, _reacao_angulo * curva)
-	if _reacao_t <= 0.0:
-		_modelo.quaternion = Quaternion.IDENTITY
+## Paralisado enquanto recebe o dano (`ReacaoDeGolpe`): corta o golpe em preparo e não começa outro; o empurrão continua valendo.
+func ao_paralisar(_segundos: float) -> void:
+	_quer_andar = Vector3.ZERO
+	_mov_skill_quadro = -100
+	_esquiva_ate_ms = 0
+	if ReacaoDeGolpe.e_chefe(self):
+		return                      # o chefe só pausa (ver `CerebroMinePiece`); o golpe anunciado não é cancelado
+	if cerebro != null:
+		cerebro.interromper()
+	if ia_do_mod != null:
+		ia_do_mod.interromper_golpe()
 
 
 ## Corpo do inimigo inclinado agora pela reação (teste): ângulo em rad.
 func angulo_da_reacao() -> float:
-	return _modelo.quaternion.get_angle() if _modelo != null else 0.0
+	return ReacaoDeGolpe.angulo(self)
 
 
 ## Quem bateu, para o revide. O `CombatResolver` marca o alvo durante o `take_damage`
@@ -855,13 +962,27 @@ func _morrer() -> void:
 		var morte := _achar_clipe("death")
 		if not morte.is_empty():
 			_anim.play(morte, 0.1)
+	if _vida != null:
+		_vida.morrer(_anim != null and not _achar_clipe("death").is_empty(), SUMIR_EM,
+			ultimo_agressor.global_position if is_instance_valid(ultimo_agressor) and ultimo_agressor.is_inside_tree() else Vector3.ZERO)
 	derrotado.emit(self)
+	_entrar_no_recrutador()
 	get_tree().create_timer(SUMIR_EM).timeout.connect(_sumir)
 	if not renasce:
 		get_tree().create_timer(SUMIR_EM + 0.1).timeout.connect(queue_free)
 		return
 	var espera := tempo_de_renascer_chefe if bool(ficha.get("chefe", false)) else tempo_de_renascer
 	get_tree().create_timer(espera).timeout.connect(_renascer)
+
+
+## Derrotado = recrutável depois (a briga entre NPCs não mata, então toda morte é do jogador ou dos dele). Invocados não contam.
+func _entrar_no_recrutador() -> void:
+	if has_meta("dono_no") or is_in_group("invocados_do_jogador") or str(ficha.get("faccao", "")) == "aliado" or not is_inside_tree():
+		return
+	var cena := get_tree().current_scene
+	var prog: Variant = cena.get("progressao") if cena != null else null
+	if prog is ProgressaoDoPersonagem:
+		preload("res://src/historia/npcs/loja_do_recrutador.gd").registrar_derrotado(prog, nome_de_exibicao(), modelo_visual_id)
 
 
 func _sumir() -> void:
@@ -896,5 +1017,7 @@ func _renascer() -> void:
 		add_to_group(BarrasDeChefes.GRUPO)         # o capitão tem a barra no topo e, por isso, não é capturável
 	_clipe_atual = ""
 	_tocar_base("idle")
+	if _vida != null:
+		_vida.reviver()
 	if cerebro != null:
 		cerebro.reiniciar()

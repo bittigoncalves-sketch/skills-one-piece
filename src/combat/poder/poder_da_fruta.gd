@@ -7,7 +7,7 @@ const COR := {
 	"gomu_gomu": Color(0.95, 0.3, 0.3), "goro_goro": Color(0.6, 0.85, 1.0), "gura_gura": Color(0.85, 0.95, 1.0), "hie_hie": Color(0.6, 0.88, 1.0),
 	"hito_hito_daibutsu": Color("b8953f"), "horo_horo": Color("9d92ad"), "imu": Color("c23346"), "inu_inu_okuchi_no_makami": Color(0.85, 0.85, 0.9),
 	"inu_inu_wolf": Color(0.7, 0.7, 0.8), "kage_kage": Color("5a3a8c"), "kira_kira": Color(0.85, 0.9, 1.0), "kiro_kiro": Color("b8a058"),
-	"magu_magu": Color(1.0, 0.35, 0.1), "mera_mera": Color(1.0, 0.5, 0.12), "mero_mero": Color(1.0, 0.5, 0.8), "mochi_mochi": Color(0.95, 0.8, 0.7),
+	"magu_magu": Color(1.0, 0.35, 0.1), "ocean_man": Color(0.3, 0.9, 0.95), "the_world": Color(1.0, 0.82, 0.25), "hierophant_green": Color(0.35, 1.0, 0.6), "magicians_red": Color(1.0, 0.45, 0.12), "silver_chariot": Color(0.85, 0.92, 1.0), "star_platinum": Color(0.62, 0.5, 0.95), "emperor": Color(1.0, 0.84, 0.35), "cream": Color(0.6, 0.36, 1.0), "white_album": Color(0.8, 0.94, 1.0), "sex_pistols": Color(1.0, 0.82, 0.25), "aerosmith": Color(1.0, 0.55, 0.3), "mera_mera": Color(1.0, 0.5, 0.12), "mero_mero": Color(1.0, 0.5, 0.8), "mochi_mochi": Color(0.95, 0.8, 0.7),
 	"moku_moku": Color(0.9, 0.9, 0.92), "mori_mori": Color(0.3, 0.75, 0.3), "neko_neko_leopard": Color("ffb02e"), "neko_neko_sabertiger": Color("f2ead0"),
 	"nikyu_nikyu": Color(0.95, 0.7, 0.5), "ope_ope": Color(0.35, 0.65, 1.0), "pika_pika": Color(1.0, 0.9, 0.25), "riki_riki": Color(0.75, 0.55, 0.35),
 	"ryu_ryu_brachiosaurus": Color("8fa05f"), "ryu_ryu_pachycephalosaurus": Color("a35f93"), "ryu_ryu_pteranodon": Color("d2704f"),

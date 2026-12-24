@@ -144,3 +144,8 @@ class FundasImperiais extends AkumaGolpe:
 		som("snap", de, 0.7)
 		if _batidas == 0:
 			impacto("L")
+
+	func _canal_voltou(_seg: float) -> void:
+		_batidas -= 2
+
+

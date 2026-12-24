@@ -26,6 +26,7 @@ const DIRECOES := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, 
 var p: CharacterBody3D
 var total := 0
 var falhas := 0
+var ocupados := 0                               # travessias com objeto no caminho (não contam)
 
 
 func _init() -> void:
@@ -107,7 +108,10 @@ func rodar() -> void:
 			resumo[ilha + "|" + cat] = int(resumo.get(ilha + "|" + cat, 0)) + 1
 			feitas[feitas.size()] = true
 			await _atravessar(r, i, j, d, h, cat, acima)
-	print("\n%d/%d" % [total - falhas, total])
+	if ocupados * 4 > total:                        # muitos: aí é o relevo desenhado que não bate com a grade
+		falhas += 1
+		print("  ❌ %d travessias com bloco fora da grade (de %d)" % [ocupados, total])
+	print("\n%d/%d (%d puladas)" % [total - falhas, total, ocupados])
 	modo.set("progresso_forcado", "")
 	quit(1 if falhas > 0 else 0)
 
@@ -126,11 +130,30 @@ func _atravessar(r: RelevoEmBlocos, i: int, j: int, d: Vector2i, h: Vector2i, ca
 	var na_borda := centro + dir * (M * 0.5)
 	var de := na_borda - dir * (M * 3.0)
 	de.y = h.x * M + acima + 0.05
+	# Objeto feito de blocos (caixote, tronco) fica na MESMA malha do chão, mas não na grade do relevo: `e_relevo` não o separa. Mede o caminho.
 	tecla(KEY_W, false)
 	p.global_position = de
 	p.velocity = Vector3.ZERO
 	p._yaw = atan2(-dir.x, -dir.z)
 	await quadros(12)
+	# (Depois de chegar: a colisão dos blocos só existe perto do jogador.) Raios na horizontal, acima do degrau mais alto: de cima para baixo, o raio nasceria dentro de um tronco e não o veria.
+	var piso := maxi(h.x, h.y) * M
+	var lado := Vector3(-d.y, 0, d.x)
+	for desvio: float in [-0.4, 0.0, 0.4]:
+		for alto: float in [0.2, 0.8, 1.4]:
+			var a := Vector3(de.x, piso + alto, de.z) + lado * desvio
+			var raio := PhysicsRayQueryParameters3D.create(a, a + dir * (M * 6.0), 1)
+			raio.exclude = [p.get_rid()]
+			var toca := p.get_world_3d().direct_space_state.intersect_ray(raio)
+			if not toca.is_empty():
+				ocupados += 1
+				var no := toca["collider"] as Node3D
+				var alvo: Vector3 = toca["position"] + dir * 0.1
+				var topo := PhysicsRayQueryParameters3D.create(alvo + Vector3.UP * 30.0, alvo, 1)
+				topo.exclude = [p.get_rid()]
+				var t := p.get_world_3d().direct_space_state.intersect_ray(topo)
+				print("  ·  %-9s (%d,%d)→%s pulado: %s no caminho em %s, topo %.2f m acima do chão" % [cat, i, j, d, no.name, str(toca["position"]), (t["position"].y - h.x * M) if not t.is_empty() else -1.0])
+				return
 	tecla(KEY_W, true)
 	var antes := p.global_position
 	var parado := 0

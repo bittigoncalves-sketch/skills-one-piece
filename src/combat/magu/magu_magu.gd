@@ -35,6 +35,7 @@ var _chuva_t := 0.0
 var _chuva_i := 0
 var _chuva_centro := Vector3.ZERO
 var _chuva_tomado := {}
+var _chuva_presa := false          # a tecla C segue apertada: a chuva continua, no ponto que a mira marca agora
 var _mira_t := 0.0
 # V: monstro de lava
 var _monstro: MaguMonstro
@@ -125,6 +126,9 @@ func iniciar(t: String) -> bool:
 
 ## SOLTAR a tecla: dispara (se o preparo mínimo já passou; senão, assim que passar).
 func soltar(t: String) -> bool:
+	if t == "C" and _chuva_presa:
+		_parar_de_chover()
+		return true
 	if segurando != t:
 		return false
 	_liberou = true
@@ -241,6 +245,16 @@ func _c_soltar() -> void:
 	ativo = true
 
 
+## Soltou o C (ou a energia acabou): termina a leva começada, no mínimo os 12 meteoros de sempre, e o braço recolhe.
+func _parar_de_chover() -> void:
+	if not _chuva_presa:
+		return
+	_chuva_presa = false
+	_preso_resta = maxf(MaguRegras.C_BRACO_SEGURADO - _chuva_t, 0.4)
+	if _chuva_i > MaguRegras.C_METEOROS:                     # chuva longa: a recarga conta do fim dela
+		controlador.iniciar_recarga(numero_de("C"), float(MaguRegras.RECARGA["C"]))
+
+
 func _teto_da_chuva(alvo: Node3D, quer: float) -> float:
 	var id := alvo.get_instance_id()
 	var d := MaguRegras.permitido(float(_chuva_tomado.get(id, 0.0)), quer, MaguRegras.C_TETO)
@@ -256,7 +270,7 @@ func _chao_em(x: float, z: float, y_ref: float) -> float:
 func _lancar_meteoro(i: int) -> void:
 	var a := ator()
 	var topo: Vector3 = _braco.ponta if is_instance_valid(_braco) else a.global_position + Vector3.UP * 2.2
-	var off := MaguRegras.meteoro_deslocamento(i)
+	var off := MaguRegras.meteoro_deslocamento(i % MaguRegras.C_METEOROS)
 	var alvo := Vector3(_chuva_centro.x + off.x, 0.0, _chuva_centro.z + off.y)
 	alvo.y = _chao_em(alvo.x, alvo.z, _chuva_centro.y)
 	var t := MaguRegras.meteoro_tempo_de_voo(Vector2(alvo.x - topo.x, alvo.z - topo.z).length())
@@ -388,6 +402,9 @@ func _physics_process(dt: float) -> void:
 		if _mira_t <= 0.0 and (segurando == "X" or segurando == "Z"):                 # a mira ao vivo para as cópias dos outros peers
 			_mira_t = 0.1
 			controlador.mostrar_magu_mira(dir)
+		if segurando == "C" and not _liberou and _t_seg >= float(MaguRegras.PREPARO["C"]):      # braço pronto: chove enquanto a tecla estiver presa
+			_chuva_presa = _disparar()
+			return
 		if (_liberou and _t_seg >= float(MaguRegras.PREPARO[segurando])) or _t_seg >= MaguRegras.SEGURAR_MAXIMO:
 			_disparar()
 		return
@@ -397,7 +414,20 @@ func _physics_process(dt: float) -> void:
 			a.remove_meta("custom_pose")
 	if _chuva:
 		_chuva_t += dt
-		while _chuva_i < MaguRegras.C_METEOROS and _chuva_t >= MaguRegras.meteoro_tempo(_chuva_i):
+		if _chuva_presa:
+			_preso_resta = MaguRegras.C_BRACO_SEGURADO
+			_chuva_centro = ponto_mirado()
+			if a.get_meta("is_frozen", false):
+				_parar_de_chover()
+		while (_chuva_presa or _chuva_i < MaguRegras.C_METEOROS) and _chuva_t >= MaguRegras.meteoro_tempo(_chuva_i):
+			if _chuva_i > 0 and _chuva_i % MaguRegras.C_METEOROS == 0:          # leva nova: paga e zera o teto por alvo
+				var custo: float = MaguRegras.CUSTO["C"] * MaguRegras.C_CUSTO_POR_LEVA_A_MAIS
+				if a.energy < custo:
+					_parar_de_chover()
+					break
+				a.gastar_energia(custo)
+				controlador._sincronizar_para_o_mod()
+				_chuva_tomado.clear()
 			_lancar_meteoro(_chuva_i)
 			_chuva_i += 1
 	if _preso_resta > 0.0:
@@ -439,6 +469,7 @@ func cancelar() -> void:
 	segurando = ""
 	_liberou = false
 	_chuva = false
+	_chuva_presa = false
 	_preso_resta = 0.0
 	_avanco_resta = 0.0
 	ativo = false

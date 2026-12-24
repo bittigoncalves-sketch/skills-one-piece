@@ -13,7 +13,6 @@ extends Control
 signal trocou(id: String)
 
 const ESCALA := 3
-const TEXTURA := "res://assets/minecraft_local/gui/widgets.png"
 const LARGURA_VANILLA := 182
 const ALTURA_VANILLA := 22
 const MARGEM := 14.0
@@ -29,7 +28,6 @@ var _icones: Array[TextureRect] = []
 var _numeros: Array[Label] = []
 var _quantidades: Array[Label] = []
 var _nome: Label
-var _tem_textura := false
 const TEMPO_DO_NOME := 2.0
 const FADE_DO_NOME := 0.5
 var _nome_t := 0.0
@@ -61,23 +59,6 @@ func _montar() -> void:
 	_fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_fundo.position = Vector2(0, 22)
 	_fundo.size = Vector2(largura, altura)
-	var real := ProjectSettings.globalize_path(TEXTURA)
-	var tex: Texture2D = null
-	var fundo_selecao: Texture2D = null
-	if FileAccess.file_exists(real):
-		var img := Image.load_from_file(real)
-		if img != null and not img.is_empty():
-			var base := ImageTexture.create_from_image(img)
-			var a := AtlasTexture.new()
-			a.atlas = base
-			a.region = Rect2(0, 0, LARGURA_VANILLA, ALTURA_VANILLA)
-			tex = a
-			var s := AtlasTexture.new()
-			s.atlas = base
-			s.region = Rect2(0, 22, 24, 24)
-			fundo_selecao = s
-	_tem_textura = tex != null
-	_fundo.texture = tex
 	add_child(_fundo)
 	for i in SLOTS:
 		var origem := Vector2(3 + i * 20, 3) * ESCALA + Vector2(0, 22)
@@ -111,7 +92,6 @@ func _montar() -> void:
 		_quantidades.append(q)
 	_selecao = TextureRect.new()
 	_selecao.name = "Selecao"
-	_selecao.texture = fundo_selecao
 	_selecao.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_selecao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_selecao.size = Vector2(24, 24) * ESCALA
@@ -264,7 +244,7 @@ func atualizar() -> void:
 		if id != "" and _icones[i].texture == null:         # sem arte: a inicial do nome, para o slot não parecer vazio
 			_quantidades[i].text = (ItensDoJogo.nome(id) if jogo else RegrasDeItens.nome(id)).substr(0, 3)
 	_selecao.position = Vector2(-1 + destacado * 20, -1) * ESCALA + Vector2(0, 22)
-	_selecao.visible = _tem_textura
+	_selecao.visible = false                       # a seleção é desenhada em `_draw`
 	var item_ativo := inv.pilha(InventarioMinecraft.HOTBAR_INI + destacado)
 	var ativo_id := InventarioMinecraft.id_de(item_ativo)
 	var texto := "" if ativo_id == "" or (ItensDoJogo.e_do_jogo(ativo_id) and progressao.item_em_uso() == "") \
@@ -277,11 +257,14 @@ func atualizar() -> void:
 	LayoutDeJanelas.aplicar(ID_DO_LAYOUT, self)
 
 
+## Moldura de madeira e ouro do mockup do dono (19/12/2026), sem a textura do Minecraft.
 func _draw() -> void:
-	if not _tem_textura:           # sem a textura local: painel próprio no mesmo layout
-		var topo := 22.0
-		draw_rect(Rect2(Vector2(0, topo), Vector2(LARGURA_VANILLA, ALTURA_VANILLA) * ESCALA), Color(0.1, 0.1, 0.1, 0.8))
-		for i in SLOTS:
-			draw_rect(Rect2(Vector2(3 + i * 20, 3) * ESCALA + Vector2(0, topo), Vector2(16, 16) * ESCALA), Color(0.3, 0.3, 0.3, 0.9))
-		var d := slot_destacado()
-		draw_rect(Rect2(Vector2(1 + d * 20, 1) * ESCALA + Vector2(0, topo), Vector2(20, 20) * ESCALA), EstiloDaHistoria.DOURADO, false, 3)
+	var topo := 22.0
+	ArteDoHud.moldura(self, Rect2(Vector2(-6, topo - 4), Vector2(LARGURA_VANILLA, ALTURA_VANILLA) * ESCALA + Vector2(12, 8)))
+	var d := slot_destacado()
+	for i in SLOTS:
+		var r := Rect2(Vector2(3 + i * 20, 3) * ESCALA + Vector2(-3, topo - 3), Vector2(16, 16) * ESCALA + Vector2(6, 6))
+		draw_rect(r, Color(0.05, 0.04, 0.03, 0.9))
+		draw_rect(r, ArteDoHud.OURO_CLARO if i == d else ArteDoHud.MADEIRA, false, 3.0 if i == d else 2.0)
+	var meio := Vector2(LARGURA_VANILLA * ESCALA * 0.5, topo + ALTURA_VANILLA * ESCALA + 6.0)
+	draw_colored_polygon(PackedVector2Array([meio + Vector2(-9, -3), meio + Vector2(9, -3), meio + Vector2(0, 8)]), ArteDoHud.OURO)

@@ -56,6 +56,12 @@ const FICHAS := {
 		"capa": Color(0.56, 0.24, 0.62), "calca": Color(0.2, 0.18, 0.26),
 		"item": "", "loja": "res://src/historia/npcs/loja_de_frutas.gd",
 	},
+	# Dio (23/12/2026, pedido do dono): vende a flecha do Stand em todo cais; modelo por `art_src/dio_brando/gerar_dio.py`.
+	"npc_dio": {
+		"nome": "Dio Brando", "remaster": "pi_dio_ref",
+		"capa": Color(0.94, 0.69, 0.11), "calca": Color(0.94, 0.69, 0.11),
+		"item": "", "loja": "res://src/historia/npcs/loja_do_dio.gd",
+	},
 	# Corrida de caranguejos (06/10/2026): inscreve na corrida; bandeira quadriculada ao lado.
 	"npc_corrida": {
 		"nome": "Organizador da corrida",
@@ -76,12 +82,6 @@ const FICHAS := {
 		"nome": "Barba Negra", "rig": "blackbeard", "escala": 1.25, "missao": "resgate_do_bau",
 		"capa": Color(0.12, 0.1, 0.12), "calca": Color(0.2, 0.12, 0.1),
 		"item": "", "loja": "res://src/historia/npcs/loja_do_barba_negra.gd",
-	},
-	# Mestre do Geppo (18/11/2026): macaco-mestre da Ilha dos Macacos; ensina pulos no ar e dash sem recarga.
-	"npc_mestre_geppo": {
-		"nome": "Mestre do Geppo",
-		"capa": Color(0.55, 0.34, 0.17), "calca": Color(0.36, 0.22, 0.12),
-		"item": "", "loja": "res://src/historia/npcs/loja_do_mestre_geppo.gd",
 	},
 	# Dawn Island (03/12/2026): a Makino, atrás do balcão do Partys Bar — vende bebidas (`loja_do_bar.gd`) e dá a missão do Higuma.
 	# O Higuma não fica no mapa: `MissaoDoHiguma` o cria na cena do duelo (sem loja, sem missão).
@@ -224,8 +224,9 @@ const FICHAS := {
 		"item": "",
 	},
 }
-## A "?" de missão: amarela (tem missão para dar ou para entregar), cinza (aceita, em
-## andamento); some depois de entregue.
+## A marca de missão: "!" VERMELHA = tem missão para dar (23/12/2026, pedido do dono); "?" amarela = pronta, venha receber; "?" cinza = aceita, em
+## andamento; some depois de entregue.
+const COR_MISSAO_DISPONIVEL := Color(1.0, 0.13, 0.1)
 const COR_MISSAO := Color(1.0, 0.84, 0.12)
 const COR_MISSAO_EM_ANDAMENTO := Color(0.62, 0.62, 0.62)
 const COR_PELE := Color(0.86, 0.68, 0.52)
@@ -321,8 +322,35 @@ const BARRACA_A_FRENTE := 0.12       # o NPC fica atrás do balcão (a frente do
 const TOLERANCIA_DO_CHAO := 0.6     # m: só corrige até isto — píer sem colisão não pode mandar o NPC para o fundo do mar
 
 
+## Facho amarelo que sobe do chef: "aqui se compra comida", visível de longe (18/12/2026).
+func _facho_de_comida() -> void:
+	var facho := MeshInstance3D.new()
+	facho.name = "FachoDeComida"
+	var tubo := CylinderMesh.new()
+	tubo.top_radius = 0.18
+	tubo.bottom_radius = 0.32
+	tubo.height = 40.0
+	tubo.radial_segments = 10
+	tubo.cap_top = false
+	tubo.cap_bottom = false
+	facho.mesh = tubo
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(1.0, 0.85, 0.15, 0.32)
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.8, 0.1)
+	facho.material_override = m
+	facho.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	facho.position.y = 2.6 + tubo.height * 0.5      # começa acima da cabeça, para não tapar a conversa
+	add_child(facho)
+
+
 func _ready() -> void:
 	add_to_group("npc")
+	if tipo == "npc_comida":
+		_facho_de_comida()
 	var f := ficha(tipo)
 	var remaster := str(f.get("remaster", VariantesDeHumanoide.SUBSTITUTOS.get(tipo, "")))
 	if remaster != "" and not ResourceLoader.exists("res://mapas/modelos/%s.glb" % remaster):
@@ -368,6 +396,8 @@ func _ready() -> void:
 		_corpo.add_child(_rig)
 		_rig.montar_em(_corpo)
 		_rig.montar(str(f.get("rig", "base")))
+		_rig.dessincronizar()
+		_relogio = randf() * 20.0       # gestos próprios (`pose_animada`) fora de uníssono
 	if remaster == "":
 		if morador:
 			VisualDeMorador.vestir(_rig.modelo(), f, VisualDeMorador.aparencia(tipo))
@@ -421,13 +451,13 @@ func _ready() -> void:
 	if f.has("missao") and not sem_missao:
 		_marca = Label3D.new()
 		_marca.name = "MarcaDeMissao"
-		_marca.text = "?"
+		_marca.text = "!"
 		_marca.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_marca.font_size = 150
 		_marca.pixel_size = 0.0042
 		_marca.outline_size = 22
 		_marca.outline_modulate = Color(0.25, 0.16, 0.0)
-		_marca.modulate = COR_MISSAO
+		_marca.modulate = COR_MISSAO_DISPONIVEL
 		_marca.position = Vector3.UP * (ALTURA * _k_modo + 0.85)
 		add_child(_marca)
 		_fala.position = Vector3.UP * (ALTURA * _k_modo + 1.45)       # a fala acima da "?"
@@ -516,15 +546,18 @@ func _montar_remaster(id: String) -> void:
 	_corpo.add_child(modelo)
 	_anim_remaster = modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _anim_remaster != null:
-		for nome in ["idle", "walk"]:                      # o importador tira o "_loop" do nome (idle_loop → idle) e já liga o laço
+		for nome in ["idle", "walk", "sprint"]:            # o importador tira o "_loop" do nome (idle_loop → idle) e já liga o laço
 			if _anim_remaster.has_animation(nome):
 				_anim_remaster.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 		_anim_remaster.play("idle")
+		VidaDoNpc.instalar(self, modelo)
 
 
 ## Parado ou andando (vagar, corrida): o clipe acompanha a velocidade.
 func _animar_remaster(vel: Vector3) -> void:
 	var clipe := "walk" if vel.length() > 0.1 else "idle"
+	if vel.length() > (3.4 if _anim_remaster.current_animation == "sprint" else 4.0) and _anim_remaster.has_animation("sprint"):
+		clipe = "sprint"
 	if _anim_remaster.has_animation(clipe) and _anim_remaster.current_animation != clipe:
 		_anim_remaster.play(clipe, 0.2)
 
@@ -601,12 +634,13 @@ func missao(prog: ProgressaoDoPersonagem = null) -> String:
 	return preload("res://src/historia/missoes/missoes.gd").atual_do_npc(tipo, prog)
 
 
-## A "?" conforme o estado da missão (ver `COR_MISSAO`).
+## A marca conforme o estado da missão: "!" vermelha (disponível), "?" cinza (aceita), "?" amarela (pronta).
 func marcar_missao(estado: String) -> void:
 	if _marca == null:
 		return
 	_marca.visible = estado != "entregue"
-	_marca.modulate = COR_MISSAO_EM_ANDAMENTO if estado == "aceita" else COR_MISSAO
+	_marca.text = "!" if estado == "disponivel" else "?"
+	_marca.modulate = COR_MISSAO_DISPONIVEL if estado == "disponivel" else (COR_MISSAO_EM_ANDAMENTO if estado == "aceita" else COR_MISSAO)
 
 
 ## A loja deste NPC (criada na primeira conversa).
@@ -777,6 +811,21 @@ func _process_corpo(delta: float) -> void:
 		_assentado = true
 		assentar_no_chao()
 	var vel := _passo_da_corrida(delta) if _correndo else _passo_do_vagar(delta)      # anda MESMO fora da vista (a economia só pula o animador)
+	animar_corpo(vel, delta)
+
+
+func usa_clipes() -> bool:
+	return _anim_remaster != null
+
+
+## A barraca não é levada pelo corpo (`top_level`): acompanha só a altura do chão.
+func acertar_barraca() -> void:
+	if _barraca != null:
+		_barraca.global_position.y = global_position.y
+
+
+## Só a imagem do quadro: parado ou andando a `vel`. O convidado do co-op chama direto, sem o `_process` (`fantoches_do_coop.gd`).
+func animar_corpo(vel: Vector3, delta: float) -> void:
 	# Idle de verdade (o mesmo animador do jogador, parado).
 	if _anim_remaster != null and not (economia_fora_da_tela and _fora_da_vista()):
 		_animar_remaster(vel)

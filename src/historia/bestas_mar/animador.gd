@@ -52,6 +52,8 @@ func montar(modelo: Node3D) -> void:
 		player.remove_animation_library(biblioteca)
 		player.add_animation_library(biblioteca, lib)
 	mudar("idle")
+	if player.current_animation == "idle":          # duas bestas não boiam em uníssono
+		player.seek(randf() * player.get_animation("idle").length, true)
 
 
 func mudar(nome: String) -> void:

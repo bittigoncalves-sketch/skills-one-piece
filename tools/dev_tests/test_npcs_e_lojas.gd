@@ -34,6 +34,7 @@ var avisos: Array[String] = []
 
 
 func _init() -> void:
+	PerfilDeFrutas.preco_de_teste = 0      # este teste confere os preços normais
 	_executar.call_deferred()
 
 

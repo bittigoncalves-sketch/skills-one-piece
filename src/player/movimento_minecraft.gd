@@ -84,6 +84,12 @@ func velocidade(delta: float, dono: CharacterBody3D, q: MoveFrame, vel_atual: Ve
 	return v
 
 
+## Tecla de fruta presa no ar: a queda acumulada some, senão ela cairia toda de uma vez ao soltar.
+func segurar_altura() -> void:
+	_m.delta.y = maxf(_m.delta.y, 0.0)
+	_desloc.y = maxf(_desloc.y, 0.0)
+
+
 ## Chamado no fim da `_etapa_mover`, com a velocidade que o `move_and_slide` deixou.
 func registrar(vel_final: Vector3) -> void:
 	_y_registrado = vel_final.y

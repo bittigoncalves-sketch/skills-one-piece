@@ -75,6 +75,14 @@ func _arvore_em(c: Vector3i) -> int:
 	return TiposDeBloco.AR
 
 
+func _e_base_de_tronco(c: Vector3i) -> bool:
+	for i in _arvores_por_secao.get(GradeVoxel.secao_de(c), []):
+		var s: ArvoresEmBlocos.Semente = arvores[i]
+		if s.cx == c.x and s.cy0 == c.y and s.cz == c.z:
+			return true
+	return false
+
+
 ## Escreve as árvores da seção `sc` em `dados` (só onde está ar). Devolve se escreveu algo.
 func _plantar(sc: Vector3i, dados: PackedInt32Array) -> bool:
 	var lista = _arvores_por_secao.get(sc)
@@ -92,7 +100,7 @@ func _plantar(sc: Vector3i, dados: PackedInt32Array) -> bool:
 					if t == TiposDeBloco.AR:
 						continue
 					var k := (x - a.x) + LADO * ((y - a.y) + LADO * (z - a.z))
-					if dados[k] == 0:
+					if dados[k] == 0 or (y == sm.cy0 and x == sm.cx and z == sm.cz):      # a base do tronco toma o lugar da laje
 						dados[k] = t
 						algum = true
 	return algum
@@ -226,6 +234,8 @@ func gerar(sc: Vector3i) -> PackedInt32Array:
 ## Valor de UMA célula (para consultas pontuais que não valem montar a seção).
 func valor_em(c: Vector3i) -> int:
 	var v := _terreno_em(c)
+	if v != TiposDeBloco.AR and _e_base_de_tronco(c):
+		return _arvore_em(c)
 	return v if v != TiposDeBloco.AR else _arvore_em(c)
 
 

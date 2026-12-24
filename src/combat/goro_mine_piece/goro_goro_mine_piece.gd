@@ -154,6 +154,8 @@ func tem_teclas_diretas() -> bool:
 
 
 func usar_tecla(tecla: String, apertou: bool) -> void:
+	if is_instance_valid(ator) and ator.has_method("segurar_no_ar"):
+		ator.segurar_no_ar(tecla, apertou, apertou and float(recargas.get(_numero_da_tecla(tecla), 0.0)) <= 0.0)
 	_pedir("tecla_" + tecla.to_lower(), 1 if apertou else 0)
 
 

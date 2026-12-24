@@ -175,6 +175,11 @@ func _ao_morrer(id: String) -> void:
 	_fora.erase(id)
 	if pet != null:
 		pet.remove_from_group("pets_historia")
+		var corpo_visual := pet.get("visual") as Node3D      # gaivota e caranguejo não têm clipe de morte: sem isto sumiam secos aos 1,5 s
+		if corpo_visual != null:
+			ReacaoDeGolpe.limpar(pet)
+			VidaDoNpc.queda(pet, corpo_visual)
+			corpo_visual.visible = false
 		get_tree().create_timer(1.5).timeout.connect(func():
 			if is_instance_valid(pet):
 				pet.queue_free())

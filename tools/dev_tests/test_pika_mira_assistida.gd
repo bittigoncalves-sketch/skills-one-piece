@@ -31,6 +31,7 @@ class Alvo extends Node3D:
 		health -= dano
 
 func _init() -> void:
+	PerfilDeFrutas.preco_de_teste = 0      # este teste confere os preços normais
 	rodar.call_deferred()
 
 func rodar() -> void:

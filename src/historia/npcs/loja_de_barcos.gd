@@ -19,7 +19,17 @@ const Perfil := preload("res://src/historia/navios/perfil_barco.gd")
 ## GATILHO: se mais navios ganharem preço próprio (hoje 1), passar para uma coluna `preco` na ficha de navio.
 const PRECO_DO_NAVIO := 60000      # navio novo ≈ 300 milhões de berries (1 moeda = 5.000)
 ## Exceções ao preço único (04/12/2026, pedido do dono: "reduz o barco pirata pequeno para mil moedas").
-const PRECOS_PROPRIOS := {"mpe_ship_pirate_mini_1": 3000, "navio_base": 20000}
+const PRECOS_PROPRIOS := {"mpe_ship_pirate_mini_1": 3000, "navio_base": 20000, "navio_going_merry": 5000}      # o Merry só aparece para quem perdeu a Kaya e a vingou
+
+
+const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
+const BUSSOLA := "bussola_da_rota"
+
+
+## BÚSSOLA DA ROTA (19/12/2026, pedido do dono): em cada ilha o vendedor vende a que leva à próxima.
+## TODO(dono): preço de verdade. Hoje 1 moeda para teste; a ideia é o preço subir com a ilha (`Ilhas.JORNADA.find(destino)`).
+static func preco_da_bussola(_destino: String) -> int:
+	return 1
 
 
 const DO_REMASTER := ["navio_base", "galeao_naval", "galeao_pirata", "navio_creme"]
@@ -66,8 +76,15 @@ static func barcos_a_venda(bib: BibliotecaDeModelos) -> Array[Dictionary]:
 
 func linhas(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
+	var destino := Ilhas.proxima(prog.ilha)
+	if not destino.is_empty():
+		var marcada := str(prog.dados_de("bussola").get("destino", "")) == destino
+		var item := linha(BUSSOLA, "Bússola para %s" % Ilhas.nome(destino),
+			"em uso: a agulha aponta o caminho" if marcada else "aponta a próxima ilha  ·  " + moedas(preco_da_bussola(destino)),
+			[botao("Comprar", "bussola", not marcada and prog.ouro >= preco_da_bussola(destino))])
+		saida.append(item)
 	for b in barcos_a_venda(bib):
-		if b["id"] in SO_DE_QUEM_TEM and not prog.barcos.has(b["id"]):
+		if b["id"] in SO_DE_QUEM_TEM and not prog.barcos.has(b["id"]) and not ProgressaoDoPersonagem.Consequencias.barco_liberado(prog, b["id"]):
 			continue
 		var f: Dictionary = b["ficha"]
 		var detalhe := "%d m  ·  %.1f m/s  ·  tripulação %d" % [roundi(float(f.get("comprimento", 0))),
@@ -84,6 +101,8 @@ func linhas(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos) -> Array[Dic
 
 
 func executar(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos, acao: String, id: String) -> String:
+	if acao == "bussola":
+		return _comprar_bussola(prog)
 	var nome := ""
 	for b in barcos_a_venda(bib):
 		if b["id"] == id:
@@ -94,7 +113,7 @@ func executar(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos, acao: Stri
 	if acao == "comprar":
 		if prog.barcos.has(id):
 			return "%s já é seu." % nome
-		if id in SO_DE_QUEM_TEM:
+		if id in SO_DE_QUEM_TEM and not ProgressaoDoPersonagem.Consequencias.barco_liberado(prog, id):
 			return ""
 		if prog.ouro < preco_de(id):
 			return "Sem moedas  ·  venda peixes ao pescador"
@@ -108,6 +127,19 @@ func executar(prog: ProgressaoDoPersonagem, bib: BibliotecaDeModelos, acao: Stri
 		var motivo: String = nav.lancar(id) if nav != null else "O porto não está pronto."
 		return "%s de volta ao cais." % nome if motivo.is_empty() else motivo
 	return ""
+
+
+func _comprar_bussola(prog: ProgressaoDoPersonagem) -> String:
+	var destino := Ilhas.proxima(prog.ilha)
+	if destino.is_empty() or str(prog.dados_de("bussola").get("destino", "")) == destino:
+		return ""
+	var preco := preco_da_bussola(destino)
+	if prog.ouro < preco:
+		return "Sem moedas  ·  venda peixes ao pescador"
+	prog.ouro -= preco
+	prog.sistemas["bussola"] = {"destino": destino}
+	prog.mudou.emit()
+	return "Bússola comprada  ·  aponta para %s" % Ilhas.nome(destino)
 
 
 static func _navegacao() -> Node:

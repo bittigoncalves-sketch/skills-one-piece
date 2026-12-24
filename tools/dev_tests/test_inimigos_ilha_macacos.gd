@@ -92,12 +92,12 @@ func _rodar() -> void:
 	print("  bichos que atacam: ", hostis)
 	ok("os bichos que atacam são só macacos e o Gorila-rei (%s)" % [hostis.keys()], hostis.keys().all(func(e) -> bool: return e in ["fauna_macaco", "gorila_rei"]) and hostis.has("fauna_macaco"))
 
-	print("-- controle: Shells Town (sem elenco) --")
-	cena.call("ir_a_ilha", "ilha_marinha_153")
-	await q(400)
-	var outros: Dictionary = await ciclos(sp, j.global_position, 160)
-	print("  nasceram: ", outros)
-	ok("sem elenco, outros personagens nascem (o filtro é o que barra nos Macacos)", outros.keys().any(func(k) -> bool: return not (k in ["marine", "pirate"])))
+	# 24/12/2026: Shells Town virou região só da Marinha, então o controle agora é o próprio sorteio, com e sem o elenco dos Macacos.
+	print("-- controle: o sorteio sem elenco --")
+	var outros := {}
+	for i in 300:
+		outros[str(sp._sortear("MONSTER", "").get("id", "?"))] = true
+	ok("sem elenco, outros personagens saem no sorteio (%d tipos)" % outros.size(), outros.keys().any(func(k) -> bool: return not (k in ["marine", "pirate"])))
 
 	modo.set("progresso_forcado", "")
 	print("\nINIMIGOS_MACACOS %s" % ("TUDO OK" if _falhas == 0 else "%d FALHAS" % _falhas))

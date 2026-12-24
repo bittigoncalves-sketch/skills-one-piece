@@ -19,6 +19,11 @@ var _dash_resta := 0.0
 var _dash_vel := Vector3.ZERO
 var _dash_voa := false
 var _contador := 0
+const TelaDoGolpe := preload("res://src/combat/apresentacao/efeitos_de_tela.gd")
+var _impacto_livre_em := 0
+var _rajada := ""                     # tecla presa de um projétil do molde antigo que repete
+var _rajada_em := 0.0
+var _rajada_n := 0
 var segurando := ""                   # Yami X: a tecla está segura (esfera na palma, corpo parado)
 var _esfera: YamiEsfera
 var _pantano: YamiPantano
@@ -27,13 +32,17 @@ var _golpes := {}                     # tecla -> AkumaGolpe vivo (golpes própri
 var _preso := false                   # o golpe segurado próprio segura o corpo no lugar
 var _segurado_ha := 0.0
 var _dash_manda_y := false            # o movimento do golpe decide também a vertical (salto, mergulho, voo)
-const TECLAS := ["Z", "X", "C", "V", "B", "N", "F"]
+var piloto: AkumaGolpe                # golpe que dita a velocidade do corpo enquanto vive (voo, enxame)
+var _mira_em := 0.0
+var mira_cliente := Vector3.ZERO      # convidado: a câmera dele, mandada junto da tecla (o facing replicado é só horizontal)
+const TECLAS := ["Z", "X", "C", "V", "B", "N", "F", "G"]
 ## Zoans nativas: toda técnica pode ser SEGURADA pela tecla (pedido do dono, 13/12). A Yami fica de fora.
 const ZOANS := ["neko_neko_leopard", "neko_neko_sabertiger", "uo_uo_seiryu", "ryu_ryu_brachiosaurus", "ryu_ryu_pachycephalosaurus",
-	"ryu_ryu_pteranodon", "batto_batto", "inu_inu_wolf", "inu_inu_okuchi_no_makami"]
+	"ryu_ryu_pteranodon", "inu_inu_wolf", "inu_inu_okuchi_no_makami"]
 const Espera = preload("res://src/combat/akumas/golpes/espera.gd")
 const KanaboSeiryu = preload("res://src/combat/akumas/seiryu_kanabo.gd")
 var kanabo_seiryu: Node
+const GuardiaoDeStand := preload("res://src/combat/akumas/stands/guardiao_de_stand.gd")
 const POSE_X := "yami_x"
 const POSE_C := "black_hole"                   # a pose antiga do Barba Negra: pernas abertas, mão no chão
 
@@ -44,6 +53,16 @@ func _ready() -> void:
 		kanabo_seiryu.name = "KanaboEquipado"
 		kanabo_seiryu.controlador = controlador
 		add_child(kanabo_seiryu)
+	elif fruta_id == "ocean_man":          # o Stand flutua atrás enquanto a fruta está equipada (e sai com este nó)
+		var guardiao: Node = load("res://src/combat/akumas/ocean_man/guardiao.gd").new()
+		guardiao.name = "StandOceanMan"
+		guardiao.nativa = self
+		add_child(guardiao)
+	elif GuardiaoDeStand.DESCANSO.has(fruta_id):
+		var stand: Node = GuardiaoDeStand.new()
+		stand.name = "StandDaFruta"
+		stand.nativa = self
+		add_child(stand)
 
 
 func ator() -> Player:
@@ -63,17 +82,17 @@ func _mira() -> Vector3:
 	var a := ator()
 	if a._is_authority and is_instance_valid(a._cam):
 		return -a._cam.global_basis.z
-	return RosaDosVentos.frente(a.net_facing)
+	return mira_cliente if mira_cliente != Vector3.ZERO else RosaDosVentos.frente(a.net_facing)
 
 
-func ponto_mirado() -> Vector3:
+func ponto_mirado(alcance := 40.0) -> Vector3:
 	var a := ator()
 	var olhos := _pes() + Vector3.UP * 1.6
 	var frente := _mira()
 	var inicio := olhos
 	if a._is_authority and is_instance_valid(a._cam):
 		inicio = a._cam.global_position + frente * maxf(0.0, (olhos - a._cam.global_position).dot(frente))
-	return AlvosDeGolpe.ponto_mirado(a.get_world_3d(), inicio, frente, 40.0, [a.get_rid()])
+	return AlvosDeGolpe.ponto_mirado(a.get_world_3d(), inicio, frente, alcance, [a.get_rid()])
 
 
 func _horizontal() -> Vector3:
@@ -87,6 +106,9 @@ func iniciar(t: String) -> bool:
 	var g := AkumaRegras.golpe(fruta_id, t)
 	if g.is_empty() or not controlador.servidor() or not controlador.fruta_ativa() or a.morrendo:
 		return false
+	if is_instance_valid(piloto) and piloto.tecla != t and piloto.has_method("encerrar_voo"):      # atacar encerra o voo
+		controlador.mostrar_akuma("repetir", {"tecla": piloto.tecla})
+		piloto.call("encerrar_voo")
 	var vivo := _golpe_vivo(t)
 	if vivo != null and not vivo.encerrado():          # combo / segunda etapa: não paga de novo nem exige corpo livre
 		var antes: Array = [vivo.mira, vivo.ponto]
@@ -107,7 +129,7 @@ func iniciar(t: String) -> bool:
 	if str(g.tipo) == "golpe":
 		if _ocupado():
 			return false
-		dados = {"tecla": t, "dir": _horizontal(), "mira": _mira(), "ponto": ponto_mirado(), "origem": a.global_position,
+		dados = {"tecla": t, "dir": _horizontal(), "mira": _mira(), "ponto": ponto_mirado(float(g.get("mira_ate", 40.0))), "origem": a.global_position,
 			"semente": (get_instance_id() ^ ((_contador + 1) * 7919) ^ int(Time.get_ticks_msec())) & 0x7fffffff}
 		novo = _montar_golpe(a, dados, true)
 		if novo == null or novo.recusa():          # recusado (terreno/alvo): não cobra nem inicia recarga
@@ -116,6 +138,8 @@ func iniciar(t: String) -> bool:
 			return false
 		novo.mirar_assistido()
 		dados.merge({"dir": novo.dir, "mira": novo.mira, "ponto": novo.ponto}, true)
+		dados.merge(novo.dados_extras(), true)
+		novo.extra = dados
 	a.gastar_energia(float(g.custo))
 	controlador._sincronizar_para_o_mod()
 	controlador.iniciar_recarga(numero_de(t), float(g.recarga))
@@ -133,7 +157,50 @@ func iniciar(t: String) -> bool:
 		return _iniciar_golpe(a, espera, {"tecla": t, "dir": espera.dir, "mira": espera.mira, "origem": a.global_position, "semente": 1}, g)
 	_executar_molde(t, g)
 	PoderDaFruta.ativacao(a, fruta_id, float(g.custo))
+	if g.has("rajada"):
+		_rajada = t
+		_rajada_em = float(g.rajada)
+		_rajada_n = 0
 	return true
+
+
+## Projéteis do molde antigo (Pika X, Mori X) com a tecla presa: uma leva nova a cada `rajada` s, na mira de agora, até soltar ou faltar energia.
+func _passo_da_rajada(dt: float) -> void:
+	var a := ator()
+	var g := AkumaRegras.golpe(fruta_id, _rajada)
+	if not is_instance_valid(a) or a.morrendo or not controlador.fruta_ativa() or g.is_empty() or a.get_meta("is_frozen", false):
+		_parar_rajada()
+		return
+	_rajada_em -= dt
+	if _rajada_em > 0.0:
+		return
+	var custo := float(g.custo) * AkumaRegras.CANAL_CUSTO
+	if a.energy < custo:
+		_parar_rajada()
+		return
+	a.gastar_energia(custo)
+	controlador._sincronizar_para_o_mod()
+	_rajada_em += float(g.rajada)
+	_rajada_n += 1
+	_executar_molde(_rajada, g)
+
+
+## Quadro de impacto na tela de quem usou o golpe: aqui se for o dono local, senão no jogo do convidado.
+func marcar_impacto() -> void:
+	var a := ator()
+	if not is_instance_valid(a):
+		return
+	if a._is_authority:
+		TelaDoGolpe.impacto(a)
+	elif Time.get_ticks_msec() >= _impacto_livre_em:
+		_impacto_livre_em = Time.get_ticks_msec() + 1500
+		controlador.mostrar_akuma("impacto_tela", {})
+
+
+func _parar_rajada() -> void:
+	if _rajada != "" and _rajada_n > 0 and is_instance_valid(ator()):          # a recarga de uma rajada longa conta do fim dela
+		controlador.iniciar_recarga(numero_de(_rajada), float(AkumaRegras.golpe(fruta_id, _rajada).get("recarga", 1.0)))
+	_rajada = ""
 
 
 ## Técnica dos 4 tipos (investida/projétil/campo/pulsos) na mira de agora.
@@ -157,18 +224,22 @@ func _executar_molde(t: String, g: Dictionary) -> void:
 ## Golpe próprio (classe em `golpes/`): o servidor cria com dano, os outros peers criam o mesmo sem dano.
 func _iniciar_golpe(a: Player, golpe: AkumaGolpe, dados: Dictionary, g: Dictionary) -> bool:
 	var t := golpe.tecla
-	var retem: bool = fruta_id in ZOANS and not g.get("segurar", false)      # Zoan: tecla presa = golpe armado
+	var canaliza := not golpe.canal.is_empty()             # vários acertos: segue enquanto a tecla estiver presa
+	var retem: bool = fruta_id in ZOANS and not g.get("segurar", false) and not canaliza      # Zoan: tecla presa = golpe armado
+	golpe.canal_preso = canaliza
+	dados["canal"] = canaliza
 	golpe.retencao = retem
 	dados["retencao"] = retem
 	_por_na_cena(a, golpe)
 	controlador.mostrar_akuma("golpe2", dados)
-	if g.get("segurar", false) or retem:
+	if g.get("segurar", false) or retem or canaliza:
 		segurando = t
 		_segurado_ha = 0.0
 		_preso = bool(g.get("parado", true))
 		ativo = _preso
 	golpe_usado.emit(t)
-	PoderDaFruta.ativacao(a, fruta_id, float(g.custo))
+	if float(g.custo) > 0.0:                               # o soco de clique não é "ativação" de poder
+		PoderDaFruta.ativacao(a, fruta_id, float(g.custo))
 	return true
 
 
@@ -210,6 +281,9 @@ func _vestir_golpe(golpe: AkumaGolpe, a: Player, d: Dictionary, com_dano: bool) 
 	golpe.origem = d.get("origem", a.global_position)
 	golpe.semente = int(d.get("semente", 1))
 	golpe.retencao = bool(d.get("retencao", false))
+	golpe.canal = AkumaRegras.canal(fruta_id, t)
+	golpe.canal_preso = bool(d.get("canal", false))
+	golpe.extra = d
 
 
 func _golpe_vivo(t: String) -> AkumaGolpe:
@@ -224,6 +298,7 @@ func _soltar_golpe(carga: float, mira_solta: Vector3, ponto_solto: Vector3) -> v
 	ativo = _dash_resta > 0.0
 	if golpe == null:
 		return
+	golpe.canal_preso = false
 	golpe.carga = carga
 	golpe.mira = mira_solta
 	golpe.ponto = ponto_solto
@@ -231,6 +306,34 @@ func _soltar_golpe(carga: float, mira_solta: Vector3, ponto_solto: Vector3) -> v
 	if h.length_squared() > 0.0001:
 		golpe.dir = h.normalized()
 	golpe.soltar()
+
+
+## Cada volta do canal (servidor): mira de agora, repassada aos outros peers para a rajada sair para o mesmo lado em todas as telas.
+func canal_girou(golpe: AkumaGolpe) -> void:
+	golpe.mira = _mira()
+	golpe.ponto = ponto_mirado(float(golpe.g.get("mira_ate", 40.0)))
+	golpe.dir = _horizontal()
+	golpe.mirar_assistido()
+	var d := golpe.dados_extras().duplicate()
+	d.merge({"tecla": golpe.tecla, "dir": golpe.dir, "mira": golpe.mira, "ponto": golpe.ponto}, true)
+	controlador.mostrar_akuma("canal", d)
+
+
+## O primeiro trecho já foi pago ao apertar; daí em diante a rajada gasta energia por segundo e acaba quando ela acaba.
+func _canalizar(a: Player, golpe: AkumaGolpe, dt: float) -> void:
+	if golpe.encerrado():
+		return
+	if golpe.interrompido():
+		soltar(segurando)
+		return
+	if golpe.voltas_do_canal == 0:
+		return
+	var custo := AkumaRegras.custo_do_canal(fruta_id, segurando) * dt
+	if a.energy < custo:
+		soltar(segurando)
+		return
+	a.gastar_energia(custo)
+	controlador._sincronizar_para_o_mod()
 
 
 ## Movimento pedido por um golpe (servidor). O dono convidado recebe o mesmo movimento e se move sozinho.
@@ -281,11 +384,14 @@ func _encerrar_pantano() -> void:
 
 
 func soltar(t: String) -> bool:
+	if _rajada == t and controlador.servidor():
+		_parar_rajada()
+		return true
 	if segurando != t or not controlador.servidor():
 		return true
 	if fruta_id != "yami_yami":
 		var mira_solta := _mira()
-		var ponto_solto := ponto_mirado()
+		var ponto_solto := ponto_mirado(float(AkumaRegras.golpe(fruta_id, t).get("mira_ate", 40.0)))
 		var carga := _segurado_ha
 		var golpe := _golpe_vivo(t)
 		if golpe != null:                       # assistência na soltura, antes de avisar os outros peers
@@ -298,6 +404,8 @@ func soltar(t: String) -> bool:
 			golpe.mirar_assistido()
 			mira_solta = golpe.mira
 			ponto_solto = golpe.ponto
+		if golpe != null and golpe.canal_preso and golpe.voltas_do_canal > 0:      # a recarga de uma rajada longa conta do fim dela
+			controlador.iniciar_recarga(numero_de(t), float(AkumaRegras.golpe(fruta_id, t).recarga))
 		controlador.mostrar_akuma("soltar", {"carga": carga, "mira": mira_solta, "ponto": ponto_solto})
 		_soltar_golpe(carga, mira_solta, ponto_solto)
 		return true
@@ -338,6 +446,8 @@ func iniciar_dash(vel: Vector3, dur: float, voa := false, manda_y := false) -> v
 	_dash_resta = dur
 	_dash_voa = voa
 	ativo = true
+	if vel.length() >= 16.0 and dur >= 0.1:            # investida de verdade: a borda da tela borra
+		TelaDoGolpe.zoom(ator(), vel.length() / 40.0, dur + 0.12)
 	if fruta_id == "yami_yami" and controlador.servidor():                  # Yami Z: imune a dano durante a investida (pedido do dono, 09/12/2026)
 		YamiImunidade.ligar(ator(), "z")
 
@@ -347,10 +457,14 @@ func paralisa() -> bool:
 
 
 func controla_movimento() -> bool:
-	return _dash_resta > 0.0 or paralisa()
+	return _dash_resta > 0.0 or paralisa() or is_instance_valid(piloto)
 
 
 func velocidade(atual: Vector3) -> Vector3:
+	if is_instance_valid(piloto):
+		return piloto.call("velocidade", atual)
+	if _preso and _dash_resta <= 0.0 and AkumaRegras.golpe(fruta_id, segurando).get("suspenso", false):
+		return Vector3.ZERO                                         # segurado no ar: fica suspenso (Mochi Z, 23/12/2026)
 	if _preso and _dash_resta <= 0.0:
 		return Vector3(0.0, minf(atual.y, 0.0), 0.0)
 	if _dash_manda_y and _dash_resta > 0.0:
@@ -381,6 +495,11 @@ func _process(dt: float) -> void:
 	var a := ator()
 	if not is_instance_valid(a) or not is_instance_valid(a._cam):
 		return
+	if segurando != "" and a._is_authority and not controlador.servidor():      # convidado: a rajada segue a câmera dele, não a do aperto
+		_mira_em -= dt
+		if _mira_em <= 0.0:
+			_mira_em = 0.1
+			controlador.pedir_mira_gura(controlador.olhar())
 	if tremor_resta > 0.0:
 		tremor_resta = maxf(0.0, tremor_resta - dt)
 		var k := tremor_resta / maxf(tremor_total, 0.001)
@@ -393,12 +512,16 @@ func _process(dt: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if _rajada != "" and controlador.servidor():
+		_passo_da_rajada(dt)
 	if segurando != "" and fruta_id != "yami_yami":
 		_segurado_ha += dt
 		if controlador.servidor():
 			var ag := ator()
 			if not is_instance_valid(ag) or ag.morrendo or not controlador.fruta_ativa() or _golpe_vivo(segurando) == null:
 				cancelar()
+			elif _golpe_vivo(segurando).canal_preso:
+				_canalizar(ag, _golpe_vivo(segurando), dt)
 			elif _segurado_ha >= float(AkumaRegras.golpe(fruta_id, segurando).get("carga_max", 2.0)):
 				soltar(segurando)
 	elif segurando == "C" and controlador.servidor():
@@ -426,6 +549,7 @@ func _physics_process(dt: float) -> void:
 
 
 func cancelar() -> void:
+	_rajada = ""
 	_dash_resta = 0.0
 	ativo = false
 	for golpe in _golpes.values():
@@ -491,22 +615,35 @@ func aplicar_remoto(evento: String, d: Dictionary) -> void:
 				_por_na_cena(a, novo)
 			if a._is_authority:
 				var gr := AkumaRegras.golpe(fruta_id, str(d.get("tecla", "Z")))
-				if gr.get("segurar", false) or d.get("retencao", false):      # quem joga também trava enquanto segura
+				if gr.get("segurar", false) or d.get("retencao", false) or d.get("canal", false):      # quem joga também trava enquanto segura
 					segurando = str(d.get("tecla", "Z"))
 					_segurado_ha = 0.0
 					_preso = bool(gr.get("parado", true))
+		"impacto_tela":
+			TelaDoGolpe.impacto(ator())
 		"repetir":
 			var vivo := _golpe_vivo(str(d.get("tecla", "Z")))
 			if vivo != null:
 				vivo.mira = d.get("mira", vivo.mira)
 				vivo.ponto = d.get("ponto", vivo.ponto)
 				vivo.repetir()
+		"canal":
+			var gira := _golpe_vivo(str(d.get("tecla", "Z")))
+			if gira != null:
+				gira.dir = d.get("dir", gira.dir)
+				gira.mira = d.get("mira", gira.mira)
+				gira.ponto = d.get("ponto", gira.ponto)
+				gira.extra.merge(d, true)
 		"soltar":
 			if segurando == "":
 				for k in _golpes:
-					if _golpe_vivo(k) != null and (_golpe_vivo(k).retencao or AkumaRegras.golpe(fruta_id, k).get("segurar", false)):
+					if _golpe_vivo(k) != null and (_golpe_vivo(k).retencao or _golpe_vivo(k).canal_preso or AkumaRegras.golpe(fruta_id, k).get("segurar", false)):
 						segurando = k
 			_soltar_golpe(float(d.get("carga", 0.0)), d.get("mira", Vector3.FORWARD), d.get("ponto", Vector3.ZERO))
+		"teleporte_jogador":                                   # outro jogador atravessou a ruptura: quem é o dono dele se move
+			for j in get_tree().get_nodes_in_group("player"):
+				if j.get_multiplayer_authority() == int(d.get("autoridade", 0)) and j.get("_is_authority") == true:
+					(j as Node3D).global_position = d.get("destino", (j as Node3D).global_position)
 		"teleporte":
 			if a._is_authority:
 				a.global_position = d.get("destino", a.global_position)

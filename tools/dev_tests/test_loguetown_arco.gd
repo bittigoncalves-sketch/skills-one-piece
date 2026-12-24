@@ -168,6 +168,9 @@ func _rodar() -> void:
 	ok("aceita", prog.aceitar_missao("a_tempestade"))
 	await _esperar_chegada("praca")
 	ok("Smoker aparece", _chefe() != null)
+	if _chefe() != null:
+		var s := _chefe()
+		ok("Smoker nasce com o corpo próprio, 1,2x a altura do jogador (%s, %.2f m)" % [s.modelo_visual_id, s.altura_base], s.modelo_visual_id == "pi_smoker_ref" and absf(s.altura_base - 2.46) < 0.02)
 	await _usar("pier", "a_tempestade")
 	await create_timer(0.5).timeout
 	ok("o Smoker some", _chefes().is_empty())

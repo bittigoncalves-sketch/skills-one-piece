@@ -39,6 +39,7 @@ var _tempo := 0.0
 var _reacao_livre_em := 0.0
 var _reagir_contra: Node3D
 var _forcada := false
+var _pausado := false                 # paralisia de chefe: o convidado do co-op vê o vento do preparo parar também
 
 func _ready() -> void:
 	_pose = load("res://src/historia/bosses/harpia/pose_harpia.gd").new()
@@ -59,6 +60,9 @@ func atualizar(delta: float) -> bool:
 		return false
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		return false
+	if _pausado:
+		_pausado = false
+		EspelhoDeEntidades.difundir_pausa(corpo, _vento, false)
 	_tempo += delta
 	_recarga_i = maxf(0, _recarga_i - delta)
 	_recarga_v = maxf(0, _recarga_v - delta)
@@ -213,6 +217,7 @@ func iniciar_investida(quem: Node3D, forcada := false) -> bool:
 	_proxima = "vendaval"
 	_vento.configurar("preparacao", 2.0, 3.0)
 	_trocar_fase("preparar_investida")
+	_avisar_convidado(2.0, config.preparo_investida)
 	return true
 
 func iniciar_vendaval(quem: Node3D) -> bool:
@@ -223,7 +228,20 @@ func iniciar_vendaval(quem: Node3D) -> bool:
 	_proxima = "investida"
 	_vento.configurar("preparacao", 3.0, 4.0)
 	_trocar_fase("preparar_vendaval")
+	_avisar_convidado(3.0, config.preparo_vendaval)
 	return true
+
+## Co-op: o aviso dela é o vento do preparo; o convidado desenha o mesmo (e o tornado, em `_lancar_tornado`).
+func _avisar_convidado(raio: float, segundos: float) -> void:
+	_vento.global_position = _centro()
+	_vento.global_basis = Basis.looking_at(_direcao, Vector3.UP if absf(_direcao.y) < .99 else Vector3.RIGHT)
+	EspelhoDeEntidades.difundir_desenho(_vento, segundos, 0.0, EspelhoDeEntidades.FORMA_VENTO, raio)
+
+## `ReacaoDeGolpe.paralisar`: até retomar, `atualizar` não roda. O tornado já solto não para.
+func pausar() -> void:
+	if fase.begins_with("preparar") and not _pausado:
+		_pausado = true
+		EspelhoDeEntidades.difundir_pausa(corpo, _vento, true)
 
 func _preparar(quem: Node3D, acao: String) -> void:
 	_alvo = quem
@@ -332,6 +350,7 @@ func _lancar_tornado() -> void:
 	tornado.position = origem
 	get_tree().current_scene.add_child(tornado) if get_tree().current_scene != null else get_tree().root.add_child(tornado)
 	tornado.configurar(corpo, frente)
+	EspelhoDeEntidades.difundir_desenho(tornado, tornado.DURACAO, 0.0, EspelhoDeEntidades.FORMA_TORNADO, tornado.raio)
 	_emitir_pulso(_centro(), 1.8, false)
 	_vento.limpar()
 	_trocar_fase("vendaval")
@@ -342,6 +361,7 @@ func _apresentar(acao: String, progresso: float) -> void:
 	_vento.global_basis = Basis.looking_at(_direcao, Vector3.UP if absf(_direcao.y) < .99 else Vector3.RIGHT)
 	if fase.begins_with("preparar") or fase == "investida":
 		_vento.atualizar(tempo_fase, lerpf(.15, .95, smoothstep(0.0, 1.0, progresso)) if fase.begins_with("preparar") else 1.0)
+		EspelhoDeEntidades.acompanhar_aviso(_vento)
 
 func _emitir_pulso(origem: Vector3, raio: float, impacto: bool) -> void:
 	if not is_instance_valid(_acentos) or _acentos.get_child_count() >= 6:
@@ -382,6 +402,7 @@ func _finalizar() -> void:
 	terminou.emit(anterior)
 
 func cancelar() -> void:
+	_pausado = false
 	if is_instance_valid(_acentos):
 		for efeito in _acentos.get_children():
 			efeito.queue_free()

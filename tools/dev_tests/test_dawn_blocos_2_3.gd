@@ -90,7 +90,8 @@ func _rodar() -> void:
 			if is_instance_valid(x) and x.tipo == t:
 				n = x
 		ok("%s no mapa e dá missão" % t, n != null and n.loja() != null and NpcDaIlha.ficha(t).has("missao"))
-	ok("pular a ordem não vale (tesouro antes do Bluejam)", not _aceitar("o_tesouro_dos_irmaos"))
+	ok("pular a ordem vale entre NPCs (tesouro antes do Bluejam)", _aceitar("o_tesouro_dos_irmaos"))
+	prog.missoes.erase("o_tesouro_dos_irmaos")
 
 	print("\n-- 1. o bando do Bluejam --")
 	var gt: GrayTerminal = cena.get("gray_terminal")

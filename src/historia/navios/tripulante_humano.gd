@@ -40,6 +40,7 @@ func montar(a_tripulante: String, bib: BibliotecaDeModelos = null, recrutado: Di
 		if not players.is_empty():
 			_clipes = players[0] as AnimationPlayer
 			_tocar("descanso")
+		VidaDoNpc.instalar(self, modelo, corpo, get_parent() as Node3D if get_parent() is CharacterBody3D else self)
 	else:
 		# Tripulante do catálogo: o rig dele. Recruta SEM modelo nenhum nesta cópia (arte fora do git): o corpo base do jogador —
 		# NUNCA um tripulante invisível (05/12/2026, bug dos jogadores de teste).
@@ -51,6 +52,8 @@ func montar(a_tripulante: String, bib: BibliotecaDeModelos = null, recrutado: Di
 		corpo.add_child(_rig)
 		_rig.montar_em(corpo)
 		_rig.montar(rig_id)
+	if _rig != null:
+		_rig.dessincronizar()
 	var rotulo := Label3D.new()
 	rotulo.name = "Nome"
 	rotulo.text = str(recrutado.get("nome", a_tripulante)) if not recrutado.is_empty() else CatalogoDeTripulantes.nome(a_tripulante)
@@ -162,7 +165,8 @@ func virar_para(direcao: Vector3, peso := 1.0) -> void:
 func definir_velocidade(v: float) -> void:
 	_velocidade = v
 	if _clipes != null and _acao <= 0:
-		_tocar("caminhada" if v > 0.05 else "descanso")
+		var corre := v > (3.4 if str(_clipes.current_animation) == "sprint" else 4.0) and _clipes.has_animation("sprint")   # aliado segue a 5,5 m/s
+		_tocar("sprint" if corre else ("caminhada" if v > 0.05 else "descanso"))
 
 
 func _process(delta: float) -> void:
@@ -243,8 +247,11 @@ func take_damage(amount: float, _de := Vector3.ZERO, _kb := Vector3.ZERO, _stun 
 	if health <= 0 or amount <= 0 or not is_instance_valid(sistema_tripulacao): return
 	if sistema_tripulacao.proteger(self, amount): return
 	health = maxf(0, health - amount)
+	ReacaoDeGolpe.ao_ferir(self, corpo(), _de, _kb, _stun, false)
 	if health <= 0:
 		sistema_tripulacao.registrar_morte(membro_id)
+		ReacaoDeGolpe.limpar(self)
+		VidaDoNpc.queda(self, corpo(), _de)
 		queue_free()
 
 ## `clipe` = a animação própria do golpe (modelos de pirata/marinheiro trazem os clipes); quem não a tem faz o gesto genérico.

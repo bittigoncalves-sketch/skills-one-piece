@@ -55,6 +55,11 @@ var _batimentos: Array[AudioStreamPlayer] = []
 signal terminou
 
 
+## A tela de morte ainda está na frente? `Player.morrendo` cai antes, no escuro: quem vai mostrar algo (uma cena) pergunta aqui.
+static func na_tela(arvore: SceneTree) -> bool:
+	return arvore.current_scene != null and arvore.current_scene.has_node("MorteDoJogador")
+
+
 ## Gancho de `Player.ao_morrer`.
 static func iniciar(quem: Node3D, caiu := false) -> void:
 	var cena := quem.get_tree().current_scene

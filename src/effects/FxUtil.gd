@@ -327,7 +327,7 @@ static func flash_dano(root: Node3D) -> void:
 	var anterior = root.get_meta("_flash_dano_tween") if root.has_meta("_flash_dano_tween") else null
 	if anterior is Tween and (anterior as Tween).is_valid():
 		(anterior as Tween).kill()
-	var tw := root.create_tween()
+	var tw := root.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)      # corpo desligado (fantoche do co-op) também pisca, e o vermelho apaga
 	root.set_meta("_flash_dano_tween", tw)
 	tw.tween_method(func(t: float):
 		if is_instance_valid(mat):

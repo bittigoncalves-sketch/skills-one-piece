@@ -114,7 +114,11 @@ func _cuidar_do_cenario() -> void:
 ## O Chouchou de arte própria (`pi_chouchou.glb`, que não está na loja: os personagens o carregam direto). null se ausente.
 func _cao() -> Node3D:
 	const CAMINHO := "res://mapas/modelos/pi_chouchou.glb"
-	return (load(CAMINHO) as PackedScene).instantiate() as Node3D if ResourceLoader.exists(CAMINHO) else null
+	if not ResourceLoader.exists(CAMINHO):
+		return null
+	var cao := (load(CAMINHO) as PackedScene).instantiate() as Node3D
+	Articulacoes.instalar(cao, cao)
+	return cao
 
 
 # ------------------------------------------------------------------ interação
@@ -222,8 +226,10 @@ func disparar(alvo: Vector3) -> void:
 	var chao := _no_chao_perto(alvo)
 	var aviso: MeshInstance3D = AvisoVermelho.new()
 	add_child(aviso)
+	aviso.call("vestir", AvisoVermelho.estilo_de(AvisoVermelho.Nivel.PESADO, AvisoVermelho.Simbolo.ALVO))
 	aviso.call("disco", chao, RAIO_DA_BALA)
 	aviso.visible = true
+	EspelhoDeEntidades.difundir_desenho(aviso, AVISO_DA_BALA)
 	var bala := MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.8
@@ -261,17 +267,22 @@ func disparar(alvo: Vector3) -> void:
 func _estourar(onde: Vector3) -> void:
 	McVisual.particula(get_tree(), "minecraft:explosion", McVec3.de_godot(onde + Vector3.UP), 6, RAIO_DA_BALA * 0.5, 0.6, RAIO_DA_BALA * 0.5, 0.0)
 	McVisual.particula(get_tree(), "minecraft:cloud", McVec3.de_godot(onde + Vector3.UP * 0.5), 40, RAIO_DA_BALA * 0.5, 0.4, RAIO_DA_BALA * 0.5, 0.05)
-	var j := _jogador()
-	if j == null or not j.has_method("take_damage"):
-		return
-	var d := j.global_position - onde
-	if Vector2(d.x, d.z).length() <= RAIO_DA_BALA and absf(d.y) < 4.0:
-		var fora := Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.1 else Vector3.FORWARD
-		j.call("take_damage", DANO_DA_BALA, onde, fora * EMPURRAO_DA_BALA + Vector3.UP * 5.0, 0.4)
+	for j: Node3D in get_tree().get_nodes_in_group("player"):          # 23/12/2026: também o convidado do co-op, que agora vê o vermelho
+		if not j.has_method("take_damage"):
+			continue
+		var d := j.global_position - onde
+		if Vector2(d.x, d.z).length() <= RAIO_DA_BALA and absf(d.y) < 4.0:
+			var fora := Vector3(d.x, 0, d.z).normalized() if Vector2(d.x, d.z).length() > 0.1 else Vector3.FORWARD
+			j.call("take_damage", DANO_DA_BALA, onde, fora * EMPURRAO_DA_BALA + Vector3.UP * 5.0, 0.4)
 
 
 func _no_chao_perto(p: Vector3) -> Vector3:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p + Vector3.DOWN * 30.0, 1)
+	var fora: Array[RID] = []
+	for j in get_tree().get_nodes_in_group("player"):                 # sem isto o "chão" era a cabeça do alvo e o vermelho flutuava
+		if j is CollisionObject3D:
+			fora.append((j as CollisionObject3D).get_rid())
+	q.exclude = fora
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return (hit["position"] as Vector3) if not hit.is_empty() else p
 

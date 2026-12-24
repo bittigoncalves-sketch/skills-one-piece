@@ -25,11 +25,29 @@ extends Node
 #  Pop-in: objetos pequenos aparecem de repente ao chegar perto; o alcance usa folga de 5 m contra pisca.
 # ============================================================================
 
-enum Modo { AUTO, NORMAL, ECONOMIA }
+## Os números gravados em user://perfil_grafico.cfg. NORMAL/ECONOMIA são os nomes antigos (30/10): valem MODERNO e CONSIDERAVEL.
+enum Modo { AUTO = 0, MODERNO = 1, CONSIDERAVEL = 2, FRACO = 3, BATATA = 4, NORMAL = 1, ECONOMIA = 2 }
+
+## MODOS DE DESEMPENHO (19/12/2026, pedido do dono). `sombra`: 0 = como é; 2 = duas cascatas; 1 = uma só. `sombra_dist`/`escala`: 0/1 = como é.
+## `pixels`: objeto menor que isto some (0 = nada some). `grama`: alcance da grama 3D em m (0 = só os blocos). `arvore_2d`: além disto a
+## árvore vira foto (0 = nunca). `npc`: NPC mais longe que isto de todo jogador dorme (some e não processa).
+const NIVEIS := {
+	Modo.MODERNO: {"sombra": 0, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 0.0, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 90.0, "sombra_de_personagem": 30.0, "mar": 256, "mar_pixel": true},
+	Modo.CONSIDERAVEL: {"sombra": 2, "sombra_dist": 0.0, "msaa": true, "escala": 1.0, "pixels": 2.5, "grama": 40.0, "pisada": true, "arvore_2d": 0.0, "npc": 70.0, "sombra_de_personagem": 24.0, "mar": 192, "mar_pixel": true},
+	Modo.FRACO: {"sombra": 2, "sombra_dist": 60.0, "msaa": false, "escala": 0.75, "pixels": 4.0, "grama": 24.0, "pisada": false, "arvore_2d": 70.0, "npc": 60.0, "sombra_de_personagem": 16.0, "mar": 128, "mar_pixel": true},
+	Modo.BATATA: {"sombra": 1, "sombra_dist": 25.0, "msaa": false, "escala": 0.6, "pixels": 6.0, "grama": 0.0, "pisada": false, "arvore_2d": 40.0, "npc": 50.0, "sombra_de_personagem": 0.0, "mar": 96, "mar_pixel": false},
+}
+## EMERGÊNCIA DE FPS: abaixo de `FPS_BAIXO` por `TEMPO_PARA_APERTAR` s sobe um degrau; acima de `FPS_BOM` por `TEMPO_PARA_SOLTAR` s desce um.
+## A folga entre os dois números evita ficar ligando e desligando.
+const FPS_BAIXO := 30.0
+const FPS_BOM := 50.0
+const TEMPO_PARA_APERTAR := 3.0
+const TEMPO_PARA_SOLTAR := 10.0
+const CARENCIA_DA_CARGA := 15.0      # s: a montagem do mapa derruba o FPS e não é emergência
 
 const ARQUIVO := "user://perfil_grafico.cfg"
 const GRUPO := &"perfil_grafico"
-const PIXELS_MINIMOS := 2.5
+const PIXELS_MINIMOS := 2.5                # o do modo CONSIDERAVEL (antigo ECONOMIA)
 const ALCANCE_MINIMO := 30.0
 const FOLGA := 5.0
 const INTERVALO := 2.0
@@ -38,6 +56,8 @@ const FOV_PADRAO := 75.0
 
 static var modo: int = Modo.AUTO
 static var _lido := false
+static var _efeitos_de_tela := true      # quadro de impacto e borrão dos golpes (23/12/2026); opção no menu de pausa
+static var _nivel_em_uso: int = Modo.MODERNO
 
 ## Quem diz se o aparelho está na bateria. Troca-se nos testes.
 var na_bateria: Callable = PerfilGrafico.bateria_do_sistema
@@ -45,7 +65,16 @@ var na_bateria: Callable = PerfilGrafico.bateria_do_sistema
 var respeitar_headless := true
 ## Onde moram as peças do mapa (o corte só olha aqui).
 var raiz_do_mapa: Node
-var economia := false
+var economia := false               # algum corte do modo CONSIDERAVEL para baixo está valendo
+var nivel_aplicado: int = Modo.MODERNO
+var emergencia := 0                 # 0 (nada), 1 ou 2
+var medir_fps: Callable = Engine.get_frames_per_second      # troca-se nos testes
+var _valendo: Dictionary = {}
+var _originais_janela := {}
+var _fps_ruim := 0.0
+var _fps_bom := 0.0
+var _idade := 0.0
+var _relogio_npc := 0.0
 var _sombras_originais := {}      # DirectionalLight3D -> modo de sombra de antes
 var _altura_usada := -1
 var _tempo := 0.0
@@ -58,6 +87,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not (respeitar_headless and DisplayServer.get_name() == "headless"):
+		vigiar_fps(delta)
+		_relogio_npc -= delta
+		if _relogio_npc <= 0.0:
+			_relogio_npc = 0.5
+			SonoDosNpcs.atualizar(get_tree(), float(_valendo.get("npc", 90.0)))
+			SonoDosNpcs.sombras(get_tree(), float(_valendo.get("sombra_de_personagem", 30.0)))
 	_tempo += delta
 	if _tempo >= INTERVALO:
 		_tempo = 0.0
@@ -71,19 +107,37 @@ static func carregar_uma_vez() -> void:
 	_lido = true
 	var cfg := ConfigFile.new()
 	if cfg.load(ARQUIVO) == OK:
-		modo = clampi(int(cfg.get_value("grafico", "modo", Modo.AUTO)), Modo.AUTO, Modo.ECONOMIA)
+		modo = clampi(int(cfg.get_value("grafico", "modo", Modo.AUTO)), Modo.AUTO, Modo.BATATA)
+		_efeitos_de_tela = bool(cfg.get_value("grafico", "efeitos_de_tela", true))
 
 
 ## O jogador escolheu: grava no aparelho e avisa quem está em jogo.
 static func definir_modo(novo: int, arvore: SceneTree = null) -> void:
-	modo = clampi(novo, Modo.AUTO, Modo.ECONOMIA)
+	modo = clampi(novo, Modo.AUTO, Modo.BATATA)
 	_lido = true
-	var cfg := ConfigFile.new()
-	cfg.set_value("grafico", "modo", modo)
-	cfg.save(ARQUIVO)
+	_gravar()
 	if arvore != null:
 		for no in arvore.get_nodes_in_group(GRUPO):
 			(no as PerfilGrafico).reavaliar()
+
+
+static func _gravar() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("grafico", "modo", modo)
+	cfg.set_value("grafico", "efeitos_de_tela", _efeitos_de_tela)
+	cfg.save(ARQUIVO)
+
+
+static func definir_efeitos_de_tela(ligado: bool) -> void:
+	carregar_uma_vez()
+	_efeitos_de_tela = ligado
+	_gravar()
+
+
+## A escolha do jogador; o PC batata nunca os usa (releem a tela inteira).
+static func efeitos_de_tela(contar_nivel := true) -> bool:
+	carregar_uma_vez()
+	return _efeitos_de_tela and not (contar_nivel and _nivel_em_uso == Modo.BATATA)
 
 
 ## Linux: alguma bateria descarregando. Outros sistemas: falso (ver o cabeçalho).
@@ -99,36 +153,114 @@ static func bateria_do_sistema() -> bool:
 	return false
 
 
+## O nível que o modo escolhido pede agora (sem a emergência).
+func nivel_escolhido() -> int:
+	if modo != Modo.AUTO:
+		return modo
+	if respeitar_headless and DisplayServer.get_name() == "headless":
+		return Modo.MODERNO
+	var pelo_aparelho := nivel_do_aparelho()
+	return maxi(pelo_aparelho, Modo.CONSIDERAVEL) if bool(na_bateria.call()) else pelo_aparelho
+
+
+## Placa dedicada + 12 GB = moderno; placa com menos, ou sem placa com 12 GB = considerável; sem placa com 4–8 GB = fraco; menos = batata.
+static func nivel_do_aparelho() -> int:
+	if RenderingServer.get_video_adapter_name() == "":
+		return Modo.MODERNO                       # sem vídeo (headless): não há o que detectar
+	var gb := float(OS.get_memory_info().get("physical", 0)) / 1073741824.0
+	if gb <= 0.0:
+		return Modo.MODERNO
+	var dedicada := RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
+	if gb >= 11.0:
+		return Modo.MODERNO if dedicada else Modo.CONSIDERAVEL
+	if dedicada:
+		return Modo.CONSIDERAVEL
+	return Modo.FRACO if gb >= 3.5 else Modo.BATATA
+
+
 func deve_economizar() -> bool:
-	match modo:
-		Modo.ECONOMIA:
-			return true
-		Modo.NORMAL:
-			return false
-	return not (respeitar_headless and DisplayServer.get_name() == "headless") and bool(na_bateria.call())
+	return nivel_escolhido() >= Modo.CONSIDERAVEL
+
+
+## A linha da tabela com a emergência por cima.
+func ajustes() -> Dictionary:
+	var a: Dictionary = (NIVEIS[nivel_escolhido()] as Dictionary).duplicate()
+	if emergencia >= 1:      # árvores distantes viram foto; a grama encurta e para de reagir
+		a.arvore_2d = 60.0 if a.arvore_2d <= 0.0 else minf(a.arvore_2d, 60.0)
+		a.grama = minf(a.grama, 22.0)
+		a.pisada = false
+		a.mar = mini(a.mar, 128)
+	if emergencia >= 2:      # só os blocos
+		a.arvore_2d = minf(a.arvore_2d, 40.0)
+		a.grama = 0.0
+		a.mar_pixel = false
+	return a
 
 
 # ---------------------------------------------------------------------- aplicar
 ## Compara o que deveria valer agora com o que está valendo e só mexe se mudou (ou se a janela mudou de altura).
 func reavaliar() -> void:
-	var quer := deve_economizar()
-	if quer == economia and not (economia and _altura_usada != _altura_da_janela()):
+	var quer := ajustes()
+	if quer == _valendo and not (economia and _altura_usada != _altura_da_janela()):
 		return
-	economia = quer
-	_sombras(economia)
-	if economia:
+	_valendo = quer
+	nivel_aplicado = nivel_escolhido()
+	_nivel_em_uso = nivel_aplicado
+	economia = float(quer.pixels) > 0.0 or int(quer.sombra) != 0
+	_sombras(quer)
+	_janela(quer)
+	_restaurar(raiz_do_mapa)
+	_altura_usada = -1
+	if float(quer.pixels) > 0.0:
 		_altura_usada = _altura_da_janela()
 		cobrir(raiz_do_mapa)
-	else:
-		_restaurar(raiz_do_mapa)
-		_altura_usada = -1
+	GramaInterativa.configurar(float(quer.grama), bool(quer.pisada))
+	ModelosDeArvoreNoAnel.definir_2d(get_tree(), float(quer.arvore_2d))
+	get_tree().call_group(&"oceano_historia", "definir_detalhe", int(quer.mar), bool(quer.mar_pixel))
+
+
+## Um quadro de FPS para a emergência. Separado do `_process` para o teste injetar o relógio.
+func vigiar_fps(delta: float) -> void:
+	_idade += delta
+	if _idade < CARENCIA_DA_CARGA:
+		return
+	var fps := float(medir_fps.call())
+	_fps_ruim = _fps_ruim + delta if fps < FPS_BAIXO else 0.0
+	_fps_bom = _fps_bom + delta if fps > FPS_BOM else 0.0
+	if _fps_ruim >= TEMPO_PARA_APERTAR and emergencia < 2:
+		emergencia += 1
+		_fps_ruim = 0.0
+		print("[PerfilGrafico] emergência de FPS: degrau %d (%.0f FPS)" % [emergencia, fps])
+		reavaliar()
+	elif _fps_bom >= TEMPO_PARA_SOLTAR and emergencia > 0:
+		emergencia -= 1
+		_fps_bom = 0.0
+		reavaliar()
+
+
+func _janela(a: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	var v := get_viewport()
+	if _originais_janela.is_empty():
+		_originais_janela = {"msaa": v.msaa_3d, "escala": v.scaling_3d_scale}
+	v.msaa_3d = _originais_janela.msaa if a.msaa else Viewport.MSAA_DISABLED
+	v.scaling_3d_scale = minf(float(a.escala), float(_originais_janela.escala))
+
+
+## Sai do Modo História: a janela e os ajustes globais voltam ao que eram.
+func _exit_tree() -> void:
+	if not _originais_janela.is_empty():
+		get_viewport().msaa_3d = _originais_janela.msaa
+		get_viewport().scaling_3d_scale = _originais_janela.escala
+	GramaInterativa.configurar(40.0, true)
 
 
 ## Chamado também quando uma ilha acaba de ser montada (as peças dela são novas).
 func cobrir(raiz: Node) -> int:
 	if not economia or raiz == null:
 		return 0
-	var k := _pixels_por_metro_unitario() / PIXELS_MINIMOS
+	var k := _pixels_por_metro_unitario() / float(_valendo.get("pixels", PIXELS_MINIMOS))
 	var n := 0
 	var pilha: Array[Node] = [raiz]
 	while not pilha.is_empty():
@@ -164,7 +296,7 @@ func _restaurar(raiz: Node) -> void:
 
 
 ## Sol e lua (a lua é criada pelo ciclo dia/noite ao lado do sol). Guarda o modo original na primeira vez.
-func _sombras(ligar: bool) -> void:
+func _sombras(a: Dictionary) -> void:
 	var cena := get_tree().current_scene if is_inside_tree() else null
 	if cena == null:
 		return
@@ -173,8 +305,10 @@ func _sombras(ligar: bool) -> void:
 		if luz == null:
 			continue
 		if not _sombras_originais.has(luz):
-			_sombras_originais[luz] = luz.directional_shadow_mode
-		luz.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if ligar else _sombras_originais[luz]
+			_sombras_originais[luz] = [luz.directional_shadow_mode, luz.directional_shadow_max_distance]
+		var antes: Array = _sombras_originais[luz]
+		luz.directional_shadow_mode = {0: antes[0], 1: DirectionalLight3D.SHADOW_ORTHOGONAL, 2: DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS}[int(a.sombra)]
+		luz.directional_shadow_max_distance = float(a.sombra_dist) if float(a.sombra_dist) > 0.0 else float(antes[1])
 
 
 ## Pixels que 1 metro ocupa a 1 metro de distância, na altura da janela e no campo de visão da câmera.

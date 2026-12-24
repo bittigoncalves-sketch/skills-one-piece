@@ -55,6 +55,7 @@ func _rodar() -> void:
 		j.health = j.max_health
 		var t_aviso := -1
 		var t_dano := -1
+		var discos := 0
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 8000 and t_dano < 0:
 			await physics_frame
@@ -67,16 +68,17 @@ func _rodar() -> void:
 				j.global_position = ponto
 			elif t_aviso >= 0:
 				j.global_position = ponto + Vector3(0, 0, 40.0)    # saiu do disco durante o aviso
-			if t_aviso < 0 and not _avisos().is_empty():
+			discos += _avisos().size()
+			if t_aviso < 0 and pers.cerebro._melee_acerta_em < INF:          # o preparo do gesto começou
 				t_aviso = Time.get_ticks_msec()
 			if j.health < j.max_health:
 				t_dano = Time.get_ticks_msec()
 		if caso == "dentro":
-			var esperado := AvisosDeTecnica.segundos_de_aviso(CerebroMinePiece.MELEE_CARGA, float(pers.ficha.get("dano_corpo", 1.0)))
-			ok("o disco vermelho apareceu antes do dano", t_aviso >= 0 and t_dano >= 0 and t_aviso <= t_dano)
-			ok("o dano veio %.2f s depois do aviso (tabela %.2f s)" % [(t_dano - t_aviso) / 1000.0, esperado], t_dano >= 0 and (t_dano - t_aviso) / 1000.0 >= esperado - 0.1)
+			ok("soco SEM disco vermelho (23/12/2026; vistos %d)" % discos, discos == 0)
+			ok("o dano veio %.2f s depois do começo do gesto (preparo %.2f s)" % [(t_dano - t_aviso) / 1000.0, CerebroMinePiece.PREPARO_RAPIDO],
+				t_aviso >= 0 and t_dano >= 0 and (t_dano - t_aviso) / 1000.0 >= CerebroMinePiece.PREPARO_RAPIDO - 0.1)
 		else:
-			ok("o disco apareceu e quem fugiu dele NÃO apanhou (aviso %d, dano %d)" % [t_aviso, t_dano], t_aviso >= 0 and t_dano < 0)
+			ok("quem saiu do alcance durante o gesto NÃO apanhou (gesto %d, dano %d)" % [t_aviso, t_dano], t_aviso >= 0 and t_dano < 0)
 		if t_aviso < 0:
 			print("  DIAG caso=%s dist=%.2f alvo=%s vivo=%s ia=%s" % [caso, pers.global_position.distance_to(j.global_position), pers.cerebro.alvo, pers.vivo(), IaDoMod.ligada])
 		pers.queue_free()

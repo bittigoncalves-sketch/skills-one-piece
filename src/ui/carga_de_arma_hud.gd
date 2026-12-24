@@ -1,7 +1,7 @@
 class_name CargaDeArmaHud
 extends Control
 ## BARRA DA HABILIDADE INATA da arma do Epic Fight (12/11/2026): a carga (soma do dano dos golpes que acertam) até o `consumption` da habilidade (`HabilidadesDeArma`).
-## Só aparece com uma arma do mod na mão que tenha habilidade. Cheia, o rótulo avisa a tecla R. Lê `EspadaDaHistoria` do jogador por grupo (sem sinal: uma barra só, leitura barata).
+## Só aparece com uma arma do mod na mão que tenha habilidade. Cheia, o rótulo avisa a tecla T. Lê `EspadaDaHistoria` do jogador por grupo (sem sinal: uma barra só, leitura barata).
 const LARGURA := 300.0
 const ALTURA := 16.0
 
@@ -43,6 +43,6 @@ func _process(_d: float) -> void:
 	if arma.modo_ativo():
 		_rotulo.text = "%s  ·  ATIVA" % nome
 	elif arma.carga_cheia():
-		_rotulo.text = "%s  ·  PRONTA  [R]" % nome
+		_rotulo.text = "%s  ·  PRONTA  [T]" % nome
 	else:
 		_rotulo.text = "%s  ·  %d / %d" % [nome, int(arma.carga), int(arma.carga_max)]

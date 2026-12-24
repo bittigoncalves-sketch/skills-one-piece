@@ -17,5 +17,5 @@ for i in {1..100}; do
  if ! kill -0 "$weston_pid" 2>/dev/null; then cat /tmp/sop-npcs-weston.log; exit 1; fi
  sleep 0.1
 done
-timeout 400 "$godot_bin" --path "$projeto" --display-driver wayland --rendering-method forward_plus --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script res://tools/dev_tests/captura_npcs.gd -- "$@" > /tmp/sop-npcs-captura.log 2>&1
+timeout 400 "$godot_bin" --path "$projeto" --display-driver wayland --rendering-method forward_plus --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --script "res://tools/dev_tests/${SOP_CAPTURA:-captura_npcs}.gd" -- "$@" > /tmp/sop-npcs-captura.log 2>&1
 grep -E 'CAPTURA|SCRIPT ERROR|SHADER ERROR|Parse Error' /tmp/sop-npcs-captura.log || true

@@ -322,7 +322,7 @@ func _ao_encerrar_golpe(_id: int, motivo: StringName) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento is InputEventKey and evento.keycode == KEY_R and not evento.echo:
+	if evento is InputEventKey and evento.keycode == KEY_T and not evento.echo:      # 19/12, pedido do dono: era R (que é do Soru)
 		if evento.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			var ok_ := iniciar_carga() if habilidade.has("clipe_carga") else usar_habilidade()
 			if ok_:
@@ -330,8 +330,6 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif not evento.pressed and _carga_desde_ms >= 0:
 			soltar_carga()
 
-
-## Habilidade CARREGADA (Steel Whirlwind): segurar R toca o clipe de carga e deixa o corpo mais lento (até −80 % em 1,5 s); soltar com pelo menos 0,3 s executa; menos que isso, cancela sem gastar a barra.
 func iniciar_carga() -> bool:
 	if lamina_ef == "" or not habilidade.has("clipe_carga") or not carga_cheia() or _carga_desde_ms >= 0:
 		return false

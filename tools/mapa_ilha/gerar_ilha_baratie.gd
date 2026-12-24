@@ -20,11 +20,13 @@ func _configurar() -> void:
 	grupo = "ilha_baratie"
 	anexo = "baratie.json"
 	semente = 3107
+	base_dos_blocos = -9.5                       # 23/12/2026: com o fundo a −1,3 nenhum barco cabia (o cais pede calado + 0,6 m de água)
+	fundo_do_mar = -9.2
 	centro = Vector2(5000, -1050)
 	meia = 128.0
 	recorte = 0.0
 	hub = "proa"
-	zonas = {"proa": {"centro": Vector2(0, 10), "raio": 8.0, "construcoes": [],
+	zonas = {"proa": {"centro": Vector2(0, 10), "raio": 8.0, "solo": SOLO_DESERTO, "construcoes": [],
 		"personagens": [["npc_zeff", 1], ["npc_sanji_baratie", 1], ["npc_comida", 1]]}}
 	areas_de_animais = [["gaivota", Vector2(0, -50), Vector2(40, 20), 4]]
 
@@ -49,16 +51,21 @@ func _no_conves(l: Vector2) -> bool:
 
 
 func _altura_final(l: Vector2, _h: float) -> float:
-	return PLATO if _no_conves(l) else FUNDO
+	return PLATO if _no_conves(l) else fundo_do_mar
 
 
-## O fundo é areia: sob a água rasa, grama lia como pasto alagado.
+## As gaivotas nascem sobre a água, não no fundo do mar.
+func _chao(l: Vector2) -> float:
+	return maxf(super(l), FUNDO)
+
+
+## Areia de duna: é o único topo em que não nasce grama ("areia" vira bloco de grama no mundo em blocos, e o mato furava o convés).
 func _solo_especial(_l: Vector2) -> int:
-	return SOLO_AREIA
+	return SOLO_DESERTO
 
 
 func _pecas_proprias(bib: BibliotecaDeModelos, novas: Array[Dictionary]) -> Array[Dictionary]:
-	novas[0]["posicao"] = Vector3(centro.x, -3.0, centro.y)         # a placa-base fica sob o fundo do mar
+	novas[0]["posicao"] = Vector3(centro.x, -11.0, centro.y)         # a placa-base fica sob o fundo do mar
 	var t := bib.tamanho_padrao("bt_baratie")
 	return [{"id": prefixo + "navio", "tipo": "modelo", "modelo": "bt_baratie", "grupo": prefixo + "construcoes",
 		"posicao": Vector3(centro.x, FUNDO_DO_CASCO, centro.y) + (bib.info("bt_baratie")["centro"] as Vector3),

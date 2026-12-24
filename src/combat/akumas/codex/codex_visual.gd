@@ -24,13 +24,15 @@ static func criar(pai: Node, fruta: String, tecla: String) -> CodexVisual:
 	v.add_child(v._cena)
 	for m in v._cena.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		mi.visible = mi.skin == null and str(mi.name).begins_with(tecla + " ")
+		mi.visible = mi.skin == null and str(mi.name).begins_with(tecla.left(1) + " ")      # "F2" usa as peças "F …"
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var achados := v._cena.find_children("*", "AnimationPlayer", true, false)
 	if not achados.is_empty():
 		v.tocador = achados[0]
 		for nome in v.tocador.get_animation_list():
-			if str(nome).trim_prefix(fruta + "_").begins_with(tecla + "_"):
+			var resto := str(nome).trim_prefix(fruta + "_")
+			var segundo := "etapa_2" in resto
+			if (resto.begins_with(tecla.left(1) + "_") or resto.begins_with(tecla + "1_")) and segundo == (tecla == "F2"):      # "M" acha a ação "M1_…"
 				v.clipe = nome
 		if v.clipe != "":
 			v.tocador.play(v.clipe)
@@ -58,7 +60,7 @@ func pular_para(t: float) -> void:
 
 ## FORMA: copia para as juntas do corpo vivo as peças presas a ossos ("F calor • Chest"), como estão no instante `t` do clipe.
 ## Devolve os nós criados (quem chamou os apaga ao desfazer a forma).
-func vestir(modelo: Node3D, corpo_do_clipe: Animation, t: float) -> Array[Node3D]:
+func vestir(modelo: Node3D, corpo_do_clipe: Animation, t: float, porte := 1.0) -> Array[Node3D]:
 	var criados: Array[Node3D] = []
 	if tocador == null or clipe == "" or modelo == null or corpo_do_clipe == null:
 		return criados
@@ -67,7 +69,7 @@ func vestir(modelo: Node3D, corpo_do_clipe: Animation, t: float) -> Array[Node3D
 	var molde: Node3D = Corpo.construir("masculino")["node"]
 	add_child(molde)
 	molde.top_level = true
-	molde.global_transform = Transform3D.IDENTITY
+	molde.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * porte), Vector3.ZERO)      # corpo gigante: as juntas onde o clipe as espera
 	global_transform = Transform3D(Basis.from_scale(Vector3(ESCALA, ESCALA, -ESCALA)), Vector3.ZERO)
 	tocador.seek(t, true)
 	_posar(molde, corpo_do_clipe, t)

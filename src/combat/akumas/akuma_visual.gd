@@ -185,13 +185,35 @@ static func onda(arvore: SceneTree, onde: Vector3, raio_final: float, cor: Color
 	raiz.global_position = onde + Vector3.UP * 0.12
 	var d := disco(raiz, 1.0, cor, cor_2, 2.6, 0.0, 0.62)
 	raiz.scale = Vector3.ONE * 0.2 * raio_final
+	var choque := _anel_de_choque(raiz, cor)
 	_sistemas_vivos += 1
 	var t := raiz.create_tween()
 	t.tween_property(raiz, "scale", Vector3.ONE * raio_final, dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	t.parallel().tween_method(func(v: float) -> void: alfa(d, v), 1.0, 0.0, dur)
+	if choque != null:
+		t.parallel().tween_method(func(v: float) -> void:
+			choque.set_shader_parameter("erosao", v * 0.9)
+			choque.set_shader_parameter("opacity_multiply", 1.0 - v * v), 0.0, 1.0, dur)
 	t.tween_callback(func() -> void:
 		_sistemas_vivos -= 1
 		raiz.queue_free())
+
+
+## Frente de pressão da onda (pacote Vefects Easy Shockwaves, 23/12/2026) na cor do golpe. null sem o pacote, que fica fora do git.
+static func _anel_de_choque(raiz: Node3D, cor: Color) -> ShaderMaterial:
+	const PASTA := "res://assets/textures/terceiros/vefects_onda/"
+	if not ResourceLoader.exists(PASTA + "M_VFX_Shockwave_Example_01.tres"):
+		return null
+	var m: ShaderMaterial = (load(PASTA + "M_VFX_Shockwave_Example_01.tres") as ShaderMaterial).duplicate()
+	m.set_shader_parameter("tinta", cor)
+	var mi := MeshInstance3D.new()
+	mi.mesh = load(PASTA + "SM_VFX_Cyl_In_Out_Floor_01.tres")
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position.y = 0.05
+	mi.scale = Vector3.ONE * 1.15
+	raiz.add_child(mi)
+	return m
 
 
 ## Som 3D sintetizado (`AudioFX`). Silencioso em headless (o `_play` do AudioFX cuida).

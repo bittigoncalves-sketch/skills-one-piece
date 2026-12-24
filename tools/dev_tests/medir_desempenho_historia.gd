@@ -109,6 +109,11 @@ func _rodar() -> void:
 		quit(1)
 		return
 	_aplicar_variante(args[1] if args.size() > 1 else "base")
+	if args.size() > 1 and args[1] == "economia":      # o modo Economia inteiro, sem gravar a escolha do dono
+		PerfilGrafico.modo = PerfilGrafico.Modo.ECONOMIA
+		PerfilGrafico._lido = true
+		for no in get_nodes_in_group(PerfilGrafico.GRUPO):
+			no.reavaliar()
 	for i in 60:
 		await process_frame
 	var vp := root.get_viewport().get_viewport_rid()

@@ -184,7 +184,7 @@ class Meteoro extends AkumaGolpe:
 		var a: Node3D = null
 		if is_instance_valid(_alvo) and AlvosDeGolpe.centro(_alvo).distance_to(testa) < 2.2:
 			a = _alvo
-			if not alvos_na_linha(testa, testa + dir * 1.6, 0.45 + 0.35).has(_alvo) and e_chefe(_alvo):
+			if not alvos_na_linha(testa, testa + dir * 1.6, 0.45 + 0.35).has(_alvo) and imune_a_prisao(_alvo):
 				a = null                                             # chefe não foi preso: pode ter saído da frente
 		_soltar_presa()
 		if a != null:
@@ -213,7 +213,7 @@ class Meteoro extends AkumaGolpe:
 		encerrar(0.5)
 
 	func _soltar_presa() -> void:
-		_presos.clear()
+		soltar_presos()
 
 	func cancelar() -> void:
 		_soltar_presa()

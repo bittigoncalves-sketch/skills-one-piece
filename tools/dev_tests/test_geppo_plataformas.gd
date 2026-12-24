@@ -42,8 +42,8 @@ func _executar() -> void:
 	j.set_meta("damage_immune", true)
 	var com_geppo := OS.get_cmdline_user_args().has("--sem-geppo") == false
 	if com_geppo:
-		prog.ouro = ProgressaoDoPersonagem.PRECO_DO_GEPPO
-		prog.aprender_geppo()
+		prog.desbloqueios["pulo_duplo"] = true
+		prog.mudou.emit()
 		for i in 10:
 			await physics_frame
 	var alcancadas := 0
@@ -59,13 +59,19 @@ func _executar() -> void:
 				await physics_frame
 		var chegou := false
 		var ult_pulo := 0
+		for espera in 1800:          # como um jogador: descansa na plataforma até a energia encher
+			if j.energy >= j.max_energy - 1.0:
+				break
+			await physics_frame
+		print("   energia na partida: %.0f de %.0f" % [j.energy, j.max_energy])
 		for q in 360:
 			var d := Vector3(alvo.x - j.global_position.x, 0, alvo.z - j.global_position.z)
 			j.set("_yaw", atan2(-d.x, -d.z))
 			j.rotation.y = atan2(-d.x, -d.z)
 			_tecla(KEY_W, d.length() > 0.8)
-			# toca Espaço a cada 14 quadros (no ar vira Geppo; no chão, pulo)
-			if q - ult_pulo >= 14 and j.global_position.y < topo + 3.0:
+			# Desde 23/12/2026 só existe o Geppo pago (30 de energia por pulo): o robô pula do chão e, no ar, só quando começa a cair abaixo do alvo.
+			var cai: bool = j.is_on_floor() or (j.velocity.y < 0.0 and j.global_position.y < topo + 0.3)
+			if q - ult_pulo >= 14 and cai:
 				_tecla(KEY_SPACE, true)
 				ult_pulo = q
 			elif q - ult_pulo >= 2:

@@ -76,6 +76,7 @@ func montar(modelo: Node3D, tipo_de_corpo: String, altura: float, comprimento: f
 	_base_rot = modelo.rotation
 	_base_escala = modelo.scale
 	_fase = randf() * TAU
+	_tempo = randf() * 10.0
 	_proxima_bicada = randf_range(1.5, 5.0)
 	var aps := modelo.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty():
@@ -93,6 +94,7 @@ func montar(modelo: Node3D, tipo_de_corpo: String, altura: float, comprimento: f
 				if anim != null:
 					anim.loop_mode = Animation.LOOP_LINEAR
 		_tocar("parado", 1.0)
+		VidaDoNpc.dessincronizar_clipe(_ap)
 	elif tipo_de_corpo == "caranguejo" and modelo.find_child("Corpo", true, false) != null:
 		_caranguejo = preload("res://src/historia/pets/animador_caranguejo.gd").new()
 		_caranguejo.name = "Patas"
@@ -127,6 +129,10 @@ static func _clipe_por_chave(lista: PackedStringArray, chave: String) -> String:
 
 func tem_clipes() -> bool:
 	return _ap != null and not _clipes.is_empty()
+
+
+func tem_clipe_de_dano() -> bool:
+	return _clipes.has("dano")
 
 
 func atacar() -> void:
@@ -285,8 +291,8 @@ func _procedural(delta: float, rapidez: float, estado: String) -> void:
 			pos.y += sin(_tempo * 7.0) * _altura * 0.15
 			esc.x *= 1.0 + 0.07 * sin(_tempo * 14.0)
 	if _ataque > 0.0:
-		# Investida: o corpo avança e baixa a frente.
-		var k := sin(PI * (1.0 - _ataque / 0.45))
+		# Investida: encolhe para trás (antecipação), avança baixando a frente e volta passando do ponto.
+		var k := VidaDoNpc.curva_do_golpe(clampf(1.0 - _ataque / 0.45, 0.0, 1.0))
 		pos.z += k * _comprimento * 0.25
 		rot.x += k * 0.25
 	elif _dano > 0.0:
@@ -350,8 +356,8 @@ func _pastar(delta: float, andando: float) -> float:
 
 
 func _tombar() -> void:
-	var k := clampf(_morte / 0.5, 0.0, 1.0)
-	var rot := _base_rot + Vector3(0, 0, k * PI * 0.5)
+	# Cai acelerando, bate de lado e quica (antes: giro linear de 0,5 s).
+	var rot := _base_rot + Vector3(0, 0, VidaDoNpc.queda_em(_morte) / deg_to_rad(VidaDoNpc.QUEDA_GRAUS) * PI * 0.5)
 	_modelo.rotation = rot
 	# Deitado de lado: o flanco encosta no chão (a correção dos pés vale para o
 	# corpo todo aqui — o ponto mais baixo passa a ser o lado).

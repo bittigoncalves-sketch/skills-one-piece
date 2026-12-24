@@ -11,7 +11,10 @@ const FRUTAS := ["aro_aro", "batto_batto", "bisu_bisu", "bomu_bomu", "gomu_gomu"
 	"neko_neko_sabertiger", "nikyu_nikyu", "ope_ope", "pika_pika", "riki_riki", "ryu_ryu_brachiosaurus",
 	"ryu_ryu_pachycephalosaurus", "ryu_ryu_pteranodon", "soru_soru", "suna_suna", "supa_supa", "tori_tori_phoenix",
 	"uo_uo_seiryu", "ushi_ushi_giraffe", "uta_uta", "yami_yami", "zushi_zushi",
-	"atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki"]          # Codex, lote 1 (18/12): não são do mod, só usam o mesmo controlador
+	"atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki",          # Codex (18/12): não são do mod, só usam o mesmo controlador
+	"bara_bara", "noro_noro", "numa_numa", "ori_ori", "oto_oto", "shiro_shiro",
+	"ocean_man", "the_world", "hierophant_green",          # Stands (22 e 23/12)
+	"magicians_red", "silver_chariot", "star_platinum", "emperor", "sex_pistols", "aerosmith", "cream", "white_album"]          # lista 5 (24/12)
 
 
 ## Hitbox dos golpes do Aro Aro (08/11/2026, pedido do dono: "aumenta a hitbox dos ataques da arrow"): o cubo do `RangeAttack` (chave

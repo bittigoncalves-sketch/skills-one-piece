@@ -82,6 +82,11 @@ func rodar() -> void:
 				if regra_de.get(str(p.id_personagem), "") == "east_blue":
 					fora_da_regiao += 1
 		var nasceram := int(sp.nascidos_por_ilha.get(ilha, 0)) - antes
+		if Ilhas.elenco_mp(ilha) == ["nenhum"]:                       # ilha de fera gigante: só o chefe mora lá, de propósito
+			ilhas_ok += 1
+			ok(nasceram == 0, "%s: ninguém solto, como a tabela pede (%d)" % [ilha, nasceram])
+			sp._sumir(centro + Vector3(5000, 0, 5000))
+			continue
 		ilhas_ok += 1 if nasceram > 0 else 0
 		ok(nasceram > 0 and no_relevo and na_distancia and maximo_vivo <= 8,
 			"%s (%s): %d nasceram, no relevo %s, distância %s, máx. vivos %d" % [ilha, mar, nasceram, no_relevo, na_distancia, maximo_vivo])

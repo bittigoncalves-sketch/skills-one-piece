@@ -157,6 +157,7 @@ func _rodar() -> void:
 	await _esperar_chegada("castelo")
 	var chefe := _chefe()
 	ok("Wapol aparece", chefe != null)
+	ok("Wapol com o corpo próprio", chefe != null and chefe.modelo_visual_id == "pi_wapol_ref" and chefe.player_de_animacao() != null)
 	if chefe != null:
 		await _derrubar(chefe)
 	ok("conta", prog.estado_da_missao("o_rei_sem_reino") == Missoes.PRONTA and prog.entregar_missao("o_rei_sem_reino"))

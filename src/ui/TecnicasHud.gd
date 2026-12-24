@@ -24,21 +24,19 @@ extends Control
 
 ## HUD compacto (18/12/2026, mockup do dono): faixas em bico, sem painel de fundo. A largura
 ## acompanha o maior nome, entre os dois limites (antes: caixa fixa de 440 px acima da barra de itens).
-const LARGURA_MINIMA := 200.0
-const LARGURA_MAXIMA := 280.0
-const ALTURA_DA_LINHA := LinhaDeTecnica.ALTURA
-const VAO := 4.0
-const ALTURA_DO_TITULO := 24.0
-const LARGURA_DO_SELO := 46.0   # reserva do "2,4 s"; textos maiores encolhem o nome
+## 19/12/2026, mockup do dono: quadros com a tecla no canto inferior DIREITO; o nome do golpe fica fora da tela (lido por `texto_da_linha`).
+const LADO := LinhaDeTecnica.LADO
+const VAO := 6.0
+const COLUNAS := 5
+const ALTURA_DO_TITULO := 22.0
+const LARGURA_DO_TITULO := 360.0
 const MARGEM := 16.0
-const TAMANHO_DO_NOME := 15
 ## Editor de janelas (05/10/2026): o id desta janela no layout salvo.
 const ID_DO_LAYOUT := "tecnicas"
 
 var _titulo: Label
 var _linhas := {}   # slot → {faixa, nome, estado, selo, tecla, cadeado}
-var _largura := LARGURA_MINIMA
-var _largura_do_titulo := 0.0
+var _largura := LADO
 var _icone: Texture2D = null
 var _fruta := ""
 var _ultimo := {}   # slot → último estado desenhado: `add_theme_color_override` a cada quadro refaz o tema do Label (medido 02/12/2026: ~2 ms por linha na GPU real)
@@ -46,7 +44,7 @@ var _ultimo := {}   # slot → último estado desenhado: `add_theme_color_overri
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	visible = false
 
 
@@ -165,6 +163,8 @@ func atualizar_mine_piece(goro: Node, fruta_id: String, nome_fruta: String) -> v
 			tecla = "Z" if e.selecionada else "·"
 		if linha.tecla.text != tecla:
 			linha.tecla.text = tecla
+			linha.faixa.tecla = tecla               # o símbolo do quadro segue a tecla
+			linha.faixa.queue_redraw()
 		_estado_da_linha(chaves[indice], e, "%s ⚡ · recarga %s s" % [_segundos(float(e.custo)), _segundos(float(e.recarga_total))],
 			bool(e.selecionada), str(e.get("requisito", "")))
 	if com_bicicleta and _linhas.has("F"):
@@ -214,77 +214,72 @@ func _montar_linhas(id: String, titulo_texto: String, nomes: Dictionary) -> void
 	_linhas.clear()
 	_fruta = id
 	var luta := id == CatalogoFrutasMinePiece.LUTA
-	var fonte := ThemeDB.fallback_font   # nomes em fonte lisa, como no mockup; o título segue a fonte do tema
-	var exibidos := {}
-	var maior := 0.0
-	for slot in nomes:
-		exibidos[slot] = "Sequência" if luta and str(nomes[slot]) == "Sequência de socos" else str(nomes[slot])
-		maior = maxf(maior, fonte.get_string_size(exibidos[slot], HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO_DO_NOME).x)
-	_largura = clampf(ceilf(LinhaDeTecnica.X_DO_NOME + maior + LARGURA_DO_SELO + LinhaDeTecnica.BICO + 4.0), LARGURA_MINIMA, LARGURA_MAXIMA)
-	var altura := ALTURA_DO_TITULO + (ALTURA_DA_LINHA + VAO) * nomes.size()
-	# Âncora no canto inferior esquerdo e OFFSETS a partir dela. `position` aqui é no
-	# espaço do pai (a CanvasLayer): y negativo punha o painel ACIMA do topo da tela —
-	# a HUD de técnicas ficou invisível de 22/09 a 03/10/2026 (docs/erros.md).
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	offset_left = MARGEM
-	offset_right = MARGEM + _largura
-	# Vai até o rodapé: estreito o bastante para ficar à esquerda da barra de itens (base 1280 px).
+	var colunas := mini(maxi(nomes.size(), 1), COLUNAS)
+	var fileiras := ceili(float(nomes.size()) / COLUNAS)
+	_largura = colunas * (LADO + VAO) - VAO
+	var altura := ALTURA_DO_TITULO + fileiras * (LADO + VAO) - VAO
+	# Âncora no canto inferior direito e OFFSETS a partir dela (`position` aqui é no espaço do pai).
+	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	offset_left = -MARGEM - _largura
+	offset_right = -MARGEM
 	offset_top = -altura - MARGEM
 	offset_bottom = -MARGEM
-	var titulo := _rotulo("", 14, Estilo.AVISO)
+	var titulo := _rotulo("", 13, ArteDoHud.OURO_CLARO)
 	titulo.name = "Titulo"
 	_titulo = titulo
-	titulo.position = Vector2(24.0, 0.0)
+	titulo.position = Vector2(_largura - LARGURA_DO_TITULO, 0.0)
+	titulo.size = Vector2(LARGURA_DO_TITULO, ALTURA_DO_TITULO)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(titulo)
 	_escrever_titulo(titulo_texto)
-	var y := ALTURA_DO_TITULO
+	var fonte := ThemeDB.fallback_font
 	var indice := 0
 	for slot in nomes:
+		var curta := str(slot) if str(slot).length() <= 2 else ""        # chave longa (nome do golpe) não cabe no quadro
+		var onde := Vector2((indice % COLUNAS) * (LADO + VAO), ALTURA_DO_TITULO + (indice / COLUNAS) * (LADO + VAO))
 		var faixa := LinhaDeTecnica.new()
-		faixa.position = Vector2(0, y)
-		faixa.size = Vector2(_largura, ALTURA_DA_LINHA)
+		faixa.position = onde
+		faixa.size = Vector2(LADO, LADO)
 		faixa.icone = _icone
+		faixa.tecla = curta
 		if luta and indice < 3:
 			faixa.glifo = ["soco", "soco_pesado", "sequencia"][indice]
 		add_child(faixa)
-		# Chave longa (nome do golpe) não entra: o Label cresceria e não voltaria a encolher.
-		var tecla := _rotulo(str(slot) if str(slot).length() <= 2 else "", 14, Color(1, 1, 1))
-		tecla.position = Vector2(LinhaDeTecnica.X_DA_TECLA, y)
-		tecla.size = Vector2(LinhaDeTecnica.LADO_DA_TECLA, ALTURA_DA_LINHA)
+		var tecla := _rotulo(curta, 13, Color(1, 1, 1))
+		tecla.position = onde + Vector2(0, LADO - 19.0)
+		tecla.size = Vector2(LADO, 18.0)
 		tecla.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tecla.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tecla.add_theme_font_override("font", fonte)
+		tecla.add_theme_constant_override("outline_size", 5)
+		tecla.add_theme_color_override("font_outline_color", Color.BLACK)
 		add_child(tecla)
-		var nome := _rotulo(exibidos[slot], TAMANHO_DO_NOME, Color(1, 1, 1))
-		nome.position = Vector2(LinhaDeTecnica.X_DO_NOME, y)
-		nome.size = Vector2(_largura - LinhaDeTecnica.X_DO_NOME - LinhaDeTecnica.BICO, ALTURA_DA_LINHA)
-		nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		nome.add_theme_font_override("font", fonte)
-		nome.clip_text = true
-		nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # nome longo vira "Ice Block: Pheas…", não é cortado seco
+		var nome := _rotulo("Sequência" if luta and str(nomes[slot]) == "Sequência de socos" else str(nomes[slot]), 13, Color(1, 1, 1))
+		nome.visible = false
 		add_child(nome)
 		var estado := _rotulo("", 13, Estilo.LIGADO)   # texto completo, fora da tela (lido por `texto_da_linha`)
 		estado.visible = false
 		add_child(estado)
-		var selo := _rotulo("", 13, Color(1, 1, 1))   # o pouco que aparece à direita
-		selo.position = Vector2(_largura - LinhaDeTecnica.BICO - LARGURA_DO_SELO - 2.0, y)
-		selo.size = Vector2(LARGURA_DO_SELO, ALTURA_DA_LINHA)
-		selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var selo := _rotulo("", 14, Color(1, 1, 1))     # tempo que falta / o que impede, no meio do quadro
+		selo.position = onde + Vector2(2, 4)
+		selo.size = Vector2(LADO - 4.0, 32.0)
+		selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		selo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		selo.clip_text = true
 		selo.add_theme_font_override("font", fonte)
+		selo.add_theme_constant_override("outline_size", 5)
+		selo.add_theme_color_override("font_outline_color", Color.BLACK)
 		add_child(selo)
 		var cadeado := TextureRect.new()
 		cadeado.texture = load("res://assets/ui/barra/cadeado.svg")
-		cadeado.position = Vector2(LinhaDeTecnica.X_DA_TECLA + 4.0, y + 6.0)
+		cadeado.position = onde + Vector2(LADO - 22.0, 4.0)
 		cadeado.size = Vector2(18, 18)
 		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cadeado.visible = false
 		add_child(cadeado)
 		_linhas[slot] = {"faixa": faixa, "nome": nome, "estado": estado, "selo": selo, "tecla": tecla, "cadeado": cadeado}
-		y += ALTURA_DA_LINHA + VAO
 		indice += 1
-	queue_redraw()
 	LayoutDeJanelas.aplicar(ID_DO_LAYOUT, self)
 
 
@@ -301,24 +296,8 @@ func _escrever_titulo(texto: String) -> void:
 	if not is_instance_valid(_titulo):
 		return
 	var novo := texto.replace("Estilo de Combate Base", "Combate Base").to_upper()
-	if _titulo.text == novo:
-		return
-	_titulo.text = novo
-	_largura_do_titulo = _titulo.get_theme_font("font").get_string_size(novo, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	queue_redraw()
-
-
-## Os três chevrons dourados de cada lado do título.
-func _draw() -> void:
-	if _linhas.is_empty():
-		return
-	for lado in [-1.0, 1.0]:
-		var x0 := 18.0 if lado < 0 else 36.0 + _largura_do_titulo
-		for i in 3:
-			var x: float = x0 + lado * i * 4.0
-			var h := 6.0 - i * 1.5
-			draw_polyline(PackedVector2Array([Vector2(x - lado * 4.0, 10.0 - h), Vector2(x, 10.0),
-				Vector2(x - lado * 4.0, 10.0 + h)]), LinhaDeTecnica.OURO, 1.5, true)
+	if _titulo.text != novo:
+		_titulo.text = novo
 
 
 ## A cascata comum das técnicas: bloqueada → requisito → recarregando → sem energia → pronta.
@@ -377,25 +356,15 @@ func _situacao(slot: String, selo: String, apagada := false) -> void:
 	_escrever_selo(slot, selo)
 
 
-## O nome cede espaço só quando há selo, e o selo nunca passa de metade da faixa.
 func _escrever_selo(slot: String, texto: String) -> void:
-	var linha: Dictionary = _linhas[slot]
-	var selo: Label = linha.selo
-	if selo.text == texto:
-		return
-	selo.text = texto
-	var largura := 0.0
-	if not texto.is_empty():
-		largura = minf(ThemeDB.fallback_font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6.0, _largura * 0.5)
-	selo.clip_text = true
-	selo.position.x = _largura - LinhaDeTecnica.BICO - largura - 2.0
-	selo.size.x = largura
-	linha.nome.size.x = _largura - LinhaDeTecnica.X_DO_NOME - LinhaDeTecnica.BICO - largura
+	var selo: Label = _linhas[slot].selo
+	if selo.text != texto:
+		selo.text = texto
+		selo.add_theme_font_size_override("font_size", 16 if texto.length() <= 6 else 11)
 
 
 func _bloquear_linha(slot: String, bloqueada: bool) -> void:
 	_linhas[slot].cadeado.visible = bloqueada
-	_linhas[slot].tecla.visible = not bloqueada
 
 
 func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:

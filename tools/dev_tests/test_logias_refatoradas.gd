@@ -55,7 +55,7 @@ func testar_fruta(modo, controle, p, prog: ProgressaoDoPersonagem, id: String) -
 	var ficha: Dictionary = CatalogoFrutasMinePiece.FICHAS.get(id, {})
 	prog.remover_akuma(id, 99)
 	conferir("[%s] dar_fruta_de_teste põe no inventário" % nome, prog.dar_fruta_de_teste(id, 3) and prog.quantas_akuma(id) >= 3)
-	conferir("[%s] entra no preparo do modo história" % nome, modo.frutas_refatoradas_de_teste().has(id))
+	conferir("[%s] está à venda na loja" % nome, PerfilDeFrutas.frutas_a_venda().has(id))
 	if not CatalogoFrutasMinePiece.FICHAS.has(id):
 		return   # controlador próprio (Goro Goro): paralelismo, sem logia e sons em `test_goro_mine_piece`
 	prog.comer_fruta(id)   # é a progressão que manda no equipado: sem isto qualquer `mudou` reequipa a fruta anterior

@@ -24,7 +24,7 @@ func _rodar() -> void:
 	ok("mapa real carregado (%d peças)" % pecas.size(), pecas.size() > 5000)
 	var piers: Array = pecas.filter(func(p): return str(p["id"]).ends_with("_pier"))
 	var manuais := NpcsDoCais.CAIS_MANUAIS.keys().filter(func(id): return pecas.any(func(p): return p["id"] == id))
-	ok("21 píeres gerados + os %d cais manuais existem no mapa" % NpcsDoCais.CAIS_MANUAIS.size(), piers.size() == 21 and manuais.size() == NpcsDoCais.CAIS_MANUAIS.size())
+	ok("30 píeres gerados + os %d cais manuais existem no mapa" % NpcsDoCais.CAIS_MANUAIS.size(), piers.size() == 30 and manuais.size() == NpcsDoCais.CAIS_MANUAIS.size())
 	# Por ilha: o `sub_mapa` do jogo separa as ilhas; aqui o recorte é por prefixo do píer.
 	var total := 0
 	for pier in piers:
@@ -32,7 +32,7 @@ func _rodar() -> void:
 		var da_ilha: Array = pecas.filter(func(p): return str(p["id"]).begins_with(prefixo))
 		var pts := NpcsDoCais.pontos(da_ilha)
 		var tipos := pts.map(func(d): return d["tipo"])
-		ok("%s: os 3 tipos, um de cada (%s)" % [prefixo, ",".join(tipos)], pts.size() == 3 and NpcsDoCais.TIPOS.all(func(t): return tipos.has(t)))
+		ok("%s: todos os tipos do cais, um de cada (%s)" % [prefixo, ",".join(tipos)], pts.size() == NpcsDoCais.TIPOS.size() and NpcsDoCais.TIPOS.all(func(t): return tipos.has(t)))
 		total += pts.size()
 		# Terra adentro: a fileira fica do lado das outras peças, não do mar.
 		var po: Vector3 = pier["posicao"]
@@ -55,12 +55,12 @@ func _rodar() -> void:
 	var dw: Array = pecas.filter(func(p): return str(p["id"]).begins_with("dw_"))
 	var dw_exist := [{"tipo": "npc_vendedor_barcos", "pos": Vector3(2213.5, 3.05, 229.0)}]
 	var dw_pts := NpcsDoCais.pontos(dw, dw_exist)
-	ok("Dawn: o vendedor que já existe no cais não é copiado (sobram %d)" % dw_pts.size(), dw_pts.size() == 2 and not dw_pts.any(func(d): return d["tipo"] == "npc_vendedor_barcos"))
+	ok("Dawn: o vendedor que já existe no cais não é copiado (sobram %d)" % dw_pts.size(), dw_pts.size() == NpcsDoCais.TIPOS.size() - 1 and not dw_pts.any(func(d): return d["tipo"] == "npc_vendedor_barcos"))
 	# Cais manuais: Macacos e cidade inicial.
 	for id in NpcsDoCais.CAIS_MANUAIS:
 		var peca: Array = pecas.filter(func(p): return p["id"] == id)
 		var pts := NpcsDoCais.pontos(peca)
-		ok("cais manual %s: 3 NPCs" % id, pts.size() == 3)
+		ok("cais manual %s: um de cada" % id, pts.size() == NpcsDoCais.TIPOS.size())
 	ok("recrutador custa 40", load("res://src/historia/npcs/loja_do_recrutador.gd").PRECO_DO_RECRUTA == 40)
 	print("\n===== %s =====" % ("TUDO OK" if _f == 0 else "%d FALHA(S)" % _f))
 	quit(1 if _f > 0 else 0)

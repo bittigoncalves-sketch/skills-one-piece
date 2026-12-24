@@ -575,6 +575,8 @@ func salvar_catalogo() -> Error:
 func instanciar(id: String) -> Node3D:
 	if not tem(id):
 		return null
+	if ConteudoDoMod.modelo_removido(id):
+		return _caixa_do_removido(id)
 	var caminho := caminho_do_arquivo(id)
 	if not _cenas.has(id):
 		var inicio_us := Time.get_ticks_usec()
@@ -599,6 +601,23 @@ func instanciar(id: String) -> Node3D:
 	_aplicar_voxel(id, copia)
 	_acoplar_clipes(id, copia)
 	return copia
+
+
+## Modelo do mod que saiu (`ConteudoDoMod`): caixa branca do tamanho dele. Navio: a caixa é o CASCO, até o convés do perfil, para
+## continuar dando para subir e andar em cima (a colisão sai destas faces).
+func _caixa_do_removido(id: String) -> Node3D:
+	var e: Dictionary = _modelos[id]
+	var tam: Vector3 = e["tamanho"]
+	var centro: Vector3 = e["centro"]
+	var caminho := raiz.path_join(id + ".perfil_navio.json")
+	if FileAccess.file_exists(caminho):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+		if d is Dictionary and d.has("conves"):
+			var base := centro.y - tam.y * 0.5
+			var topo := float(d["conves"])
+			centro.y = (base + topo) * 0.5
+			tam.y = maxf(topo - base, 0.5)
+	return ConteudoDoMod.caixa_branca(tam, centro)
 
 
 ## Animais voxel (tools/voxelizar_animais.gd): `<id>.voxel.scn` guarda uma malha de cubos por

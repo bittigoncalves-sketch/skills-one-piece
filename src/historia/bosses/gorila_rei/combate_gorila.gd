@@ -41,6 +41,7 @@ var _cast := 0
 static var _proximo_cast := 700000      # único no jogo todo: o orçamento de dano do `CombatResolver` é por id de golpe
 var _tempo_do_rugido := 0.0
 var _morto := false
+var _pausado := false                 # paralisia de chefe (0,25 s): o convidado do co-op vê o vermelho parar também
 
 
 func _ready() -> void:
@@ -139,7 +140,17 @@ func iniciar(nome: String, quem: Node3D) -> void:
 		_:
 			_tocar(clipe, float(CONTATO_DO_CLIPE.get(clipe, 1.0)) / aviso, 0.1)
 	_mostrar_aviso()
+	EspelhoDeEntidades.difundir_desenho(_aviso, aviso, _fica_cheio())
 	iniciou.emit(nome)
+
+
+## s entre o vermelho cheio e o contato: o salto, a corrida, a pedra no ar.
+func _fica_cheio() -> float:
+	match golpe:
+		"pulo_esmagar": return float(config.pulo_voo)
+		"investida": return float(config.investida_comprimento) / float(config.investida_velocidade)
+		"arremesso": return float(config.arremesso_voo)
+	return 0.0
 
 
 func _duracao_do_aviso() -> float:
@@ -160,6 +171,10 @@ func _frente() -> Vector3:
 
 ## Chão sob `p`: o raio ignora gente (jogador, pets, o próprio chefe), senão o "chão" seria a cabeça do jogador e o chefe pousaria em cima dele.
 func _chao_em(p: Vector3) -> Vector3:
+	return chao_sob(corpo, p)
+
+
+static func chao_sob(corpo: CharacterBody3D, p: Vector3) -> Vector3:
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 6.0, p.z), Vector3(p.x, p.y - 30.0, p.z), 1)
 	var fora: Array[RID] = [corpo.get_rid()]
 	for grupo in ["player", "pets_historia", "enemy", "animais"]:
@@ -181,6 +196,10 @@ func _centro_do_soco() -> Vector3:
 
 func _mostrar_aviso() -> void:
 	var pos := _pes()
+	var danos := {"soco_chao": config.soco_dano, "pulo_esmagar": config.pulo_dano, "investida": config.investida_dano, "giro": config.giro_dano,
+		"arremesso": config.arremesso_dano}
+	_aviso.vestir(Aviso.estilo_de(Aviso.nivel_do_dano(float(danos.get(golpe, 30.0))),
+		Aviso.Simbolo.ALVO if golpe in ["pulo_esmagar", "arremesso"] else Aviso.Simbolo.NENHUM))
 	match golpe:
 		"soco_chao":
 			_direcao = _frente()
@@ -206,6 +225,7 @@ func _seguir_alvo(delta: float, fracao: float) -> void:
 		return
 	if fracao >= 0.65:
 		_travado = true
+		EspelhoDeEntidades.acompanhar_aviso(_aviso, true)
 		return
 	if not _vivo(_alvo):
 		return
@@ -225,6 +245,7 @@ func _seguir_alvo(delta: float, fracao: float) -> void:
 			_direcao = _frente()
 			_aviso.faixa(_pes(), _chao_em(_pes() + _direcao * float(config.investida_comprimento)), float(config.investida_largura))
 	_aviso.preencher(fracao)
+	EspelhoDeEntidades.acompanhar_aviso(_aviso)
 
 
 # ------------------------------------------------------------------ quadro a quadro
@@ -237,6 +258,10 @@ func atualizar(delta: float) -> bool:
 	if not corpo.vivo():
 		cancelar()
 		return false
+	if _pausado:
+		_pausado = false
+		_parar_clipe(false)
+		EspelhoDeEntidades.difundir_pausa(corpo, _aviso, false)
 	for k in _recargas.keys():
 		_recargas[k] = maxf(0.0, float(_recargas[k]) - delta)
 	_intervalo = maxf(0.0, _intervalo - delta)
@@ -300,6 +325,7 @@ func _comecar_furia() -> void:
 	_cast = _proximo_cast
 	_tocar("furia", float(CONTATO_DO_CLIPE["furia"]) / float(config.furia_aviso), 0.1)
 	_mostrar_aviso()
+	EspelhoDeEntidades.difundir_desenho(_aviso, float(config.furia_aviso))
 	iniciou.emit("furia")
 
 
@@ -543,7 +569,24 @@ func morreu() -> void:
 	_tocar("morte", 1.0, 0.1)
 
 
+## `ReacaoDeGolpe.paralisar`: até retomar, `atualizar` não roda. A pedra já no ar não para.
+func pausar() -> void:
+	if ativo() and etapa != "recuperacao" and not _pausado:
+		_pausado = true
+		_parar_clipe(true)
+		EspelhoDeEntidades.difundir_pausa(corpo, _aviso, true)
+
+
+## O gesto espera junto com o vermelho; senão a pata chega ao chão antes do dano.
+func _parar_clipe(sim: bool) -> void:
+	if _ap != null:
+		_ap.speed_scale = 0.0 if sim else 1.0
+
+
 func cancelar() -> void:
+	if _pausado:
+		_parar_clipe(false)
+	_pausado = false
 	golpe = ""
 	etapa = ""
 	if is_instance_valid(_aviso):

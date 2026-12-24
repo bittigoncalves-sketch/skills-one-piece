@@ -107,7 +107,7 @@ func rodar() -> void:
 	prog.missoes.erase("bandidos")
 	var comum := _nascer("bandit", j.global_position + Vector3(-30, 0, -40))
 	comum.cerebro.foi_atacado(j)
-	ok(is_equal_approx(comum.cerebro.zona_de_perseguicao(), CerebroMinePiece.ZONA), "mob comum não muda: segue a zona de casa")
+	ok(is_equal_approx(comum.cerebro.zona_de_perseguicao(), CerebroMinePiece.ZONA_DO_REVIDE), "mob comum atacado: revida na ZONA_DO_REVIDE (commit 359c425d), não na metade da ilha")
 
 	print("\n-- desvio de projétil (teleporte, 15 s) --")
 	var chefe_d := _nascer("higuma", j.global_position + Vector3(0, 0.5, -20))      # dentro da zona: o cérebro não solta o alvo

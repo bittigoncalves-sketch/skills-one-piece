@@ -426,6 +426,7 @@ const ContextualMeleeFXClass = preload("res://src/effects/contextual_melee_fx.gd
 const AfterimageTrail = preload("res://src/player/afterimage_trail.gd")
 const IronBodyController = preload("res://src/player/iron_body_controller.gd")
 var _poeira_dos_pes := FootDustController.new()
+var _solta_da_quina := 0          # quadros com a margem maior depois de ficar preso na quina de um bloco
 var _impacto_de_queda := FallImpactController.new()
 var _ecos_de_movimento := AfterimageTrail.new()
 var _corpo_de_ferro := IronBodyController.new()
@@ -1092,6 +1093,40 @@ func _menu_de_tela_aberto() -> bool:
 	var hud := get_tree().get_first_node_in_group("hud") if is_inside_tree() else null
 	return hud != null and hud.has_method("is_menu_open") and hud.is_menu_open()
 
+func _pilotado_por_fruta() -> bool:
+	var fruta := ControladorFrutaMinePiece.de(self)
+	var nativa: Variant = fruta.get("akuma") if fruta != null else null
+	return nativa != null and is_instance_valid(nativa) and is_instance_valid(nativa.piloto)
+
+
+func _clique_da_fruta() -> bool:
+	var fruta := ControladorFrutaMinePiece.de(self)
+	if fruta == null or fruta.get("akuma") == null or AkumaRegras.golpe(fruta.fruta_id, "M1").is_empty() \
+			or not fruta.fruta_ativa() or not capacidades.can_attack or _menu_de_tela_aberto():
+		return false
+	if clique_de_blocos != null and clique_de_blocos.assume_as_maos() and clique_de_blocos._mira_da_camera().get("tipo") == &"bloco":
+		return false
+	fruta.usar_tecla("M1", true)
+	return true
+
+
+## Fruta sem golpe de clique (23/12/2026): o mesmo soco do corpo a corpo da Luta. Na mira de um bloco, segue quebrando.
+func _soco_da_luta_com_fruta(event: InputEvent) -> bool:
+	var soco := CliqueDaLuta.do_jogador(self)
+	if soco == null or not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if not event.pressed:
+		if soco._clique_local:
+			soco.usar_clique(false)
+			return true
+		return false
+	if not soco.fruta_ativa() or _menu_de_tela_aberto() \
+			or (clique_de_blocos != null and clique_de_blocos.assume_as_maos() and clique_de_blocos._mira_da_camera().get("tipo") == &"bloco"):
+		return false
+	soco.usar_clique(true)
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _is_authority:
 		return
@@ -1127,6 +1162,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Modo História: clique e direção do combate direcional. Ponte EXPLÍCITA (e não
 	# ordem de propagação de input) para que entregar o evento ao Player — como os
 	# testes fazem — passe pelo mesmo caminho do jogo.
+	# No leme o clique é dos canhões daquele bordo (18/12/2026); nem soco, nem bloco.
+	if event is InputEventMouseButton and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT) \
+			and is_instance_valid(navegacao) and navegacao.ativo() and not _menu_de_tela_aberto():
+		if event.pressed:
+			navegacao.disparar_canhoes(-1 if event.button_index == MOUSE_BUTTON_LEFT else 1)
+		return
 	# A Luta usa o antigo soco Z no botão esquerdo. Na mira de um bloco,
 	# o mesmo botão continua quebrando o bloco até ser solto.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -1136,6 +1177,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if (event.pressed and not bloco_na_mira and not _menu_de_tela_aberto()) or (not event.pressed and luta._clique_local):
 				luta.usar_clique(event.pressed)
 				return
+	# Fruta nativa com golpe de clique (Bara Bara, 19/12/2026): o botão esquerdo é o soco dela; na mira de um bloco, segue quebrando.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _clique_da_fruta():
+		return
+	if _soco_da_luta_com_fruta(event):
+		return
 	var mosquete := get_node_or_null("MosqueteDoJogador")          # mosquete na mão: o clique atira (18/12/2026)
 	if mosquete != null and mosquete.tratar(event):
 		return
@@ -2147,6 +2193,8 @@ func _etapa_locomocao(delta: float) -> void:
 			pass   # nado livre: o vertical sai da mira e do teclado, mais abaixo
 		elif not modo_na_agua.is_empty():
 			velocity.y = lerpf(velocity.y, agua_vertical, 1.0 - exp(-6.0 * delta))
+		elif not is_on_floor() and sustentado_no_ar():
+			velocity.y = maxf(velocity.y - GRAVITY * delta, 0.0)      # a subida termina e o corpo fica; quem voa ou investe manda depois
 		elif not is_on_floor():
 			velocity.y -= GRAVITY * delta
 			# A queda esmagadora usa exatamente 3× a aceleração da gravidade. A
@@ -2157,7 +2205,7 @@ func _etapa_locomocao(delta: float) -> void:
 
 		# Vault, salto longo, pulo normal e geppo: o parkour recebe a velocidade
 		# e devolve a velocidade — não escreve nela.
-		if modo_na_agua.is_empty():
+		if modo_na_agua.is_empty() and not _pilotado_por_fruta():      # voando em corvos o Espaço sobe; não é pulo nem geppo
 			velocity = _parkour.aplicar_pulos(q, velocity, effective_speed, is_on_floor(), jump_multiplier * pulo_mod)
 
 		var goro_mp := GoroGoroMinePiece.de(self)
@@ -2254,6 +2302,9 @@ func _etapa_locomocao(delta: float) -> void:
 			mc_usado = true
 			velocity = _mc_mov.velocidade(delta, self, q, velocity, mult_mc, _agachar.ativo, GRAVITY,
 				jump_multiplier * pulo_mod)
+			if not is_on_floor() and sustentado_no_ar():      # o Minecraft tem a própria gravidade: um quadro dela por vez afundava o corpo
+				velocity.y = maxf(velocity.y, 0.0)
+				_mc_mov.segurar_altura()
 			_loco_chao.observar(delta, velocity, q.dir, is_on_floor(), _agachar.ativo or _em_combate())
 
 	if not mc_usado:
@@ -2504,7 +2555,15 @@ func _etapa_mover(delta: float) -> void:
 		move_and_slide()
 		velocity += horizontal
 	else:
+		var queria := Vector2(velocity.x, velocity.z).length()
 		move_and_slide()
+		# PRESO NA QUINA (23/12/2026, "o jogador fica paralisado no tronco"): insistindo contra a quina de um bloco, a cápsula entra 0,0001 m e, com a
+		# margem padrão (0,001 m), a física barra TODAS as direções, até a ré. Só nesse estado a margem cresce e o corpo se solta; no resto do tempo
+		# fica a padrão (0,01 fixo atrapalhava subir degrau). Medido em `sonda_quina_do_tronco`.
+		if colisor_capsula:
+			var preso := queria > 0.05 and Vector2(get_real_velocity().x, get_real_velocity().z).length_squared() < 0.0001
+			_solta_da_quina = 12 if preso else maxi(_solta_da_quina - 1, 0)
+			safe_margin = 0.01 if _solta_da_quina > 0 else 0.001
 	if fator_do_ar_gelado != 1.0:
 		velocity /= fator_do_ar_gelado
 	_mc_mov.registrar(velocity)
@@ -2605,6 +2664,7 @@ func _remote_process(delta: float) -> void:
 	# portanto o relógio autoritativo do Corpo de Ferro não pode depender da
 	# autoridade local.
 	_corpo_de_ferro.atualizar(delta)
+	RecepcaoDeDano.tick(self, delta)      # sem isto o tranco e a prisão da cópia nunca acabam
 	# No servidor, os corpos dos clientes passam por este caminho. A trava da
 	# fruta também precisa andar aqui, senão o servidor recusaria casts deles
 	# para sempre depois do primeiro dano.
@@ -3437,6 +3497,13 @@ func net_apply_knockback(base_knockback: Vector3) -> void:
 			return
 	_aplicar_knockback(base_knockback)
 
+# Golpe de chefe que prende: o servidor manda, e vale em todos os processos (a cópia do servidor e o dono do corpo).
+@rpc("any_peer", "call_local", "reliable")
+func net_paralisar(segundos: float) -> void:
+	if multiplayer.has_multiplayer_peer() and multiplayer.get_remote_sender_id() not in [0, 1]:
+		return
+	RecepcaoDeDano.paralisar_com_animacao(self, clampf(segundos, 0.0, 3.0))
+
 # Aplica o empurrão. As REGRAS (dobrar no ar, resistir andando contra) e o
 # número moram no `HealthController`; aqui só se entrega o contexto que é do
 # Player — chão e mira — e se soma o componente VERTICAL, que a locomoção não
@@ -3586,25 +3653,6 @@ func _soltar_corpo_morto() -> void:
 		_proc_anim.play_baked(null)
 	if _char_model != null:
 		_char_model.position.y = _morte_y_base
-
-
-## O CORAÇÃO VOLTOU A BATER (04/11/2026, `ReanimacaoDoCoracao`): em vez de respawnar, o corpo se
-## levanta onde caiu com `fracao` da vida máxima. Desfaz o que `net_eliminar` travou: controles,
-## clipe de morte, postura. Só o Modo História chama (o servidor da arena nunca reanima).
-func reviver_do_coracao(fracao: float) -> void:
-	set_meta("morreu_em", Time.get_ticks_msec())     # idem: a reanimação também começa uma vida nova (ver die_and_respawn)
-	_soltar_corpo_morto()
-	_eliminado = false
-	if get_meta("morte_ja_animada", false):
-		remove_meta("morte_ja_animada")
-	health = max_health * clampf(fracao, 0.0, 1.0)
-	morrendo = false
-	set_meta("is_casting", false)
-	if _animator:
-		_animator.is_locked = false
-		_animator.trigger_idle_after_revive()
-	elif _skel_anim:
-		_skel_anim.play_one_shot("idle")
 
 
 # Respawn de verdade. Só o DONO do corpo pode se teleportar (quem não é
@@ -3758,10 +3806,39 @@ func habilidade_segurada_paralisa() -> bool:
 			return true
 	return false
 
+## SEGURAR Z/X/C/V DE FRUTA = FICAR NO AR (23/12/2026, pedido do dono): vale enquanto a tecla estiver presa, inclusive depois do golpe.
+## Só a autoridade do corpo usa isto (o movimento é dela); tecla em recarga não sustenta ninguém.
+var _tecla_no_ar := ""
+
+func segurar_no_ar(tecla: String, apertou: bool, pronta := true) -> void:
+	if not _is_authority or tecla not in TECLAS_QUE_PRENDEM:
+		return
+	if apertou and pronta:
+		_tecla_no_ar = tecla
+	elif not apertou and _tecla_no_ar == tecla:
+		_tecla_no_ar = ""
+
+
+func sustentado_no_ar() -> bool:
+	return _tecla_no_ar != "" and not _air_slam_active and not morrendo and corpo_livre_para_golpe()
+
+
+## Perdeu o foco com a tecla presa: solta de verdade, senão a rajada seguiria até a energia acabar.
+func _soltar_tecla_no_ar() -> void:
+	if _tecla_no_ar == "":
+		return
+	var tecla := _tecla_no_ar
+	_tecla_no_ar = ""
+	var fruta := ControladorFrutaMinePiece.de(self)
+	if fruta != null and fruta.fruta_ativa():
+		fruta.usar_tecla(tecla, false)
+
+
 func _notification(what: int) -> void:
 	# Janela perdeu o foco com a tecla apertada: o soltar nunca chega — não deixar preso.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_teclas_seguradas.clear()
+		_soltar_tecla_no_ar()
 
 # CAST — a decisão mora em src/player/cast_controller.gd (passo 6c). Aqui ficam
 # as cascas: a API pública que o input, a HUD e a rede já conhecem.
@@ -3786,6 +3863,8 @@ func begin_charge(slot: String) -> void:
 		return
 	if not pode_conjurar():
 		return
+	if pode_prender:
+		segurar_no_ar(slot, true, float(_skill_cooldowns.get(slot, 0.0)) <= 0.0)
 	_cast.comecar(slot)
 	if pode_prender and do_builder and _cast.kit_em_curso(slot):
 		_teclas_seguradas[slot] = true
@@ -3796,6 +3875,7 @@ func begin_charge(slot: String) -> void:
 
 func release_charge(slot: String) -> void:
 	_teclas_seguradas.erase(slot)
+	segurar_no_ar(slot, false)
 	if combat_mode == "sword":
 		return
 	if _mira_fruta != null and _mira_fruta.mostrando() == slot:

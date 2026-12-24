@@ -44,6 +44,7 @@ func _ready() -> void:
 	for nome: String in ["Idle", "Walk", "Run"]:
 		_anim.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 	_anim.play("Spawn")
+	VidaDoNpc.instalar(self, visual)
 
 
 func no_chao(ponto: Vector3) -> Vector3:

@@ -22,7 +22,21 @@ const ARQUIVO_SHADER := "res://src/voxel/grama/grama.gdshader"
 const ARQUIVO_SHADER_LONGE := "res://src/voxel/grama/grama_longe.gdshader"
 const FLOATS_POR_TUFO := 16              # transform 3D (12) + custom data (4)
 const LAMINAS := 5
+const FUNDO_DO_MAR := -0.5               # m: topo abaixo disto está sob o mar (nível −0,65)
 
+## ZONAS DE GRAMA (18/12/2026, pedido do dono: grama menor em alguns lugares, lugares sem grama e regiões fixas de grama alta). Manchas de ~18 m
+## saídas de um ruído do MUNDO (mesma partida ou não, o capinzal está no mesmo lugar); na borda do gramado (estrada, pedra, areia) a grama é curta.
+enum Zona { SEM, CURTA, NORMAL, ALTA }
+const TAMANHO_DA_MANCHA := 18.0
+const LIMITE_SEM := 0.27
+const LIMITE_CURTA := 0.40
+const LIMITE_ALTA := 0.71
+const ALTURA_DA_ZONA: Array[float] = [0.0, 0.5, 1.0, 2.2]        # multiplica a altura do tufo
+const GRUPO_PERTO := &"grama_3d_perto"
+const GRUPO_LONGE := &"grama_3d_longe"
+static var alcance := DIST_FIM           # m da grama 3D (0 = escondida); quem manda é o `PerfilGrafico`
+static var com_pisada := true
+static var zonas_ligadas := true      # o teste de densidade desliga para medir o plantio puro
 static var ligada := OS.get_environment("GRAMA") != "0"      # GRAMA=0 desliga (comparar/depurar)
 static var _material: ShaderMaterial
 static var _material_longe: ShaderMaterial
@@ -181,16 +195,21 @@ static func semear(saida: PackedFloat32Array, longe: PackedFloat32Array, faces: 
 			var f := faces[c]
 			if f == 0:
 				continue
+			var mancha := zona((origem.x * oct + x) * meio, (origem.z * oct + z) * meio) if zonas_ligadas else Zona.NORMAL
 			for nivel in oct:
 				var bit := nivel + 1
-				if (f >> bit) & 1 == 0:
+				if (f >> bit) & 1 == 0 or mancha == Zona.SEM:
 					continue
+				if (origem.y * oct + nivel + 1) * meio < FUNDO_DO_MAR:
+					continue                                         # fundo do mar em volta das ilhas (23/12/2026): o oceano não é bloco de água
 				if (agua[c] >> (bit + 1)) & 1 == 1:
 					continue                                         # debaixo d'água não nasce grama
 				var wx := origem.x * oct + x
 				var wy := origem.y * oct + nivel
 				var wz := origem.z * oct + z
 				var oy := float(nivel + 1) * meio
+				var na_borda := _na_borda(faces, c, largura, bit)
+				var altura_aqui: float = ALTURA_DA_ZONA[Zona.CURTA if na_borda else mancha]
 				var h := _hash(wx, wy, wz)
 				var total := inteiros + (1 if float(h & 0xFFFF) / 65535.0 < fracao else 0)
 				for k in total:
@@ -199,7 +218,7 @@ static func semear(saida: PackedFloat32Array, longe: PackedFloat32Array, faces: 
 					var jx := float(h2 & 0xFF) / 255.0
 					var jz := float((h2 >> 8) & 0xFF) / 255.0
 					var esc := 0.85 + 0.45 * float((h2 >> 16) & 0xFF) / 255.0
-					var escy := 0.8 + 0.65 * float((hk >> 16) & 0x7FFF) / 32767.0
+					var escy := (0.8 + 0.65 * float((hk >> 16) & 0x7FFF) / 32767.0) * altura_aqui
 					var ox := (float(x) + 0.12 + 0.76 * jx) * meio
 					var oz := (float(z) + 0.12 + 0.76 * jz) * meio
 					saida.append_array(PackedFloat32Array([esc, 0.0, 0.0, ox, 0.0, escy, 0.0, oy, 0.0, 0.0, esc, oz,
@@ -212,9 +231,39 @@ static func semear(saida: PackedFloat32Array, longe: PackedFloat32Array, faces: 
 					var cx := (float(x) + 0.1 + 0.8 * float((h4 >> 16) & 0xFF) / 255.0) * meio
 					var cz := (float(z) + 0.1 + 0.8 * float((h4 >> 8) & 0xFF) / 255.0) * meio
 					var ce := 1.3 + 0.9 * float((h4 >> 20) & 0xFF) / 255.0     # largura: cobre ~2 octantes (o cartão tem 1 m)
-					var cy := 0.8 + 0.6 * float((h4 >> 4) & 0xFF) / 255.0
+					var cy := (0.8 + 0.6 * float((h4 >> 4) & 0xFF) / 255.0) * altura_aqui
 					longe.append_array(PackedFloat32Array([ce, 0.0, 0.0, cx, 0.0, cy, 0.0, oy, 0.0, 0.0, ce, cz,
 						float((h4 >> 12) & 0xFFF) / 4095.0, 0.0, float((h4 >> 2) & 0xFFF) / 4095.0, 0.0]))
+
+
+## Em que zona cai o ponto (m, no mundo). Pura (roda na thread do mesher).
+static func zona(x: float, z: float) -> int:
+	var gx := x / TAMANHO_DA_MANCHA
+	var gz := z / TAMANHO_DA_MANCHA
+	var x0 := floori(gx)
+	var z0 := floori(gz)
+	var fx := smoothstep(0.0, 1.0, gx - x0)
+	var fz := smoothstep(0.0, 1.0, gz - z0)
+	var v := lerpf(lerpf(_sorteio(x0, z0), _sorteio(x0 + 1, z0), fx), lerpf(_sorteio(x0, z0 + 1), _sorteio(x0 + 1, z0 + 1), fx), fz)
+	if v < LIMITE_SEM:
+		return Zona.SEM
+	if v < LIMITE_CURTA:
+		return Zona.CURTA
+	return Zona.ALTA if v > LIMITE_ALTA else Zona.NORMAL
+
+
+static func _sorteio(x: int, z: int) -> float:
+	return float(_hash(x, 1217, z) & 0xFFFF) / 65535.0
+
+
+## Borda do gramado: algum vizinho não tem grama nem um degrau acima ou abaixo (ali é estrada, pedra, areia ou construção).
+static func _na_borda(faces: PackedInt64Array, c: int, largura: int, bit: int) -> bool:
+	var mascara := 7 << maxi(bit - 1, 0)
+	for d: int in [-1, 1, -largura, largura]:
+		var v := c + d
+		if v >= 0 and v < faces.size() and faces[v] & mascara == 0:
+			return true
+	return false
 
 
 ## `MultiMeshInstance3D` de UMA seção. Reaproveita o existente quando a seção é refeita.
@@ -243,6 +292,36 @@ static func aplicar(pai: Node3D, buffer: PackedFloat32Array, buffer_longe: Packe
 	buffer_longe = _fora_das_casas(pai, buffer_longe)
 	_aplicar_um(pai, "Grama", buffer, malha(), material(), DIST_FIM + 6.0)
 	_aplicar_um(pai, "GramaLonge", buffer_longe, malha_longe(), material_longe(), DIST_FIM_LONGE + 14.0)
+	_marcar(pai.get_node_or_null("Grama") as MultiMeshInstance3D, GRUPO_PERTO)
+	_marcar(pai.get_node_or_null("GramaLonge") as MultiMeshInstance3D, GRUPO_LONGE)
+
+
+## Seção que acabou de ser malhada entra já com o alcance do modo de desempenho atual.
+static func _marcar(mmi: MultiMeshInstance3D, grupo: StringName) -> void:
+	if mmi == null:
+		return
+	mmi.add_to_group(grupo)
+	mmi.visible = alcance > 0.0
+	if grupo == GRUPO_PERTO:
+		mmi.visibility_range_end = alcance + 6.0
+
+
+## Alcance da grama 3D (0 = só os blocos) e se ela dobra com quem passa. Encurtar também abaixa os tufos.
+static func configurar(novo_alcance: float, pisada: bool) -> void:
+	alcance = novo_alcance
+	com_pisada = pisada
+	var fator := clampf(alcance / DIST_FIM, 0.0, 1.0)
+	var perto := material()
+	perto.set_shader_parameter("dist_afinar", 12.0 * fator)
+	perto.set_shader_parameter("dist_inicio", 28.0 * fator)
+	perto.set_shader_parameter("dist_fim", DIST_FIM * fator)
+	perto.set_shader_parameter("altura_geral", lerpf(0.55, 1.0, fator))
+	perto.set_shader_parameter("forca_pisada", 0.62 if pisada else 0.0)
+	material_longe().set_shader_parameter("dist_entra", 24.0 * fator)
+	material_longe().set_shader_parameter("dist_cheio", 38.0 * fator)
+	var arvore := Engine.get_main_loop() as SceneTree
+	for mmi: MultiMeshInstance3D in arvore.get_nodes_in_group(GRUPO_PERTO) + arvore.get_nodes_in_group(GRUPO_LONGE):
+		_marcar(mmi, GRUPO_PERTO if mmi.is_in_group(GRUPO_PERTO) else GRUPO_LONGE)
 
 
 static func _aplicar_um(pai: Node3D, nome: String, buffer: PackedFloat32Array, forma: ArrayMesh, mat: ShaderMaterial, alcance: float) -> void:
@@ -283,7 +362,45 @@ func _exit_tree() -> void:
 		_instancia = null
 
 
+## CLAREIRA (23/12/2026, pedido do dono para o X da Mochi): a grama some na faixa `de`→`ate` por `dura` s e cresce de volta. Só visual, em cada tela.
+## Devolve a ficha da faixa: quem chamou pode mudar `ate` enquanto o golpe avança.
+const MAX_CLAREIRAS := 4
+const CLAREIRA_ABRE := 0.12
+const CLAREIRA_FECHA := 0.8
+static var _clareiras: Array[Dictionary] = []
+
+
+static func abrir_clareira(de: Vector3, ate: Vector3, meia_largura: float, dura: float) -> Dictionary:
+	var c := {"de": de, "ate": ate, "raio": meia_largura, "resta": dura, "idade": 0.0}
+	_clareiras.append(c)
+	if _clareiras.size() > MAX_CLAREIRAS:
+		_clareiras.pop_front()
+	return c
+
+
+func _passo_das_clareiras(dt: float) -> void:
+	if _clareiras.is_empty():
+		return
+	var a: Array[Vector4] = []
+	var b: Array[Vector4] = []
+	for i in range(_clareiras.size() - 1, -1, -1):
+		var c := _clareiras[i]
+		c.idade += dt
+		c.resta -= dt
+		if c.resta <= 0.0:
+			_clareiras.remove_at(i)
+			continue
+		a.append(Vector4(c.de.x, c.de.y, c.de.z, c.raio))
+		b.append(Vector4(c.ate.x, c.ate.y, c.ate.z, minf(1.0, minf(c.idade / CLAREIRA_ABRE, c.resta / CLAREIRA_FECHA))))
+	a.resize(MAX_CLAREIRAS)
+	b.resize(MAX_CLAREIRAS)
+	for m in [material(), material_longe()]:
+		m.set_shader_parameter("clareira_de", a)
+		m.set_shader_parameter("clareira_ate", b)
+
+
 func _process(dt: float) -> void:
+	_passo_das_clareiras(dt)
 	_fase_vento += dt * VentoDaGrama.velocidade()
 	_vento = VentoDaGrama.vetor(_fase_vento)
 	if _onda != VentoDaGrama.onda():
@@ -295,6 +412,9 @@ func _process(dt: float) -> void:
 		_material_vento()
 		return
 	_relogio = 0.05
+	if not com_pisada:
+		_material_vento()
+		return
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return

@@ -170,6 +170,10 @@ class Montagem:
 	## Chave do cache em disco (vazia = sem cache). Quem chama sem tela (`montar_por_ilha`) liga `bloquear`.
 	var chave_do_cache := ""
 	var bloquear := false
+	## Carga adiada (Modo História): blocos a mais de `RAIO_JA` de todo ponto de `perto` entram depois, um por quadro.
+	const RAIO_JA := 600.0
+	var adiada: CargaAdiada
+	var perto: Array[Vector3] = []
 	## De onde veio a grade: "cache" ou "threads" (para a tela e os testes).
 	var origem := ""
 	var _pai: Node
@@ -222,7 +226,12 @@ class Montagem:
 					for f in fundos:
 						if RelevoMarinho._fora(f.placa, r.get_center()) < RelevoMarinho._fora(dono.placa, r.get_center()):
 							dono = f
-					dono._bloco(_grade, bi * CELULAS_POR_BLOCO + 1, _bj * CELULAS_POR_BLOCO + 1, r)
+					var fazer := dono._bloco.bind(_grade, bi * CELULAS_POR_BLOCO + 1, _bj * CELULAS_POR_BLOCO + 1, r)
+					var centro := r.get_center()
+					if adiada == null or perto.any(func(q: Vector3) -> bool: return centro.distance_to(Vector2(q.x, q.z)) <= RAIO_JA):
+						fazer.call()
+					else:
+						adiada.adiar(fazer)
 				_bj += 1
 				if _bj >= _nbz:
 					_fase = 2
@@ -357,10 +366,11 @@ class Montagem:
 		f.store_buffer(comp_mas)
 		f.close()
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(caminho + ".tmp"), ProjectSettings.globalize_path(caminho))
-		# Só a grade mais recente: as de chaves antigas (mapa editado) saem.
-		for nome in DirAccess.get_files_at(pasta_do_cache):
-			if nome.begins_with("fundo_do_mar_") and nome != caminho.get_file():
-				DirAccess.remove_absolute(ProjectSettings.globalize_path(pasta_do_cache.path_join(nome)))
+		# Ficam as 3 mais recentes: com uma só, abrir outro mapa (teste, editor) apagava a do jogo e a carga seguinte levava +35 s.
+		var antigas: Array = Array(DirAccess.get_files_at(pasta_do_cache)).filter(func(nome: String) -> bool: return nome.begins_with("fundo_do_mar_") and nome.ends_with(".bin"))
+		antigas.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(pasta_do_cache.path_join(a)) > FileAccess.get_modified_time(pasta_do_cache.path_join(b)))
+		for nome: String in antigas.slice(3):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(pasta_do_cache.path_join(nome)))
 
 	## (feito, total, texto) para a tela: a grade vale a primeira metade da barra, os blocos a segunda.
 	func andamento() -> Array:

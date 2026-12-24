@@ -191,7 +191,7 @@ func acender() -> int:
 		corpo.rotation.y = _rng.randf() * TAU
 		var visual := {"corpo": "feminino" if k % 2 == 0 else "masculino", "tom": ["claro", "medio", "moreno"][k % 3],
 			"aparencia": {"cabelo": "curto", "cor_cabelo": "castanho"}, "capa": "6b5a48", "calca": "3a3028"}
-		MoradorDaDawn.vestir_corpo(corpo, visual)
+		MoradorDaDawn.vestir_corpo(corpo, visual).dessincronizar()   # cada preso respira no seu tempo
 		var rotulo := Label3D.new()
 		rotulo.text = "SOCORRO!"
 		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED

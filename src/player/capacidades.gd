@@ -34,9 +34,7 @@ var custo_dash_no_ar := 0.0
 ## Recarga do dash no ar. A arena mantém a de 1,5 s que ele tinha quando dividia o
 ## controlador com o roll; a história usa a dela (0,1 s).
 var recarga_dash_no_ar := 1.5
-## TÉCNICA GEPPO (18/11/2026, Ilha dos Macacos): vários pulos no ar e dash no ar SEM recarga (e de graça). `saltos_no_ar` < 0 = vale o `max_geppo` do corpo;
-## com o Geppo aprendido a história põe `ProgressaoDoPersonagem.SALTOS_DO_GEPPO` aqui. Os custos e a recarga do Geppo vêm zerados (campos acima).
-var geppo := false
+## `saltos_no_ar` < 0 = vale o `max_geppo` do corpo; com o Geppo do Barba Negra a história põe `ProgressaoDoPersonagem.SALTOS_DO_GEPPO_COMPRADO`.
 var saltos_no_ar := -1
 ## Técnicas: Z/X/C/V, Corpo de Ferro (F), Observação (E) e a troca de modo/fruta.
 var can_use_skills := true

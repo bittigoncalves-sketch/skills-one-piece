@@ -389,8 +389,10 @@ static func marca(de: Node, onde: Vector3, raio: float, duracao := 5.0) -> void:
 
 static func som(de: Node, onde: Vector3, nome: String, volume_db := -6.0) -> void:
 	var raiz := _raiz(de)
-	# `sons/...` = os sons novos de 24/11/2026 (WAV gerado por `tools/generate_goro_mp_audio.py`); o resto, os .ogg do mod.
-	var caminho := PASTA + nome + (".wav" if nome.begins_with("sons/") else ".ogg")
+	# `sons/...` = os sons novos de 24/11/2026 (WAV gerado por `tools/generate_goro_mp_audio.py`).
+	var caminho := PASTA + nome + ".wav"
+	if not nome.begins_with("sons/"):
+		return                                   # os .ogg do mod: desligados (19/12)
 	if raiz == null or not ResourceLoader.exists(caminho):
 		return
 	var p := AudioStreamPlayer3D.new()

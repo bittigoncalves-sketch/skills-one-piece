@@ -28,54 +28,52 @@ const ID_DO_LAYOUT := "vida_energia"
 #  terceiro HUD com barra e rótulo → extrair o par para um componente comum.
 # ============================================================================
 
-const LARGURA := 340.0   # as mesmas do `StatsHud`: a barra é a mesma nos dois modos
+const LARGURA := 340.0   # largura de referência da lateral direita (fome/sede, reputação)
 const ALTURA := 28.0
-const MARGEM := 20.0
+const MARGEM := 12.0
 const ESPACO := 10.0
-## "NIVEL:n" acima da barra de vida (17/10/2026, pedido do dono). O rótulo mora FORA do
-## retângulo do controle (y negativo), e o controle desce `FAIXA_DO_NIVEL` para ele caber.
 const FAIXA_DO_NIVEL := 26.0
 
-var _nivel_rotulo: Label
-var _vida: BarraHud
-var _vida_rotulo: Label
-var _energia: BarraHud
-var _energia_rotulo: Label
-## Contador de ressurreição ao lado da vida (pedido do dono, 18/11/2026): 1 por janela de 30 min (`ReanimacaoDoCoracao.MAX_TENTATIVAS`).
-var _ressurreicao: Label
-var _chances := -1
-var _ultimo := PackedInt32Array([-1, -1, -1, -1])   # vida, máx, energia, máx já escritos
+## 19/12/2026, mockup do dono: retrato redondo com os arcos de vida e energia, selo de nível e uma faixa com os quatro valores.
+const PAINEL := Vector2(456.0, 102.0)
+const CENTRO := Vector2(52.0, 46.0)
+const RAIO := 44.0
+const FAIXA := Rect2(96.0, 30.0, 360.0, 44.0)
+const PASSO := 87.0
+const Retrato := preload("res://src/ui/retrato_do_hud.gd")
+
+var _nivel := 1
+var _r_vida := 1.0
+var _r_energia := 1.0
+var _so_coracoes := false
+var _sobrevivencia := PackedInt32Array([-1, 0, -1, 0])        # fome, máx, sede, máx (a `SobrevivenciaHud` entrega)
+var _ultimo := PackedInt32Array([-1, -1, -1, -1])
+var _textos := ["", "", ""]                                    # vida, energia, nível
+var _retrato: SubViewport
+var _relogio := 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	position = Vector2(MARGEM, MARGEM + FAIXA_DO_NIVEL)
-	size = Vector2(LARGURA, ALTURA * 2.0 + ESPACO)
-	_nivel_rotulo = Estilo.texto(18, Color(1, 1, 1))
-	_nivel_rotulo.position = Vector2(2.0, -FAIXA_DO_NIVEL + 2.0)
-	_nivel_rotulo.text = "NIVEL:1"
-	add_child(_nivel_rotulo)
-	_vida = _barra(0.0, Estilo.VIDA)
-	_vida.cor_pela_vida = true
-	_vida_rotulo = _rotulo(0.0)
-	_energia = _barra(ALTURA + ESPACO, Estilo.ENERGIA)
-	_energia_rotulo = _rotulo(ALTURA + ESPACO)
-	_ressurreicao = Estilo.texto(16, Color(1, 1, 1))
-	_ressurreicao.name = "Ressurreicao"
-	_ressurreicao.position = Vector2(LARGURA + 8.0, 3.0)     # fora do retângulo, à direita da barra de vida (como o rótulo do nível, acima)
-	add_child(_ressurreicao)
-	_atualizar_ressurreicao()
+	position = Vector2(MARGEM, MARGEM)
+	size = PAINEL
+	_retrato = Retrato.new()
+	add_child(_retrato)
 	visible = false   # até existir um corpo para mostrar
 	LayoutDeJanelas.aplicar(ID_DO_LAYOUT, self)
 
 
-## Mostra a vida e a energia de `jogador` (nulo esconde: sem corpo não há o que mostrar).
-## Os corações do Minecraft (`HudMinecraft`) assumem a vida: some a barra verde e o seu texto; a energia continua.
+## Os corações do Minecraft (`HudMinecraft`) assumem a vida: somem o arco e o número dela.
 func usar_coracoes() -> void:
-	_vida.visible = false
-	_vida_rotulo.visible = false
-	_energia.position.y = -2.0
-	_energia_rotulo.position.y = 3.0
+	_so_coracoes = true
+	queue_redraw()
+
+
+func sobrevivencia(fome: int, fome_max: int, sede: int, sede_max: int) -> void:
+	var novo := PackedInt32Array([fome, fome_max, sede, sede_max])
+	if novo != _sobrevivencia:
+		_sobrevivencia = novo
+		queue_redraw()
 
 
 func atualizar(jogador: Node) -> void:
@@ -84,29 +82,59 @@ func atualizar(jogador: Node) -> void:
 		return
 	var hp_max: float = jogador.max_health
 	var en_max: float = jogador.max_energy
-	_vida.valor(jogador.health / maxf(hp_max, 1.0))
-	_energia.valor(jogador.energy / maxf(en_max, 1.0))
-	_nivel_rotulo.text = "NIVEL:%d" % maxi(1, int(jogador.get_meta("nivel", 1)))
-	_atualizar_ressurreicao()
+	var rv := snappedf(clampf(jogador.health / maxf(hp_max, 1.0), 0.0, 1.0), 0.005)
+	var re := snappedf(clampf(jogador.energy / maxf(en_max, 1.0), 0.0, 1.0), 0.005)
+	var nivel := maxi(1, int(jogador.get_meta("nivel", 1)))
 	var agora := PackedInt32Array([vida_exibida(jogador.health), roundi(hp_max), floori(jogador.energy), roundi(en_max)])
-	if agora == _ultimo:
-		return   # texto só muda quando o número inteiro muda
-	_ultimo = agora
-	_vida_rotulo.text = "VIDA  %d / %d" % [agora[0], agora[1]]
-	_energia_rotulo.text = "ENERGIA  %d / %d" % [agora[2], agora[3]]
-
-
-func _atualizar_ressurreicao() -> void:
-	var chances := ReanimacaoDoCoracao.chances_restantes()
-	if chances == _chances:
+	_relogio -= get_process_delta_time()
+	if _relogio <= 0.0:
+		_relogio = 2.0
+		_retrato.conferir(jogador)
+	if agora == _ultimo and nivel == _nivel and is_equal_approx(rv, _r_vida) and is_equal_approx(re, _r_energia):
 		return
-	_chances = chances
-	_ressurreicao.text = "RESSURREIÇÃO %d/%d" % [chances, ReanimacaoDoCoracao.MAX_TENTATIVAS]
-	_ressurreicao.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55) if chances > 0 else Color(0.95, 0.35, 0.3))
+	_ultimo = agora
+	_nivel = nivel
+	_r_vida = rv
+	_r_energia = re
+	_textos = ["VIDA  %d / %d" % [agora[0], agora[1]], "ENERGIA  %d / %d" % [agora[2], agora[3]], "NIVEL:%d" % nivel]
+	queue_redraw()
 
 
-func texto_da_ressurreicao() -> String:
-	return _ressurreicao.text
+func _draw() -> void:
+	ArteDoHud.moldura(self, FAIXA)
+	var x := FAIXA.position.x + 16.0
+	var y := FAIXA.position.y + FAIXA.size.y * 0.5
+	var itens := [["coracao", ArteDoHud.VIDA, _ultimo[0], _ultimo[1]], ["raio", ArteDoHud.ENERGIA, _ultimo[2], _ultimo[3]],
+		["carne", ArteDoHud.FOME, _sobrevivencia[0], _sobrevivencia[1]], ["gota", ArteDoHud.SEDE, _sobrevivencia[2], _sobrevivencia[3]]]
+	for item in itens:
+		if int(item[2]) >= 0 and not (_so_coracoes and item[0] == "coracao"):
+			ArteDoHud.icone(self, item[0], Vector2(x, y - 2.0), 2.0, item[1])
+			ArteDoHud.texto(self, Vector2(x + 11.0, y + 2.0), "%d/%d" % [item[2], item[3]], 13)
+			var barra := Rect2(x + 11.0, y + 8.0, 58.0, 5.0)
+			draw_rect(barra, Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(barra.position, Vector2(barra.size.x * clampf(float(item[2]) / maxf(float(item[3]), 1.0), 0.0, 1.0), 5.0)), item[1])
+		x += PASSO
+	# retrato e arcos (vida à esquerda, energia à direita, enchendo de baixo para cima)
+	draw_circle(CENTRO, RAIO + 3.0, ArteDoHud.OURO)
+	draw_circle(CENTRO, RAIO, ArteDoHud.FUNDO)
+	if not _so_coracoes:
+		draw_arc(CENTRO, RAIO - 5.0, PI * 0.5, PI * 0.5 + PI * _r_vida, 32, ArteDoHud.VIDA, 7.0)
+	draw_arc(CENTRO, RAIO - 5.0, PI * 0.5, PI * 0.5 - PI * _r_energia, 32, ArteDoHud.ENERGIA, 7.0)
+	draw_circle(CENTRO, RAIO - 10.0, Color(0.22, 0.34, 0.46))
+	if DisplayServer.get_name() != "headless":
+		var pontos := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 40:
+			var d := Vector2.from_angle(TAU * i / 40.0)
+			pontos.append(CENTRO + d * (RAIO - 10.0))
+			uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+		draw_colored_polygon(pontos, Color.WHITE, uvs, _retrato.get_texture())
+	draw_arc(CENTRO, RAIO - 10.0, 0.0, TAU, 40, ArteDoHud.OURO, 2.0, true)
+	ArteDoHud.icone(self, "coracao", CENTRO + Vector2(-30.0, -36.0), 2.0, ArteDoHud.VIDA)
+	ArteDoHud.icone(self, "raio", CENTRO + Vector2(30.0, -36.0), 2.0, ArteDoHud.ENERGIA)
+	var selo := Rect2(CENTRO.x - 30.0, CENTRO.y + RAIO - 10.0, 60.0, 20.0)
+	ArteDoHud.moldura(self, selo, true)
+	ArteDoHud.texto(self, Vector2(selo.position.x, selo.position.y + 15.0), "Nv. %d" % _nivel, 13, ArteDoHud.OURO_CLARO, selo.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## O número de vida que as telas mostram (esta HUD e a janela de status).
@@ -115,28 +143,12 @@ static func vida_exibida(vida: float) -> int:
 
 
 func texto_da_vida() -> String:
-	return _vida_rotulo.text
+	return _textos[0]
 
 
 func texto_do_nivel() -> String:
-	return _nivel_rotulo.text
+	return _textos[2]
 
 
 func texto_da_energia() -> String:
-	return _energia_rotulo.text
-
-
-func _barra(y: float, cor: Color) -> BarraHud:
-	var b := BarraHud.new()
-	b.cor = cor
-	b.position = Vector2(-2.0, y - 2.0)   # o mesmo recuo do `StatsHud`: o rótulo fica dentro
-	b.size = Vector2(LARGURA, ALTURA)
-	add_child(b)
-	return b
-
-
-func _rotulo(y: float) -> Label:
-	var l := Estilo.texto(16, Color(1, 1, 1))
-	l.position = Vector2(14.0, y + 3.0)
-	add_child(l)
-	return l
+	return _textos[1]

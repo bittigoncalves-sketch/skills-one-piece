@@ -81,6 +81,10 @@ static func fator_de_andar(submerso: float) -> float:
 
 
 ## Mar = fora de todas as baseplates (as caixas que o oceano usa para a costa).
+## Placa com o topo abaixo disto não é ilha: é o leito de um navio-ilha em alto-mar (23/12/2026). As costas recortadas ficam em −0,98.
+const TOPO_DE_ALTO_MAR := -5.0
+
+
 static func _no_mar(x: float, z: float) -> bool:
 	var bases: Variant = _oceano.get("bases")
 	if not (bases is Array) or (bases as Array).is_empty():
@@ -88,6 +92,8 @@ static func _no_mar(x: float, z: float) -> bool:
 	for p: Dictionary in bases:
 		var pos: Vector3 = p["posicao"]
 		var tam: Vector3 = p["tamanho"]
+		if pos.y + tam.y * 0.5 < TOPO_DE_ALTO_MAR:
+			continue                                  # navio-ilha (Baratie): a placa é só o leito, e por cima dela há mar navegável
 		var giro := deg_to_rad((p["rotacao_graus"] as Vector3).y)
 		var local := Vector2(x - pos.x, z - pos.z).rotated(giro)
 		if absf(local.x) <= tam.x * 0.5 and absf(local.y) <= tam.z * 0.5:

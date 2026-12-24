@@ -3,7 +3,6 @@ extends HBoxContainer
 ## Contador dos itens do Mine Piece do jogador, logo abaixo do "M" do HUD (pedido do dono, 10/11/2026): hoje o BISCOITO do Bisu Bisu
 ## (criado pela técnica Biscuit, gasto 1 por guerreiro invocado). Lê `ProgressaoDoPersonagem.itens_do_mod`; só aparece quando há biscoito
 ## ou o jogador está com a fruta Bisu Bisu, para não poluir o HUD de quem não usa.
-const ICONE := "res://mapas/modelos/mpi_biscuit_biscuit.png"
 const ITEM := ItensDoMod.BISCOITO
 const ALTURA := 28.0
 
@@ -24,8 +23,7 @@ func _init() -> void:
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if ResourceLoader.exists(ICONE):
-		icone.texture = load(ICONE)
+	icone.texture = ConteudoDoMod.icone_branco()          # o biscoito é item do mod
 	add_child(icone)
 	_numero = EstiloDaHistoria.rotulo("0", EstiloDaHistoria.DOURADO, 18)
 	_numero.name = "Numero"

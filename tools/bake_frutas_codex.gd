@@ -18,6 +18,9 @@ func _assar() -> void:
 		if not arquivo.ends_with(".glb"):
 			continue
 		var fruta := arquivo.get_basename()
+		var so := OS.get_environment("SOFRUTA")          # reassar só uma
+		if so != "" and fruta != so:
+			continue
 		var doc := GLTFDocument.new()
 		var estado := GLTFState.new()
 		if doc.append_from_file(ProjectSettings.globalize_path(PASTA + arquivo), estado) != OK:
@@ -31,6 +34,10 @@ func _assar() -> void:
 		var escala: float = (_rest_origem[pulso] as Vector3).y / pulso_glb.y
 		for nome: String in tocador.get_animation_list():
 			var tecla := nome.trim_prefix(fruta + "_").get_slice("_", 0)
+			if nome.begins_with("Mochi_"):
+				tecla = "M1" if nome.get_slice("_", 1) == "M" else nome.get_slice("_", 1)      # kit de 19/12: "Mochi_Z_Soco_Mochi"
+			if "etapa_2" in nome:
+				tecla = "F2"          # Shiro: o segundo estágio do F não pode sobrescrever o primeiro
 			var feito := _converter(tocador, esq, modelo, nome, frente, escala)
 			pior = maxf(pior, feito[1])
 			ResourceSaver.save(feito[0], DESTINO % [fruta, tecla])

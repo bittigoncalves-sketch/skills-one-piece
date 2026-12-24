@@ -363,7 +363,7 @@ func _efeito(onde: Vector3, frente: Vector3, animacao: String) -> void:
 
 func _som(tipo: String, onde: Vector3) -> void:
 	var som := AudioStreamPlayer3D.new()
-	som.stream = load(PASTA + ("hit_strong.ogg" if tipo in ["pesado", "final"] else "punch_hit1.ogg"))
+	som.stream = load("res://assets/audio/gomu_gear3_impact.wav" if tipo in ["pesado", "final"] else "res://assets/audio/gomu_pistol.wav")
 	som.volume_db = -14.0
 	add_child(som)
 	som.global_position = onde

@@ -30,7 +30,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_conferir_encontro()
 	curar_fora_de_combate(delta)
-	if is_instance_valid(combate) and combate.atualizar(delta):
+	if PresoNoCombo.preso(self):          # preso por técnica (23/12/2026): o golpe anunciado se perde e ele não escolhe outro
+		if is_instance_valid(combate) and combate.ativo():
+			combate.cancelar()
+		super._physics_process(delta)
+		if is_instance_valid(combate):
+			combate.locomocao()
+		return
+	if is_instance_valid(combate) and not ReacaoDeGolpe.paralisado(self) and combate.atualizar(delta):
 		return
 	super._physics_process(delta)
 	if is_instance_valid(combate):
@@ -63,6 +70,11 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	super.take_damage(amount, from_pos, knockback, hitstun)
 	if vivo() and is_instance_valid(combate):
 		combate.reagir_ao_golpe()
+
+
+func ao_paralisar(_segundos: float) -> void:
+	if is_instance_valid(combate):
+		combate.pausar()
 
 
 func _tentar_atacar(quem: Node3D, distancia: float) -> void:

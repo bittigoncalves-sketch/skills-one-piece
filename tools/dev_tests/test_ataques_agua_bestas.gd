@@ -76,6 +76,9 @@ func rodar() -> void:
 		root.content_scale_size = root.size
 		camera = Camera3D.new()
 		current_scene.add_child(camera)
+	# O jogador sai do ponto de nascimento ANTES de a besta ser posta ali: em cima dele, ela o tomava por plataforma e ia junto.
+	jogador.global_position = Vector3(0, .9, -25)
+	await quadros(5)
 	for b in bestas:
 		await limpar()
 		registros.clear()
@@ -137,8 +140,12 @@ func rodar() -> void:
 	current_scene.add_child(bolha)
 	bolha.global_position = Vector3(0, 1.2, -10)
 	await quadros(45)
-	ok(is_equal_approx(hp - jogador.health, 6), "bolha dá um acerto de dano")
-	ok(jogador._vida._empurrao.length() >= 10, "bolha aplica knockback real no jogador")
+	# Vida base 100: o golpe sobe ×5 e a resistência base corta (~×0,79).
+	var esperado := func(base: float) -> float:
+		return load("res://src/historia/atributos_mine_piece.gd").dano_recebido(base * load("res://src/historia/status_do_jogador.gd").ESCALA_DA_VIDA, 1)
+	print("MEDIDA bolha tira %.1f (esperado %.1f)" % [hp - jogador.health, esperado.call(6.0)])
+	ok(absf(hp - jogador.health - esperado.call(6.0)) < .1, "bolha dá um acerto de dano")
+	ok(jogador.knockback_minecraft._empurrao.length() >= 3, "bolha aplica knockback real no jogador (%.1f)" % jogador.knockback_minecraft._empurrao.length())
 	ok(not is_instance_valid(bolha), "bolha desaparece após impacto")
 	# Colisão do jato: comprimento visível termina no primeiro obstáculo.
 	b.ataque_atual = "compressor"
@@ -166,12 +173,16 @@ func rodar() -> void:
 	ok(not is_instance_valid(raio), "raio expira sem alvo atingido")
 	parede.queue_free()
 	await quadros(3)
+	jogador._vida.restaurar()
+	jogador.knockback_minecraft._resta = 0.0        # a física do jogador está parada: a janela sem dano da bolha não fecharia sozinha
+	hp = jogador.health
 	raio = Raio.new()
 	raio.atirador = b
 	raio.rumo = Vector3.FORWARD
 	current_scene.add_child(raio)
 	await quadros(25)
-	ok(is_equal_approx(hp - jogador.health, 12), "compressor atinge uma única vez durante todo o jato")
+	print("MEDIDA jato tira %.1f (esperado %.1f)" % [hp - jogador.health, esperado.call(12.0)])
+	ok(absf(hp - jogador.health - esperado.call(12.0)) < .1, "compressor atinge uma única vez durante todo o jato")
 	ok(raio.global_position.distance_to(b.animador.boca()) < .01, "raio permanece preso à boca")
 	await quadros(25)
 	ok(not is_instance_valid(raio), "raio termina após duração configurada")

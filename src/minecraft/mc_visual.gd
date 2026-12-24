@@ -11,6 +11,8 @@ extends RefCounted
 
 const VISUAL := "res://mapas/east_blue/visual_do_mod.json"
 const PASTA := "res://assets/mine_piece/visual/"
+## Áudio vindo do mod Mine Piece: DESLIGADO (19/12/2026, pedido do dono). Os `.wav` gerados pelas nossas ferramentas continuam.
+const SONS_DO_MOD := false
 const MAX_SONS := 24
 const MAX_EMISSORES := 48
 
@@ -60,6 +62,8 @@ static func _carregar() -> void:
 # ------------------------------------------------------------------ som
 ## `id`: "minepiece:x" ou nome do Minecraft. Devolve true se tocou (senão o chamador conta a falta).
 static func som(arvore: SceneTree, id: String, pos_blocos: McVec3, volume := 1.0, tom := 1.0) -> bool:
+	if not SONS_DO_MOD:
+		return true                               # calado de propósito: não é som faltando
 	_carregar()
 	var evento := id if ":" in id else "minecraft:" + id
 	var arquivos: Array = (_dados.sons as Dictionary).get(evento, [])

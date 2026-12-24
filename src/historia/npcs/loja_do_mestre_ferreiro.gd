@@ -10,6 +10,8 @@ extends LojaDeNpc
 #  kabutos, capacetes e peitorais). A bancada continua mais barata; a loja é o atalho pago.
 # ============================================================================
 const OFERTAS := [
+	# 19/12/2026: a bancada não tinha como ser obtida. 1 moeda para teste (GATILHO: preço de verdade antes de publicar).
+	{"id": "oficio:bancada", "nome": "Mesa de trabalho", "preco": 1, "detalhe": "coloque no chão e use com o botão direito"},
 	{"id": "minecraft:iron_pickaxe", "nome": "Picareta de ferro", "preco": 60, "detalhe": "quebra pedra e minério mais depressa"},
 	{"id": "minecraft:iron_axe", "nome": "Machado de ferro", "preco": 60, "detalhe": "corta árvore e madeira mais depressa"},
 	{"id": "oficio:martelo_de_ferro", "nome": "Martelo de ferro", "preco": 90, "detalhe": "quebra blocos de construção mais depressa"},

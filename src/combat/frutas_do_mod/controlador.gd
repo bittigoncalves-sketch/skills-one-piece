@@ -70,7 +70,7 @@ func _ready() -> void:
 	_sincronizar_para_o_mod()
 	_montar_lista()
 	_escolher(0)
-	if fruta_id == "hito_hito_daibutsu":
+	if fruta_id == "hito_hito_daibutsu" and not AkumaRegras.contem(fruta_id):          # kit nativo desde 23/12/2026
 		flor_de_buda = FlorDeBuda.new()
 		flor_de_buda.name = "FlorDeBuda"
 		flor_de_buda.controlador = self
@@ -188,9 +188,25 @@ func _indice_da_selecao() -> int:
 func tem_teclas_diretas() -> bool:
 	return true
 
+## A tecla faria algo agora: técnica viva ou fora da recarga (e com energia, nas nativas). Só assim segurá-la sustenta no ar.
+func tecnica_pronta(tecla: String) -> bool:
+	if not fruta_ativa():
+		return false
+	if is_instance_valid(akuma):
+		if akuma._golpe_vivo(tecla) != null:
+			return true
+		var regra := AkumaRegras.golpe(fruta_id, tecla)
+		if not regra.is_empty():
+			return recarga_da_tecnica(akuma.numero_de(tecla)) <= 0.0 and ator.energy + 0.001 >= float(regra.get("custo", 0.0))
+	var mapa := mapa_de_teclas()
+	return mapa.has(tecla) and recarga_da_tecnica(int(mapa[tecla])) <= 0.0
+
+
 func usar_tecla(tecla: String, apertou: bool) -> void:
+	if is_instance_valid(ator) and ator.has_method("segurar_no_ar"):
+		ator.segurar_no_ar(tecla, apertou, apertou and tecnica_pronta(tecla))
 	# A câmera do convidado é local: envia sua mira antes da tecla pelo mesmo canal confiável.
-	if (fruta_id in ["gura_gura", "moku_moku"] and tecla in ["Z", "X", "C", "V"]) or (fruta_id == "mera_mera" and tecla in ["X", "C", "V"]):
+	if (fruta_id in ["gura_gura", "moku_moku"] and tecla in ["Z", "X", "C", "V"]) or (fruta_id == "mera_mera" and tecla in ["X", "C", "V"]) or is_instance_valid(akuma):
 		if not servidor():
 			pedir_mira_gura(olhar())
 	if fruta_id == "kiro_kiro" and tecla == "Z" and not servidor():
@@ -217,7 +233,7 @@ func pedir_mira_gura(direcao: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _mira_gura_pedida(direcao: Vector3) -> void:
-	var dona: Node = gura if is_instance_valid(gura) else (moku if is_instance_valid(moku) else mera)       # a mira do convidado serve a Gura, a Moku e a Mera
+	var dona: Node = gura if is_instance_valid(gura) else (moku if is_instance_valid(moku) else (mera if is_instance_valid(mera) else akuma))       # a mira do convidado serve a Gura, a Moku, a Mera e as nativas
 	if not servidor() or not is_instance_valid(dona) or multiplayer.get_remote_sender_id() != ator.get_multiplayer_authority():
 		return
 	if direcao.is_finite() and direcao.length_squared() > 0.0001:
@@ -623,7 +639,7 @@ func _executar(tipo: String, valor: bool) -> void:
 	if valor and tipo.begins_with("tecla_") and fruta_ativa() and fruta_id != "kiro_kiro":
 		var letra := tipo.substr(6).to_upper()
 		var mapa := mapa_de_teclas()
-		if mapa.has(letra) and recarga_da_tecnica(int(mapa[letra])) <= 0.0:
+		if letra != "M1" and mapa.has(letra) and recarga_da_tecnica(int(mapa[letra])) <= 0.0:
 			mostrar_gesto(letra)                              # todo golpe mexe o corpo (reserva; quem já anima não muda)
 	if tipo == "clique":
 		if is_instance_valid(magu):
@@ -645,7 +661,7 @@ func _executar(tipo: String, valor: bool) -> void:
 		if valor: suna_nova.iniciar(tipo.substr(6).to_upper())     # apertar: começa a SEGURAR (corpo paralisado, o efeito aparece parado)
 		else: suna_nova.soltar(tipo.substr(6).to_upper())          # soltar: dispara
 		return
-	if is_instance_valid(akuma) and tipo in ["tecla_z", "tecla_x", "tecla_c", "tecla_v", "tecla_b", "tecla_n", "tecla_f"]:
+	if is_instance_valid(akuma) and tipo in ["tecla_z", "tecla_x", "tecla_c", "tecla_v", "tecla_b", "tecla_n", "tecla_f", "tecla_g", "tecla_m1"]:
 		if valor: akuma.iniciar(tipo.substr(6).to_upper())          # aperta e dispara; o X da Yami SEGURA (soltar dispara)
 		else: akuma.soltar(tipo.substr(6).to_upper())
 		return
@@ -700,7 +716,7 @@ func _executar(tipo: String, valor: bool) -> void:
 		return
 	if tipo == "usar":
 		segurando = valor
-		if fruta_id in ZOANS_DO_MOD and (not valor or (fruta_ativa() and ator.corpo_livre_para_golpe())):
+		if akuma == null and fruta_id in ZOANS_DO_MOD and (not valor or (fruta_ativa() and ator.corpo_livre_para_golpe())):
 			mostrar_armado(valor)                          # tecla presa: o corpo fica armado e os anéis de carga aparecem
 		if not fruta_ativa() or not ator.corpo_livre_para_golpe():
 			return
@@ -721,6 +737,9 @@ func _executar(tipo: String, valor: bool) -> void:
 			get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
 				if is_instance_valid(ator): PoderDaFruta.climax_sem_alvo(ator, _id_da_fruta(), desde, custo_t))
 		_sincronizar_para_o_jogo()
+	elif tipo == "transformar" and _forma_propria_no_f():
+		if fruta_ativa():                                      # Batto e Shiro têm forma própria no F: o J liga a mesma, não as asas quebradas do mod (23/12/2026)
+			akuma.iniciar("F")
 	elif tipo == "transformar" and fruta_ativa() and not ativo and is_instance_valid(ushi):
 		ushi.ciclar(valor)                               # Ushi Ushi: humano → humanoide → girafa (Shift/para trás: o inverso)
 	elif tipo == "transformar" and fruta_ativa() and not ativo and fruta_id == FormaBraquiossauro.FRUTA and FormaBraquiossauro.disponivel():
@@ -743,12 +762,17 @@ var _forma_desenhada := 0
 var _tecla_recusada := ""       # tecla cuja técnica foi recusada por falta de item: o soltar dela é ignorado
 
 
+## Batto e Shiro: a transformação é a do kit (tecla F), e a do mod não é mais desenhada.
+func _forma_propria_no_f() -> bool:
+	return is_instance_valid(akuma) and str(AkumaRegras.golpe(fruta_id, "F").get("codex", {}).get("forma", "")) == "forma"
+
+
 ## A forma do mod (atributo `minepiece:form`) vira corpo na tela: `FormaZoan` desenha o modelo da fruta e esconde o corpo.
 func _atualizar_forma_visual() -> void:
 	if is_instance_valid(ushi):
 		ushi.sincronizar_com_o_mod()                     # a forma de tela é do módulo (ele monta o humanoide ou a girafa)
 		return
-	var forma := forma_atual()
+	var forma := 0 if _forma_propria_no_f() else forma_atual()          # um save com a forma do mod ligada não a traz de volta
 	if forma != _forma_desenhada:
 		_forma_desenhada = forma
 		FormaZoan.aplicar(ator, fruta_id, forma)

@@ -87,9 +87,10 @@ static func aviso_de_disco(arvore: SceneTree, centro: Vector3, raio: float, dura
 	var aviso: MeshInstance3D = AvisoVermelho.new()
 	aviso.name = "AvisoDeMelee"
 	_gerente(arvore).add_child(aviso)
+	aviso.call("vestir", AvisoVermelho.Nivel.LEVE)                    # inimigo comum
 	aviso.call("disco", centro, maxf(raio, 1.0))
 	if duracao > 0.0:
-		EspelhoDeEntidades.difundir_aviso(arvore, EspelhoDeEntidades.FORMA_DISCO, centro, centro, maxf(raio, 1.0), duracao, 0.0)
+		EspelhoDeEntidades.difundir_aviso(arvore, EspelhoDeEntidades.FORMA_DISCO, centro, centro, maxf(raio, 1.0), duracao, 0.0, aviso)
 	return aviso
 
 
@@ -622,6 +623,8 @@ func mostrar(no: Node3D, registro: Dictionary, dados: Dictionary) -> void:
 	var aviso: MeshInstance3D = AvisoVermelho.new()
 	aviso.name = "AvisoDeTecnica"
 	add_child(aviso)
+	var dano := float(dados.get("dano", DANO_PADRAO))      # corações da medição, não os 100 de vida
+	aviso.call("vestir", AvisoVermelho.Nivel.LEVE if dano <= 10.0 else (AvisoVermelho.Nivel.MEDIO if dano <= 20.0 else AvisoVermelho.Nivel.PESADO))
 	registro["aviso"] = aviso
 	registro["dados"] = dados
 	_desenhar(no, registro)
@@ -679,7 +682,7 @@ func _difundir(no: Node3D, r: Dictionary, d: Dictionary) -> void:
 	var faixa: bool = int(av.get("forma")) == AvisoVermelho.Forma.FAIXA
 	EspelhoDeEntidades.difundir_aviso(get_tree(), EspelhoDeEntidades.FORMA_FAIXA if faixa else EspelhoDeEntidades.FORMA_DISCO,
 		av.get("inicio") if faixa else av.get("centro"), av.get("fim") if faixa else av.get("centro"),
-		av.get("largura") if faixa else av.get("raio"), duracao, primeiro - duracao)
+		av.get("largura") if faixa else av.get("raio"), duracao, primeiro - duracao, av)
 
 
 func _chao(no: Node3D, p: Vector3) -> float:

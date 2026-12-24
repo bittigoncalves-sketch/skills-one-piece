@@ -2,7 +2,7 @@ extends SceneTree
 ## 5 Nikyu Nikyu no inventário do Modo História para testes (30/10/2026): o botão do F8 enche o inventário, a aba Frutas mostra "× 5",
 ## comer uma a equipa (controlador nativo da Nikyu) e o contador cai. Save isolado; não toca o progresso do dono.
 const PROGRESSO := "user://test_nikyu_inventario.json"
-const ID := "nikyu_nikyu_mine_piece"
+const ID := "nikyu_nikyu"          # 23/12/2026: a loja vende uma Nikyu só; o botão do F8 entrega esta
 var _falhas := 0
 func _init() -> void:
 	call_deferred("_r")
@@ -40,8 +40,8 @@ func _r() -> void:
 	await _quadros(20)
 	_ok(prog.fruta == ID and prog.quantas_akuma(ID) == 4, "equipada e sobram 4")
 	var jogador = get_first_node_in_group("player")
-	var ctl = load("res://src/combat/frutas_mine_piece/controlador.gd").de(jogador)
-	_ok(ctl != null and ctl.fruta_ativa() and ctl.fruta_id == ID, "o controlador nativo da Nikyu assumiu o jogador")
+	var ctl = jogador.get_node_or_null("FrutaMinePiece")
+	_ok(ctl != null and ctl.fruta_id == ID and ctl.akuma != null, "o controlador nativo da Nikyu assumiu o jogador")
 	modo.set("mapa_forcado", "")
 	modo.set("progresso_forcado", "")
 	print("\n%s" % ("TUDO CERTO" if _falhas == 0 else "%d FALHA(S)" % _falhas))

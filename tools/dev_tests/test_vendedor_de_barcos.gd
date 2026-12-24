@@ -77,6 +77,7 @@ func rodar() -> void:
 	var bib := MapaMontador.biblioteca_em_uso()
 	var linhas := loja.linhas(prog, bib)
 	var nomes: Array = linhas.map(func(l): return l["nome"])
+	ok(str(nomes.pop_front()).begins_with("Bússola para "), "a bússola da rota vem em primeiro (19/12/2026)")
 	# Os 12 navios do Mine Piece no lugar dos 3 antigos (pedido do dono, 18/10/2026) + o Navio básico do remaster (16/12/2026); 17/12: o navio grande da Marinha saiu (virou o galeão naval) e entraram os 3 navios do remaster.
 	ok(nomes.size() == 14 and nomes.has("Galeão naval da Marinha") and nomes.has("Galeão pirata") and nomes.has("Navio creme de velas azuis") and not nomes.has("Navio grande da Marinha") and nomes.has("Navio básico") and nomes[0] == "Barco do Mihawk" and not nomes.has("Bote") and not nomes.has("Galeão")
 		and not nomes.has("Going Merry") and nomes.has("Moby Dick"), "à venda os 10 do mod (o Merry é presente da Kaya) + os 4 do remaster, do menor ao maior: %s" % str(nomes))

@@ -83,27 +83,10 @@ func _executar() -> void:
 	await _quadros(4)
 	var inv: InventarioDaHistoria = hud.inventario()
 	var mochila: MochilaMinecraft = hud.mochila()
-	_ok(inv.is_visible_in_tree() and mochila.is_visible_in_tree() and hud.inventario_aberto(), "abrir a mochila mostra a grade E o painel de itens")
-	for id in ["frutas", "pesca", "armas", "materiais"]:
-		inv.mostrar_aba(id)
-		await process_frame
-		_ok(inv.find_child("Aba_" + id, true, false) != null, "painel da mochila tem a aba %s" % id.to_upper())
-	print("  [diag] painel de itens: tamanho %s, mínimo %s; grade %s (escala %.2f)" % [str(inv.size), str(inv.get_combined_minimum_size()), str(mochila.size), mochila.escala])
-	for c in inv.find_children("*", "Control", true, false):
-		if (c as Control).get_combined_minimum_size().x > InventarioDaHistoria.LARGURA_NA_MOCHILA - 10.0:
-			print("  [diag] largo: %s mínimo %s (%s)" % [str(inv.get_path_to(c)), str((c as Control).get_combined_minimum_size()), c.get_class()])
+	# 18/12/2026 (pedido do dono): o painel de textos à direita saiu; a mochila fica sozinha (ao lado dela, só o navio quando se está nele)
+	_ok(mochila.is_visible_in_tree() and not inv.is_visible_in_tree() and hud.inventario_aberto(), "abrir a mochila mostra só a grade")
 	var pagina := mochila._pagina()
-	_ok(pagina != null and pagina.get_child(0).get_combined_minimum_size().x <= CentralDeJanelas.LARGURA, "a página MOCHILA pede no máximo a largura da central (%.0f de %.0f)" % [pagina.get_child(0).get_combined_minimum_size().x if pagina else 0.0, CentralDeJanelas.LARGURA])
-	var lado_a_lado := mochila.global_position.x + mochila.size.x <= inv.global_position.x + 1.0
-	_ok(lado_a_lado, "a grade fica à esquerda do painel de itens, sem sobrepor (%.0f ≤ %.0f)" % [mochila.global_position.x + mochila.size.x, inv.global_position.x])
-	_ok(pagina != null and mochila.size.y <= pagina.size.y + 1.0 and inv.size.x <= InventarioDaHistoria.LARGURA_NA_MOCHILA + 1.0,
-		"a grade cabe na página (%.0f de %.0f) e o painel de itens não passa de %.0f px" % [mochila.size.y, pagina.size.y if pagina else 0.0, InventarioDaHistoria.LARGURA_NA_MOCHILA])
-	# o painel de itens não estoura a largura: nada dentro dele passa da borda direita
-	var estoura := false
-	for c in inv.find_children("*", "Control", true, false):
-		if c.is_visible_in_tree() and (c as Control).get_global_rect().end.x > inv.get_global_rect().end.x + 1.0:
-			estoura = true
-	_ok(not estoura, "nenhum controle do painel de itens passa da borda dele")
+	_ok(pagina != null and mochila.size.y <= pagina.size.y + 1.0 and mochila.size.x <= CentralDeJanelas.LARGURA, "a grade cabe na página (%.0f de %.0f)" % [mochila.size.y, pagina.size.y if pagina else 0.0])
 
 	print("\n-- altura do jogador = a dos piratas e marinheiros básicos --")
 	var inimigo := (load("res://mapas/modelos/mp_pirate_pirate1.glb") as PackedScene).instantiate()

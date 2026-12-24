@@ -17,7 +17,6 @@ enum Fase { PARADO, ENTRANDO, ESPERANDO, GOLPE, FIM, SAINDO }
 const Regras := preload("res://src/historia/buggy_cais/regras_da_luta_do_buggy.gd")
 const Detalhes := preload("res://src/player/detalhes_historia.gd")
 const Visual := preload("res://src/combat/frutas_mine_piece/luta_visual.gd")
-const PASTA_SOM := "res://assets/mine_piece/combate/"
 const POSES := "res://assets/mine_piece/combate/poses.json"
 const LUVA := "luvas_boxe_vermelhas"
 const LUVA_GLB := "res://assets/models/acessorios/luvas_boxe_vermelhas.glb"
@@ -440,7 +439,7 @@ func _reagir(no: Node3D, rumo: Vector3, forca: float, volta: float) -> void:
 
 
 func _som(pesado: bool, onde: Vector3) -> void:
-	var caminho := PASTA_SOM + ("hit_strong.ogg" if pesado else "punch_hit1.ogg")
+	var caminho := "res://assets/audio/gomu_gear3_impact.wav" if pesado else "res://assets/audio/gomu_pistol.wav"
 	if not ResourceLoader.exists(caminho):
 		return
 	var som := AudioStreamPlayer3D.new()

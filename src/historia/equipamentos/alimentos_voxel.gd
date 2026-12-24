@@ -12,6 +12,9 @@ const PREFIXO_AKUMA := "akuma:"
 const TAMANHO_NA_MAO := {"pao": 0.20, "maca": 0.14, "peixe_assado": 0.26, "sopa_de_peixe": 0.17, "refeicao": 0.22, "carne_assada": 0.22,
 	"agua_potavel": 0.24, "leite": 0.22, "suco_de_laranja": 0.22, "saque": 0.22}
 const TAMANHO_AKUMA := 0.20
+## A FLECHA DO STAND ocupa o lugar da "fruta" do OCEAN MAN (23/12/2026, pedido do dono): mesmo item e mesmo save, outro modelo e outro gesto.
+const FLECHA := "akuma:ocean_man"
+const TAMANHO_FLECHA := 0.62
 ## Perfil de som: o que se ouve em cada mordida/mastigada/engolida (famílias de `gerar_sons.py`).
 const PERFIL := {"pao": "macio", "refeicao": "macio", "maca": "crocante", "peixe_assado": "rasgar", "carne_assada": "rasgar",
 	"sopa_de_peixe": "sorver", "agua_potavel": "gole", "leite": "gole", "suco_de_laranja": "gole", "saque": "gole"}
@@ -25,6 +28,10 @@ static var _sons := {}
 
 static func e_akuma(variante: String) -> bool:
 	return variante.begins_with(PREFIXO_AKUMA)
+
+
+static func e_flecha(variante: String) -> bool:
+	return ItensDeFruta.e_flecha(variante)
 
 
 static func id_da_akuma(variante: String) -> String:
@@ -62,7 +69,7 @@ static func instanciar(variante: String) -> Node3D:
 	var raiz := Node3D.new()
 	var modelo := pacote.instantiate() as Node3D
 	raiz.add_child(modelo)
-	var lado := TAMANHO_AKUMA if e_akuma(variante) else float(TAMANHO_NA_MAO.get(variante, 0.2))
+	var lado := TAMANHO_FLECHA if e_flecha(variante) else TAMANHO_AKUMA if e_akuma(variante) else float(TAMANHO_NA_MAO.get(variante, 0.2))
 	var caixa := AABB()
 	var primeiro := true
 	for mi in modelo.find_children("*", "MeshInstance3D", true, false):
@@ -79,6 +86,10 @@ static func instanciar(variante: String) -> Node3D:
 ## Agenda de sons do gesto: [{"t": s do clipe, "som": família, "db": volume}], pelo item e pelo tipo de clipe ("comida" | "agua").
 static func agenda(variante: String, tipo: String) -> Array:
 	var ev: Array = []
+	if e_flecha(variante):
+		const S := "res://assets/audio/frutas_codex/ocean_man/"
+		return [{"t": 0.12, "som": S + "elos.wav", "db": -6.0}, {"t": 1.0, "som": S + "punho_pesado.wav", "db": 0.0}, {"t": 1.12, "som": "akuma_arrepio", "db": -2.0},
+			{"t": 1.8, "som": S + "puxao.wav", "db": -6.0}, {"t": 2.15, "som": S + "expulsao.wav", "db": -2.0}]
 	if e_akuma(variante):
 		for t in [0.55, 0.78]:
 			ev.append(_e(t, "akuma_mordida"))
@@ -107,6 +118,8 @@ static func _e(t: float, som: String) -> Dictionary:
 
 ## Sorteia uma variação da família (arquivo `<familia>_<n>.wav`), ou null.
 static func som(familia: String, rng: RandomNumberGenerator) -> AudioStream:
+	if familia.begins_with("res://"):
+		return load(familia) as AudioStream if ResourceLoader.exists(familia) else null
 	var n := rng.randi_range(1, int(VARIACOES.get(familia, 1)))
 	var chave := "%s_%d" % [familia, n]
 	if not _sons.has(chave):

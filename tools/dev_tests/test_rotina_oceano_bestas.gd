@@ -46,6 +46,8 @@ func rodar() -> void:
 	root.get_node("GameFlow").start_story()
 	await quadros(90)
 	var jogador: Node3D = get_first_node_in_group("player")
+	# A Sea Serpent briga com o jogador o teste inteiro, e em combate a ZonaDeCombate suspende quem está longe (de propósito, pelo FPS).
+	current_scene.get("_zona_de_combate").set_process(false)
 	jogador.set_meta("damage_immune", true)
 	jogador.set_physics_process(false)
 	jogador.global_position = Vector3.ZERO
@@ -158,6 +160,7 @@ func rodar() -> void:
 	ok(longos, "toda besta mergulha por pelo menos 60 s (perfis.json)")
 	var f: Node = pacificas[1]
 	f.ficha.tempo_submerso = 60.0
+	IaUnificada.acordar(f)          # já dormia na praia, longe do jogador
 	jogador.global_position = Vector3(-55, .9, 55)
 	f.agressiva = false
 	f.alvo = null

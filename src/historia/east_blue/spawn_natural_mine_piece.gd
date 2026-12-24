@@ -59,6 +59,65 @@ var ilha_unica := ""
 var nascidos_por_ilha := {}        # ilha → total que já nasceu (verificação)
 
 
+## Pirata não nasce junto de vila (18/12/2026). Vila = 3 casas ou mais juntas; acampamento de pirata/bandido não conta.
+const RAIO_DA_VILA := 45.0            # m em volta de cada casa da vila
+const CASAS_DE_UMA_VILA := 3
+const JUNTAS_A := 40.0
+var _casas_de_vila: PackedVector2Array = []
+## Ninguém solto nasce no covil de uma fera gigante (24/12/2026): a luta é com ela, não com a patrulha que o acaso pôs do lado.
+const GolpesDeFera := preload("res://src/historia/bosses/feras/golpes_de_fera.gd")
+const RAIO_DO_COVIL := 45.0
+var _covis: PackedVector2Array = []
+
+
+static func covis_de_fera(mapa: Dictionary) -> PackedVector2Array:
+	var saida: PackedVector2Array = []
+	for p: Dictionary in mapa.get("pecas", []):
+		if str(p.get("tipo", "")) == "area_animais" and GolpesDeFera.tem(str(p.get("especie", ""))):
+			saida.append(Vector2(p["posicao"].x, p["posicao"].z))
+	return saida
+
+
+func perto_de_covil(p: Vector3) -> bool:
+	for c in _covis:
+		if Vector2(p.x, p.z).distance_to(c) < RAIO_DO_COVIL:
+			return true
+	return false
+
+
+static func casas_de_vila(mapa: Dictionary, caixas: Dictionary) -> PackedVector2Array:
+	var casas: PackedVector2Array = []
+	for p: Dictionary in mapa.get("pecas", []):
+		var modelo := str(p.get("modelo", "")).to_lower()
+		if not ("casa" in modelo or "house" in modelo or "taverna" in modelo or "loja" in modelo):
+			continue
+		var pos: Vector3 = p["posicao"]
+		if not Ilhas.ilha_em(caixas, pos, 0.0).begins_with("ilha_acampamento"):
+			casas.append(Vector2(pos.x, pos.z))
+	var saida: PackedVector2Array = []
+	for c in casas:
+		var juntas := 0
+		for d in casas:
+			if c.distance_to(d) <= JUNTAS_A:
+				juntas += 1
+		if juntas >= CASAS_DE_UMA_VILA:
+			saida.append(c)
+	return saida
+
+
+func perto_de_vila(p: Vector3) -> bool:
+	var q := Vector2(p.x, p.z)
+	for c in _casas_de_vila:
+		if q.distance_to(c) < RAIO_DA_VILA:
+			return true
+	return false
+
+
+static func eh_hostil(categoria: String, ficha: Dictionary) -> bool:
+	var faccao := str(ficha.get("faccao", ""))
+	return categoria == "MONSTER" or faccao.begins_with("pirata") or faccao.begins_with("marinha")
+
+
 ## `raiz`: o nó do mapa (onde estão os corpos do relevo em blocos e onde nascem os personagens).
 func ligar(raiz: Node3D, mapa: Dictionary) -> void:
 	add_to_group("spawn_natural_mine_piece")        # o painel F8 acha por aqui
@@ -68,6 +127,8 @@ func ligar(raiz: Node3D, mapa: Dictionary) -> void:
 		if no.has_meta(RelevoEmBlocos.META) and no.has_meta("ilha"):
 			_relevos[str(no.get_meta("ilha"))] = no.get_meta(RelevoEmBlocos.META)
 	_entradas = entradas_que_nascem()
+	_casas_de_vila = casas_de_vila(mapa, _caixas)
+	_covis = covis_de_fera(mapa)
 
 
 ## As entradas do mod que este jogo consegue fazer nascer agora.
@@ -98,7 +159,7 @@ func _physics_process(delta: float) -> void:
 	_sumir(jogador.global_position)
 	if ligado:
 		ciclo(jogador.global_position)
-		var doll := _doll.ciclo(_raiz, Ilhas.ilha_em(_caixas, jogador.global_position, 0.0), jogador.global_position, rng)
+		var doll := _doll.ciclo(_raiz, Ilhas.ilha_em(_caixas, jogador.global_position, 0.0), jogador.global_position, rng, perto_de_covil)
 		if doll != null:
 			nascidos_por_ilha[doll.get_meta("ilha_do_spawn")] = int(nascidos_por_ilha.get(doll.get_meta("ilha_do_spawn"), 0)) + 1
 			nasceu.emit(doll)
@@ -106,6 +167,8 @@ func _physics_process(delta: float) -> void:
 
 ## Um ciclo de tentativas (público para o teste chamar sem esperar o relógio).
 func ciclo(centro: Vector3) -> void:
+	if ZonaDeCombate.luta_com_chefe:
+		return                                    # luta com chefe: ninguém de fora nasce (23/12/2026)
 	for categoria in TETO:
 		if categoria == "CREATURE" and _ciclos % CICLOS_DE_CREATURE != 0:
 			continue
@@ -119,6 +182,8 @@ func _tentar(centro: Vector3, categoria: String) -> void:
 	var angulo := rng.randf() * TAU
 	var dist := rng.randf_range(DISTANCIA_MIN, DISTANCIA_MAX)
 	var ponto := centro + Vector3(cos(angulo), 0.0, sin(angulo)) * dist
+	if perto_de_covil(ponto):
+		return
 	var ilha := Ilhas.ilha_em(_caixas, ponto, 0.0)
 	var relevo: RelevoEmBlocos = _relevos.get(ilha)
 	if relevo == null or (not ilha_unica.is_empty() and ilha != ilha_unica):
@@ -139,6 +204,10 @@ func _tentar(centro: Vector3, categoria: String) -> void:
 			continue
 		p.y = y
 		var ficha := DadosEastBlue.ficha(str(entrada["id"]))
+		if eh_hostil(categoria, ficha) and perto_de_vila(p):      # 19/12/2026: nenhum inimigo solto nasce em vila
+			continue
+		if not RegioesDeFaccao.pode_nascer(str(ficha.get("faccao", "")), ilha, _caixas[ilha], p):
+			continue
 		if not _tem_espaco(p, ficha):
 			continue
 		_nascer(ficha, p, ilha, categoria)

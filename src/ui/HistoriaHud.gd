@@ -115,12 +115,19 @@ func _ready() -> void:
 	_indicador_m.add_theme_stylebox_override("normal", EstiloDaHistoria.painel())
 	add_child(_indicador_m)
 	_indicador_m.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_indicador_m.position = Vector2(VidaEnergiaHud.MARGEM, VidaEnergiaHud.MARGEM + VidaEnergiaHud.PAINEL.y + 6.0)
+	var rosa := preload("res://src/ui/rosa_do_hud.gd").new()
+	add_child(rosa)
 	_itens_do_mod = ContadorDeItensHud.new()          # logo abaixo do "M" (pedido do dono, 10/11/2026)
 	add_child(_itens_do_mod)
-	_itens_do_mod.position = Vector2(0.0, _indicador_m.custom_minimum_size.y + 4.0)
+	_itens_do_mod.position = _indicador_m.position + Vector2(0.0, _indicador_m.custom_minimum_size.y + 4.0)
 	_tecnicas = TecnicasHud.new()
 	_tecnicas.name = "Tecnicas"
 	add_child(_tecnicas)
+	var soru := SoruHud.new()
+	soru.name = "SoruHud"
+	soru.tecnicas = _tecnicas
+	add_child(soru)
 	# Buki Buki (21/11/2026): luneta, munição e marcador de acerto — a HUD da história não os tinha. Só aparecem com a fruta/arma (cada um se esconde sozinho).
 	var luneta := SniperScope.new()
 	luneta.name = "SniperScope"
@@ -303,6 +310,13 @@ func ligar_captura(captura: CapturaDeInimigos) -> void:
 
 ## O localizador de vendedores (04/12/2026): o botão direito com ele na mão passa ao próximo vendedor.
 var _localizador: Node = null
+var _grade_do_navio: Control = null
+
+
+func ligar_porao(porao: Node) -> void:
+	if _grade_do_navio != null:
+		_grade_do_navio.porao = porao
+	ligar_interagivel(porao)
 
 func ligar_localizador(localizador: Node) -> void:
 	_localizador = localizador
@@ -329,7 +343,14 @@ func ligar_pets(companhia: Node, prog: ProgressaoDoPersonagem, mao: FrutaNaMao =
 	pagina.add_theme_constant_override("separation", 10)
 	pagina.add_child(centro)
 	pagina.add_child(_inventario)
-	_mochila.largura_reservada = InventarioDaHistoria.LARGURA_NA_MOCHILA + 10.0
+	# 18/12/2026 (pedido do dono): o painel de textos à direita (pesca, armas, materiais) saiu da tela; armas se empunham pelo botão direito no item.
+	# O nó continua vivo: é ele que executa equipar/soltar para a barra e os testes.
+	_inventario.visible = false
+	_grade_do_navio = preload("res://src/ui/grade_do_navio.gd").new()
+	_grade_do_navio.mochila = _mochila
+	_grade_do_navio.progressao = prog
+	_grade_do_navio.visible = false
+	pagina.add_child(_grade_do_navio)
 	_central.adicionar_pagina("mochila", pagina)
 	_mochila.ligar(prog.inventario, prog)
 	# Abas BLOCOS e BANCADA retiradas (16/12/2026, pedido do dono); as classes `CatalogoDeBlocos` e `BancadaDeArmas` seguem no projeto.
@@ -581,7 +602,7 @@ func menu_de_comportamento() -> MenuDeComportamento:
 
 ## O painel de itens mora na página MOCHILA: está aberto quando essa página aparece (o `visible` do nó fica sempre verdadeiro).
 func inventario_aberto() -> bool:
-	return _inventario != null and _inventario.is_visible_in_tree()
+	return _mochila != null and _mochila.is_visible_in_tree()
 
 
 func menu_de_pets_aberto() -> bool:
@@ -861,6 +882,21 @@ func _unhandled_input(evento: InputEvent) -> void:
 		if jogador.has_method("pedir_voo_de_fruta") and jogador.pedir_voo_de_fruta():
 			get_viewport().set_input_as_handled()
 		return
+	# Soru (R) e Mira (Tab), comprados do Barba Negra (19/12/2026). Antes das frutas, que engolem o R. Vale com Shift (correndo); a espada usa o T.
+	var codigo := k.keycode if k.keycode != 0 else k.physical_keycode
+	if (codigo == KEY_R or codigo == KEY_TAB) and k.pressed and not k.echo and not is_menu_open():
+		var chave := "soru" if codigo == KEY_R else "mira"
+		var prog = get_tree().current_scene.get("progressao") if get_tree().current_scene != null else null
+		if prog != null and bool(prog.desbloqueios.get(chave, false)):
+			var par := MiraESoru.de(jogador)
+			var recado := par.soru() if chave == "soru" else par.alternar()
+			if not recado.is_empty():
+				avisar(recado)
+				var icone := get_node_or_null("SoruHud") as SoruHud
+				if chave == "soru" and icone != null:
+					icone.negar(recado)          # a faixa de aviso está desligada; o motivo aparece no ícone
+			get_viewport().set_input_as_handled()
+			return
 	# E: conversar com o NPC mais perto (o pescador dá a vara); senão, o primeiro
 	# interagível registrado que aceitar (baú de naufrágio...).
 	if (k.physical_keycode == KEY_E or k.keycode == KEY_E) and k.pressed and not is_menu_open():
@@ -884,6 +920,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_mao.pedir_doma()
 		else:
 			avisar("Aproxime-se de uma montaria ou segure uma fruta (N › FRUTAS) para domar")
+		get_viewport().set_input_as_handled()
+		return
+	# G = Onda Final do OCEAN MAN (22/12/2026). Só a fruta com técnica no G toma a tecla; nas outras ela segue sendo o modo de batalha.
+	if (k.keycode == KEY_G or k.physical_keycode == KEY_G) and not AkumaRegras.golpe(fruta_atual, "G").is_empty():
+		var akuma_g := jogador.get_node_or_null("FrutaMinePiece")
+		if k.pressed and not is_menu_open() and akuma_g != null and akuma_g.has_method("usar_tecla"):
+			akuma_g.usar_tecla("G", true)
 		get_viewport().set_input_as_handled()
 		return
 	# Teclas do mod que não dependem de fruta (09/11/2026): H = Haki do Rei, G = modo de batalha (ver `TeclasDoMod`).
@@ -922,6 +965,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 			return
 	var slot: String = SLOTS.get(k.keycode if k.keycode != 0 else k.physical_keycode, "")
 	if slot.is_empty():
+		return
+	var mosquete := jogador.get_node_or_null("MosqueteDoJogador")
+	if mosquete != null and mosquete.tecnicas.disponivel():          # mosquete na mão: Z, X, C e V são dele
+		if k.pressed and not k.echo and not is_menu_open():
+			mosquete.tecnicas.usar(slot)
+		get_viewport().set_input_as_handled()
 		return
 	var espada := jogador.get_node_or_null("EspadaDaHistoria")
 	if espada != null and espada.ativa and is_instance_valid(espada.tecnicas) and espada.tecnicas.disponivel():
@@ -965,6 +1014,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var icone_do_soru := get_node_or_null("SoruHud") as SoruHud
+	if icone_do_soru != null:
+		var cena := get_tree().current_scene
+		icone_do_soru.atualizar(_jogador_local(), cena.get("progressao") if cena != null else null)
 	_relogio_montaria -= delta
 	if _dica_montaria != null and is_instance_valid(_montaria) and _relogio_montaria <= 0:
 		_relogio_montaria = .15
@@ -991,7 +1044,10 @@ func _process(delta: float) -> void:
 	var machado := jogador.get_node_or_null("MachadoDaHistoria") if jogador != null else null
 	if _barra != null and _barra.progressao != null:
 		_tecnicas.definir_icone(ItensDoJogo.textura(_barra.progressao.item_em_uso(), _barra.progressao))
-	if espada != null and espada.ativa and is_instance_valid(espada.tecnicas) and espada.tecnicas.disponivel():
+	var mosquete := jogador.get_node_or_null("MosqueteDoJogador") if jogador != null else null
+	if mosquete != null and mosquete.tecnicas.disponivel():
+		_tecnicas.atualizar_lamina(mosquete.tecnicas, "mosquete", "Mosquete", TecnicasDeMosquete.NOMES)
+	elif espada != null and espada.ativa and is_instance_valid(espada.tecnicas) and espada.tecnicas.disponivel():
 		_tecnicas.atualizar_lamina(espada.tecnicas, "esgrima", "Esgrima", TecnicasDeEsgrima.NOMES)
 	elif espada != null and espada.ativa and is_instance_valid(espada.habilidades_da_lamina) and espada.habilidades_da_lamina.disponivel():
 		_tecnicas.atualizar_lamina(espada.habilidades_da_lamina)
@@ -1057,6 +1113,10 @@ func _abrir_menu_inicial() -> void:
 		_menu.open_menu()
 		return
 	_menu.toggle()
+
+
+func pausa_aberta() -> bool:
+	return _menu != null and _menu.is_open()
 
 
 func is_menu_open() -> bool:

@@ -6,7 +6,7 @@ extends Control
 #  Pedido do dono: "adicionar a capacidade do jogador ver no topo superior da tela
 #  quanto de vida tem cada boss". Uma barra por chefe (nome, vida atual/máxima), do
 #  mais perto para o mais longe, até `MAXIMO`. Aparece quando o chefe está vivo e a até
-#  `ALCANCE` do jogador, ou em combate com ele (`em_combate()`: perseguindo / agressiva); some
+#  `ALCANCE` do jogador, ou em combate a até `ALCANCE_EM_COMBATE` (`em_combate()`: perseguindo / agressiva); some
 #  quando ele morre ou sai de perto. Chefe = nó do grupo `chefes` com `health`,
 #  `max_health`, `vivo()`, `em_combate()` e `nome_de_exibicao()` (gorila, harpia,
 #  Sea Serpent).
@@ -18,6 +18,7 @@ extends Control
 const GRUPO := "chefes"
 const MAXIMO := 3
 const ALCANCE := 60.0
+const ALCANCE_EM_COMBATE := 200.0        # 24/12/2026: um capitão brigando sozinho no Baratie punha a barra dele na tela a 960 m
 const LARGURA := 440.0
 const ALTURA_DA_BARRA := 16.0
 const COR := Color(0.86, 0.2, 0.22)
@@ -32,7 +33,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	offset_left = -LARGURA * 0.5
 	offset_right = LARGURA * 0.5
-	offset_top = 8.0
+	offset_top = 126.0                       # abaixo do painel do jogador e da bússola (19/12/2026)
 	var caixa := VBoxContainer.new()
 	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caixa.add_theme_constant_override("separation", 4)
@@ -72,8 +73,8 @@ func _process(delta: float) -> void:
 		if i >= mostrar.size():
 			continue
 		var c: Node = mostrar[i]
-		var vida := maxf(float(c.get("health")), 0.0)
-		var maxima := maxf(float(c.get("max_health")), 1.0)
+		var vida := maxf(float(c.get("health") if c.get("health") != null else 0.0), 0.0)
+		var maxima := maxf(float(c.get("max_health") if c.get("max_health") != null else 1.0), 1.0)
 		(linha.nome as Label).text = "%s   ▮ %d/%d   %d / %d" % [c.call("nome_de_exibicao"), VidaEmBarras.barras_restantes(vida, maxima), VidaEmBarras.BARRAS, ceili(vida), roundi(maxima)]
 		(linha.barra as BarraHud).valor(vida / maxima)
 
@@ -86,7 +87,7 @@ func chefes_a_mostrar() -> Array[Node]:
 		if not (c is Node3D) or not c.is_inside_tree() or not c.call("vivo"):
 			continue
 		var d := INF if jogador == null else (c as Node3D).global_position.distance_to(jogador.global_position)
-		if d <= ALCANCE or bool(c.call("em_combate")):
+		if d <= ALCANCE or jogador == null or (d <= ALCANCE_EM_COMBATE and bool(c.call("em_combate"))):
 			lista.append({"no": c, "d": d})
 	lista.sort_custom(func(a, b): return a.d < b.d)
 	var saida: Array[Node] = []

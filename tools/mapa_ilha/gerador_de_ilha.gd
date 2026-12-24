@@ -79,6 +79,9 @@ var trilhas: Array = []
 var estradas: Array[PackedVector2Array] = []
 var _baldes := {}
 var tamanho_y := 0.0
+## Navio-ilha em mar aberto (Baratie, 23/12/2026): fundo mais baixo que o das ilhas, para caber o casco dos barcos. As demais usam as constantes.
+var base_dos_blocos := BASE_DOS_BLOCOS
+var fundo_do_mar := FUNDO
 var blocos := {}
 var _relevo_visivel: RelevoEmBlocos
 var contagem := {}
@@ -188,6 +191,8 @@ func _executar() -> void:
 	for p: Dictionary in pecas:
 		if p["tipo"] != "terreno":
 			continue
+		if String(p["id"]).begins_with("bt_"):
+			continue                                  # o Baratie tem fundo próprio
 		var t: Vector3 = p["tamanho"]
 		if tamanho_y == 0.0:
 			tamanho_y = t.y
@@ -335,7 +340,7 @@ func _relevo() -> void:
 			if _e_canal(l):                                   # canais cavam por cima do achatamento das zonas
 				h = -1.5
 			D_trilha[idx] = float(_perto_da_estrada(l)[0])
-			H[idx] = clampf(_altura_final(l, h), FUNDO, tamanho_y - 1.0 + BASE_DOS_BLOCOS)
+			H[idx] = clampf(_altura_final(l, h), fundo_do_mar, tamanho_y - 1.0 + base_dos_blocos)
 	_aplainar_estradas()
 	_pintar_solo()
 
@@ -461,7 +466,7 @@ func _altura_bruta(l: Vector2) -> float:
 		h += float(m[2]) * (1.0 - smoothstep(0.0, float(m[1]), d))
 	h += _altura_extra(l)
 	var costa := _costa(l)
-	var y := lerpf(FUNDO, h, smoothstep(-8.0, COSTA, costa))
+	var y := lerpf(fundo_do_mar, h, smoothstep(-8.0, COSTA, costa))
 	return maxf(y, 0.04) if costa >= 0.0 and not _e_canal(l) else y      # terra fica sempre seca (o mar é −0,65), salvo canais
 
 
@@ -495,7 +500,7 @@ func _pintar_solo() -> void:
 
 
 func _fracao(h: float) -> int:
-	return clampi(int(round((h - BASE_DOS_BLOCOS) / tamanho_y * TerrenoDoMapa.ESCALA)), 0, TerrenoDoMapa.ESCALA)
+	return clampi(int(round((h - base_dos_blocos) / tamanho_y * TerrenoDoMapa.ESCALA)), 0, TerrenoDoMapa.ESCALA)
 
 
 # ================================================================ BLOCOS
@@ -515,7 +520,7 @@ func _blocos_de_terreno() -> Array[Dictionary]:
 				for i in CELULAS:
 					solo[j * CELULAS + i] = S[(tj * CELULAS + j) * (pontos - 1) + ti * CELULAS + i]
 			var p := {"id": "%srelevo_%d_%d" % [prefixo, ti, tj], "tipo": "terreno", "grupo": prefixo + "relevo",
-				"posicao": Vector3(centro.x - meia + (ti + 0.5) * BLOCO, BASE_DOS_BLOCOS + tamanho_y * 0.5,
+				"posicao": Vector3(centro.x - meia + (ti + 0.5) * BLOCO, base_dos_blocos + tamanho_y * 0.5,
 					centro.y - meia + (tj + 0.5) * BLOCO),
 				"rotacao_graus": Vector3.ZERO, "tamanho": Vector3(BLOCO, tamanho_y, BLOCO),
 				"cor": Color.WHITE, "material": "liso", "grade_celula": 4.0, "colisao": true,
@@ -588,7 +593,7 @@ func _anel_de_praia() -> Array[Dictionary]:
 		solo.resize(CELULAS * CELULAS)
 		solo.fill(SOLO_AREIA)
 		lista.append({"id": "%spraia_%d" % [prefixo, lista.size()], "tipo": "terreno", "grupo": prefixo + "praia",
-			"posicao": Vector3(centro.x + c.x, BASE_DOS_BLOCOS + tamanho_y * 0.5, centro.y + c.y),
+			"posicao": Vector3(centro.x + c.x, base_dos_blocos + tamanho_y * 0.5, centro.y + c.y),
 			"rotacao_graus": Vector3.ZERO, "tamanho": Vector3(t.x, tamanho_y, t.y), "cor": Color.WHITE,
 			"material": "liso", "grade_celula": 4.0, "colisao": true,
 			"relevo": {"celulas": CELULAS, "alturas": alturas, "solo": solo, "agua": PackedInt32Array()}})
@@ -603,7 +608,7 @@ func _altura_praia(l: Vector2) -> float:
 	if d <= 0.0:
 		return borda
 	var alcance := LARGURA_PRAIA * (0.75 + 0.35 * (ruido.get_noise_2d(l.x * 2.0, l.y * 2.0) * 0.5 + 0.5))
-	return lerpf(borda, -1.3, smoothstep(0.0, alcance, d))
+	return lerpf(borda, fundo_do_mar, smoothstep(0.0, alcance, d))
 
 
 ## Píer na costa sul, na ponta da 1ª estrada.

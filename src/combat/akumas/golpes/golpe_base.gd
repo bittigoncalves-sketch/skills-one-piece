@@ -7,6 +7,9 @@ extends Node3D
 #  Dano SEMPRE por `acertar()`; movimento do usuário SEMPRE por `mover()`; fim SEMPRE por `encerrar()`.
 # ============================================================================
 
+const Apresentacao := preload("res://src/combat/apresentacao/apresentacao_de_golpe.gd")
+const DANO_FORTE := 100.0                # antes do fator das frutas; abaixo disso é golpe de sequência
+const Tela := preload("res://src/combat/apresentacao/efeitos_de_tela.gd")
 const GRUPO := "golpe_de_akuma"
 
 var dono: Node3D
@@ -21,6 +24,7 @@ var ponto := Vector3.ZERO             # ponto mirado no mundo
 var origem := Vector3.ZERO            # pés do dono no disparo
 var semente := 1
 var carga := 0.0                      # segundos segurados (golpes com `segurar`)
+var extra := {}                       # dados próprios do golpe, decididos no servidor e replicados (`dados_extras`)
 var ocupado_ate := 0.0                # até quando (em `t`) o corpo está preso ao golpe: nenhuma outra técnica começa
 
 const IMUNE_APOS_CONTROLE := 2.0
@@ -42,6 +46,12 @@ var prende := true                    # segurar prende o corpo no lugar (as téc
 var tempo_retido := 0.0
 var reforco := 1.0
 var _cheio := false
+
+# CANAL (23/12/2026, pedido do dono): golpe de vários acertos segue enquanto a tecla estiver presa. `canal` = [volta para, ao chegar em] s:
+# o relógio anda para trás nesse trecho e `_canal_voltou` rearma os disparos. Toque curto = o golpe de sempre. Tabela: `AkumaRegras.CANAL`.
+var canal: Array = []
+var canal_preso := false              # a tecla está presa e o trecho se repete
+var voltas_do_canal := 0
 var _pose_args: Array = []
 
 var _marcas := {}                     # "chave:id" -> momento do último acerto
@@ -70,6 +80,8 @@ func _physics_process(dt: float) -> void:
 		_segurar_passo(dt)
 		return
 	t += dt
+	if canal_preso and _fim_em < 0.0 and t >= float(canal[1]):
+		_voltar_canal()
 	_passo_dos_tiros(dt)
 	_passo_dos_controles(dt)
 	if _fim_em >= 0.0:
@@ -79,11 +91,37 @@ func _physics_process(dt: float) -> void:
 	_passo(dt)
 
 
+func _voltar_canal() -> void:
+	var seg := float(canal[1]) - float(canal[0])
+	t -= seg
+	voltas_do_canal += 1
+	for k in _marcas:
+		_marcas[k] = float(_marcas[k]) - seg
+	if com_dano and nativa != null:
+		nativa.canal_girou(self)                    # mira nova, igual em todos os peers
+	if not _pose_args.is_empty():
+		por_pose(dono, _pose_args[0], _pose_args[1], _pose_args[2])
+	var anim: Variant = dono.get("_proc_anim")
+	if anim != null and anim.get("_baked") != null:     # gesto em clipe: volta junto
+		anim._baked_t = maxf(0.0, float(anim._baked_t) - seg * float(anim._baked_speed))
+	_canal_voltou(seg)
+
+
+## Quem tem canal rearma aqui os contadores do trecho repetido (`t` já voltou `_seg` s).
+func _canal_voltou(_seg: float) -> void:
+	pass
+
+
 ## De `de` até o ponto mirado (o que a mira da tela aponta); perto demais, vale a direção da câmera.
 func rumo(de: Vector3) -> Vector3:
 	if ponto != Vector3.ZERO and ponto.distance_to(de) > 2.5:
 		return (ponto - de).normalized()
 	return mira.normalized()
+
+
+## Chaves a mais que o golpe quer nos dados replicados (depois de `mirar_assistido`).
+func dados_extras() -> Dictionary:
+	return {}
 
 
 ## Pergunta ANTES de cobrar energia e recarga (falta terreno, falta alvo obrigatório). Não mexe em nada: o nó ainda não está na cena.
@@ -139,6 +177,7 @@ func _segurar_passo(dt: float) -> void:
 		estouro(peito(), 0.9, 30, 4.5)
 		som("snap", peito(), 1.7)
 		tremor(0.04, 0.12)
+		Tela.brilho(dono, peito() + Vector3.UP * 0.9)
 
 
 func _anel_de_carga(q: float) -> void:
@@ -177,7 +216,7 @@ func cancelar() -> void:
 	_largar_pose_retida()
 	_tiros.clear()
 	_empurroes.clear()
-	_presos.clear()
+	soltar_presos()
 	queue_free()
 
 
@@ -232,7 +271,7 @@ static func por_pose(dono: Node3D, nome: String, dur: float, contato := 0.2) -> 
 	dono.set_meta("akg_pose_dur", dur)
 	dono.set_meta("akg_pose_contato", contato)
 	dono.set_meta("custom_pose", nome)
-	preload("res://src/combat/apresentacao/apresentacao_de_golpe.gd").rastros(dono, dur)    # a fita acompanha o golpe inteiro, também depois de segurar
+	Apresentacao.rastros(dono, dur)    # a fita acompanha o golpe inteiro, também depois de segurar
 	dono.get_tree().create_timer(dur).timeout.connect(_tirar_pose.bind(dono, nome, vez))
 
 
@@ -306,6 +345,8 @@ func acertar(alvo: Node3D, dano: float, de := Vector3.ZERO, extra: Dictionary = 
 	if not com_dano or not is_instance_valid(alvo):
 		return
 	# Sem a janela de clique rápido: cada golpe cuida da própria repetição (`primeira_vez`), senão o 2º acerto de um combo sumiria.
+	if dano * reforco >= DANO_FORTE and nativa != null:          # todo kit ganha o quadro de impacto no acerto pesado, não só o que chama `impacto("F")`
+		nativa.marcar_impacto()
 	AkumaAcerto.ferir(dono, alvo, dano * reforco, de, extra.get("empurrao", Vector3.ZERO), float(extra.get("atordoar", 0.3)), false)
 	if extra.has("lento"):
 		AkumaAcerto.lentidao(alvo, float(extra.lento[0]), float(extra.lento[1]))
@@ -318,6 +359,15 @@ static func e_chefe(alvo: Node) -> bool:
 	return alvo.is_in_group("chefes") or alvo.is_in_group("boss")
 
 
+## Quem NÃO pode ser preso: só chefe de verdade. O MINI-chefe (Doll, capitães) está no grupo `chefes` por causa da barra de vida no topo,
+## mas é preso como qualquer inimigo (19/12/2026, pedido do dono).
+static func imune_a_prisao(alvo: Node) -> bool:
+	if not e_chefe(alvo):
+		return false
+	var ficha: Variant = alvo.get("ficha")
+	return not (ficha is Dictionary and bool((ficha as Dictionary).get("mini_chefe", false)) and not bool((ficha as Dictionary).get("chefe", false)))
+
+
 ## Desloca o alvo até `distancia` m na direção `rumo`, parando na parede (nunca teleporta através). Chefe não sai do lugar.
 func empurrar(alvo: Node3D, rumo: Vector3, distancia: float, dur := 0.16) -> void:
 	if not com_dano or not (alvo is CharacterBody3D) or e_chefe(alvo) or rumo.length_squared() < 0.0001:
@@ -327,14 +377,23 @@ func empurrar(alvo: Node3D, rumo: Vector3, distancia: float, dur := 0.16) -> voi
 
 ## Segura o alvo parado por `seg` (sono, agarrão, atordoamento). false = chefe ou ainda imune do controle anterior.
 func prender(alvo: Node3D, seg: float) -> bool:
-	if not com_dano or not (alvo is CharacterBody3D) or e_chefe(alvo):
+	if not com_dano or not (alvo is CharacterBody3D) or imune_a_prisao(alvo):
 		return false
 	var agora := Time.get_ticks_msec()
 	if agora < int(alvo.get_meta(META_CONTROLE, 0)):
 		return false
 	alvo.set_meta(META_CONTROLE, agora + int((seg + IMUNE_APOS_CONTROLE) * 1000.0))
 	_presos.append({"a": alvo, "resta": seg})
+	PresoNoCombo.prender(alvo, seg)
 	return true
+
+
+## Solta antes da hora quem este golpe prendeu.
+func soltar_presos() -> void:
+	for p in _presos:
+		if is_instance_valid(p.a):
+			PresoNoCombo.liberar(p.a)
+	_presos.clear()
 
 
 func _passo_dos_controles(dt: float) -> void:
@@ -366,6 +425,8 @@ func atirar_projetil(de: Vector3, o: Dictionary) -> Dictionary:
 	add_child(no)
 	no.top_level = true
 	no.global_position = de
+	if bool(o.get("trilha", true)):
+		Apresentacao.trilha(no, fruta, c1, c2, float(o.get("raio", 0.5)))
 	var p := {"pos": de, "vel": o.get("vel", dir * 30.0), "vida": float(o.get("vida", 1.5)), "raio": float(o.get("raio", 0.5)),
 		"gravidade": float(o.get("gravidade", 0.0)), "perfura": bool(o.get("perfura", false)), "ricochetes": int(o.get("ricochetes", 0)),
 		"volta_em": float(o.get("volta_em", -1.0)), "guiado": float(o.get("guiado", 0.0)), "explosao": float(o.get("explosao", 0.0)),
@@ -417,6 +478,7 @@ func _andar_tiro(p: Dictionary, dt: float) -> bool:
 		_mover_visual(p)
 		if p.ricochetes > 0:
 			p.ricochetes -= 1
+			_tiro_bateu(p.pos, parede.normal, null)
 			p.vel = (p.vel as Vector3).bounce(parede.normal)
 			p.pos += parede.normal * 0.1
 			return true
@@ -458,6 +520,12 @@ func _bater(p: Dictionary, onde: Vector3, alvo: Node3D) -> void:
 	var f: Callable = p.ao_bater
 	if f.is_valid():
 		f.call(onde, alvo)
+	_tiro_bateu(onde, -(p.vel as Vector3).normalized(), alvo)
+
+
+## Um projétil bateu em parede (`alvo` null) ou em alguém. Só desenho: cada kit põe o seu.
+func _tiro_bateu(_onde: Vector3, _normal: Vector3, _alvo: Node3D) -> void:
+	pass
 
 
 func _mais_perto(de: Vector3, raio: float) -> Node3D:
@@ -572,6 +640,8 @@ func mira_viva() -> Vector3:
 func impacto(nivel: String) -> void:
 	var v: Array = {"L": [0.05, 0.10], "M": [0.14, 0.16], "F": [0.3, 0.22]}[nivel]
 	tremor(v[0], v[1])
+	if nivel == "F":
+		Tela.impacto(dono)
 
 
 ## Este peer é o de quem usou o golpe? (prévias de mira só aparecem para ele)
@@ -596,8 +666,7 @@ func onda(onde: Vector3, raio: float, dur := 0.5) -> void:
 
 
 func chao(p: Vector3) -> Vector3:
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 4.0, p + Vector3.DOWN * 12.0, 1)
-	var hit := mundo_fisico().intersect_ray(q)
+	var hit := bate_parede(p + Vector3.UP * 4.0, p + Vector3.DOWN * 12.0)          # inimigo divide a camada 1 com o piso: não conta
 	return hit.position if not hit.is_empty() else p
 
 

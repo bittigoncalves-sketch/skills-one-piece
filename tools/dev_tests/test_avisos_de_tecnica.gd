@@ -21,6 +21,12 @@ func q(n: int) -> void:
 
 
 func _init() -> void:
+	# 23/12/2026: SEM OBJETO. Mede técnicas da IA do mod, que nenhum `PersonagemMinePiece` usa desde 19/12/2026. O aviso dos chefes é provado por
+	# `test_golpes_de_chefes`; o do golpe comum, por `test_melee_modo_chefe` e `test_avisos_de_comum`. Rodar assim mesmo: --ia-do-mod
+	if not OS.get_cmdline_user_args().has("--ia-do-mod"):
+		print("AVISOS_DE_TECNICA SEM OBJETO (IA do mod retirada dos inimigos em 19/12/2026)")
+		quit(0)
+		return
 	_rodar.call_deferred()
 
 

@@ -13,7 +13,9 @@ uniform float dist_inicio = 28.0;       // a partir daqui os tufos encolhem
 uniform float dist_fim = 40.0;          // aqui já sumiram (a instância sai do desenho um pouco depois)
 uniform vec4 corpos[16];                // xyz = posição no mundo, w = raio de influência (0 = vazio)
 uniform float forca_pisada = 0.62;      // deslocamento da ponta (m) com o corpo em cima
+uniform float altura_geral = 1.0;       // o modo de desempenho encolhe os tufos
 #include "res://src/voxel/grama/grama_vento.gdshaderinc"
+#include "res://src/voxel/grama/grama_clareira.gdshaderinc"
 
 varying float v_h;
 varying float v_tom;
@@ -32,7 +34,8 @@ void vertex() {
 	float dens = mix(1.0, 0.35, smoothstep(dist_afinar, dist_inicio, dist));
 	float fica = 1.0 - smoothstep(dens - 0.12, dens, INSTANCE_CUSTOM.y);
 	float vivo = (1.0 - smoothstep(dist_inicio, dist_fim, dist)) * fica;
-	p *= vivo;
+	p *= vivo * fora_da_clareira(base);
+	p.y *= altura_geral;
 
 	// pisada: afasta a ponta e achata
 	vec2 empurrao = vec2(0.0);

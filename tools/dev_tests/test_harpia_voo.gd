@@ -63,6 +63,10 @@ func rodar() -> void:
 	for a in get_nodes_in_group("animais"):
 		if (a as AnimalDaIlha).especie == ESPECIE:
 			h = a
+	if h == null and not PopulacaoDeAnimais.CHEFES_NASCEM:
+		print("PULADO: os chefes de área estão desligados (decisão do dono, 02/12/2026); o voo volta a ser testado quando religarem")
+		quit(0)
+		return
 	ok(h != null, "a Harpia está no mapa vivo")
 	if h == null:
 		return _fim()

@@ -7,6 +7,7 @@ var _garras: Array[Node3D] = []
 var emissores: Array[Node3D] = []
 var _fase := 0.0
 var _tempo := 0.0
+var _arrancada := 0.0
 var _peso := 0.0
 var _salto := 0.0
 var _bolhas := 0.0
@@ -15,6 +16,7 @@ var _pinca := 0.0
 const DURACAO_PINCA := 0.45
 
 func montar(modelo: Node3D) -> void:
+	_tempo = randf() * 10.0
 	_corpo = modelo.find_child("Corpo", true, false)
 	for lado in [-1.0, 1.0]:
 		var letra := "E" if lado < 0 else "D"
@@ -37,6 +39,7 @@ func animar(delta: float, velocidade_local: Vector3, no_chao: bool, velocidade_y
 	_bolhas = maxf(0.0, _bolhas - delta)
 	_pinca = maxf(0.0, _pinca - delta)
 	var rapidez := Vector2(velocidade_local.x, velocidade_local.z).length()
+	var peso_antes := _peso
 	_peso = move_toward(_peso, clampf(rapidez / 2.0, 0, 1) if no_chao else 0.0, delta * 7.0)
 	_salto = move_toward(_salto, 0.0 if no_chao else 1.0, delta * 9.0)
 	# Apoio percorre 0,9 m em MEIO ciclo: ciclo inteiro = 1,8 m.
@@ -44,7 +47,9 @@ func animar(delta: float, velocidade_local: Vector3, no_chao: bool, velocidade_y
 	_fase += rapidez * delta / 1.8
 	var direcao := signf(velocidade_local.x)
 	_corpo.position.y = sin(_tempo * 1.8) * .009 + sin(_fase * TAU * 2) * .025 * _peso - _salto * .06
-	_corpo.rotation.z = sin(_fase * TAU) * .025 * _peso
+	# arrancar e parar de lado: o casco atrasa e passa do ponto
+	_arrancada = lerpf(_arrancada, (_peso - peso_antes) / maxf(delta, .001) * signf(velocidade_local.x) * .025, clampf(delta * 8.0, 0, 1))
+	_corpo.rotation.z = sin(_fase * TAU) * .025 * _peso + clampf(_arrancada, -.12, .12)
 	_corpo.rotation.x = clampf(-velocidade_y * .012, -.12, .12) * _salto
 	for p in _patas:
 		var lado: float = p.lado

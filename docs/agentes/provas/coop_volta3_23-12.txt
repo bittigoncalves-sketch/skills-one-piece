@@ -1,0 +1,389 @@
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: Jango / Chakram, visto pelo convidado: o chefe nasceu com o kit jango
+MEDIDA HOST: Jango / Chakram, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_jango (personagem)","nome":67.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":59.0,"vida_caiu":0.0,"voo":18.0,"voou":8.66}
+PASS HOST: Jango / Chakram, visto pelo convidado: leu o nome (67 quadros, sobre marcador_tMP_jango (personagem))
+PASS HOST: Jango / Chakram, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Jango / Chakram, visto pelo convidado: viu o projétil (18 quadros, 8.7 m)
+PASS HOST: Jango / Chakram, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Jango / Chakram, visto pelo convidado: nada sobrou
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o chefe nasceu com o kit krieg
+MEDIDA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado | {"cubos":44.0,"dono":"marcador_tMP_krieg (personagem)","nome":179.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":94.0,"vida_caiu":0.0,"voo":33.0,"voou":5.85}
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: leu o nome (179 quadros, sobre marcador_tMP_krieg (personagem))
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o contato (44 cubos)
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o projétil (33 quadros, 5.8 m)
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: nada sobrou
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o chefe nasceu com o kit bando_de_water7
+MEDIDA HOST: Chefe do Bando / Strong Right, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_pirate (personagem)","nome":68.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":61.0,"vida_caiu":0.0,"voo":15.0,"voou":8.17}
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: leu o nome (68 quadros, sobre marcador_tMP_pirate (personagem))
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o projétil (15 quadros, 8.2 m)
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o chefe nasceu com o kit base_de_marineford
+MEDIDA HOST: Capitão da Base / Galaxy Impact, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_pirate (personagem)","nome":103.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":95.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: leu o nome (103 quadros, sobre marcador_tMP_pirate (personagem))
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o chefe nasceu com o kit guarda_do_ceu
+MEDIDA HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado | {"cubos":0.0,"dono":"marcador_tMP_pirate (personagem)","nome":27.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":27.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: leu o nome (27 quadros, sobre marcador_tMP_pirate (personagem))
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o vermelho sai com o cancelamento (27 quadros; cancelado aos 30)
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: sem contato, e o nome saiu com o cancelamento
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: nada sobrou
+MEDIDA HOST: CONTROLE golpe comum no convidado, empurrão 0, sem prisão | {"andou_depois":0.0,"andou_preso":0.0,"linha":["0.1s 0.00m dano Stunned","0.2s 0.00m dano Stunned","0.3s 0.00m dano Stunned","0.4s 0.00m  Idle","0.5s 0.00m  Idle","0.6s 0.00m  Idle","0.7s 0.00m  Idle","0.8s 0.00m  Idle","0.9s 0.00m  Idle","1.0s 0.00m  Idle","1.1s 0.00m  Idle","1.2s 0.00m  Idle","1.3s 0.00m  Idle","1.4s 0.00m  Idle","1.5s 0.00m  Idle","1.6s 0.00m  Idle","1.7s 0.00m  Idle","1.8s 0.00m  Idle","1.9s 0.00m  Idle","2.0s 0.00m  Idle","2.1s 0.00m  Idle","2.2s 0.00m  Idle","2.3s 0.00m  Idle","2.4s 0.00m  Idle","2.5s 0.00m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_pose_imune_ate":"62829","_dir":"(0.0, 0.0, -1.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (-0.0, 60.80033, 0.000048), \"agua\": \"\", \"invuln\": <null> }","_preso_combo":false,"_tempo":1.0,"_velocity":"(0.0, 0.0, 0.0)","corpo_historia":"masculino","custom_pose":"","mc_mira":"(0.126792, -0.164361, -0.978217)","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":0.0,"vermelho":0.0,"vida_caiu":5.0,"vida_max":2048.0}
+MEDIDA HOST: CONTROLE golpe comum no convidado, empurrão 4, sem prisão | {"andou_depois":4.56,"andou_preso":2.49,"linha":["0.1s 0.21m dano Stunned","0.2s 0.08m dano Stunned","0.3s 0.21m dano Stunned","0.4s 0.27m  Idle","0.5s 0.31m  Idle","0.6s 0.34m  Idle","0.7s 0.35m  Idle","0.8s 0.36m  Idle","0.9s 0.37m  Idle","1.0s 0.38m  Idle","1.1s 0.38m  Idle","1.2s 0.38m  Idle","1.3s 0.38m  Idle","1.4s 0.38m  Idle","1.5s 0.38m  Idle","1.6s 0.38m  Idle","1.7s 0.38m  Idle","1.8s 0.38m  Idle","1.9s 0.38m  Idle","2.0s 0.38m  Idle","2.1s 0.38m  Idle","2.2s 0.38m  Idle","2.3s 0.38m  Idle","2.4s 0.38m  Idle","2.5s 0.38m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_pose_imune_ate":"69040","_dir":"(0.0, 0.0, -1.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (-0.000001, 60.80076, -1.348152), \"agua\": \"\", \"invuln\": <null> }","_preso_combo":false,"_tempo":1.0,"_velocity":"(-0.0, 0.0, -3.559083)","corpo_historia":"masculino","custom_pose":"","mc_mira":"(0.126767, -0.164378, -0.978218)","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":0.0,"vermelho":0.0,"vida_caiu":10.0,"vida_max":2048.0}
+MEDIDA HOST: Um, Dois, Jango! em anfitriao: vida máxima 100, dano na escala da história: true
+MEDIDA HOST: Um, Dois, Jango! em anfitriao | dano 25.0, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.34,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m GELO dano Stunned","0.8s 0.00m GELO dano Stunned","0.9s 0.00m GELO dano Stunned","1.0s 0.00m GELO dano Stunned","1.1s 0.00m GELO dano Stunned","1.2s 0.00m GELO  Idle","1.3s 0.02m  Idle","1.4s 0.22m  Idle","1.5s 0.33m  Idle","1.6s 0.37m  Idle","1.7s 0.38m  Idle","1.8s 0.38m  Idle","1.9s 0.38m  Idle","2.0s 0.38m  Idle","2.1s 0.38m  Idle","2.2s 0.38m  Idle","2.3s 0.38m  Idle","2.4s 0.38m  Idle","2.5s 0.38m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_paralisia":"true","_dano_pose_t":"0.5","_dir":"(0.0, 0.0, 0.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (0.0, 60.80018, 0.0), \"agua\": \"\", \"invuln\": true }","_preso_combo":false,"_tempo":1.0,"_velocity":"(0.0, 0.0, 0.0)","armadura_veste":"0","corpo_historia":"masculino","custom_pose":"dano","damage_immune":"false","fator_combate":"1.0","fator_tecnica":"1.0","fome":"197.401359444425","golpe_de_chefe_prende_livre_em":"5003","is_frozen":"true","mc_mira":"(0.126801, -0.164355, -0.978217)","nivel":"1","nivel_historia":"1","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":71}
+PASS HOST: Um, Dois, Jango! em anfitriao: feriu (25.0)
+PASS HOST: Um, Dois, Jango! em anfitriao: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 71 quadros congelado)
+PASS HOST: Um, Dois, Jango! em anfitriao: voltou a andar (4.34 m em 1,2 s)
+PASS HOST: Um, Dois, Jango! em anfitriao: a cópia do servidor se soltou
+PASS HOST: Um, Dois, Jango! em anfitriao: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Um, Dois, Jango! em convidado: vida máxima 2048, dano na escala da história: false
+MEDIDA HOST: Um, Dois, Jango! em convidado | dano 5.0, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":3.9,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m GELO dano Stunned","0.8s 0.00m GELO dano Stunned","0.9s 0.00m GELO dano Stunned","1.0s 0.00m GELO dano Stunned","1.1s 0.00m GELO dano Stunned","1.2s 0.04m GELO  Idle","1.3s 0.07m  Idle","1.4s 0.13m  Idle","1.5s 0.23m  Idle","1.6s 0.28m  Idle","1.7s 0.32m  Idle","1.8s 0.34m  Idle","1.9s 0.35m  Idle","2.0s 0.36m  Idle","2.1s 0.37m  Idle","2.2s 0.38m  Idle","2.3s 0.38m  Idle","2.4s 0.38m  Idle","2.5s 0.38m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_paralisia":"true","_dano_pose_imune_ate":"77320","_dano_pose_t":"0.5","_dir":"(0.0, 0.0, 0.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (0.0, 60.80024, 0.0), \"agua\": \"\", \"invuln\": <null> }","_preso_combo":false,"_tempo":1.0,"_velocity":"(0.0, 0.0, 0.0)","corpo_historia":"masculino","custom_pose":"dano","is_frozen":"true","mc_mira":"(0.126797, -0.164357, -0.978217)","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":71.0,"vermelho":84.0,"vida_caiu":5.0,"vida_max":2048.0}
+PASS HOST: Um, Dois, Jango! em convidado: feriu (5.0)
+PASS HOST: Um, Dois, Jango! em convidado: viu o vermelho (84 quadros)
+PASS HOST: Um, Dois, Jango! em convidado: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 71 quadros congelado)
+PASS HOST: Um, Dois, Jango! em convidado: voltou a andar (3.90 m em 1,2 s)
+PASS HOST: Um, Dois, Jango! em convidado: a cópia do servidor se soltou
+PASS HOST: Um, Dois, Jango! em convidado: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Candle Lock em anfitriao: vida máxima 100, dano na escala da história: true
+MEDIDA HOST: Candle Lock em anfitriao | dano 26.0, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.73,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m GELO dano Stunned","0.8s 0.00m GELO dano Stunned","0.9s 0.00m GELO dano Stunned","1.0s 0.00m GELO  Idle","1.1s 0.06m  Idle","1.2s 0.23m  Idle","1.3s 0.34m  Idle","1.4s 0.37m  Idle","1.5s 0.38m  Idle","1.6s 0.38m  Idle","1.7s 0.38m  Idle","1.8s 0.38m  Idle","1.9s 0.38m  Idle","2.0s 0.38m  Idle","2.1s 0.38m  Idle","2.2s 0.38m  Idle","2.3s 0.38m  Idle","2.4s 0.38m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_paralisia":"true","_dano_pose_imune_ate":"83323","_dano_pose_t":"0.3","_dir":"(0.0, 0.0, 0.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (0.0, 60.80024, 0.0), \"agua\": \"\", \"invuln\": true }","_preso_combo":false,"_tempo":1.0,"_velocity":"(0.0, 0.0, 0.0)","armadura_veste":"0","corpo_historia":"masculino","custom_pose":"dano","damage_immune":"false","fator_combate":"1.0","fator_tecnica":"1.0","fome":"196.371269444416","golpe_de_chefe_prende_livre_em":"6771","is_frozen":"true","mc_mira":"(0.126797, -0.164357, -0.978217)","nivel":"1","nivel_historia":"1","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":59}
+PASS HOST: Candle Lock em anfitriao: feriu (26.0)
+PASS HOST: Candle Lock em anfitriao: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 59 quadros congelado)
+PASS HOST: Candle Lock em anfitriao: voltou a andar (4.73 m em 1,2 s)
+PASS HOST: Candle Lock em anfitriao: a cópia do servidor se soltou
+PASS HOST: Candle Lock em anfitriao: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Candle Lock em convidado: vida máxima 2048, dano na escala da história: false
+MEDIDA HOST: Candle Lock em convidado | dano 5.2, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.27,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m GELO dano Stunned","0.8s 0.00m GELO dano Stunned","0.9s 0.00m GELO dano Stunned","1.0s 0.07m GELO  Idle","1.1s 0.10m  Idle","1.2s 0.12m  Idle","1.3s 0.23m  Idle","1.4s 0.28m  Idle","1.5s 0.32m  Idle","1.6s 0.34m  Idle","1.7s 0.35m  Idle","1.8s 0.36m  Idle","1.9s 0.37m  Idle","2.0s 0.38m  Idle","2.1s 0.38m  Idle","2.2s 0.38m  Idle","2.3s 0.38m  Idle","2.4s 0.38m  Idle"],"metas_07":{"_W":true,"_carregando":false,"_dano_paralisia":"true","_dano_pose_imune_ate":"106795","_dano_pose_t":"0.3","_dir":"(0.0, 0.0, 0.0)","_fisica":true,"_lento":1.0,"_no_chao":true,"_parede":false,"_partes":"{ \"speed_multiplier\": 1.0, \"velocidade_mod\": 1.0, \"fator_da_agua\": 1.0, \"combate\": 1.0, \"fruta_controla\": false, \"parkour\": false, \"pos\": (0.0, 60.80024, 0.0), \"agua\": \"\", \"invuln\": <null> }","_preso_combo":false,"_tempo":1.0,"_velocity":"(0.0, 0.0, 0.0)","corpo_historia":"masculino","custom_pose":"dano","is_frozen":"true","mc_mira":"(0.126797, -0.164357, -0.978217)","phoenix_transformado":"false","tom_de_pele":"medio","yami_black_hole_active":"false","yami_kurouzu_active":"false"},"quadros_congelado":59.0,"vermelho":54.0,"vida_caiu":5.2,"vida_max":2048.0}
+PASS HOST: Candle Lock em convidado: feriu (5.2)
+PASS HOST: Candle Lock em convidado: viu o vermelho (54 quadros)
+PASS HOST: Candle Lock em convidado: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 59 quadros congelado)
+PASS HOST: Candle Lock em convidado: voltou a andar (4.27 m em 1,2 s)
+PASS HOST: Candle Lock em convidado: a cópia do servidor se soltou
+PASS HOST: Candle Lock em convidado: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+=== host chefe: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado chefe: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/volta3_chefe.{host,cli}.log
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+MEDIDA HOST: MP_bandidos_norte_3 SEM golpe (controle): {"corpo":"PersonagemMinePiece","giro_de_peca":0.07,"intensidade_no_fim":0.0,"longe_da_camera":22.3,"piscada":0.0,"processa":false,"tranco":0.0,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":0.0}
+MEDIDA HOST: MP_bandidos_norte_3 golpe 1 | aqui: piscada 0.94 tranco 0.42 rad | convidado: {"corpo":"PersonagemMinePiece","giro_de_peca":1.33,"intensidade_no_fim":0.0,"longe_da_camera":22.3,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":20.0}
+MEDIDA HOST: MP_bandidos_norte_3 golpe 2 | aqui: piscada 0.94 tranco 0.42 rad | convidado: {"corpo":"PersonagemMinePiece","giro_de_peca":1.17,"intensidade_no_fim":0.0,"longe_da_camera":23.6,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":20.0}
+MEDIDA HOST: MP_bandidos_norte_3 golpe 3 | aqui: piscada 0.94 tranco 0.42 rad | convidado: {"corpo":"PersonagemMinePiece","giro_de_peca":1.14,"intensidade_no_fim":0.0,"longe_da_camera":24.9,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":20.0}
+MEDIDA HOST: MP_bandidos_norte_3 golpe 4 | aqui: piscada 0.94 tranco 0.42 rad | convidado: {"corpo":"PersonagemMinePiece","giro_de_peca":1.1,"intensidade_no_fim":0.0,"longe_da_camera":26.3,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":20.0}
+MEDIDA HOST: MP_bandidos_norte_3 golpe 5 | aqui: piscada 0.94 tranco 0.42 rad | convidado: {"corpo":"PersonagemMinePiece","giro_de_peca":1.06,"intensidade_no_fim":0.0,"longe_da_camera":27.6,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":20.0}
+MEDIDA HOST: MP_bandidos_norte_3 PASSEIO | aqui: clipes ["idle", "walk", "sprint", "idle", "punch_gomu_gatling1", "", "idle"], maior dobra 1.85 rad, golpe pedido 'punch' | convidado: {"andou":11.9,"clipe_processa":true,"clipes":["idle","walk","sprint","walk","idle","punch_gomu_gatling1","","idle"],"corpo_processa":false,"dobra":1.86,"juntas_processam":true,"longe_da_camera":18.4,"modo":4.0,"tem_juntas":true,"tem_vida":true,"vida":0.139,"vida_local_mudou":false,"vida_processa":true}
+PASS HOST: MP_bandidos_norte_3: o corpo do fantoche segue desligado (process_mode 4.0, vida local mudou: false)
+PASS HOST: MP_bandidos_norte_3: juntas dobram no convidado ao andar (1.86 rad; aqui 1.85)
+PASS HOST: MP_bandidos_norte_3: clipe parado, andando e parado de novo no convidado ["idle", "walk", "sprint", "walk", "idle", "punch_gomu_gatling1", "", "idle"]
+PASS HOST: MP_bandidos_norte_3: clipe de corrida no convidado (tem)
+PASS HOST: MP_bandidos_norte_3: o clipe de golpe 'punch' toca no convidado
+PASS HOST: MP_bandidos_norte_3: o convidado viu a piscada em 5 de 5 golpes
+PASS HOST: MP_bandidos_norte_3: o convidado viu o tranco em 5 de 5 golpes
+PASS HOST: MP_bandidos_norte_3: o vermelho ficou preso no corpo do convidado em 0 de 5 golpes
+MEDIDA HOST: ~BonecoAlvo SEM golpe (controle): {"corpo":"BonecoDeDuelo","giro_de_peca":0.06,"intensidade_no_fim":0.0,"longe_da_camera":22.1,"piscada":0.0,"processa":false,"tranco":0.0,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":0.0}
+MEDIDA HOST: ~BonecoAlvo golpe 1 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"corpo":"BonecoDeDuelo","giro_de_peca":1.7,"intensidade_no_fim":0.0,"longe_da_camera":22.1,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0}
+MEDIDA HOST: ~BonecoAlvo golpe 2 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"corpo":"BonecoDeDuelo","giro_de_peca":1.57,"intensidade_no_fim":0.0,"longe_da_camera":23.4,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0}
+MEDIDA HOST: ~BonecoAlvo golpe 3 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"corpo":"BonecoDeDuelo","giro_de_peca":1.48,"intensidade_no_fim":0.0,"longe_da_camera":24.7,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0}
+MEDIDA HOST: ~BonecoAlvo golpe 4 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"corpo":"BonecoDeDuelo","giro_de_peca":1.45,"intensidade_no_fim":0.0,"longe_da_camera":26.0,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0}
+MEDIDA HOST: ~BonecoAlvo golpe 5 | aqui: piscada 0.93 tranco 0.00 rad | convidado: {"corpo":"BonecoDeDuelo","giro_de_peca":1.59,"intensidade_no_fim":0.0,"longe_da_camera":27.4,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0}
+PASS HOST: ~BonecoAlvo: o convidado viu a piscada em 5 de 5 golpes
+PASS HOST: ~BonecoAlvo: o convidado viu o tranco em 5 de 5 golpes
+PASS HOST: ~BonecoAlvo: o vermelho ficou preso no corpo do convidado em 0 de 5 golpes
+MEDIDA HOST: ~BichoAlvo SEM golpe (controle): {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.028,"giro_de_peca":0.02,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.0,"processa":false,"quadros_em_dano":0.0,"tranco":0.028,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":0.0}
+MEDIDA HOST: ~BichoAlvo golpe 1 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.038,"giro_de_peca":0.01,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.94,"processa":false,"quadros_em_dano":38.0,"tranco":0.2,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0}
+MEDIDA HOST: ~BichoAlvo golpe 2 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.039,"giro_de_peca":0.01,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.94,"processa":false,"quadros_em_dano":38.0,"tranco":0.2,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0}
+MEDIDA HOST: ~BichoAlvo golpe 3 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.039,"giro_de_peca":0.01,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.94,"processa":false,"quadros_em_dano":38.0,"tranco":0.2,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0}
+MEDIDA HOST: ~BichoAlvo golpe 4 | aqui: piscada 0.94 tranco 0.00 rad | convidado: {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.035,"giro_de_peca":0.01,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.94,"processa":false,"quadros_em_dano":38.0,"tranco":0.2,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0}
+MEDIDA HOST: ~BichoAlvo golpe 5 | aqui: piscada 0.93 tranco 0.00 rad | convidado: {"clipe_de_dano":true,"corpo":"AnimalDaIlha","desvio_da_vida":0.024,"giro_de_peca":0.02,"intensidade_no_fim":0.0,"longe_da_camera":23.5,"piscada":0.94,"processa":false,"quadros_em_dano":38.0,"tranco":0.2,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0}
+MEDIDA HOST: ~BichoAlvo PASSEIO | aqui: clipes [], maior dobra 0.00 rad, golpe pedido '' | convidado: {"andou":11.9,"clipe_processa":true,"clipes":["idle","walk","run","walk","idle"],"corpo_processa":false,"dobra":0.0,"juntas_processam":false,"longe_da_camera":19.9,"modo":4.0,"tem_juntas":false,"tem_vida":true,"vida":0.123,"vida_local_mudou":false,"vida_processa":true}
+PASS HOST: ~BichoAlvo: o corpo do fantoche segue desligado (process_mode 4.0, vida local mudou: false)
+MEDIDA HOST: ~BichoAlvo: corpo sem juntas nossas (esqueleto completo): dobra não se mede aqui
+PASS HOST: ~BichoAlvo: o clipe acompanha e não fica alternando no convidado (4 trocas em 8 s)
+PASS HOST: ~BichoAlvo: o convidado viu a piscada em 5 de 5 golpes
+PASS HOST: ~BichoAlvo: o convidado viu o tranco em 5 de 5 golpes
+PASS HOST: ~BichoAlvo: o vermelho ficou preso no corpo do convidado em 0 de 5 golpes
+=== host reacao: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado reacao: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/volta3_reacao.{host,cli}.log
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: os dois Stands existem aqui (2)
+PASS HOST: os dois Stands existem no convidado ({"guardioes":2.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0}})
+PASS HOST: convidado M1: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado M1 | aqui {"alvo_andou":2.5,"andou":0.0,"aviso":93,"cena":143,"clipe":"Clique_Rajada_do_Capitao","dano":56.3,"fim_z":0.0,"golpe":143,"marca":139,"paral":101,"sons":["punho_ar","punho","punho_ar","punho","punho_ar","punho","punho_ar","punho_pesado"],"stand":143} | la {"alvo_andou":2.5,"andou":0.0,"aviso":93.0,"cena":143.0,"clipe":"Clique_Rajada_do_Capitao","dano":0.0,"fim_z":0.0,"golpe":143.0,"marca":139.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["punho_ar","punho","punho_ar","punho","punho_ar","punho","punho_ar","punho_pesado"],"stand":143.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado M1: a técnica saiu no servidor
+PASS HOST: convidado M1: feriu (56)
+PASS HOST: convidado M1: parado no chão sai a versão de chão (Clique_Rajada_do_Capitao)
+PASS HOST: convidado M1: o alvo ficou paralisado 1.68 s
+PASS HOST: convidado M1: Stand visível dos dois lados (143 e 143 quadros)
+PASS HOST: convidado M1: os mesmos sons, na mesma ordem, dos dois lados (["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"] / ["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"])
+PASS HOST: convidado M1: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: convidado M1: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado X: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado X | aqui {"alvo_andou":0.0,"andou":0.0,"aviso":40,"cena":160,"clipe":"X_Mare_de_Canhoes","dano":100.4,"fim_z":0.0,"golpe":160,"marca":252,"paral":75,"sons":["canhao","jato","canhao","jato","canhao","jato"],"stand":160} | la {"alvo_andou":0.0,"andou":0.0,"aviso":40.0,"cena":160.0,"clipe":"X_Mare_de_Canhoes","dano":0.0,"fim_z":0.0,"golpe":160.0,"marca":253.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["canhao","jato","canhao","jato","canhao","jato"],"stand":160.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado X: a técnica saiu no servidor
+PASS HOST: convidado X: feriu (100)
+PASS HOST: convidado X: parado no chão sai a versão de chão (X_Mare_de_Canhoes)
+PASS HOST: convidado X: o alvo ficou paralisado 1.25 s
+PASS HOST: convidado X: Stand visível dos dois lados (160 e 160 quadros)
+PASS HOST: convidado X: os mesmos sons, na mesma ordem, dos dois lados (["canhao", "jato", "canhao", "jato", "canhao", "jato"] / ["canhao", "jato", "canhao", "jato", "canhao", "jato"])
+PASS HOST: convidado X: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: convidado X: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado Z: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado Z | aqui {"alvo_andou":1.3,"andou":0.0,"aviso":68,"cena":142,"clipe":"Z_Ancora_Fantasma","dano":103.3,"fim_z":0.0,"golpe":142,"marca":113,"paral":81,"sons":["corrente","ancora","puxao","punho_pesado"],"stand":142} | la {"alvo_andou":1.26,"andou":0.0,"aviso":68.0,"cena":142.0,"clipe":"Z_Ancora_Fantasma","dano":0.0,"fim_z":0.0,"golpe":142.0,"marca":114.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["corrente","ancora","puxao","punho_pesado"],"stand":142.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado Z: a técnica saiu no servidor
+PASS HOST: convidado Z: feriu (103)
+PASS HOST: convidado Z: parado no chão sai a versão de chão (Z_Ancora_Fantasma)
+PASS HOST: convidado Z: o alvo ficou paralisado 1.35 s
+PASS HOST: convidado Z: Stand visível dos dois lados (142 e 142 quadros)
+PASS HOST: convidado Z: os mesmos sons, na mesma ordem, dos dois lados (["corrente", "ancora", "puxao", "punho_pesado"] / ["corrente", "ancora", "puxao", "punho_pesado"])
+PASS HOST: convidado Z: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: convidado Z: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado C: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado C | aqui {"alvo_andou":0.0,"andou":0.0,"aviso":121,"cena":211,"clipe":"C_Prisao_das_Profundezas","dano":92.5,"fim_z":0.0,"golpe":211,"marca":0,"paral":133,"sons":["succao","punho_pesado","elos","pulso","pulso","pulso"],"stand":211} | la {"alvo_andou":0.0,"andou":0.0,"aviso":121.0,"cena":211.0,"clipe":"C_Prisao_das_Profundezas","dano":0.0,"fim_z":0.0,"golpe":211.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["succao","punho_pesado","elos","pulso","pulso","pulso"],"stand":211.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado C: a técnica saiu no servidor
+PASS HOST: convidado C: feriu (92)
+PASS HOST: convidado C: parado no chão sai a versão de chão (C_Prisao_das_Profundezas)
+PASS HOST: convidado C: o alvo ficou paralisado 2.22 s
+PASS HOST: convidado C: Stand visível dos dois lados (211 e 211 quadros)
+PASS HOST: convidado C: os mesmos sons, na mesma ordem, dos dois lados (["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"] / ["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"])
+PASS HOST: convidado C: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: convidado C: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado V: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado V | aqui {"alvo_andou":5.0,"andou":0.0,"aviso":199,"cena":292,"clipe":"V_Dominio_dos_Sete_Mares","dano":157.4,"fim_z":0.0,"golpe":292,"marca":0,"paral":198,"sons":["redemoinho","succao","pulso","pulso","punho_gigante","expulsao"],"stand":292} | la {"alvo_andou":5.0,"andou":0.0,"aviso":199.0,"cena":292.0,"clipe":"V_Dominio_dos_Sete_Mares","dano":0.0,"fim_z":0.0,"golpe":292.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["redemoinho","succao","pulso","pulso","punho_gigante","expulsao"],"stand":292.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado V: a técnica saiu no servidor
+PASS HOST: convidado V: feriu (157)
+PASS HOST: convidado V: parado no chão sai a versão de chão (V_Dominio_dos_Sete_Mares)
+PASS HOST: convidado V: o alvo ficou paralisado 3.30 s
+PASS HOST: convidado V: Stand visível dos dois lados (292 e 292 quadros)
+PASS HOST: convidado V: os mesmos sons, na mesma ordem, dos dois lados (["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"] / ["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"])
+PASS HOST: convidado V: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: convidado V: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado F: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado F | aqui {"alvo_andou":0.0,"andou":4.97,"aviso":0,"cena":127,"clipe":"F_Passagem_das_Mares","dano":34.4,"fim_z":-4.93,"golpe":127,"marca":0,"paral":26,"sons":["travessia","corte_dagua"],"stand":127} | la {"alvo_andou":0.0,"andou":4.97,"aviso":0.0,"cena":127.0,"clipe":"F_Passagem_das_Mares","dano":0.0,"fim_z":-4.93,"golpe":127.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["travessia","corte_dagua"],"stand":127.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado F: a técnica saiu no servidor
+PASS HOST: convidado F: feriu (34)
+PASS HOST: convidado F: parado no chão sai a versão de chão (F_Passagem_das_Mares)
+PASS HOST: convidado F: o alvo ficou paralisado 0.43 s
+PASS HOST: convidado F: Stand visível dos dois lados (127 e 127 quadros)
+PASS HOST: convidado F: os mesmos sons, na mesma ordem, dos dois lados (["travessia", "corte_dagua"] / ["travessia", "corte_dagua"])
+PASS HOST: convidado F: o corpo termina no mesmo lugar (z -4.93 aqui, -4.93 lá)
+PASS HOST: convidado F: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: convidado G: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: convidado G | aqui {"alvo_andou":10.17,"andou":13.74,"aviso":138,"cena":343,"clipe":"G_Onda_Final","dano":216.5,"fim_z":-13.74,"golpe":343,"marca":0,"paral":163,"sons":["onda","captura","quebra"],"stand":343} | la {"alvo_andou":10.17,"andou":13.74,"aviso":138.0,"cena":343.0,"clipe":"G_Onda_Final","dano":0.0,"fim_z":-13.74,"golpe":343.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["onda","captura","quebra"],"stand":343.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: convidado G: a técnica saiu no servidor
+PASS HOST: convidado G: feriu (216)
+PASS HOST: convidado G: parado no chão sai a versão de chão (G_Onda_Final)
+PASS HOST: convidado G: o alvo ficou paralisado 2.72 s
+PASS HOST: convidado G: Stand visível dos dois lados (343 e 343 quadros)
+PASS HOST: convidado G: os mesmos sons, na mesma ordem, dos dois lados (["onda", "captura", "quebra"] / ["onda", "captura", "quebra"])
+PASS HOST: convidado G: o corpo termina no mesmo lugar (z -13.74 aqui, -13.74 lá)
+PASS HOST: convidado G: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao M1: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao M1 | aqui {"alvo_andou":2.5,"andou":0.0,"aviso":93,"cena":142,"clipe":"Clique_Rajada_do_Capitao","dano":56.3,"fim_z":0.0,"golpe":142,"marca":141,"paral":101,"sons":["punho_ar","punho","punho_ar","punho","punho_ar","punho","punho_ar","punho_pesado"],"stand":142} | la {"alvo_andou":2.5,"andou":0.0,"aviso":93.0,"cena":142.0,"clipe":"Clique_Rajada_do_Capitao","dano":0.0,"fim_z":0.0,"golpe":142.0,"marca":141.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["punho_ar","punho","punho_ar","punho","punho_ar","punho","punho_ar","punho_pesado"],"stand":142.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao M1: a técnica saiu no servidor
+PASS HOST: anfitriao M1: feriu (56)
+PASS HOST: anfitriao M1: parado no chão sai a versão de chão (Clique_Rajada_do_Capitao)
+PASS HOST: anfitriao M1: o alvo ficou paralisado 1.68 s
+PASS HOST: anfitriao M1: Stand visível dos dois lados (142 e 142 quadros)
+PASS HOST: anfitriao M1: os mesmos sons, na mesma ordem, dos dois lados (["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"] / ["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"])
+PASS HOST: anfitriao M1: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: anfitriao M1: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao X: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao X | aqui {"alvo_andou":0.0,"andou":0.0,"aviso":40,"cena":159,"clipe":"X_Mare_de_Canhoes","dano":100.4,"fim_z":0.0,"golpe":159,"marca":253,"paral":75,"sons":["canhao","jato","canhao","jato","canhao","jato"],"stand":159} | la {"alvo_andou":0.0,"andou":0.0,"aviso":40.0,"cena":160.0,"clipe":"X_Mare_de_Canhoes","dano":0.0,"fim_z":0.0,"golpe":160.0,"marca":253.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["canhao","jato","canhao","jato","canhao","jato"],"stand":160.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao X: a técnica saiu no servidor
+PASS HOST: anfitriao X: feriu (100)
+PASS HOST: anfitriao X: parado no chão sai a versão de chão (X_Mare_de_Canhoes)
+PASS HOST: anfitriao X: o alvo ficou paralisado 1.25 s
+PASS HOST: anfitriao X: Stand visível dos dois lados (159 e 160 quadros)
+PASS HOST: anfitriao X: os mesmos sons, na mesma ordem, dos dois lados (["canhao", "jato", "canhao", "jato", "canhao", "jato"] / ["canhao", "jato", "canhao", "jato", "canhao", "jato"])
+PASS HOST: anfitriao X: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: anfitriao X: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao Z: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao Z | aqui {"alvo_andou":1.3,"andou":0.0,"aviso":68,"cena":141,"clipe":"Z_Ancora_Fantasma","dano":103.3,"fim_z":0.0,"golpe":141,"marca":112,"paral":81,"sons":["corrente","ancora","puxao","punho_pesado"],"stand":141} | la {"alvo_andou":1.27,"andou":0.0,"aviso":68.0,"cena":142.0,"clipe":"Z_Ancora_Fantasma","dano":0.0,"fim_z":0.0,"golpe":142.0,"marca":113.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["corrente","ancora","puxao","punho_pesado"],"stand":142.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao Z: a técnica saiu no servidor
+PASS HOST: anfitriao Z: feriu (103)
+PASS HOST: anfitriao Z: parado no chão sai a versão de chão (Z_Ancora_Fantasma)
+PASS HOST: anfitriao Z: o alvo ficou paralisado 1.35 s
+PASS HOST: anfitriao Z: Stand visível dos dois lados (141 e 142 quadros)
+PASS HOST: anfitriao Z: os mesmos sons, na mesma ordem, dos dois lados (["corrente", "ancora", "puxao", "punho_pesado"] / ["corrente", "ancora", "puxao", "punho_pesado"])
+PASS HOST: anfitriao Z: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: anfitriao Z: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao C: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao C | aqui {"alvo_andou":0.0,"andou":0.0,"aviso":121,"cena":210,"clipe":"C_Prisao_das_Profundezas","dano":92.5,"fim_z":0.0,"golpe":210,"marca":0,"paral":133,"sons":["succao","punho_pesado","elos","pulso","pulso","pulso"],"stand":210} | la {"alvo_andou":0.0,"andou":0.0,"aviso":121.0,"cena":211.0,"clipe":"C_Prisao_das_Profundezas","dano":0.0,"fim_z":0.0,"golpe":211.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["succao","punho_pesado","elos","pulso","pulso","pulso"],"stand":211.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao C: a técnica saiu no servidor
+PASS HOST: anfitriao C: feriu (92)
+PASS HOST: anfitriao C: parado no chão sai a versão de chão (C_Prisao_das_Profundezas)
+PASS HOST: anfitriao C: o alvo ficou paralisado 2.22 s
+PASS HOST: anfitriao C: Stand visível dos dois lados (210 e 211 quadros)
+PASS HOST: anfitriao C: os mesmos sons, na mesma ordem, dos dois lados (["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"] / ["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"])
+PASS HOST: anfitriao C: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: anfitriao C: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao V: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao V | aqui {"alvo_andou":5.0,"andou":0.0,"aviso":199,"cena":291,"clipe":"V_Dominio_dos_Sete_Mares","dano":157.4,"fim_z":0.0,"golpe":291,"marca":0,"paral":198,"sons":["redemoinho","succao","pulso","pulso","punho_gigante","expulsao"],"stand":291} | la {"alvo_andou":5.0,"andou":0.0,"aviso":199.0,"cena":292.0,"clipe":"V_Dominio_dos_Sete_Mares","dano":0.0,"fim_z":0.0,"golpe":292.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["redemoinho","succao","pulso","pulso","punho_gigante","expulsao"],"stand":292.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao V: a técnica saiu no servidor
+PASS HOST: anfitriao V: feriu (157)
+PASS HOST: anfitriao V: parado no chão sai a versão de chão (V_Dominio_dos_Sete_Mares)
+PASS HOST: anfitriao V: o alvo ficou paralisado 3.30 s
+PASS HOST: anfitriao V: Stand visível dos dois lados (291 e 292 quadros)
+PASS HOST: anfitriao V: os mesmos sons, na mesma ordem, dos dois lados (["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"] / ["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"])
+PASS HOST: anfitriao V: o corpo termina no mesmo lugar (z 0.00 aqui, 0.00 lá)
+PASS HOST: anfitriao V: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao F: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao F | aqui {"alvo_andou":0.0,"andou":4.97,"aviso":0,"cena":126,"clipe":"F_Passagem_das_Mares","dano":34.4,"fim_z":-4.97,"golpe":126,"marca":0,"paral":26,"sons":["travessia","corte_dagua"],"stand":126} | la {"alvo_andou":0.0,"andou":4.97,"aviso":0.0,"cena":127.0,"clipe":"F_Passagem_das_Mares","dano":0.0,"fim_z":-4.97,"golpe":127.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["travessia","corte_dagua"],"stand":127.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao F: a técnica saiu no servidor
+PASS HOST: anfitriao F: feriu (34)
+PASS HOST: anfitriao F: parado no chão sai a versão de chão (F_Passagem_das_Mares)
+PASS HOST: anfitriao F: o alvo ficou paralisado 0.43 s
+PASS HOST: anfitriao F: Stand visível dos dois lados (126 e 127 quadros)
+PASS HOST: anfitriao F: os mesmos sons, na mesma ordem, dos dois lados (["travessia", "corte_dagua"] / ["travessia", "corte_dagua"])
+PASS HOST: anfitriao F: o corpo termina no mesmo lugar (z -4.97 aqui, -4.97 lá)
+PASS HOST: anfitriao F: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitriao G: a tecla de verdade solta a técnica (saiu por: tecla)
+MEDIDA HOST: anfitriao G | aqui {"alvo_andou":10.17,"andou":13.77,"aviso":138,"cena":342,"clipe":"G_Onda_Final","dano":216.5,"fim_z":-13.77,"golpe":342,"marca":0,"paral":163,"sons":["onda","captura","quebra"],"stand":342} | la {"alvo_andou":10.17,"andou":13.77,"aviso":138.0,"cena":343.0,"clipe":"G_Onda_Final","dano":0.0,"fim_z":-13.77,"golpe":343.0,"marca":0.0,"paral":0.0,"sobras":{"avisos":0.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0},"sons":["onda","captura","quebra"],"stand":343.0,"via":"tecla"} | sobras aqui {"avisos":0,"golpes":0,"metas":0,"palcos_a_mais":0,"poses":0,"vozes":0}
+PASS HOST: anfitriao G: a técnica saiu no servidor
+PASS HOST: anfitriao G: feriu (216)
+PASS HOST: anfitriao G: parado no chão sai a versão de chão (G_Onda_Final)
+PASS HOST: anfitriao G: o alvo ficou paralisado 2.72 s
+PASS HOST: anfitriao G: Stand visível dos dois lados (342 e 343 quadros)
+PASS HOST: anfitriao G: os mesmos sons, na mesma ordem, dos dois lados (["onda", "captura", "quebra"] / ["onda", "captura", "quebra"])
+PASS HOST: anfitriao G: o corpo termina no mesmo lugar (z -13.77 aqui, -13.77 lá)
+PASS HOST: anfitriao G: nada sobra ({ "golpes": 0, "palcos_a_mais": 0, "avisos": 0, "metas": 0, "poses": 0, "vozes": 0 } / { "avisos": 0.0, "golpes": 0.0, "metas": 0.0, "palcos_a_mais": 0.0, "poses": 0.0, "vozes": 0.0 })
+PASS HOST: anfitrião troca de fruta no meio do V: aqui golpes antes=1, Stands=1, sobras={ "golpes": 0, "palcos_a_mais": 0, "avisos": 1, "metas": 0, "poses": 0, "vozes": 0 }
+PASS HOST: anfitrião troca de fruta no meio do V: convidado {"guardioes":1.0,"sobras":{"avisos":1.0,"golpes":0.0,"metas":0.0,"palcos_a_mais":0.0,"poses":0.0,"vozes":0.0}}
+PASS HOST: troca de fruta no meio do V: nenhum som sobra (aqui 0, lá 0.0)
+PASS HOST: o aviso do alvo apaga sozinho depois da troca de fruta (aqui 0, lá 0.0)
+PASS HOST: convidado cai no meio do G: saiu=true, Stands=0, palcos=0, golpes=0
+=== host ocean: 0 falhas ===
+PASS CONVIDADO: nasceu
+MEDIDA CONVIDADO: saindo no meio do G (golpes em cena: 1)
+=== convidado ocean: 0 falhas ===
+erros de motor no log: host=15 convidado=6
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/volta3_ocean.{host,cli}.log
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: ArcoChefe: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":61,"modelo":"pi_pirate_m_normal3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":61.0,"modelo":"pi_pirate_m_normal3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoSoco: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77.0,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoAtirador: o convidado vê o mesmo corpo | aqui {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0,"sorteio":"89"} | lá {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63.0,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"89"}
+PASS HOST: ArcoCapitao: o convidado vê o mesmo corpo | aqui {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63.0,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoDoll: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0,"sorteio":"53"} | lá {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62.0,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0.0,"sorteio":"53"}
+PASS HOST: ArcoTashigi: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0,"sorteio":"13"} | lá {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57.0,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0.0,"sorteio":"13"}
+MEDIDA HOST: ~ArcoChefe PASSEIO | aqui: clipes ["idle", "walk", "sprint", "idle", "punch_gomu_gatling1", "", "idle"], maior dobra 1.86 rad, golpe pedido 'punch' | convidado: {"andou":11.9,"clipe_processa":true,"clipes":["idle","walk","sprint","walk","idle","punch_gomu_gatling1","","idle"],"corpo_processa":false,"dobra":1.85,"juntas_processam":true,"longe_da_camera":22.4,"modo":4.0,"tem_juntas":true,"tem_vida":true,"vida":0.14,"vida_local_mudou":false,"vida_processa":true}
+PASS HOST: ~ArcoChefe: o corpo do fantoche segue desligado (process_mode 4.0, vida local mudou: false)
+PASS HOST: ~ArcoChefe: juntas dobram no convidado ao andar (1.85 rad; aqui 1.86)
+PASS HOST: ~ArcoChefe: clipe parado, andando e parado de novo no convidado ["idle", "walk", "sprint", "walk", "idle", "punch_gomu_gatling1", "", "idle"]
+PASS HOST: ~ArcoChefe: clipe de corrida no convidado (tem)
+PASS HOST: ~ArcoChefe: o clipe de golpe 'punch' toca no convidado
+PASS HOST: Selvagem_zoro: o convidado vê o mesmo corpo | aqui {"classe":"personagem_selvagem.gd","malhas":92,"marca":"2153521158","nome":"Zoro (selvagem)","pes":0.0,"topo":1.86} | lá {"classe":"personagem_selvagem.gd","malhas":92.0,"marca":"2153521158","nome":"Zoro (selvagem)","pes":0.0,"topo":1.86}
+PASS HOST: Selvagem_dadan: o convidado vê o mesmo corpo | aqui {"classe":"personagem_selvagem.gd","malhas":54,"marca":"2021591752","nome":"Curly Dadan (selvagem)","pes":-0.01,"topo":2.02} | lá {"classe":"personagem_selvagem.gd","malhas":54.0,"marca":"2021591752","nome":"Curly Dadan (selvagem)","pes":-0.01,"topo":2.06}
+PASS HOST: Morador_0: o convidado vê o mesmo corpo | aqui {"classe":"morador_da_dawn.gd","malhas":55,"marca":"805881547","nome":"Kayo · Lenhador","pes":0.0,"topo":2.05} | lá {"classe":"morador_da_dawn.gd","malhas":55.0,"marca":"805881547","nome":"Kayo · Lenhador","pes":-0.02,"topo":2.1}
+PASS HOST: Morador_1: o convidado vê o mesmo corpo | aqui {"classe":"morador_da_dawn.gd","malhas":52,"marca":"426758757","nome":"Riku · Lavrador","pes":0.0,"topo":2.05} | lá {"classe":"morador_da_dawn.gd","malhas":52.0,"marca":"426758757","nome":"Riku · Lavrador","pes":-0.02,"topo":2.07}
+PASS HOST: npc_ferreiro: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":44,"marca":"784330654","nome":"Ferreiro","pes":-0.01,"topo":3.05} | lá {"classe":"npc_da_ilha.gd","malhas":44.0,"marca":"784330654","nome":"Ferreiro","pes":-0.01,"topo":3.05}
+PASS HOST: npc_pescador: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":45,"marca":"1929480794","nome":"Pescador","pes":-0.01,"topo":2.85} | lá {"classe":"npc_da_ilha.gd","malhas":45.0,"marca":"1929480794","nome":"Pescador","pes":-0.01,"topo":2.85}
+PASS HOST: npc_dadan: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":54,"marca":"2021591752","nome":"Curly Dadan","pes":-0.01,"topo":2.02} | lá {"classe":"npc_da_ilha.gd","malhas":54.0,"marca":"2021591752","nome":"Curly Dadan","pes":-0.01,"topo":2.07}
+PASS HOST: npc_barba_negra: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":1,"marca":"1665771440","nome":"Barba Negra","pes":0.0,"topo":0.9} | lá {"classe":"npc_da_ilha.gd","malhas":1.0,"marca":"1665771440","nome":"Barba Negra","pes":0.0,"topo":0.9}
+PASS HOST: Boneco: o convidado vê o mesmo corpo | aqui {"classe":"boneco_de_duelo.gd","malhas":52,"marca":"1968322481","nome":"","pes":0.0,"topo":1.5} | lá {"classe":"boneco_de_duelo.gd","malhas":52.0,"marca":"1968322481","nome":"","pes":-0.02,"topo":1.51}
+PASS HOST: Besta: o convidado vê o mesmo corpo | aqui {"classe":"besta_do_mar.gd","malhas":1,"marca":"3877385539","nome":"","pes":0.0,"topo":13.77} | lá {"classe":"besta_do_mar.gd","malhas":1.0,"marca":"3877385539","nome":"","pes":0.0,"topo":13.77}
+PASS HOST: Selvagem_zoro: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: Selvagem_zoro: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Selvagem_zoro: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Selvagem_dadan: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: Selvagem_dadan: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Selvagem_dadan: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Morador_0: anda no convidado mexendo o corpo (5.7 m, 1.61 rad, clipes [""])
+PASS HOST: Morador_0: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Morador_0: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Morador_1: anda no convidado mexendo o corpo (5.7 m, 1.56 rad, clipes [""])
+PASS HOST: Morador_1: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Morador_1: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_ferreiro: anda no convidado mexendo o corpo (5.6 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_ferreiro: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_ferreiro: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_pescador: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_pescador: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_pescador: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_dadan: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_dadan: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_dadan: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_barba_negra: anda no convidado mexendo o corpo (5.7 m, 1.58 rad, clipes [""])
+PASS HOST: npc_barba_negra: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_barba_negra: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Boneco: anda no convidado mexendo o corpo (5.7 m, 1.51 rad, clipes [""])
+PASS HOST: Boneco: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Boneco: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Besta: anda no convidado mexendo o corpo (5.7 m, 0.23 rad, clipes ["idle", "andando_terra"])
+PASS HOST: Besta: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Besta: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Selvagem_dadan: o clipe de golpe toca no convidado ["headbutt_1"]
+PASS HOST: Selvagem_zoro: ferido, pisca no convidado e o vermelho sai ({"corpo":"","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":33.4,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":104.0})
+PASS HOST: Morador_1: ferido, pisca no convidado e o vermelho sai ({"corpo":"MoradorDaDawn","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":26.5,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0})
+PASS HOST: Boneco: ferido, pisca no convidado e o vermelho sai ({"corpo":"BonecoDeDuelo","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":25.6,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0})
+PASS HOST: Besta: ferido, pisca no convidado e o vermelho sai ({"corpo":"","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":45.8,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0})
+MEDIDA HOST: maior pacote de posição com 41 entidades: 748 bytes (vida do morador 40.0)
+PASS HOST: o maior pacote não confiável fica abaixo de 1,2 KB
+PASS HOST: Selvagem_zoro: some do convidado quando sai do anfitrião
+PASS HOST: Selvagem_dadan: some do convidado quando sai do anfitrião
+PASS HOST: Morador_0: some do convidado quando sai do anfitrião
+PASS HOST: Morador_1: some do convidado quando sai do anfitrião
+PASS HOST: npc_ferreiro: some do convidado quando sai do anfitrião
+PASS HOST: npc_pescador: some do convidado quando sai do anfitrião
+PASS HOST: npc_dadan: some do convidado quando sai do anfitrião
+PASS HOST: npc_barba_negra: some do convidado quando sai do anfitrião
+PASS HOST: Boneco: some do convidado quando sai do anfitrião
+PASS HOST: Besta: some do convidado quando sai do anfitrião
+MEDIDA HOST: mosquete mirando no convidado | tiros aqui 1 | {"aceso_s":1.1,"antes_do_dano_s":1.28,"arma_longe_da_mao":0.0,"bala_aqui":0.0,"no_fim":false,"perto_do_peito":0.61,"vida_caiu":1.8}
+PASS HOST: mosquete mirando no convidado: vê o laser chegar nele (aceso 1.10 s, a 0.61 m do peito)
+PASS HOST: mosquete mirando no convidado: vê 1.28 s antes de perder vida (1.8)
+PASS HOST: mosquete mirando no convidado: o laser não fica preso e o convidado não atira
+PASS HOST: mosquete mirando no convidado: o mosquete está na mão (0.00 m dela)
+MEDIDA HOST: mosquete mirando no convidado, cortado aos 0,4 s | tiros aqui 0 | {"aceso_s":0.41,"antes_do_dano_s":0.0,"arma_longe_da_mao":0.0,"bala_aqui":0.0,"no_fim":false,"perto_do_peito":0.62,"vida_caiu":0.0}
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o laser apaga junto (aceso 0.41 s)
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o laser não fica preso e o convidado não atira
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o mosquete está na mão (0.00 m dela)
+MEDIDA HOST: Tashigi sem pausa | vermelho cheio aqui em 0.60 s, no convidado em 0.61 s | {"encheu_em":0.61,"onda":14.0,"onda_andou":6.09,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Tashigi sem pausa: o vermelho enche no mesmo tempo (0.60 s aqui, 0.61 s lá)
+PASS HOST: Tashigi sem pausa: nada sobrou no convidado
+PASS HOST: Tashigi sem pausa: o convidado vê a onda (14 quadros, 6.1 m; aqui 14 quadros)
+MEDIDA HOST: Tashigi ferida no aviso | vermelho cheio aqui em 0.85 s, no convidado em 0.85 s | {"encheu_em":0.85,"onda":14.0,"onda_andou":7.91,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Tashigi ferida no aviso: o vermelho enche no mesmo tempo (0.85 s aqui, 0.85 s lá)
+PASS HOST: Tashigi ferida no aviso: nada sobrou no convidado
+PASS HOST: Tashigi ferida no aviso: o convidado vê a onda (14 quadros, 7.9 m; aqui 14 quadros)
+MEDIDA HOST: Tashigi ferida com a onda no ar | vermelho cheio aqui em 0.85 s, no convidado em 0.85 s | {"encheu_em":0.85,"onda":29.0,"onda_andou":5.97,"onda_parou_s":0.25,"sobra":0.0}
+PASS HOST: Tashigi ferida com a onda no ar: o vermelho enche no mesmo tempo (0.85 s aqui, 0.85 s lá)
+PASS HOST: Tashigi ferida com a onda no ar: nada sobrou no convidado
+PASS HOST: Tashigi ferida com a onda no ar: o convidado vê a onda (29 quadros, 6.0 m; aqui 29 quadros)
+PASS HOST: Tashigi ferida com a onda no ar: a onda para no ar também lá (0.25 s)
+MEDIDA HOST: Krieg sem pausa | vermelho cheio aqui em 0.98 s, no convidado em 0.99 s | {"encheu_em":0.99,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Krieg sem pausa: o vermelho enche no mesmo tempo (0.98 s aqui, 0.99 s lá)
+PASS HOST: Krieg sem pausa: nada sobrou no convidado
+MEDIDA HOST: Krieg ferido no aviso | vermelho cheio aqui em 1.23 s, no convidado em 1.24 s | {"encheu_em":1.24,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Krieg ferido no aviso: o vermelho enche no mesmo tempo (1.23 s aqui, 1.24 s lá)
+PASS HOST: Krieg ferido no aviso: nada sobrou no convidado
+PASS HOST: Soco do Krieg ferido no aviso: o soco começou aqui
+MEDIDA HOST: Soco do Krieg ferido no aviso | vermelho cheio aqui em 0.45 s, no convidado em 0.47 s | {"encheu_em":0.47,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Soco do Krieg ferido no aviso: o vermelho enche no mesmo tempo (0.45 s aqui, 0.47 s lá)
+PASS HOST: Soco do Krieg ferido no aviso: nada sobrou no convidado
+PASS HOST: inimigo do mapa que renasce volta com o corpo dele | lá {"altura":2.05,"classe":"personagem","escala":0.994,"malhas":20.0,"modelo":"pi_bandit_m3","mosquete":true,"nome":"Bandido da montanha","sabres_escondidos":0.0,"sorteio":"89"}
+PASS HOST: ArcoChefe: some do convidado quando sai do anfitrião
+PASS HOST: ArcoSoco: some do convidado quando sai do anfitrião
+PASS HOST: ArcoAtirador: some do convidado quando sai do anfitrião
+PASS HOST: ArcoCapitao: some do convidado quando sai do anfitrião
+PASS HOST: ArcoDoll: some do convidado quando sai do anfitrião
+PASS HOST: ArcoTashigi: some do convidado quando sai do anfitrião
+PASS HOST: pacote atrasado depois da remoção não traz o fantasma ({"sumiu_antes":true,"voltou":false})
+PASS HOST: a mesma chave que volta de verdade aparece de novo ({"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77.0,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"87"})
+=== host corpos: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado corpos: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/volta3_corpos.{host,cli}.log

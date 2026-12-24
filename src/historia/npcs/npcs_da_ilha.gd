@@ -48,6 +48,7 @@ func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: BibliotecaDeModel
 		npcs.append(npc)
 	load("res://src/historia/missoes/inicio_da_jornada.gd").colocar_npcs(raiz, mapa, biblioteca, self)
 	NpcsDoCais.colocar(raiz, mapa, biblioteca, self)      # Barba Negra, vendedor de barcos e recrutador em cada cais (16/12/2026)
+	NpcsDoCais.colocar_chefs(raiz, mapa, biblioteca, self)      # chef em toda vila (18/12/2026)
 
 
 ## Depois de uma ilha ser descarregada: esquece os NPCs que foram liberados com ela.
@@ -63,10 +64,18 @@ func _process(delta: float) -> void:
 	if _relogio_marcas > 0.0 or progressao == null:
 		return
 	_relogio_marcas = 0.25
+	var sumiu := false
 	for n in npcs:
+		if is_instance_valid(n) and ProgressaoDoPersonagem.Consequencias.npc_ausente(progressao, n.tipo):
+			n.queue_free()                       # quem morreu numa crise não volta quando a ilha monta de novo
+			sumiu = true
+			continue
 		if is_instance_valid(n) and not n.missao().is_empty():
 			var da_vez := n.missao(progressao)          # "" = cadeia toda entregue
-			n.marcar_missao(progressao.estado_da_missao(da_vez) if not da_vez.is_empty() else "entregue")
+			var livre := not da_vez.is_empty() and not ProgressaoDoPersonagem.Missoes.falta_a_anterior(da_vez, progressao)
+			n.marcar_missao(progressao.estado_da_missao(da_vez) if livre else "entregue")
+	if sumiu:
+		podar()
 
 
 func mais_perto() -> NpcDaIlha:

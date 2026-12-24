@@ -79,6 +79,38 @@ func rodar() -> void:
 	jogador.global_position = corpo.global_position + Vector3(40, 0, 0)
 	corpo.global_position += Vector3(200, 0, 0)          # longe do médico e do jogador
 	sistema._process(46.0)
-	ok(not sistema.corpos.has(alvo) and not bool(C.dados(prog, alvo).segue), "sem socorro volta ao navio")
+	ok(sistema.caidos.has(alvo), "aos 46 s ainda está caído (cronômetro de 60 s)")
+	sistema._process(15.0)
+	ok(not sistema.caidos.has(alvo) and is_equal_approx(float(corpo.health), float(C.dados(prog, alvo).vida_max)) \
+		and corpo.global_position.distance_to(jogador.global_position) < 4.0 and bool(C.dados(prog, alvo).segue), "aos 60 s ressuscita ao lado do jogador, vida cheia, ainda no grupo")
+	sistema.registrar_morte(alvo)
+	corpo.queue_free()
+	for i in 3: await process_frame
+	var P2 = load("res://src/historia/tripulantes/provisoes.gd")
+	ok(bool(P2.estado(prog).membros[alvo].morto), "morte registrada")
+	sistema._process(61.0)
+	prog.mudou.emit()
+	for i in 5: await process_frame
+	ok(not bool(P2.estado(prog).membros[alvo].morto) and sistema.corpos.has(alvo), "1 min depois da morte volta a nascer no grupo")
+	# nível à mostra (23/12/2026)
+	var Barras: GDScript = load("res://src/ui/barras_de_criaturas.gd")
+	for id in sistema.corpos.keys():
+		if sistema.caidos.has(id): sistema.levantar(id)
+	var danos: Array[float] = []
+	for n: int in [7, 42]:
+		prog.nivel = n
+		prog.mudou.emit()
+		await process_frame
+		var certos := 0
+		var vivos := 0
+		for id in sistema.corpos:
+			var c = sistema.corpos[id]
+			if not is_instance_valid(c): continue
+			vivos += 1
+			var et := c.get_node_or_null("Etiqueta") as Label3D
+			if Barras.nivel_de(c) == n and et != null and et.text.begins_with("N%d · " % n): certos += 1
+		ok(vivos > 0 and certos == vivos, "jogador no nível %d: %d de %d aliados mostram N%d" % [n, certos, vivos, n])
+		danos.append(C.fator_de_dano(prog, C.seguindo(prog)[0]))
+	ok(danos[1] > danos[0], "e o dano sobe junto (%.2f → %.2f)" % [danos[0], danos[1]])
 	print("COMPANHEIROS ok=%d falhas=%d" % [ok_n, falhas])
 	quit(1 if falhas else 0)

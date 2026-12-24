@@ -121,6 +121,7 @@ func _ready() -> void:
 	_opcao(cabelo, "cor_cabelo", "Cor do cabelo")
 	var rosto := _pagina("Rosto")
 	_opcao(rosto, "nariz", "Nariz")
+	_opcao(rosto, "boca", "Boca")
 	_opcao(rosto, "olhos", "Formato dos olhos")
 	_opcao(rosto, "cor_olhos", "Cor dos olhos")
 	_opcao(rosto, "sobrancelhas", "Sobrancelhas")

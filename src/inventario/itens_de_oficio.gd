@@ -16,7 +16,7 @@ const NOMES := {"bancada": "Bancada de trabalho", "fogueira": "Fogueira", "forna
 const LIMITES := {"bancada": 4, "fogueira": 4, "fornalha": 4, "bau": 4, "cabana": 1, "bote": 1, "martelo_de_ferro": 1}
 ## Objetos fixos: tamanho (m) e cor do corpo. A bancada é uma mesa RETANGULAR (decisão do dono); o baú e a fornalha ocupam um bloco.
 const COLOCAVEIS := {
-	"bancada": {"tamanho": Vector3(1.6, 0.9, 0.8), "cor": Color("#8a5a2f")},
+	"bancada": {"tamanho": Vector3(2.0, 0.92, 1.0), "cor": Color("#8a5a2f")},
 	"fogueira": {"tamanho": Vector3(0.8, 0.5, 0.8), "cor": Color("#5a3d22")},
 	"fornalha": {"tamanho": Vector3(0.88, 0.88, 0.88), "cor": Color("#7a7c82")},
 	"bau": {"tamanho": Vector3(0.88, 0.7, 0.66), "cor": Color("#9a6a35")},

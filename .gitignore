@@ -78,3 +78,32 @@ assets/animations/codex/
 
 # Cópias automáticas do Blender, em qualquer pasta
 *.blend1
+
+# TEMPORÁRIO (19/12/2026): referências do mod Mine Piece — apagar antes de publicar (temporarios/referencias/LEIA.md)
+temporarios/*
+!temporarios/referencias/
+temporarios/referencias/*
+!temporarios/referencias/LEIA.md
+assets/models/stands/
+
+# Resultados guardados dos testes (tools/dev_tests/testar.sh)
+.cache_testes/
+# Pacotes de terceiros usados pelo Stand OCEAN MAN (23/12/2026): a licença permite no jogo, não a redistribuição dos arquivos soltos.
+assets/textures/terceiros/
+assets/audio/terceiros/
+assets/audio/frutas_codex/ocean_man/tp_*
+
+# Pacotes baixados (650 MB; vários proíbem redistribuir)
+assets godot(importados pelo usuário)/
+
+# Pesados demais para o repositório (24/12/2026): vídeos, prévias renderizadas e versões antigas das cenas. Ficam só no PC.
+*.mp4
+remaster/shells_town/previas/
+remaster/shells_town/fonte/**/*.npz
+remaster/shells_town/fonte/**/*.png
+remaster/shells_town/salto_pirata_v[2-6].blend
+remaster/tashigi_e_doll/previas/
+remaster/victor_gbitti_anime/anteriores/
+remaster/victor_gbitti*/duelo.glb
+art_src/ocean_man/ocean_man.glb
+art_src/backups/mapa_historia/

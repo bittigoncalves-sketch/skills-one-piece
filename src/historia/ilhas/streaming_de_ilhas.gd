@@ -115,6 +115,9 @@ func carregar(id: String, na_entrada := false) -> void:
 			await get_tree().process_frame
 		return
 	_carregando[id] = true
+	var adiada := raiz.get_node_or_null(CargaAdiada.NOME) as CargaAdiada
+	if adiada != null:
+		adiada.garantir(id)                  # o chão da ilha antes de qualquer peça ou NPC
 	var nome := Ilhas.nome(id) if not id.is_empty() else "Arredores"
 	var t0 := Time.get_ticks_msec()
 	var antes := _nomes_dos_filhos()

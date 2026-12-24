@@ -52,24 +52,24 @@ func _rodar() -> void:
 	for i in 120:
 		await physics_frame
 		if progresso.estado_da_missao("alvida_no_navio") == "aceita": break
-	ok("a missão entrou sozinha (baú entregue)", progresso.estado_da_missao("alvida_no_navio") == "aceita")
+	# Fluxo de 17/12/2026: o barril sai do Pescador, pela linha da loja; nada é aceito sozinho.
+	ok("nada é aceito sozinho: missão disponível e bússola escondida", progresso.estado_da_missao("alvida_no_navio") == "disponivel" and m.ponto_da_bussola() == null)
 	var v = m._achar_vendedor()
-	ok("o vendedor de navios existe no mapa", v != null)
+	ok("o Pescador existe no mapa", v != null)
 	if v == null:
 		quit(1); return
+	ok("a loja do Pescador tem a linha do barril", v.loja().linhas(progresso, m.biblioteca).any(func(l): return str(l.nome) == "Barril da Alvida"))
+	progresso.aceitar_missao("alvida_no_navio")
 	var alvo = m.ponto_da_bussola()
-	ok("a bússola aponta o vendedor", alvo is Vector3 and (alvo as Vector3).distance_to(v.global_position) < 0.5)
-	ok("a loja do vendedor tem o gancho da missão e o preço é 100 mil", v.loja().ao_conversar.is_valid() and v.loja().PRECO_DO_NAVIO == 100000)
-	var linhas = v.loja().linhas(progresso, null)
-	ok("sem biblioteca a loja lista 0 navios (sem quebrar)", linhas.size() >= 0)
+	ok("com a missão aceita a bússola aponta o Pescador", alvo is Vector3 and (alvo as Vector3).distance_to(v.global_position) < 0.5)
 
 	print("-- conversa em cena, boca e barril --")
 	p.global_position = v.global_position + Vector3(0, 0.3, 4.0)
 	await frames(10)
-	var tomou: bool = v.loja().intercepta()
-	ok("E no vendedor: a missão toma a conversa (a loja não abre)", tomou and m.etapa == 1 and m.cena.rodando())
+	var tomou: bool = m.pegar_barril()
+	ok("pegar o barril abre a conversa em cena", tomou and m.etapa == 1 and m.cena.rodando())
 	ok("jogador congelado e HUD em cena", bool(p.get_meta("is_frozen", false)) and hud.is_menu_open())
-	ok("a conversa NÃO é tomada de novo no meio (reentrada ignorada)", v.loja().intercepta() and m.etapa == 1)
+	ok("o barril não é pego de novo no meio (reentrada ignorada)", not m.pegar_barril() and m.etapa == 1)
 	var boca: BocaFalante = m._boca_do_vendedor
 	ok("o vendedor ganhou a BOCA falante (quadro colado na cabeça)", boca != null and boca.get_node_or_null("Quadro") != null)
 	boca = BocaFalante.de(v.get_node("Corpo"))      # as cenas do teste são encurtadas (a fala acaba em ms): a boca é medida numa instância à parte, falando de verdade por 1 s
@@ -105,13 +105,12 @@ func _rodar() -> void:
 	ok("a câmera da cena é a atual e há legendas/rosto (cena rodando)", m.cena.rodando())
 	ok("o navio está na água (linha d'água −3 m = quilha)", absf(m.palco.navio.global_position.y - (m.palco.agua_y - PalcoDaAlvida.CALADO)) < 0.01)
 	ok("a Alvida tem boca falante", m.palco.bocas.get(m.palco.alvida) != null)
-	ok("a Alvida usa boca PINTADA (o quadro só aparece falando)", (m.palco.bocas[m.palco.alvida] as BocaFalante).boca_pintada and not (m.palco.bocas[m.palco.alvida].get_node("Quadro") as Node3D).visible)
-	var tex_larg := 0
-	for mi in m.palco.alvida.find_children("*", "MeshInstance3D", true, false):
-		for sf in (mi as MeshInstance3D).mesh.get_surface_count():
-			var mt := (mi as MeshInstance3D).get_active_material(sf) as BaseMaterial3D
-			if mt != null and mt.albedo_texture != null: tex_larg = maxi(tex_larg, mt.albedo_texture.get_width())
-	ok("textura da Alvida em 256×256 (era 64×64), com olhos/nariz/boca pintados (%d px)" % tex_larg, tex_larg == 256)
+	ok("a Alvida usa boca PINTADA (o quadro só aparece falando)", m.palco.bocas.get(m.palco.alvida) != null and (m.palco.bocas[m.palco.alvida] as BocaFalante).boca_pintada and not (m.palco.bocas[m.palco.alvida].get_node("Quadro") as Node3D).visible)
+	# 23/12/2026: a cena usa o corpo aprovado da chefe (rosto modelado); o quadro da fala tem de cobrir a boca dele, à frente do lábio.
+	var boca_do_rosto := m.palco.alvida.find_child("boca", true, false) as MeshInstance3D
+	var quadro_a: MeshInstance3D = m.palco.bocas[m.palco.alvida].get_node("Quadro") if m.palco.bocas.get(m.palco.alvida) != null else null
+	var desvio := quadro_a.global_position.distance_to((boca_do_rosto.global_transform * boca_do_rosto.mesh.get_aabb()).get_center()) if quadro_a != null and boca_do_rosto != null else INF
+	ok("a Alvida da cena é o corpo da chefe e fala pela própria boca (%.3f m)" % desvio, desvio < 0.05)
 	ok("a tripulação (6) ASSISTE ao duelo, de pé no convés perto da arena", m.palco.tripulacao.size() == 6 and m.palco.tripulacao.all(func(t): return t.visible and t.global_position.distance_to(m.palco.ponto_da_arena()) < 8.0 and absf(t.global_position.y - m.palco.ponto_da_arena().y) < 0.5))
 	var cam: Dictionary = m.palco.plano_aberto_do_duelo()
 	ok("a câmera do duelo achou um ponto com linha de vista LIVRE até os dois lutadores (%s)" % str(cam.get("de")), bool(cam.get("livre", false)))
@@ -223,7 +222,7 @@ func _rodar() -> void:
 	ok("palco e véu removidos (sem tela preta)", m.palco == null and not is_instance_valid(m.get("_veu")) and not hud.is_menu_open())
 	ok("a recompensa NÃO foi paga duas vezes", progresso.ouro == ouro_pago)
 	ok("a câmera do jogo voltou (não é a do duelo)", get_root_camera_ok())
-	ok("o vendedor agora só abre a loja (já venceu)", RegrasDaAlvida.situacao(progresso) == RegrasDaAlvida.JA_VENCEU and not m.ao_conversar())
+	ok("o vendedor agora só abre a loja (já venceu)", RegrasDaAlvida.situacao(progresso) == RegrasDaAlvida.JA_VENCEU and not m.pegar_barril())
 
 	print("\n" + ("TUDO OK" if _f == 0 else "%d FALHA(S)" % _f))
 	quit(1 if _f > 0 else 0)

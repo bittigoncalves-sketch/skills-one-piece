@@ -13,7 +13,12 @@ var _open := false
 var _hud_ref: Node = null
 var _volume: HSlider
 var _tela_cheia: CheckBox
+var _efeitos: CheckBox
 var _sens: HSlider
+var _desempenho: OptionButton
+## Ordem da lista → modo gravado.
+const MODOS_DE_DESEMPENHO := [["Automático", PerfilGrafico.Modo.AUTO], ["PC batata", PerfilGrafico.Modo.BATATA], ["PC fraco", PerfilGrafico.Modo.FRACO],
+	["PC considerável", PerfilGrafico.Modo.CONSIDERAVEL], ["PC moderno", PerfilGrafico.Modo.MODERNO]]
 var _bonecos := {}
 var _salvando := false
 
@@ -81,6 +86,25 @@ func _ready() -> void:
 	_tela_cheia.text = "Tela cheia"
 	_tela_cheia.toggled.connect(func(b): _gf().call("set_tela_cheia", b))
 	coluna.add_child(_tela_cheia)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 12)
+	var rot := EstiloDaHistoria.rotulo("Modo de desempenho", EstiloDaHistoria.TEXTO, 15)
+	rot.custom_minimum_size = Vector2(190, 0)
+	linha.add_child(rot)
+	_desempenho = OptionButton.new()
+	_desempenho.name = "Desempenho"
+	_desempenho.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for m in MODOS_DE_DESEMPENHO:
+		_desempenho.add_item(m[0])
+	_desempenho.item_selected.connect(func(i: int): PerfilGrafico.definir_modo(MODOS_DE_DESEMPENHO[i][1], get_tree()))
+	linha.add_child(_desempenho)
+	coluna.add_child(linha)
+	_efeitos = CheckBox.new()
+	_efeitos.name = "EfeitosDeTela"
+	_efeitos.text = "Efeitos de tela nos golpes"
+	_efeitos.tooltip_text = "Quadro de impacto (clarão rápido) e borrão de velocidade. Desligue se incomodar."
+	_efeitos.toggled.connect(func(b: bool): PerfilGrafico.definir_efeitos_de_tela(b))
+	coluna.add_child(_efeitos)
 	for tipo in ["TrainingDummy", "AutoDummy"]:
 		var cb := CheckBox.new()
 		cb.name = "Boneco_" + tipo
@@ -131,6 +155,11 @@ func _sincronizar() -> void:
 	_volume.set_value_no_signal(float(gf.get("volume")))
 	_sens.set_value_no_signal(float(gf.get("sensibilidade")))
 	_tela_cheia.set_pressed_no_signal(bool(gf.get("tela_cheia")))
+	PerfilGrafico.carregar_uma_vez()
+	for i in MODOS_DE_DESEMPENHO.size():
+		if MODOS_DE_DESEMPENHO[i][1] == PerfilGrafico.modo:
+			_desempenho.select(i)
+	_efeitos.set_pressed_no_signal(PerfilGrafico.efeitos_de_tela(false))
 	for tipo in _bonecos:
 		(_bonecos[tipo] as CheckBox).set_pressed_no_signal(bool(gf.call("dummy_ligado", tipo)))
 

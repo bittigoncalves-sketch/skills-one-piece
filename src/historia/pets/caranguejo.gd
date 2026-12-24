@@ -297,6 +297,6 @@ func take_damage(amount: float, _from_pos: Vector3 = Vector3.ZERO, _knockback: V
 		return
 	if preload("res://src/historia/tripulantes/socorro.gd").proteger(self, amount): return
 	health = maxf(health - amount, 0.0)
-	FxUtil.flash_red(visual if visual != null else self)
+	ReacaoDeGolpe.ao_ferir(self, visual, _from_pos, _knockback, _hitstun, false)
 	if health <= 0.0:
 		morreu.emit(self)

@@ -18,7 +18,6 @@ signal terminou(resultado: Dictionary)
 enum Fase { PARADO, ENTRANDO, ESPERANDO, GOLPE, FIM, SAINDO }
 
 const Visual := preload("res://src/combat/frutas_mine_piece/luta_visual.gd")
-const PASTA_SOM := "res://assets/mine_piece/combate/"
 const POSES := "res://assets/mine_piece/combate/poses.json"
 const DISTANCIA_DO_BONECO := 1.7        # onde o jogador fica em relação ao boneco
 const ALCANCE_PARA_COMECAR := 25.0
@@ -431,7 +430,7 @@ func _reagir_boneco(forca: float) -> void:
 
 func _som(pesado: bool) -> void:
 	var som := AudioStreamPlayer3D.new()
-	som.stream = load(PASTA_SOM + ("hit_strong.ogg" if pesado else "punch_hit1.ogg"))
+	som.stream = load("res://assets/audio/gomu_gear3_impact.wav" if pesado else "res://assets/audio/gomu_pistol.wav")
 	som.volume_db = -8.0
 	add_child(som)
 	som.global_position = _boneco.global_position

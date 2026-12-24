@@ -241,6 +241,12 @@ class LancadorBraquio extends AkumaGolpe:
 		som("impact", onde, 0.9)
 		impacto("M")
 
+	func _canal_voltou(_seg: float) -> void:
+		_saidas = 0
+		var braquio := FormaBraquiossauro.do_golpe(_forma)
+		if braquio != null:
+			braquio.tocar_clipe("C")
+
 
 # ====================================================================================================== V
 ## Queen Cintilante: um LASER GIGANTE (3,2 m de largura, 40 m). Carrega 0,8 s e queima por 1,5 s, 55 a cada 0,25 s; o corpo fica parado e o

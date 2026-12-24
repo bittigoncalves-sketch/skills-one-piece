@@ -40,8 +40,10 @@ func total() -> int:
 	return fugitivos.size()
 
 
+## Quem ainda está solto. Pela meta, não por `visible`: bicho longe do jogador some da tela (`atualizar_detalhe`), e o evento acabava sozinho
+## quando ele se afastava; e o recém-devolvido, ainda encolhendo, podia ser devolvido (e pago) duas vezes (24/12/2026).
 func restantes() -> Array[AnimalDaIlha]:
-	return fugitivos.filter(func(a: AnimalDaIlha) -> bool: return is_instance_valid(a) and a.vivo() and a.visible)
+	return fugitivos.filter(func(a: Variant) -> bool: return is_instance_valid(a) and a.vivo() and bool(a.get_meta("fugitivo", false)))
 
 
 func atualizar(delta: float) -> bool:

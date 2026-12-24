@@ -188,7 +188,8 @@ static func icone(id: String) -> Texture2D:
 	var n := nome_curto(id)
 	var candidatos: Array[String] = []
 	if id.begins_with("minepiece:"):
-		candidatos = ["res://mapas/modelos/mpi_%s_%s.png" % [n, n], "res://mapas/modelos/mpi_%s.png" % n, "res://assets/mine_piece/itens/%s.png" % n]
+		_texturas[id] = ConteudoDoMod.icone_branco()          # item do mod: quadrado branco (o nome continua)
+		return _texturas[id]
 	else:
 		candidatos = [PASTA + "item/%s.png" % n, PASTA + "block/%s.png" % n, PASTA + "block/%s_top.png" % n, PASTA + "block/%s_front.png" % n,
 			PASTA + "block/%s_side.png" % n, PASTA + "item/%s_0.png" % n]

@@ -82,7 +82,7 @@ func rodar() -> void:
 	print("  animais gerenciados por locomoção: ", por_loc, "  dormindo: ", dormindo_loc)
 	var animal_longe_acordado := 0
 	for a in get_nodes_in_group("animais") + get_nodes_in_group("bestas_do_mar"):
-		if ani.e_gerenciavel(a) and not IaUnificada.dormindo(a) and (a as Node3D).global_position.distance_to(j.global_position) > ani.raios(IaDosAnimais.locomocao_de(a)).y and not a.get_meta(IaUnificada.META_ATE, 0) > Time.get_ticks_msec():
+		if ani.e_gerenciavel(a) and not IaUnificada.dormindo(a) and not ani.em_combate(a) and (a as Node3D).global_position.distance_to(j.global_position) > ani.raios(IaDosAnimais.locomocao_de(a)).y and not a.get_meta(IaUnificada.META_ATE, 0) > Time.get_ticks_msec():
 			animal_longe_acordado += 1
 	ok(animal_longe_acordado == 0, "nenhum animal além do raio da locomoção dele fica acordado (%d)" % animal_longe_acordado)
 	# chefe nunca dorme

@@ -79,6 +79,8 @@ func faixa_de(no: Node) -> Vector2i:
 ## O nível que a criatura deve ter (nunca menor que o `base` da ficha). Chefe: o topo da faixa da ilha. Comum: o jogador − `FOLGA`, preso na
 ## faixa. Fora de ilha: comum segue o jogador; chefe fica como está.
 func alvo_de(no: Node, base: int) -> int:
+	if no.has_meta("nivel_fixo"):                 # tropa do chefe: o nível dos aliados do jogador (23/12/2026)
+		return maxi(base, int(no.get_meta("nivel_fixo")))
 	var faixa := faixa_de(no)
 	if e_chefe(no) or no.is_in_group(BarrasDeChefes.GRUPO):
 		return maxi(base, faixa.y)

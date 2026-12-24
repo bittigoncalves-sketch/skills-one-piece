@@ -77,7 +77,7 @@ func _usar(nome: String, missao: String) -> void:
 
 func _derrubar(alvo: Node) -> void:
 	var golpes := 0
-	while is_instance_valid(alvo) and not alvo.has_meta("arco_caiu") and golpes < 200:
+	while is_instance_valid(alvo) and not alvo.has_meta("arco_caiu") and golpes < 600:      # Crocodile (32 mil de vida, 10 barras com 1 s de imunidade) pede ~350 golpes; 200 era o teto do teste
 		alvo.call("take_damage", 500.0, j.global_position)
 		golpes += 1
 		await create_timer(0.3).timeout
@@ -147,6 +147,8 @@ func _rodar() -> void:
 		var chefe := _chefe()
 		ok("%s aparece" % trio[2], chefe != null)
 		if chefe != null:
+			var corpo: String = {"Mr. 2": "pi_bon_clay_ref", "Mr. 1": "pi_mr_1_ref", "Crocodile": "pi_crocodile_ref"}.get(trio[2], "")
+			ok("%s com o corpo próprio (%s)" % [trio[2], chefe.modelo_visual_id], corpo == "" or chefe.modelo_visual_id == corpo)
 			await _derrubar(chefe)
 		ok("%s conta" % trio[2], prog.estado_da_missao(trio[0]) == Missoes.PRONTA and prog.entregar_missao(trio[0]))
 

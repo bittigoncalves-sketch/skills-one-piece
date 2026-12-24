@@ -10,6 +10,8 @@ extends Node
 # ============================================================================
 
 const META := &"arvore_em_blocos_oculta"
+const GRUPO := &"arvores_distantes"
+static var distancia_2d := 0.0       # além disto a árvore é uma foto (0 = sempre em blocos); quem manda é o `PerfilGrafico`
 const COPA_MAXIMA := 9.0            # m: meia copa da maior árvore; dentro do recorte menos isto a malha distante nem precisa ser desenhada
 const INTERVALO := 0.2
 
@@ -20,6 +22,7 @@ var _material: Material
 var _nos := {}                      # id → no (cache)
 var _espera := 0.0
 var _longe: Array[MeshInstance3D] = []
+var _fotos: Array[MeshInstance3D] = []      # só existem depois da primeira vez que o 2D é pedido
 var _malhas := {}
 const ALCANCE_LONGE := 400.0                 # além disso o `LodDasIlhas` já desenha as copas simplificadas (`PERTO_ATE`)
 const COR_TRONCO := Color("#6b4f2a")
@@ -27,7 +30,36 @@ const COR_FOLHAS := Color("#3f7d2e")
 const FACES: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.DOWN, Vector3i.UP, Vector3i.FORWARD, Vector3i.BACK]      # −x, +x, −y, +y, −z, +z, como na malha
 
 
+static func definir_2d(arvore: SceneTree, distancia: float) -> void:
+	distancia_2d = distancia
+	for no: ModelosDeArvoreNoAnel in arvore.get_nodes_in_group(GRUPO):
+		no.aplicar_2d()
+
+
+func aplicar_2d() -> void:
+	if distancia_2d > 0.0 and _fotos.is_empty():
+		var formatos := {}
+		for i in _longe.size():
+			var foto := MeshInstance3D.new()
+			foto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			foto.visibility_range_end = ALCANCE_LONGE
+			foto.position = _longe[i].position
+			add_child(foto)
+			_fotos.append(foto)
+			var m := _longe[i].mesh
+			if not formatos.has(m):
+				formatos[m] = []
+			formatos[m].append(foto)
+		Arvores2D.fotografar(self, formatos)          # uma foto por formato; chega alguns quadros depois
+	for i in _fotos.size():
+		var pronta := _fotos[i].mesh != null
+		_fotos[i].visibility_range_begin = distancia_2d
+		_fotos[i].visible = distancia_2d > 0.0 and pronta and _longe[i].visible
+		_longe[i].visibility_range_end = distancia_2d if distancia_2d > 0.0 and pronta else ALCANCE_LONGE
+
+
 func _ready() -> void:
+	add_to_group(GRUPO)
 	_material = GradeVoxel._material_de_blocos(false)      # a mesma textura dos blocos: longe e perto têm a mesma cara
 	for s: ArvoresEmBlocos.Semente in sementes:
 		var longe := MeshInstance3D.new()
@@ -37,6 +69,7 @@ func _ready() -> void:
 		longe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(longe)
 		_longe.append(longe)
+	aplicar_2d.call_deferred()
 
 
 func _process(dt: float) -> void:
@@ -60,6 +93,8 @@ func _process(dt: float) -> void:
 			_esconder(no)                      # o modelo antigo nunca mais aparece (17/12/2026)
 		if i < _longe.size():
 			_longe[i].visible = not (dentro.size.x > 0.0 and dentro.size.y > 0.0 and dentro.has_point(Vector2(s.posicao.x, s.posicao.z)))
+			if i < _fotos.size():
+				_fotos[i].visible = distancia_2d > 0.0 and _fotos[i].mesh != null and _longe[i].visible
 
 
 ## A mesma árvore dos blocos, só com as faces expostas e a textura deles, para desenhar além do anel. Uma malha por formato (compartilhada).

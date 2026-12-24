@@ -327,7 +327,9 @@ const PICKUPS_AUTORAIS := {
 
 ## Qual modelo voxel vale para este id: variantes (`*_no_mi_mine_piece`, `*_mine_piece`, `_gear2`) e Hito Hito Nika
 ## (= Gomu Gomu) usam o modelo da fruta base. Ver art_src/akuma_no_mi/LEIA-ME.md.
-const _ALIAS_DE_MODELO := {"hito_hito_nika": "gomu_gomu"}
+const _ALIAS_DE_MODELO := {"hito_hito_nika": "gomu_gomu", "the_world": "ocean_man", "hierophant_green": "ocean_man",
+	"magicians_red": "ocean_man", "silver_chariot": "ocean_man", "star_platinum": "ocean_man",
+	"emperor": "ocean_man", "sex_pistols": "ocean_man", "aerosmith": "ocean_man", "cream": "ocean_man", "white_album": "ocean_man"}          # os Stands dividem o modelo da flecha
 
 
 static func id_do_modelo(id: String) -> String:
@@ -341,6 +343,11 @@ static func id_do_modelo(id: String) -> String:
 
 static func create_fruit_3d(def: Dictionary) -> Node3D:
 	var fid := str(def.get("id", ""))
+	if ConteudoDoMod.fruta_em_branco(fid):                # fruta do mod que saiu: bloco branco
+		var branca := Node3D.new()
+		branca.name = "Fruit3D_" + fid
+		branca.add_child(ConteudoDoMod.caixa_branca(Vector3.ONE * 0.6, Vector3.ZERO))
+		return _finalizar_pickup(branca, fid)
 	if PICKUPS_AUTORAIS.has(fid):
 		var script := load(PICKUPS_AUTORAIS[fid]) as GDScript
 		if script != null:

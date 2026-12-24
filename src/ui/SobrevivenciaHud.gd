@@ -8,25 +8,23 @@ extends Control
 # ============================================================================
 const P := preload("res://src/historia/tripulantes/provisoes.gd")
 const LARGURA := VidaEnergiaHud.LARGURA
-const ALTURA := VidaEnergiaHud.ALTURA
-const ESPACO := VidaEnergiaHud.ESPACO
 const MARGEM := VidaEnergiaHud.MARGEM
-const COR_FOME := Color(0.85, 0.62, 0.22)
-const COR_SEDE := Color(0.2, 0.65, 0.85)
-## Nível de armadura (18/12/2026): capacete de ferro + os pontos do que está vestido, na terceira linha.
+## 19/12/2026, mockup do dono: fome e sede foram para o painel do jogador; aqui, à direita e EMBAIXO DA BÚSSOLA, ficam os aliados (um cartão cada) e a armadura.
+const TOPO := 136.0
+const CARTAO := Vector2(108.0, 22.0)
+const VAO_DOS_CARTOES := 3.0
+## Nível de armadura (18/12/2026): capacete de ferro + os pontos do que está vestido.
 const CAPACETE := "res://assets/minecraft_local/item/iron_helmet.png"        # textura local, fora do git
-const ALTURA_DA_ARMADURA := 30.0
-const Y_DA_ARMADURA := ALTURA * 2.0 + ESPACO + 6.0
+const ALTURA_DA_ARMADURA := 24.0
 var progressao: ProgressaoDoPersonagem
-var _fome: BarraHud
-var _sede: BarraHud
-var _fome_rotulo: Label
-var _sede_rotulo: Label
 var _equipe: Label
 var _armadura: Label
+var _icone_da_armadura: TextureRect
 var _pontos := -1
 var _tempo := 0.0
-var _ultimo := PackedInt32Array([-1, -1])
+var _fome_texto := ""
+var _sede_texto := ""
+var _cartoes: Array[Dictionary] = []        # {nome, vida, maxima, nota}
 
 
 func _ready() -> void:
@@ -34,20 +32,16 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	offset_left = -(LARGURA + MARGEM)
 	offset_right = -MARGEM
-	offset_top = MARGEM + VidaEnergiaHud.FAIXA_DO_NIVEL
-	offset_bottom = offset_top + Y_DA_ARMADURA + ALTURA_DA_ARMADURA      # o painel de reputação se encosta aqui
+	offset_top = TOPO
+	offset_bottom = TOPO + ALTURA_DA_ARMADURA
 	if ToqueHud.ativo():
-		# Celular: os botões de golpe ocupam o canto direito; as barras saem da frente deles.
+		# Celular: os botões de golpe ocupam o canto direito; os cartões saem da frente deles.
 		offset_left -= 170
 		offset_right -= 170
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_fome = _barra(0.0, COR_FOME)
-	_fome_rotulo = _rotulo(0.0)
-	_sede = _barra(ALTURA + ESPACO, COR_SEDE)
-	_sede_rotulo = _rotulo(ALTURA + ESPACO)
-	_equipe = EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 13)
-	_equipe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_equipe.position = Vector2(0.0, Y_DA_ARMADURA + ALTURA_DA_ARMADURA + 4.0)
+	_equipe = EstiloDaHistoria.rotulo("", EstiloDaHistoria.TEXTO, 13)        # só os avisos de fome e sede
+	_equipe.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_equipe.position = Vector2(0.0, ALTURA_DA_ARMADURA)
 	_equipe.custom_minimum_size.x = LARGURA
 	add_child(_equipe)
 	_criar_armadura()
@@ -56,38 +50,20 @@ func _ready() -> void:
 
 func _criar_armadura() -> void:
 	if ResourceLoader.exists(CAPACETE):
-		var icone := TextureRect.new()
-		icone.name = "CapaceteDeArmadura"
-		icone.texture = load(CAPACETE)
-		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icone.position = Vector2(8.0, Y_DA_ARMADURA)
-		icone.size = Vector2.ONE * ALTURA_DA_ARMADURA
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(icone)
-	_armadura = Estilo.texto(16, Color(1, 1, 1))
-	_armadura.position = Vector2(8.0 + ALTURA_DA_ARMADURA + 8.0, Y_DA_ARMADURA + 4.0)
+		_icone_da_armadura = TextureRect.new()
+		_icone_da_armadura.name = "CapaceteDeArmadura"
+		_icone_da_armadura.texture = load(CAPACETE)
+		_icone_da_armadura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_icone_da_armadura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_icone_da_armadura.size = Vector2.ONE * ALTURA_DA_ARMADURA
+		_icone_da_armadura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_icone_da_armadura)
+	_armadura = Estilo.texto(14, Color(1, 1, 1))
 	add_child(_armadura)
 
 
 func texto_da_armadura() -> String:
 	return _armadura.text
-
-
-func _barra(y: float, cor: Color) -> BarraHud:
-	var b := BarraHud.new()
-	b.cor = cor
-	b.position = Vector2(-2.0, y - 2.0)       # o mesmo recuo da `VidaEnergiaHud`
-	b.size = Vector2(LARGURA, ALTURA)
-	add_child(b)
-	return b
-
-
-func _rotulo(y: float) -> Label:
-	var l := Estilo.texto(16, Color(1, 1, 1))
-	l.position = Vector2(14.0, y + 3.0)
-	add_child(l)
-	return l
 
 
 func _process(delta: float) -> void:
@@ -98,6 +74,24 @@ func _process(delta: float) -> void:
 		_atualizar()
 
 
+func _draw() -> void:
+	var y := 0.0
+	for c in _cartoes:
+		var r := Rect2(Vector2(LARGURA - CARTAO.x, y), CARTAO)
+		ArteDoHud.moldura(self, r)
+		var face := r.position + Vector2(11.0, CARTAO.y * 0.5)
+		draw_circle(face, 8.0, ArteDoHud.OURO)
+		draw_circle(face, 7.0, Color(0.55, 0.38, 0.25))
+		ArteDoHud.icone(self, "cara", face, 1.5, Color(0.16, 0.09, 0.05))
+		ArteDoHud.texto(self, r.position + Vector2(22.0, 11.0), str(c.nome), 10, Color.WHITE, CARTAO.x - 26.0)
+		var barra := Rect2(r.position + Vector2(22.0, 13.0), Vector2(CARTAO.x - 27.0, 6.0))
+		draw_rect(barra, Color(0, 0, 0, 0.75))
+		draw_rect(Rect2(barra.position, Vector2(barra.size.x * clampf(float(c.vida) / maxf(float(c.maxima), 1.0), 0.0, 1.0), barra.size.y)), ArteDoHud.VIDA)
+		var escrito := str(c.nota) if not str(c.nota).is_empty() else "%d/%d" % [c.vida, c.maxima]
+		ArteDoHud.texto(self, barra.position + Vector2(0.0, 6.0), escrito, 8, Color.WHITE, barra.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		y += CARTAO.y + VAO_DOS_CARTOES
+
+
 func _atualizar() -> void:
 	if progressao == null: return
 	var d := P.estado(progressao)
@@ -105,27 +99,48 @@ func _atualizar() -> void:
 	if pontos != _pontos:
 		_pontos = pontos
 		_armadura.text = "ARMADURA  %d" % pontos
-	_fome.valor(float(d.fome) / P.FOME_MAX)
-	_sede.valor(float(d.sede) / P.SEDE_MAX)
-	var agora := PackedInt32Array([ceili(d.fome), ceili(d.sede)])
-	if agora != _ultimo:
-		_ultimo = agora
-		_fome_rotulo.text = "FOME  %d / %d" % [agora[0], int(P.FOME_MAX)]
-		_sede_rotulo.text = "SEDE  %d / %d" % [agora[1], int(P.SEDE_MAX)]
-	var aviso := ""
-	if float(d.fome) <= 0: aviso = "Sem comida: regeneração interrompida\n"
-	if float(d.sede) <= 75: aviso += "Beba água potável!\n"
-	var linhas: PackedStringArray = []
+	var fome := ceili(d.fome)
+	var sede := ceili(d.sede)
+	_fome_texto = "FOME  %d / %d" % [fome, int(P.FOME_MAX)]
+	_sede_texto = "SEDE  %d / %d" % [sede, int(P.SEDE_MAX)]
+	var painel := get_parent().get_node_or_null("VidaEnergia") as VidaEnergiaHud
+	if painel != null:
+		painel.sobrevivencia(fome, int(P.FOME_MAX), sede, int(P.SEDE_MAX))
+	var cartoes: Array[Dictionary] = []
+	var sistema := get_tree().get_first_node_in_group("sobrevivencia_historia")
+	var feitos := {}
 	for id in d.vagas:
 		if not d.membros.has(id): continue
 		var m: Dictionary = d.membros[id]
-		linhas.append("%s · HP %d/%d" % [Tripulacao.aliado(progressao, null, id).get("nome", id), ceili(m.vida), ceili(m.vida_max)])
-	_equipe.text = aviso + "\n".join(linhas)
+		feitos[id] = true
+		var nota := ""
+		if sistema != null and sistema.caidos.has(id):
+			nota = "volta em %d s" % ceili(sistema.caidos[id].resta)        # cronômetro de quem caiu (18/12/2026)
+		elif bool(m.get("morto", false)) and m.has("volta_em"):
+			nota = "volta em %d s" % ceili(m.volta_em)
+		cartoes.append({"nome": "N%d %s" % [progressao.nivel, Tripulacao.aliado(progressao, null, id).get("nome", id)], "vida": 0 if not nota.is_empty() else ceili(m.vida), "maxima": ceili(m.vida_max), "nota": nota})
+	for id in d.membros:                                               # quem morreu e saiu da vaga também mostra a volta
+		if not feitos.has(id) and bool(d.membros[id].get("morto", false)) and d.membros[id].has("volta_em"):
+			cartoes.append({"nome": "N%d %s" % [progressao.nivel, Tripulacao.aliado(progressao, null, id).get("nome", id)], "vida": 0, "maxima": 1, "nota": "volta em %d s" % ceili(d.membros[id].volta_em)})
+	var aviso := ""
+	if float(d.fome) <= 0: aviso = "Sem comida: regeneração interrompida\n"
+	if float(d.sede) <= 75: aviso += "Beba água potável!"
+	_equipe.text = aviso
+	var y := cartoes.size() * (CARTAO.y + VAO_DOS_CARTOES)
+	var x := LARGURA - _armadura.get_minimum_size().x - ALTURA_DA_ARMADURA - 4.0
+	if _icone_da_armadura != null:
+		_icone_da_armadura.position = Vector2(x - 6.0, y)
+	_armadura.position = Vector2(x + ALTURA_DA_ARMADURA, y + 2.0)
+	_equipe.position = Vector2(0.0, y + ALTURA_DA_ARMADURA + 2.0)
+	offset_bottom = offset_top + y + ALTURA_DA_ARMADURA
+	if cartoes != _cartoes:
+		_cartoes = cartoes
+		queue_redraw()
 
 
 func texto_da_fome() -> String:
-	return _fome_rotulo.text
+	return _fome_texto
 
 
 func texto_da_sede() -> String:
-	return _sede_rotulo.text
+	return _sede_texto

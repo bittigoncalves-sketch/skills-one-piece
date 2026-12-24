@@ -298,7 +298,9 @@ func _gui_input(e: InputEvent) -> void:
 			inventario.clique(i, 0, b.shift_pressed)
 		elif b.button_index == MOUSE_BUTTON_RIGHT:
 			var tag := InventarioMinecraft.id_de(inventario.pilha(i))
-			if progressao != null and ItensDeFruta.e_akuma(tag) and inventario.cursor.isEmpty():
+			if progressao != null and ItensEpicFight.e_de(tag) and inventario.cursor.isEmpty():
+				avisou.emit(empunhar(ItensEpicFight.lamina_do_item(tag)))
+			elif progressao != null and ItensDeFruta.e_akuma(tag) and inventario.cursor.isEmpty():
 				_comer_akuma(tag)             # 25/11/2026: botão direito numa Akuma come (como no jogo); com fruta no corpo, 2 cliques
 			else:
 				inventario.clique(i, 1, b.shift_pressed)
@@ -308,6 +310,18 @@ func _gui_input(e: InputEvent) -> void:
 		if k >= KEY_1 and k <= KEY_9 and _sobre >= 0:
 			inventario.trocar_com_hotbar(_sobre, int(k) - int(KEY_1))
 			accept_event()
+
+
+## Botão direito numa lâmina (18/12/2026): empunha; se já há uma que aceita par, vai para a mão esquerda; na que está na mão, guarda.
+func empunhar(lamina: String) -> String:
+	var nome := str(LaminasEpicFight.dados(lamina).get("nome", lamina))
+	if progressao.lamina_ef == lamina:
+		return "Guardou %s" % nome if progressao.equipar_lamina(lamina, false) else ""
+	if progressao.lamina_ef_sec == lamina:
+		return "Tirou %s da mão esquerda" % nome if progressao.equipar_lamina_secundaria(lamina, false) else ""
+	if progressao.lamina_ef != "" and LaminasEpicFight.pode_dual(progressao.lamina_ef, lamina) and progressao.equipar_lamina_secundaria(lamina, true):
+		return "%s na mão esquerda" % nome
+	return "Empunhou %s" % nome if progressao.equipar_lamina(lamina, true) else "Você ainda não pode usar %s" % nome
 
 
 ## Descartar blocos (16/12/2026): com um bloco preso ao mouse, SOLTAR/clicar FORA da mochila o descarta — botão esquerdo a pilha toda, direito um só.
@@ -364,6 +378,9 @@ var _confirma_ate := 0
 
 
 func _comer_akuma(tag: String) -> void:
+	if ItensDeFruta.e_flecha(tag):          # a flecha tem gesto: usa-se com o corpo em cena
+		avisou.emit("Ponha a %s na barra, feche a mochila e use o botão direito" % ItensDeFruta.nome(tag))
+		return
 	var agora := Time.get_ticks_msec()
 	var r := ItensDeFruta.comer(progressao, tag, _confirma_id == tag and agora < _confirma_ate)
 	_confirma_id = tag if r.estado == "confirmar" else ""

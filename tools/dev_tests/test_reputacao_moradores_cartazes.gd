@@ -170,18 +170,15 @@ func _executar() -> void:
 	a_bordo.queue_free()
 	ok("lado pelos atos: PIRATA", Reputacao.lado(prog) == Reputacao.PIRATA and Reputacao.lado_do_jogador == Reputacao.PIRATA)
 
-	print("\n-- 3) painel na lateral direita --")
+	print("\n-- 3) painel em cima da barra de vida --")
 	await q(5)
 	var painel := hud.get_node_or_null("PainelDeReputacao") as PainelDeReputacao
 	var largura := float(root.get_visible_rect().size.x)
 	ok("painel existe e está visível", painel != null and painel.is_visible_in_tree())
 	if painel != null:
 		var ret := painel.get_global_rect()
-		ok("na metade direita da tela (x %.0f–%.0f de %.0f)" % [ret.position.x, ret.end.x, largura], ret.position.x > largura * 0.5)
+		ok("em cima da barra de vida, no canto esquerdo (%s)" % ret, ret.position.x < largura * 0.5 and ret.end.y <= 44.0)
 		ok("mostra o lado PIRATA e a recompensa (%s)" % painel.texto_do_lado(), painel.texto_do_lado().contains("PIRATA"))
-		var fome := hud.find_children("*", "Control", false, false).filter(func(c: Node) -> bool: return c != painel and c.get("progressao") != null and c.has_method("_atualizar"))
-		if not fome.is_empty():
-			ok("abaixo das barras de fome/sede", ret.position.y >= (fome[0] as Control).get_global_rect().end.y)
 
 	print("\n-- honra --")
 	var h0 := Reputacao.honra(prog)

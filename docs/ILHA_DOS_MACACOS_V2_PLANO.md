@@ -1,5 +1,7 @@
 # Ilha dos Macacos v2 — Gorila-rei, vila plana, estradas e 5 missões (plano de 22/11/2026)
 
+> **23/12/2026:** o Mestre do Geppo saiu do jogo a pedido do dono (com Geppo sem custo dava para vencer o chefe do céu). As menções abaixo são históricas.
+
 Pedido do dono (22/11/2026): planejar com o Codex a missão contra o **Gorila-rei**, que começa quando o jogador chega à ilha;
 criar um **local plano e estradas**; criar **5 missões** na ilha; **eliminar toda construção que não seja árvore** (pode
 adicionar construções temáticas); liberado Blender, MCPs, downloads e pesquisa; **o Codex faz texturas e imagens**.

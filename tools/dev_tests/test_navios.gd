@@ -89,7 +89,7 @@ func _testar(bib: BibliotecaDeModelos, id: String, onde: Vector3) -> void:
 	for i in 30:
 		await physics_frame
 	# Aproxima do leme se o convés livre ficou longe dele.
-	if p.global_position.distance_to(b.leme.global_position + Vector3.UP * 0.85) > 2.5:
+	if p.global_position.distance_to(b.posto() + Vector3.UP * 0.85) > 2.5:
 		p.global_position = b.leme.global_position + Vector3.UP * 0.85 + b.global_basis.z * 1.0
 		for i in 20:
 			await physics_frame
@@ -130,7 +130,7 @@ func _testar(bib: BibliotecaDeModelos, id: String, onde: Vector3) -> void:
 	_tecla(KEY_W, true)
 	for i in 240:
 		await physics_frame
-		dist_leme = maxf(dist_leme, p.global_position.distance_to(b.leme.global_position + Vector3.UP * 0.85))
+		dist_leme = maxf(dist_leme, p.global_position.distance_to(b.posto() + Vector3.UP * 0.85))
 	var v_frente: float = b.velocidade_atual()
 	var andou: float = (b.global_position - pos0).dot(frente0)
 	_ok("%s: W acelera para a FRENTE (%.2f m/s de %.1f; andou %.1f m)" % [id, v_frente, max_vel, andou], v_frente > max_vel * 0.5 and andou > 3.0)

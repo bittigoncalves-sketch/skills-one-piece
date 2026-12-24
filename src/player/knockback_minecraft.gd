@@ -21,6 +21,8 @@ extends RefCounted
 const INVULNERAVEL := 0.5
 const HORIZONTAL := 8.0 * RelevoEmBlocos.BLOCO               # m/s (≈ 7)
 const ALTURA_DO_PULINHO := RelevoEmBlocos.BLOCO               # m
+## Golpe que ARREMESSA (24/12/2026, chifre do besouro-hércules): a partir desta vertical (m/s) vale a do golpe; abaixo, o pulinho fixo de sempre.
+const ARREMESSO_MINIMO := 12.0
 ## Decaimento por segundo do empurrão: 0,91 e 0,546 por tick (20 ticks/s) → e^(−k·t).
 const ARRASTO_NO_AR := 1.886                                  # −20·ln(0,91)
 const ATRITO_NO_CHAO := 12.1                                  # −20·ln(0,546)
@@ -52,15 +54,18 @@ func filtrar(amount: float) -> Dictionary:
 ## bateu não serve (zero ou em cima da vítima). Devolve a velocidade VERTICAL do pulinho
 ## (0 no ar), que o Player escreve em `velocity.y`.
 func empurrar(vitima: Vector3, atacante: Vector3, rumo: Vector3, gravidade: float, no_chao: bool, forca := 0.4) -> float:
+	var arremesso := rumo.y if rumo.y >= ARREMESSO_MINIMO else 0.0
 	var dir := Vector3(vitima.x - atacante.x, 0.0, vitima.z - atacante.z)
 	if atacante == Vector3.ZERO or dir.length_squared() < 0.0001:
 		dir = Vector3(rumo.x, 0.0, rumo.z)
 	if dir.length_squared() < 0.0001:
-		return 0.0
+		return arremesso
 	# Minecraft divide a velocidade que havia por 2 e soma o golpe: um segundo empurrão
 	# logo depois não acumula até o infinito.
 	# `forca` em blocos/tick (0,4 = o `hurt` do Minecraft; o `attack_knockback` do mob entra com × 0,5).
 	_empurrao = _empurrao * 0.5 + dir.normalized() * HORIZONTAL * (forca / 0.4)
+	if arremesso > 0.0:
+		return arremesso
 	return sqrt(2.0 * gravidade * ALTURA_DO_PULINHO) * minf(forca / 0.4, 1.0) if no_chao else 0.0
 
 

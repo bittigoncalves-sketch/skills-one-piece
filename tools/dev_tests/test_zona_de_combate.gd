@@ -78,5 +78,30 @@ func rodar() -> void:
 	ok(not zona.em_combate and zona.lod.perto_ate == LodDasIlhas.PERTO_ATE, "fim do combate: desenho normal de volta")
 	ok(camera == null or is_equal_approx(camera.far, far0), "a câmera volta ao alcance normal (%.0f)" % (camera.far if camera else -1.0))
 	ok(not Povoamento.esta_latente(longe) and longe.visible, "a criatura suspensa volta ao fim do combate")
+	# luta com chefe (23/12/2026): ferir o chefe perto trava o nascimento de fora e aperta o raio
+	raid_falsa.ativa = false
+	var chefe := _bandido(j.global_position + Vector3(0, 0, -14))
+	chefe.add_to_group(BarrasDeChefes.GRUPO)
+	chefe.set_meta("mc_sem_ia", true)
+	var meio := _bandido(j.global_position + Vector3(62, 6, 0))
+	meio.set_meta("mc_sem_ia", true)
+	var tropa := _bandido(j.global_position + Vector3(-62, 6, 0))
+	tropa.set_meta("arco_missao", "x")
+	await quadros(10)
+	zona.atualizar()
+	ok(not ZonaDeCombate.luta_com_chefe, "chefe perto, mas ninguém o feriu: sem trava")
+	chefe.health -= 5.0
+	zona.atualizar()
+	ok(ZonaDeCombate.luta_com_chefe and zona.em_combate, "ferir o chefe liga a luta com chefe")
+	ok(Povoamento.esta_latente(meio), "criatura de fora a 62 m some durante a luta")
+	ok(not Povoamento.esta_latente(tropa) and not Povoamento.esta_latente(chefe), "tropa da missão e chefe ficam")
+	var natural = m.find_children("*", "", true, false).filter(func(n): return n.get_script() != null and str(n.get_script().resource_path).ends_with("spawn_natural_mine_piece.gd"))
+	var antes := get_nodes_in_group("personagens_east_blue").size()
+	for n in natural:
+		n.ciclo(j.global_position)
+	ok(get_nodes_in_group("personagens_east_blue").size() == antes, "o spawn natural não cria ninguém (%d geradores)" % natural.size())
+	chefe.health = 0.0
+	zona.atualizar()
+	ok(not ZonaDeCombate.luta_com_chefe, "chefe caiu: a trava acaba")
 	print("test_zona_de_combate: %d ok, %d falhas" % [_ok, _f])
 	quit(1 if _f > 0 else 0)

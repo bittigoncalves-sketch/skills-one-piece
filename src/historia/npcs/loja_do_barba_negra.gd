@@ -31,8 +31,8 @@ const COR_GRATIS := Color(0.40, 0.82, 0.50)
 const COR_ROLETA := Color(0.72, 0.45, 0.95)
 const COR_PULO := Color(0.35, 0.72, 0.98)
 const COR_DASH := Color(0.98, 0.58, 0.28)
-const COR_DA_HABILIDADE := {"pulo_duplo": COR_PULO, "dash": COR_DASH}
-const SIMBOLO_DA_HABILIDADE := {"pulo_duplo": "pulo", "dash": "dash"}
+const COR_DA_HABILIDADE := {"pulo_duplo": COR_PULO, "dash": COR_DASH, "soru": COR_PULO, "mira": COR_DASH}
+const SIMBOLO_DA_HABILIDADE := {"pulo_duplo": "pulo", "dash": "dash", "soru": "dash", "mira": "cruz"}
 ## Injetável: o teste fixa o sorteio.
 var rng := RandomNumberGenerator.new()
 var _giro := {}
@@ -41,6 +41,8 @@ var _recrutador: LojaDeNpc = Recrutador.new()      # as mesmas ofertas, preço e
 const HABILIDADES := {
 	"pulo_duplo": {"nome": "Geppo (pulo no ar)", "energia": ProgressaoDoPersonagem.CUSTO_PULO_NO_AR},
 	"dash": {"nome": "Dash no ar", "energia": ProgressaoDoPersonagem.CUSTO_DASH_NO_AR},
+	"soru": {"nome": "Soru (R)", "energia": ProgressaoDoPersonagem.CUSTO_DO_SORU},
+	"mira": {"nome": "Mira no inimigo (Tab)", "energia": 0.0},
 }
 
 
@@ -83,8 +85,7 @@ func fala() -> String:
 	var estado := ""
 	match estado_da_missao:
 		"disponivel":
-			var antes := str(Missoes.dados(m).get("depois_de", ""))
-			if antes.is_empty() or progressao.estado_da_missao(antes) == "entregue":
+			if not Missoes.falta_a_anterior(m, progressao):
 				estado = "oferta"                  # desbloqueada
 		"aceita": estado = "andamento"
 		"pronta": estado = "pronta"
@@ -134,8 +135,8 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 	for chave: String in ProgressaoDoPersonagem.HABILIDADES_A_VENDA:
 		var h: Dictionary = HABILIDADES[chave]
 		var comprada := bool(prog.desbloqueios[chave])
-		var texto := "%s  ·  gasta %d de energia por uso" % [
-			"já aprendida" if comprada else "uma vez só", int(h["energia"])]
+		var texto := "%s  ·  %s" % ["já aprendida" if comprada else "uma vez só",
+			"gasta %d de energia por uso" % int(h["energia"]) if float(h["energia"]) > 0.0 else "sem gasto de energia"]
 		saida.append(linha(chave, str(h["nome"]), texto, [botao("Aprender" if not comprada else "Aprendida", ACAO_COMPRAR,
 			not comprada and prog.ouro >= ProgressaoDoPersonagem.preco_da_habilidade(chave))],
 			ProgressaoDoPersonagem.preco_da_habilidade(chave), COR_DA_HABILIDADE[chave], SIMBOLO_DA_HABILIDADE[chave]))
@@ -171,7 +172,7 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 		return "%s retirada  ·  a fruta se perdeu" % nome
 	if acao == ACAO_GIRAR and id == ID_ROLETA:
 		return _girar(prog) if Regras.ROLETA_ATIVA else ""
-	if not Recrutador.oferta(id).is_empty():
+	if not Recrutador.oferta(id, prog).is_empty():
 		return _recrutador.executar(prog, _bib, acao, id)
 	if acao != ACAO_COMPRAR or not HABILIDADES.has(id):
 		return ""
@@ -181,7 +182,7 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 	if prog.ouro < preco:
 		return "Sem moedas  ·  venda peixes ao pescador"
 	if prog.comprar_habilidade(id, preco):
-		return "%s aprendido  ·  gasta %d de energia por uso" % [HABILIDADES[id]["nome"], int(HABILIDADES[id]["energia"])]
+		return "%s aprendido" % HABILIDADES[id]["nome"]
 	return ""
 
 

@@ -103,7 +103,7 @@ static func aplicar(raiz: Node3D, tipo: String, tom: String, a: Dictionary) -> v
 				var mat := malha.material_override.duplicate() as StandardMaterial3D
 				mat.albedo_color = Catalogo.cor_cabelo(a)
 				malha.material_override = mat
-	if a.nariz != "original":
+	if a.nariz != "original" and a.nariz != "nenhum":
 		_nariz(cabeca, str(a.nariz), Color(Tons.CATALOGO.data[Tons.normalizar(tom)].pele))
 	# Roupas em MALHA (peças do Blender presas aos nós do rig). Cada uma é independente: dá para usar moletom + calça pregueada + sapatos + óculos juntos.
 	if a.roupa == "sobretudo":

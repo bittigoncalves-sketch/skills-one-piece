@@ -64,7 +64,8 @@ func rodar() -> void:
 	var tirou0: float = vida0 - p._vida.vida
 	await quadros(2)
 	ok(p.global_position.distance_to(inicio) > 0.05, "começa a voar já no 2º quadro (%.2f m)" % p.global_position.distance_to(inicio))
-	ok(sons() > sons_antes, "tocou o som de recepção de dano do jogador")
+	if McVisual.SONS_DO_MOD:                                 # 19/12/2026: os .ogg do Mine Piece estão desligados
+		ok(sons() > sons_antes, "tocou o som de recepção de dano do jogador")
 	var pico := 0.0
 	for i in 60:
 		await physics_frame
@@ -90,7 +91,8 @@ func rodar() -> void:
 	ok(tirou_igual == 0.0,
 		"golpe igual dentro da janela não entra (tirou %.1f)" % tirou_igual)
 	# 4 → 10 dentro da janela: entra a diferença (6, menos a armadura). Sem empurrão.
-	ok(tirou_maior > 0.0 and tirou_maior < 10.0, "golpe maior dentro da janela tira só a diferença (%.1f)" % tirou_maior)
+	# 24/12/2026: comparado com o que 4 tirou (a vida nova multiplica tudo por 5; o limite fixo de 10 era da conta antiga).
+	ok(absf(tirou_maior - tirou0 * 6.0 / 4.0) < 0.2, "golpe maior dentro da janela tira só a diferença (%.1f)" % tirou_maior)
 	await quadros(40)                                       # > 0,5 s desde o 1º golpe
 	var vida2: float = p._vida.vida
 	var pos2 := p.global_position

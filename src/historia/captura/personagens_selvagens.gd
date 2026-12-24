@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 			if longe > SOME and not (no as Node).has_meta("em_captura"):
 				(no as Node).queue_free()
 			continue
-		if longe <= APARECE and not _espera.has(id) and not capturado(id) and not (VilaDestruida.esta(progressao) and Vector2(casa.x, casa.z).length() < 400.0):      # a vila destruída (ilha na origem) não tem mais gente
+		if longe <= APARECE and not ZonaDeCombate.luta_com_chefe and not _espera.has(id) and not capturado(id) and not (VilaDestruida.esta(progressao) and Vector2(casa.x, casa.z).length() < 400.0):      # a vila destruída (ilha na origem) não tem mais gente
 			nascer(id, casa)
 
 

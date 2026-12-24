@@ -14920,27 +14920,6 @@
 			"comportamento": "mine_piece"
 		},
 		{
-			"id": "npc_mestre_geppo",
-			"nome": "Mestre do Geppo",
-			"arquivo": "npc_mestre_geppo.glb",
-			"sha256": "5e8fe637384050ebd75b73edbdda9af78a0dbfc6900c0bb27c8180bdea55760d",
-			"centro": [
-				0.0,
-				1.00174999237061,
-				-0.027075007557869
-			],
-			"tamanho": [
-				1.06500005722046,
-				1.97750008106232,
-				0.419149994850159
-			],
-			"triangulos": 3872,
-			"categorias": [
-				"npcs"
-			],
-			"comportamento": "npc_mestre_geppo"
-		},
-		{
 			"id": "mp_macaco_humanoide",
 			"nome": "Macaco humanoide",
 			"arquivo": "mp_macaco_humanoide.glb",
@@ -21300,20 +21279,24 @@
 			"sha256": "dca47bc458bc36e5dd56ebda8dcf757ad886ae51d4835deb24f1eb98e0fb5a03",
 			"centro": [
 				0.0,
-				9.2169,
-				0.0918
+				9.21689987182617,
+				0.0917999967932701
 			],
 			"tamanho": [
-				8.4251,
+				8.42510032653809,
 				18.4375,
-				28.89
+				28.8899993896484
 			],
-			"tamanho_padrao": [10.5314, 23.0469, 36.1125],
 			"triangulos": 85980,
-			"triangulos_colisao": 55660,
 			"categorias": [
 				"navios"
 			],
+			"tamanho_padrao": [
+				10.5313997268677,
+				23.0468997955322,
+				36.1124992370605
+			],
+			"triangulos_colisao": 55660,
 			"navio": {
 				"classe": "chalupa",
 				"comprimento": 28.9,
@@ -21322,7 +21305,7 @@
 				"vida": 900,
 				"tripulacao": 12,
 				"carga": 40,
-				"canhoes": 0
+				"canhoes": 8
 			}
 		},
 		{
@@ -21332,19 +21315,19 @@
 			"sha256": "476e45e0172ccd98e402e2ea09ca5722061f7cc06cdfcdf42d7c663b3734f77c",
 			"centro": [
 				0.0,
-				16.915,
-				-3.8267
+				16.9150009155273,
+				-3.82669997215271
 			],
 			"tamanho": [
-				15.18,
-				33.83,
-				58.1735
+				15.1800003051758,
+				33.8300018310547,
+				58.1735000610352
 			],
 			"triangulos": 318780,
-			"triangulos_colisao": 115236,
 			"categorias": [
 				"navios"
 			],
+			"triangulos_colisao": 115236,
 			"navio": {
 				"classe": "galeao",
 				"comprimento": 58.2,
@@ -21363,19 +21346,19 @@
 			"sha256": "d7b12719e87932c97a820d9012dd8fa297035b37c0c994272f9181d4d5abc921",
 			"centro": [
 				0.0,
-				16.915,
-				-3.8267
+				16.9150009155273,
+				-3.82669997215271
 			],
 			"tamanho": [
-				15.18,
-				33.83,
-				58.1735
+				15.1800003051758,
+				33.8300018310547,
+				58.1735000610352
 			],
 			"triangulos": 320232,
-			"triangulos_colisao": 126280,
 			"categorias": [
 				"navios"
 			],
+			"triangulos_colisao": 126280,
 			"navio": {
 				"classe": "galeao",
 				"comprimento": 58.2,
@@ -21394,19 +21377,19 @@
 			"sha256": "99887d675e4ee3f4c143fe0f0b7fcddc8b6116c2876f7701457edb20c79c0965",
 			"centro": [
 				0.0,
-				10.58,
-				-2.115
+				10.5799999237061,
+				-2.11500000953674
 			],
 			"tamanho": [
-				11.88,
-				21.16,
-				32.55
+				11.8800001144409,
+				21.1599998474121,
+				32.5499992370605
 			],
 			"triangulos": 153692,
-			"triangulos_colisao": 72864,
 			"categorias": [
 				"navios"
 			],
+			"triangulos_colisao": 72864,
 			"navio": {
 				"classe": "galeao",
 				"comprimento": 32.5,
@@ -21424,20 +21407,20 @@
 			"arquivo": "navio_going_merry.glb",
 			"sha256": "317eb18861cf7078f87dd4500c0ecd0055d3ad2e6344873a17570fa1b9910be2",
 			"centro": [
-				0.1523,
-				9.4946,
-				1.5093
+				0.152300000190735,
+				9.49460029602051,
+				1.50929999351501
 			],
 			"tamanho": [
-				8.7297,
-				18.9929,
-				27.4131
+				8.72970008850098,
+				18.9929008483887,
+				27.4130992889404
 			],
 			"triangulos": 113644,
-			"triangulos_colisao": 75016,
 			"categorias": [
 				"navios"
 			],
+			"triangulos_colisao": 75016,
 			"navio": {
 				"classe": "chalupa",
 				"comprimento": 27.4,
@@ -21447,6 +21430,822 @@
 				"tripulacao": 12,
 				"carga": 50,
 				"canhoes": 2
+			}
+		},
+		{
+			"id": "fera_urso_tigre",
+			"nome": "Urso-tigre",
+			"arquivo": "fera_urso_tigre.glb",
+			"sha256": "7dc24eed90de01748336bdc55995ce9866a325ba6117efabcac864aed46af6cc",
+			"centro": [
+				0.0,
+				2.5,
+				-0.753755569458008
+			],
+			"tamanho": [
+				3.00429177284241,
+				5.0,
+				9.38304710388184
+			],
+			"triangulos": 1440,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				3.00429177284241,
+				5.0,
+				9.38304710388184
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1200.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Urso-tigre",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1500.0,
+				"passeio": 2.4,
+				"corrida": 7.4,
+				"dano": 14.0,
+				"alerta": 26.0,
+				"alcance": 11.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_tigre_elefante",
+			"nome": "Tigre-elefante",
+			"arquivo": "fera_tigre_elefante.glb",
+			"sha256": "2f6944931e502cc4f9bc86e0355b2ea1707f589dca403f27579b76fe8b593882",
+			"centro": [
+				0.0,
+				3.5,
+				0.332212448120117
+			],
+			"tamanho": [
+				5.06427526473999,
+				7.0,
+				10.4476833343506
+			],
+			"triangulos": 1668,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				5.06427526473999,
+				7.0,
+				10.4476833343506
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1615.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Tigre-elefante",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1900.0,
+				"passeio": 2.0,
+				"corrida": 6.4,
+				"dano": 15.0,
+				"alerta": 28.0,
+				"alcance": 20.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_tartaruga_vaca",
+			"nome": "Tartaruga-vaca",
+			"arquivo": "fera_tartaruga_vaca.glb",
+			"sha256": "662eea4822a02caa28edcf12a449145e6b79d034c4cf5874a18003336f8d862f",
+			"centro": [
+				0.0,
+				3.0,
+				0.205827236175537
+			],
+			"tamanho": [
+				5.93233060836792,
+				6.0,
+				10.7312030792236
+			],
+			"triangulos": 1200,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				5.93233060836792,
+				6.0,
+				10.7312030792236
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 2080.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Tartaruga-vaca",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 2600.0,
+				"passeio": 1.5,
+				"corrida": 4.6,
+				"dano": 14.0,
+				"alerta": 24.0,
+				"alcance": 18.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_komainu",
+			"nome": "Komainu",
+			"arquivo": "fera_komainu.glb",
+			"sha256": "47a49c1eccc0749c54a7b3d398aa85be90fa89ac4a43db97e2c4dea2e38c8713",
+			"centro": [
+				0.0,
+				2.5,
+				0.123148202896118
+			],
+			"tamanho": [
+				3.41716432571411,
+				5.0,
+				6.60555553436279
+			],
+			"triangulos": 2292,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				3.41716432571411,
+				5.0,
+				6.60555553436279
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1200.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Komainu",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1500.0,
+				"passeio": 2.4,
+				"corrida": 7.6,
+				"dano": 14.0,
+				"alerta": 24.0,
+				"alcance": 17.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_besouro_hercules",
+			"nome": "Besouro-hércules",
+			"arquivo": "fera_besouro_hercules.glb",
+			"sha256": "49a89bbe03e9e16c9b773cca084e2c23f9c8c7cd42b1a6cf5902618ea8dffd5f",
+			"centro": [
+				0.0,
+				2.20000004768372,
+				1.13357782363892
+			],
+			"tamanho": [
+				5.71623945236206,
+				4.40000009536743,
+				9.03638648986816
+			],
+			"triangulos": 1476,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				5.71623945236206,
+				4.40000009536743,
+				9.03638648986816
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1360.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Besouro-hércules",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1700.0,
+				"passeio": 1.8,
+				"corrida": 5.6,
+				"dano": 14.0,
+				"alerta": 22.0,
+				"alcance": 18.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_leao_gordo",
+			"nome": "Leão Gordo",
+			"arquivo": "fera_leao_gordo.glb",
+			"sha256": "b30f0755bcf5f04f53004ac771da04817ad747de7834e7253e460e7d234d5b0d",
+			"centro": [
+				0.0,
+				2.59999990463257,
+				-0.411786317825317
+			],
+			"tamanho": [
+				4.30939245223999,
+				5.19999980926514,
+				7.85267019271851
+			],
+			"triangulos": 1176,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				4.30939245223999,
+				5.19999980926514,
+				7.85267019271851
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1520.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Leão Gordo",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1900.0,
+				"passeio": 1.7,
+				"corrida": 5.4,
+				"dano": 14.0,
+				"alerta": 22.0,
+				"alcance": 20.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_passaro_gigante",
+			"nome": "Pássaro Gigante",
+			"arquivo": "fera_passaro_gigante.glb",
+			"sha256": "f9a38fc00c6d548dcda04b0bd7a49bba2ad6ce62b79ccdf2e5d2ad9f056f912b",
+			"centro": [
+				0.0,
+				2.65000009536743,
+				0.203846216201782
+			],
+			"tamanho": [
+				11.8424911499023,
+				5.30000019073486,
+				7.59084272384644
+			],
+			"triangulos": 1332,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				11.8424911499023,
+				5.30000019073486,
+				7.59084272384644
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1200.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Pássaro Gigante",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1500.0,
+				"passeio": 2.2,
+				"corrida": 7.2,
+				"dano": 14.0,
+				"alerta": 22.0,
+				"alcance": 20.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "ninho_gigante",
+			"nome": "Ninho gigante (voxel)",
+			"arquivo": "ninho_gigante.glb",
+			"sha256": "adea6ea2f6b65dbc675bcb2edc559c34a6bb59764e2d53e7e84a41fc07d842c9",
+			"centro": [
+				0.0,
+				1.04109966754913,
+				0.0
+			],
+			"tamanho": [
+				7.24599599838257,
+				2.11900067329407,
+				7.24599599838257
+			],
+			"triangulos": 1896,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				7.24599599838257,
+				2.11900067329407,
+				7.24599599838257
+			]
+		},
+		{
+			"id": "fera_triceratops",
+			"nome": "Tricerátops",
+			"arquivo": "fera_triceratops.glb",
+			"sha256": "e70cab1be2e5f4b5338770105684d73ed23a99d288773578eefc9bb6fba54c2d",
+			"centro": [
+				0.0,
+				3.0,
+				-0.144809246063232
+			],
+			"tamanho": [
+				4.83060121536255,
+				6.0,
+				12.6612014770508
+			],
+			"triangulos": 1452,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				4.83060121536255,
+				6.0,
+				12.6612014770508
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1680.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Tricerátops",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 2100.0,
+				"passeio": 1.8,
+				"corrida": 6.0,
+				"dano": 14.0,
+				"alerta": 26.0,
+				"alcance": 22.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "gelo_agulhas",
+			"nome": "Agulhas de gelo (voxel)",
+			"arquivo": "gelo_agulhas.glb",
+			"sha256": "691a54f1c71464621076082a430800a0e1bea46d32244f2ee4655b71cffc1491",
+			"centro": [
+				-0.0750000476837158,
+				2.45900011062622,
+				0.179999947547913
+			],
+			"tamanho": [
+				4.84999990463257,
+				5.54200029373169,
+				4.0
+			],
+			"triangulos": 360,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				4.84999990463257,
+				5.54200029373169,
+				4.0
+			]
+		},
+		{
+			"id": "gelo_arco",
+			"nome": "Arco de gelo (voxel)",
+			"arquivo": "gelo_arco.glb",
+			"sha256": "6e48979c54a5b69daadf117e52468885f52b538246f167b053c741361f8a7c41",
+			"centro": [
+				0.0,
+				2.60700011253357,
+				0.0
+			],
+			"tamanho": [
+				11.6000003814697,
+				6.89400005340576,
+				3.09999990463257
+			],
+			"triangulos": 336,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				11.6000003814697,
+				6.89400005340576,
+				3.09999990463257
+			]
+		},
+		{
+			"id": "gelo_bloco",
+			"nome": "Bloco de gelo (voxel)",
+			"arquivo": "gelo_bloco.glb",
+			"sha256": "6922f6c22e9a26361cb8ec079cfbe458b925cb2d8d0211297c79498e56434159",
+			"centro": [
+				-0.0749999284744263,
+				1.10399997234344,
+				0.200000047683716
+			],
+			"tamanho": [
+				3.35000014305115,
+				2.83200001716614,
+				2.90000009536743
+			],
+			"triangulos": 72,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				3.35000014305115,
+				2.83200001716614,
+				2.90000009536743
+			]
+		},
+		{
+			"id": "fera_white_walkie",
+			"nome": "White Walkie",
+			"arquivo": "fera_white_walkie.glb",
+			"sha256": "bca27c43abfbc655978d122a47146212c035c494cb909f34206a359590a45341",
+			"centro": [
+				0.0,
+				2.75,
+				0.961620330810547
+			],
+			"tamanho": [
+				4.24520254135132,
+				5.5,
+				10.7420043945312
+			],
+			"triangulos": 1416,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				4.24520254135132,
+				5.5,
+				10.7420043945312
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1520.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "White Walkie",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1900.0,
+				"passeio": 1.8,
+				"corrida": 5.4,
+				"dano": 14.0,
+				"alerta": 24.0,
+				"alcance": 24.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_lapahn",
+			"nome": "Lapahn",
+			"arquivo": "fera_lapahn.glb",
+			"sha256": "e94c61c3e587c9ddf09cfef8013da47add29852bede8b819fbdf29138c607d64",
+			"centro": [
+				0.0,
+				2.79999995231628,
+				-0.0170992612838745
+			],
+			"tamanho": [
+				3.60793900489807,
+				5.59999990463257,
+				2.53068685531616
+			],
+			"triangulos": 936,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				3.60793900489807,
+				5.59999990463257,
+				2.53068685531616
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1280.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Lapahn",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1600.0,
+				"passeio": 2.4,
+				"corrida": 7.8,
+				"dano": 14.0,
+				"alerta": 26.0,
+				"alcance": 20.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "arvore_colossal",
+			"nome": "Árvore colossal (voxel)",
+			"arquivo": "arvore_colossal.glb",
+			"sha256": "e13f323794c6541f5c6c58c698c763f730405e696c7acf996fa76d3d592eb55b",
+			"centro": [
+				0.0284628868103027,
+				12.5939998626709,
+				-0.0504307746887207
+			],
+			"tamanho": [
+				14.2979440689087,
+				26.8120002746582,
+				14.5347461700439
+			],
+			"triangulos": 1080,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				14.2979440689087,
+				26.8120002746582,
+				14.5347461700439
+			]
+		},
+		{
+			"id": "tronco_oco",
+			"nome": "Tronco oco (voxel)",
+			"arquivo": "tronco_oco.glb",
+			"sha256": "f7f4190dfa6ff4888386c2408a010fe865925a3e56a0fbd1a24b0fa6ab36ee9f",
+			"centro": [
+				0.000276565551757812,
+				1.91899991035461,
+				-0.819000005722046
+			],
+			"tamanho": [
+				13.1474475860596,
+				4.56199979782104,
+				5.96199989318848
+			],
+			"triangulos": 480,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				13.1474475860596,
+				4.56199979782104,
+				5.96199989318848
+			]
+		},
+		{
+			"id": "cacto_gigante",
+			"nome": "Cacto gigante (voxel)",
+			"arquivo": "cacto_gigante.glb",
+			"sha256": "3fe13ec5226c3efa37755338435bed055912431fa5da93416a54e645fe39dc16",
+			"centro": [
+				0.0,
+				2.71499991416931,
+				0.0
+			],
+			"tamanho": [
+				4.05999994277954,
+				6.23000001907349,
+				1.51999998092651
+			],
+			"triangulos": 396,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				4.05999994277954,
+				6.23000001907349,
+				1.51999998092651
+			]
+		},
+		{
+			"id": "rocha_do_deserto",
+			"nome": "Rocha do deserto (voxel)",
+			"arquivo": "rocha_do_deserto.glb",
+			"sha256": "6c7ff36acde6aa6f559eadcb36fe9fd8772b421736c3f73736ef2b87513c47f9",
+			"centro": [
+				0.652999877929688,
+				3.30000019073486,
+				-0.092238187789917
+			],
+			"tamanho": [
+				6.50599956512451,
+				7.65000009536743,
+				5.03552341461182
+			],
+			"triangulos": 168,
+			"categorias": [
+				"construao"
+			],
+			"tamanho_padrao": [
+				6.50599956512451,
+				7.65000009536743,
+				5.03552341461182
+			]
+		},
+		{
+			"id": "fera_louva_a_deus",
+			"nome": "Louva-a-deus Gigante",
+			"arquivo": "fera_louva_a_deus.glb",
+			"sha256": "96e3c5faf5f0faf333194a7d0f92cb201f8340a33f27fd127f81e2845d344a52",
+			"centro": [
+				0.0,
+				2.88149929046631,
+				-0.771252155303955
+			],
+			"tamanho": [
+				4.60669851303101,
+				5.83700180053711,
+				7.24537467956543
+			],
+			"triangulos": 1548,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				4.60669851303101,
+				5.83700180053711,
+				7.24537467956543
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1160.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Louva-a-deus Gigante",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1450.0,
+				"passeio": 2.2,
+				"corrida": 7.4,
+				"dano": 14.0,
+				"alerta": 24.0,
+				"alcance": 13.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_escorpiao",
+			"nome": "Escorpião Gigante",
+			"arquivo": "fera_escorpiao.glb",
+			"sha256": "0aadb2ff991fd9b436e84f66414a827259e0b4ac6187c45f6e1d674bf99c6ea9",
+			"centro": [
+				0.0,
+				2.92993187904358,
+				1.00490617752075
+			],
+			"tamanho": [
+				7.90680265426636,
+				5.94013595581055,
+				10.6731796264648
+			],
+			"triangulos": 1824,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				7.90680265426636,
+				5.94013595581055,
+				10.6731796264648
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 1440.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Escorpião Gigante",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 1800.0,
+				"passeio": 1.6,
+				"corrida": 5.0,
+				"dano": 14.0,
+				"alerta": 26.0,
+				"alcance": 24.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_dragao_milenar",
+			"nome": "Dragão Milenar",
+			"arquivo": "fera_dragao_milenar.glb",
+			"sha256": "98317c558f8a08b9335d3ab38397fff2d403abaa9c129dcdc27790f9c16e51be",
+			"centro": [
+				0.0,
+				3.90000009536743,
+				-1.05405426025391
+			],
+			"tamanho": [
+				14.3159704208374,
+				7.80000019073486,
+				13.7985258102417
+			],
+			"triangulos": 1704,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				14.3159704208374,
+				7.80000019073486,
+				13.7985258102417
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 2040.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Dragão Milenar",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 2400.0,
+				"passeio": 1.8,
+				"corrida": 6.0,
+				"dano": 15.0,
+				"alerta": 28.0,
+				"alcance": 24.0,
+				"recarga": 1.0
+			}
+		},
+		{
+			"id": "fera_tiranossauro",
+			"nome": "Tiranossauro",
+			"arquivo": "fera_tiranossauro.glb",
+			"sha256": "c053eb0051e6097b9ca6af2f5fe3e2d6f912856f230bda962323fabe05b0c29a",
+			"centro": [
+				0.0,
+				3.8143036365509,
+				-0.536386489868164
+			],
+			"tamanho": [
+				3.48055195808411,
+				7.57139253616333,
+				13.469259262085
+			],
+			"triangulos": 1308,
+			"categorias": [
+				"animais",
+				"boss"
+			],
+			"tamanho_padrao": [
+				3.48055195808411,
+				7.57139253616333,
+				13.469259262085
+			],
+			"animal": {
+				"comportamento": "predador",
+				"corpo": "quadrupede",
+				"boss": true,
+				"xp": 2125.0,
+				"item": "none",
+				"altura_voo": 0.0,
+				"nome": "Tiranossauro",
+				"domavel": false,
+				"golpe_em": 0.0,
+				"vida": 2500.0,
+				"passeio": 2.2,
+				"corrida": 7.2,
+				"dano": 15.0,
+				"alerta": 30.0,
+				"alcance": 24.0,
+				"recarga": 1.0
 			}
 		}
 	]

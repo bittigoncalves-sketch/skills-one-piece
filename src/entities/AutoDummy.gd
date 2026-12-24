@@ -52,6 +52,8 @@ func _physics_process(delta: float) -> void:
 			or (has_meta("in_kurouzu") and get_meta("in_kurouzu")) \
 			or (has_meta("in_black_hole") and get_meta("in_black_hole")):
 		return
+	if ReacaoDeGolpe.paralisado(self):
+		return
 	if has_meta("custom_pose") and get_meta("custom_pose") == "knockdown":
 		return
 	if health <= 0.0:

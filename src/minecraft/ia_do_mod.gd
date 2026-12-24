@@ -165,6 +165,12 @@ func ao_morrer(de_quem: Node3D) -> void:
 	McEvento.disparar(&"LivingDeathEvent", _ent, _fonte(de_quem))
 
 
+## Zera o golpe em curso do mod (`skill` 0 = parado); o aviso vermelho dele se cancela sozinho ao ver a mudança.
+func interromper_golpe() -> void:
+	if _ent != null:
+		_ent.getPersistentData().putDouble("skill", 0.0)
+
+
 ## Um tick do mod (público para o teste).
 func um_tick() -> void:
 	var t := Cronometro.ini()

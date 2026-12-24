@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	if _t < PERIODO:
 		return
 	_t = 0.0
-	if recarga > 0.0 or corpo == null or not corpo.vivo() or corpo.esta_caido():
+	if recarga > 0.0 or corpo == null or not corpo.vivo() or corpo.esta_caido() or ReacaoDeGolpe.paralisado(corpo) or PresoNoCombo.preso(corpo) or bool(corpo.get_meta("is_frozen", false)):      # preso não teleporta
 		return
 	if corpo.cerebro == null or corpo.cerebro.alvo == null:
 		return

@@ -38,7 +38,7 @@ const TABELA := {
 	# 20/11/2026 (pedido do dono): a cadeia que começava na vara de pesca (vara → peixe raro → ferraria → facção → bandidos → pet/fruta/corrida/10 peixes →
 	# bússola) SAIU; o treino é a primeira — e hoje a única — missão. A tabela antiga está em `aposentados/missoes_antigas/`. Missão nova = outra entrada aqui,
 	# `depois_de: "treino"` se vier depois dele.
-	# O treino é repetível (até o nível 3): a MISSÃO só é entregue uma vez, na primeira sessão; o XP de CADA sessão vem de `RegrasDoTreino` (500 por treino),
+	# O treino é repetível (sem limite de nível desde 19/12/2026): a MISSÃO só é entregue uma vez, na primeira sessão; o XP de CADA sessão vem de `RegrasDoTreino` (500 por treino),
 	# não da tabela (por isso `xp` = 0 aqui).
 	# OURO DA ILHA INICIAL (17/12/2026, pedido do dono): as cinco missões somam 4000 — bote pirata pequeno (3000), pulo e dash (100) e parte do ferro.
 	"treino": {
@@ -56,7 +56,7 @@ const TABELA := {
 		"oferta": "Fale com o instrutor no campo de treino. Cada treino rende até 500 de XP, conforme os acertos.",
 		"andamento": "Fale com o instrutor e acerte as teclas no tempo para socar o boneco.",
 		"pronta": "Bom trabalho! Seu primeiro treino está completo.",
-		"concluida": "Treine de novo com o instrutor enquanto o campo ainda te ensinar algo."
+		"concluida": "Treine de novo com o instrutor quando quiser."
 	},
 	# Desafio do Buggy (21/11/2026, docs/DESAFIO_DO_BUGGY_PLANO.md). `por_evento`: NÃO é oferecida por NPC com "?" — nasce de um evento (`RegrasDoDesafioBuggy`).
 	# `nivel_minimo`: `aceitar_missao` recusa abaixo dele (sem uso hoje: a luta do Buggy ficou no nível 3 por `luta_disponivel`).
@@ -118,7 +118,7 @@ const TABELA := {
 	"rei_da_selva": {
 		"icone": "res://assets/textures/ilha_macacos/icone_coroa_gorila.png",
 		"nome": "O Rei da Selva",
-		"npc": "npc_mestre_geppo",
+		"npc": "npc_macaco_vigia",
 		"alvo": "gorila_rei",
 		"meta": 1,
 		"xp": 6000,
@@ -201,7 +201,7 @@ const TABELA := {
 		"tarefa": "Suba com o Geppo pelas plataformas da árvore imensa e colha o fruto dourado (E)",
 		"contador": "Fruto dourado",
 		"oferta": "Dizem que há um fruto dourado no topo da árvore imensa. Só quem usa o Geppo chega lá.",
-		"andamento": "As plataformas em espiral levam ao topo. Aprenda o Geppo com o Mestre, na vila.",
+		"andamento": "As plataformas em espiral levam ao topo. O Barba Negra, no cais, ensina o Geppo.",
 		"pronta": "Ele brilha mesmo! O baú do topo também é seu.",
 		"concluida": "O fruto dourado voltou para a vila."
 	},
@@ -642,6 +642,7 @@ const TABELA := {
 	},
 	"os_gatos_de_guarda": {
 		"ilha": Ilhas.SEXTA,
+		"exige": ["a_ladeira"],
 		"depois_de": "a_ladeira",
 		"nome": "Os gatos de guarda",
 		"npc": "npc_merry",
@@ -658,6 +659,7 @@ const TABELA := {
 	},
 	"o_capitao_kuro": {
 		"ilha": Ilhas.SEXTA,
+		"exige": ["os_gatos_de_guarda"],
 		"depois_de": "os_gatos_de_guarda",
 		"nome": "O Capitão Kuro",
 		"npc": "npc_kaya",
@@ -672,8 +674,27 @@ const TABELA := {
 		"pronta": "Acabou. Obrigada por protegerem a todos nós.",
 		"concluida": "Quero um dia ver o mar com os meus próprios olhos."
 	},
+	"a_vinganca_de_merry": {
+		"ilha": Ilhas.SEXTA,
+		"exige": ["os_gatos_de_guarda"],
+		"depois_de": "o_capitao_kuro",
+		"so_apos_perder": "o_capitao_kuro",      # só existe para quem deixou a Kaya morrer (docs/PLANO_CONSEQUENCIAS.md)
+		"nome": "A vingança de Merry",
+		"npc": "npc_merry",
+		"alvo": "kuro_vingado",
+		"meta": 1,
+		"xp": 16000,
+		"ouro": 1750,
+		"tarefa": "Derrote Kuro, que ficou com a mansão",
+		"contador": "Kuro derrotado",
+		"oferta": "Ele está no jardim dela, com os óculos dela na mão. Servi ao lado dele por três anos. Faça-o pagar.",
+		"andamento": "O jardim da mansão. Ele não tem mais motivo para fingir.",
+		"pronta": "Acabou, então. Não a traz de volta. Mas acabou.",
+		"concluida": "Vou cuidar do jardim. Ela gostava das flores."
+	},
 	"o_going_merry": {
 		"ilha": Ilhas.SEXTA,
+		"exige": ["o_capitao_kuro", "a_vinganca_de_merry"],
 		"depois_de": "o_capitao_kuro",
 		"nome": "O Going Merry",
 		"npc": "npc_merry",
@@ -2039,20 +2060,56 @@ static func contagem(id: String, prog: Object) -> String:
 	return " · ".join(partes)
 
 
+## A cadeia só prende missões do MESMO NPC (19/12/2026, pedido do dono: "é possível pegar as missões dele mesmo sem ter feito as anteriores").
+## Fonte única: progresso, janela do NPC, Barba Negra e marcador "?" perguntam aqui.
+## `tabela`: só os testes passam outra (a cadeia de uma missão perdida ainda não existe no jogo).
+static func falta_a_anterior(id: String, prog: Object, tabela: Dictionary = TABELA) -> bool:
+	var d: Dictionary = tabela.get(id, {})
+	if _substituta_sem_perda(d, prog):
+		return true
+	if not exigida_que_falta(id, prog, tabela).is_empty():
+		return true
+	var antes := str(d.get("depois_de", ""))
+	if antes.is_empty() or str(tabela.get(antes, {}).get("npc", "")) != str(d.get("npc", "")):
+		return false
+	return not resolvida(antes, prog)
+
+
+## A missão de OUTRO NPC que ainda prende esta ("" = nenhuma). Ordem entre NPCs diferentes (23/12/2026); a substituta só conta para quem perdeu.
+static func exigida_que_falta(id: String, prog: Object, tabela: Dictionary = TABELA) -> String:
+	for outra: String in tabela.get(id, {}).get("exige", []):
+		if not _substituta_sem_perda(tabela.get(outra, {}), prog) and not resolvida(outra, prog):
+			return outra
+	return ""
+
+
+## Entregue ou perdida para sempre: nos dois casos a cadeia segue (23/12/2026, docs/PLANO_CONSEQUENCIAS.md §2.4). Sem isto, uma missão perdida
+## travaria o NPC e a rota para a próxima ilha.
+static func resolvida(id: String, prog: Object) -> bool:
+	return prog.call("estado_da_missao", id) in [ENTREGUE, FALHOU]
+
+
+## `so_apos_perder` = id da missão que esta substitui: só existe para quem perdeu aquela.
+static func _substituta_sem_perda(d: Dictionary, prog: Object) -> bool:
+	var perdida := str(d.get("so_apos_perder", ""))
+	return not perdida.is_empty() and prog.call("estado_da_missao", perdida) != FALHOU
+
+
 ## A missão da vez do NPC `npc` (tipo da ficha): a primeira da cadeia dele ainda não
-## entregue. "" = todas entregues. `prog` = o progresso (`estado_da_missao`).
-static func atual_do_npc(npc: String, prog: Object) -> String:
-	for id in TABELA:
-		if TABELA[id]["npc"] == npc and not bool(TABELA[id].get("por_evento", false)) and prog.call("estado_da_missao", id) != ENTREGUE:
+## resolvida. "" = nenhuma. `prog` = o progresso (`estado_da_missao`). Vale a ordem da tabela: a substituta fica logo depois da que se perdeu.
+static func atual_do_npc(npc: String, prog: Object, tabela: Dictionary = TABELA) -> String:
+	for id in tabela:
+		var d: Dictionary = tabela[id]
+		if d["npc"] == npc and not bool(d.get("por_evento", false)) and not resolvida(id, prog) and not _substituta_sem_perda(d, prog):
 			return id
 	return ""
 
 
 ## A última missão da cadeia do NPC (para mostrar "Concluída" no fim).
-static func ultima_do_npc(npc: String) -> String:
+static func ultima_do_npc(npc: String, tabela: Dictionary = TABELA) -> String:
 	var ultima := ""
-	for id in TABELA:
-		if TABELA[id]["npc"] == npc:
+	for id in tabela:
+		if tabela[id]["npc"] == npc and not tabela[id].has("so_apos_perder"):
 			ultima = id
 	return ultima
 
@@ -2081,7 +2138,6 @@ static func proximas(prog: Object) -> Array[String]:
 		var onde := str(TABELA[id].get("ilha", ""))
 		if not onde.is_empty() and str(prog.get("ilha")) != onde:
 			continue                          # missão de outra ilha: não aparece aqui
-		var antes := str(TABELA[id].get("depois_de", ""))
-		if antes.is_empty() or prog.call("estado_da_missao", antes) == ENTREGUE:
+		if atual_do_npc(str(TABELA[id]["npc"]), prog) == id:      # só a da vez: é a que a janela do NPC mostra
 			saida.append(id)
 	return saida

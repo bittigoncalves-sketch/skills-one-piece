@@ -101,7 +101,7 @@ func _ready() -> void:
 	_relogio = Timer.new()
 	_relogio.name = "Renascer"
 	_relogio.one_shot = true
-	_relogio.timeout.connect(_nascer)
+	_relogio.timeout.connect(_renascer)
 	add_child(_relogio)
 	_nascer()
 
@@ -109,6 +109,13 @@ func _ready() -> void:
 ## Segundos até renascer (0 com o inimigo vivo).
 func falta_para_renascer() -> float:
 	return _relogio.time_left if _relogio != null and not _relogio.is_stopped() else 0.0
+
+
+func _renascer() -> void:
+	if ZonaDeCombate.luta_com_chefe:
+		_relogio.start(5.0)                       # luta com chefe: ninguém de fora nasce (23/12/2026)
+		return
+	_nascer()
 
 
 func _nascer() -> void:
@@ -141,6 +148,9 @@ func _nascer() -> void:
 func _ao_derrotar(morto: BonecoDeDuelo) -> void:
 	derrotado.emit(self)
 	get_tree().create_timer(SUMIR_EM).timeout.connect(morto.queue_free)
+	var j := get_tree().get_first_node_in_group("player") as Node3D
+	if VidaDoNpc.queda(morto, morto.modelo_visual(), j.global_position if j != null else Vector3.ZERO) != null:
+		morto.visible = false
 	if morto == boneco:
 		boneco = null
 	_relogio.start(InimigoDoMapa.tempo_de_renascer)

@@ -46,6 +46,7 @@ var _camada := 0
 var _relogio: Timer = null
 var _empurrao := Vector3.ZERO
 var _origem := Vector3.INF
+var _ultimo_golpe := Vector3.ZERO      # de onde veio o último golpe: a queda é para o outro lado
 
 
 ## Transforma em inimigo cada peça do mapa montado cujo modelo tem a categoria.
@@ -66,6 +67,7 @@ static func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: Biblioteca
 		inimigo.add_to_group(GRUPO)
 		inimigo.add_to_group(AlvosDeGolpe.GRUPO)
 		inimigo.criar_nucleo_solido()
+		VidaDoNpc.instalar(inimigo, inimigo.get_node_or_null("Modelo") as Node3D)
 		# Skills do Builder atribuídas a este modelo (Usuário Inimigo, 06/10/2026).
 		UsuarioDeSkills.ligar(inimigo, String(p["modelo"]))
 		if not p["colisao"]:
@@ -97,7 +99,8 @@ func take_damage(amount: float, _from_pos: Vector3 = Vector3.ZERO, _knockback: V
 	if amount <= 0.0 or health <= 0.0:
 		return
 	health = maxf(health - amount, 0.0)
-	FxUtil.flash_red(get_node_or_null("Modelo") as Node3D)
+	_ultimo_golpe = _from_pos
+	ReacaoDeGolpe.ao_ferir(self, get_node_or_null("Modelo") as Node3D, _from_pos, _knockback, _hitstun, health > 0.0)
 	if health <= 0.0:
 		_morrer()
 
@@ -155,6 +158,8 @@ func vivo() -> bool:
 
 func _morrer() -> void:
 	_empurrao = Vector3.ZERO
+	ReacaoDeGolpe.limpar(self)
+	VidaDoNpc.queda(self, get_node_or_null("Modelo") as Node3D, _ultimo_golpe)
 	# Sai da física JÁ: outra hitbox do mesmo golpe, no mesmo quadro, não acha mais
 	# o corpo. O NÓ FICA (adormecido): é ele que renasce no mesmo lugar — o id da peça
 	# e a posição do editor continuam nele.

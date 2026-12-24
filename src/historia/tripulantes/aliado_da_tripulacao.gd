@@ -199,7 +199,10 @@ func take_damage(amount: float, _from := Vector3.ZERO, _kb := Vector3.ZERO, _hit
 	if amount <= 0 or health <= 0: return
 	if sistema.proteger(self, amount): return
 	health = maxf(0, health - amount)
+	ReacaoDeGolpe.ao_ferir(self, visual.corpo() if visual != null else null, _from, _kb, _hitstun, false)
 	P.estado(sistema.progressao).membros[id].vida = health
 	if health <= 0:
 		sistema.registrar_morte(id)
+		ReacaoDeGolpe.limpar(self)
+		VidaDoNpc.queda(self, visual.corpo() if visual != null else null, _from)
 		queue_free()

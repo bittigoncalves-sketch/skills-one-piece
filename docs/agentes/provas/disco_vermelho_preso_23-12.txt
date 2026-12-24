@@ -1,0 +1,14 @@
+# Disco vermelho preso no chão (23/12/2026): test_avisos_de_comum com e sem CerebroMinePiece._exit_tree
+## COM a correção (jogo)
+== test_avisos_de_comum saida=0 72s (rodado agora) log=.cache_testes/test_avisos_de_comum.d51e21522a4b.log
+      1 AVISOS_DE_COMUM TUDO OK
+  ok  pirate: havia aviso aceso ao sumir
+  ok  pirate: some no meio do golpe e não deixa vermelho no chão
+  ok  marine: havia aviso aceso ao sumir
+  ok  marine: some no meio do golpe e não deixa vermelho no chão
+FIM
+
+== SEM a correção
+  FALHA  pirate: some no meio do golpe e não deixa vermelho no chão
+  FALHA  marine: some no meio do golpe e não deixa vermelho no chão
+AVISOS_DE_COMUM 2 FALHAS

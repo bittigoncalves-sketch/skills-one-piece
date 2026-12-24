@@ -34,6 +34,8 @@ const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
 
 var hud: Node = null                   # HistoriaHud (caixa de fala + modo cinema)
 var jogador_de: Callable = Callable()
+var progressao: Object = null          # para as falas de depois de uma crise perdida (`consequencias/`); null = as da tabela
+const Consequencias := preload("res://src/historia/consequencias/regras.gd")
 
 var cena: CenaCinematografica
 var missao := ""
@@ -427,9 +429,13 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ textos e títulos
+func _dados() -> Dictionary:
+	return Consequencias.com_textos(missao, Missoes.dados(missao), progressao)
+
+
 ## Fala do NPC para o estado (`oferta`, `andamento`, `pronta`, `concluida`) direto da tabela. {} sem texto ou sem NPC.
 func _linha(estado: String, _i := 0) -> Dictionary:
-	var texto := str(Missoes.dados(missao).get(estado, ""))
+	var texto := str(_dados().get(estado, ""))
 	if texto.is_empty() or solo:
 		return {}
 	return DialogosDeNpc.linha(nome_do_npc(), texto)
@@ -453,8 +459,8 @@ static func titulo_da_missao(id: String) -> String:
 
 
 ## Os cartões da entrega, na ordem: [arte do ícone (nome em assets/ui/missoes ou Texture2D), texto, cor]. Só o que a tabela paga.
-static func recompensas(id: String) -> Array:
-	var d := Missoes.dados(id)
+static func recompensas(id: String, prog: Object = null) -> Array:
+	var d := Consequencias.com_textos(id, Missoes.dados(id), prog)
 	var r := []
 	if int(d.get("xp", 0)) > 0:
 		r.append(["icone_xp", "+%d XP" % int(d.xp), Color(0.55, 0.95, 0.45)])
@@ -472,6 +478,8 @@ static func recompensas(id: String) -> Array:
 
 
 static func icone_da_fruta(fruta: String) -> Texture2D:
+	if ConteudoDoMod.fruta_em_branco(fruta):
+		return load(PerfilDeFrutas.imagem_na_loja(fruta)) as Texture2D
 	for c in ["res://assets/ui/frutas/akuma/%s.png" % fruta, "res://assets/mine_piece/frutas/icones/%s.png" % fruta]:
 		if ResourceLoader.exists(c):
 			return load(c) as Texture2D
@@ -508,7 +516,7 @@ func _titulo_cumprida() -> void:
 
 ## Os cartões entram um a um a partir de `t0`, a cada `passo` s.
 func _cartoes_em(t: float, t0: float, passo: float) -> void:
-	var lista := recompensas(missao)
+	var lista := recompensas(missao, progressao)
 	for k in lista.size():
 		if t >= t0 + passo * k:
 			var c: Array = lista[k]
@@ -560,7 +568,7 @@ func _go4(t: float, _d: float) -> void:
 	_pose_npc(_fala(t + 1.0))
 	_pose_j(_parado(t))
 	if t >= 0.4:
-		_uma_vez("objetivo", painel_cartao.bind("icone_objetivo", str(Missoes.dados(missao).get("tarefa", "")), Color(0.96, 0.93, 0.86)))
+		_uma_vez("objetivo", painel_cartao.bind("icone_objetivo", str(_dados().get("tarefa", "")), Color(0.96, 0.93, 0.86)))
 
 
 # ------------------------------------------------------------------ ENTREGA genérica (11,0 s)

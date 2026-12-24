@@ -95,7 +95,7 @@ func disparar(c: Node, t: String) -> bool:
 ## Zoans: segurar arma o golpe; um toque é apertar e soltar.
 func toque(c: Node, t: String) -> bool:
 	var foi: bool = c.akuma.iniciar(t)
-	if foi and c.akuma.fruta_id in c.akuma.ZOANS and not AkumaRegras.golpe(c.akuma.fruta_id, t).get("segurar", false):
+	if foi and (c.akuma.fruta_id in c.akuma.ZOANS or AkumaRegras.golpe(c.akuma.fruta_id, t).has("rajada")) and not AkumaRegras.golpe(c.akuma.fruta_id, t).get("segurar", false):
 		c.akuma.soltar(t)
 	return foi
 
@@ -120,7 +120,7 @@ func rodar() -> void:
 
 	# ---- regras puras
 	# Frutas com golpes próprios (13/12/2026) são cobertas por `test_golpes_proprios.gd`: aqui só os kits de 4 tipos.
-	var antigas: Array = AkumaRegras.FRUTAS.filter(func(f: String) -> bool: return str(AkumaRegras.golpe(f, "Z").get("tipo", "")) != "golpe")
+	var antigas: Array = AkumaRegras.FRUTAS.filter(func(f: String) -> bool: return not AkumaRegras.golpe(f, "Z").is_empty() and str(AkumaRegras.golpe(f, "Z").tipo) != "golpe")      # a Shiro (Codex) não tem Z
 	for f in antigas:
 		for t in ["Z", "X", "C", "V"]:
 			var g := AkumaRegras.golpe(f, t)

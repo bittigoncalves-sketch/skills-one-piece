@@ -71,8 +71,9 @@ static func semente_da_peca(peca: Dictionary, chao_y: float) -> Semente:
 	s.forma = forma_do_modelo(String(peca.get("modelo", "")))
 	s.cx = floori(pos.x / BLOCO)
 	s.cz = floori(pos.z / BLOCO)
-	# A base: a primeira célula inteira acima do chão (o chão é a altura da coluna; meio bloco de laje deixa uma folga de 0,44 m, aceita).
-	s.cy0 = ceili(chao_y / BLOCO - 0.001)
+	# A base: a célula onde o chão termina. Em meio bloco (laje) é a PRÓPRIA célula da laje, que vira tronco (`GeradorDeRelevo._plantar`); antes o
+	# tronco nascia uma célula acima e ficava 0,44 m no ar (23/12/2026, visto pelo dono).
+	s.cy0 = floori(chao_y / BLOCO + 0.001)
 	s.altura = clampi(roundi(tam.y / BLOCO), ALTURA_MINIMA, ALTURA_MAXIMA)
 	s.raio = clampi(roundi(maxf(tam.x, tam.z) / BLOCO * 0.5), 1, 5)
 	match s.forma:

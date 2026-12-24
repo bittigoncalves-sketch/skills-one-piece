@@ -89,8 +89,11 @@ func _ligar_ilha_do_convidado(_id: String, sub: Dictionary) -> void:
 			var area := raiz_do_mapa.get_node_or_null(NodePath(String(p["id"]))) as Node3D
 			if area != null:
 				area.visible = false
+	EspelhoDeEntidades.Fantoches.ligar_pecas(raiz_do_mapa, sub, bib)                  # NPCs e bestas, idem (23/12/2026)
+	_aplicar_crises()
 	for pers in PersonagensEastBlue.ligar_no_mapa(raiz_do_mapa, sub, bib):
 		pers.process_mode = Node.PROCESS_MODE_DISABLED
+		EspelhoDeEntidades.acordar_visual(pers)
 		pers.add_to_group("fantoche_coop")
 
 
@@ -170,7 +173,23 @@ func golpear_mais_proximo() -> bool:
 	return true
 
 
+## Quem leva as teclas de técnica à fruta no anfitrião é a `HistoriaHud`, que o convidado não tem.
+func _tecla_de_fruta(k: InputEventKey) -> bool:
+	var eu := jogador_local()
+	var ctl := ControladorFrutaMinePiece.de(eu) if eu != null else null
+	if ctl == null or not ctl.fruta_ativa() or not ctl.has_method("usar_tecla"):
+		return false
+	var t := OS.get_keycode_string(k.keycode if k.keycode != 0 else k.physical_keycode)
+	if not (t in ["Z", "X", "C", "V", "B", "N"] or (t in ["F", "G"] and k.pressed and not AkumaRegras.golpe(ctl.fruta_id, t).is_empty())):
+		return false
+	ctl.usar_tecla(t, k.pressed)
+	return true
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and not event.echo and _tecla_de_fruta(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		golpear_mais_proximo()
 
@@ -203,8 +222,41 @@ static func precisa_reequipar(j: Player, id: String) -> bool:
 	return id == GoroGoroMinePiece.ID and GoroGoroMinePiece.de(j) == null
 
 
+## O anfitrião avisou que a Vila Inicial foi destruída.
+func destruir_vila() -> void:
+	VilaDestruida.tirar_da_particao(_streaming)
+
+
+## Crises perdidas no mundo do anfitrião. Nada disto entra no save do convidado.
+const Crises := preload("res://src/historia/consequencias/tabela_de_crises.gd")
+const Tumulo := preload("res://src/historia/consequencias/tumulo.gd")
+var _crises: PackedStringArray = []
+var _tumulos := {}
+
+
+func receber_crises(ids: PackedStringArray) -> void:
+	_crises = ids
+	_aplicar_crises()
+
+
+func _aplicar_crises() -> void:
+	for id in _crises:
+		var c: Dictionary = Crises.TABELA.get(id, {})
+		if c.is_empty():
+			continue                                     # veio da rede: só o que a tabela conhece
+		for n in raiz_do_mapa.get_children():
+			if n is NpcDaIlha and n.tipo in c["npcs"]:
+				n.queue_free()
+		if not _tumulos.has(id):
+			var lugar: Variant = Tumulo.lugar(_streaming.mapa["pecas"], MapaMontador.biblioteca_em_uso(), c["npcs"][0])
+			if lugar != null:
+				_tumulos[id] = Tumulo.new(c["tumulo"])
+				add_child(_tumulos[id])
+				_tumulos[id].global_transform = lugar
+
+
 func jogador_local() -> Player:
-	return _jogadores.get_node_or_null(str(multiplayer.get_unique_id())) as Player if _jogadores != null else null
+	return _jogadores.get_node_or_null(str(multiplayer.get_unique_id())) as Player if _jogadores != null and multiplayer.has_multiplayer_peer() else null      # saindo da partida: já sem rede
 
 
 func _servidor_caiu() -> void:

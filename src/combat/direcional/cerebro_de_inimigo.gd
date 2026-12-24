@@ -93,6 +93,8 @@ func _physics_process(delta: float) -> void:
 func _physics_process_corpo(delta: float) -> void:
 	if not is_instance_valid(_boneco) or _boneco.health <= 0.0 or _boneco.combate_direcional == null:
 		return
+	if ReacaoDeGolpe.paralisado(_boneco):
+		return
 	var ex := _boneco.combate_direcional
 	var alvo := _alvo_valido()
 	_decidir_estado(alvo, ex)

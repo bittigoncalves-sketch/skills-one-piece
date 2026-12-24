@@ -72,7 +72,7 @@ const TABELA := {
 	COMERCIO: {"niveis": Vector2i(60, 100), "nome": "Dawn Island", "base": "baseplate_comercio", "mar": "east_blue"},
 	QUINTA: {"niveis": Vector2i(140, 180), "nome": "Orange Town", "base": "baseplate_orange_town", "mar": "east_blue", "elenco_mp": ["pirate"]},
 	SEXTA: {"niveis": Vector2i(180, 230), "nome": "Vila Syrup", "base": "baseplate_syrup", "mar": "east_blue", "elenco_mp": ["pirate"]},
-	SETIMA: {"niveis": Vector2i(230, 280), "nome": "Baratie", "base": "baseplate_baratie", "mar": "east_blue", "elenco_mp": ["pirate"], "chegada": Vector2(0, 25)},
+	SETIMA: {"niveis": Vector2i(230, 280), "nome": "Baratie", "base": "baseplate_baratie", "mar": "east_blue", "elenco_mp": ["nenhum"], "chegada": Vector2(0, 25)},
 	EAST_BLUE: {"niveis": Vector2i(100, 340), "nome": "Ilha do East Blue", "base": "baseplate_east_blue", "mar": "east_blue"},
 	"ilha_marinha_153": {"niveis": Vector2i(100, 140), "nome": "Shells Town", "base": "baseplate_marinha_153", "mar": "east_blue"},
 	"ilha_acampamento_pirata": {"niveis": Vector2i(30, 60), "nome": "Acampamento Pirata", "base": "baseplate_acampamento_pirata", "mar": "east_blue"},
@@ -83,6 +83,17 @@ const TABELA := {
 	"ilha_shandora": {"niveis": Vector2i(820, 900), "nome": "Shandora", "base": "baseplate_shandora", "mar": "grand_line"},
 	# Arlong Island (02/12/2026): a 4ª ilha da campanha; Arlong Park com homens-peixe comuns (tools/mapa_ilha/gerar_ilha_arlong.gd).
 	OITAVA: {"niveis": Vector2i(280, 340), "nome": "Arlong Island", "base": "baseplate_arlong", "mar": "east_blue"},
+	# Ilhas de feras gigantes (23/12/2026, docs/PLANO_ILHAS_DE_ANIMAIS_GIGANTES.md): SECUNDÁRIAS, fora da `JORNADA`, então a bússola não aponta.
+	# `elenco_mp` com id que não existe = ninguém do spawn natural (lista vazia seria "sem restrição").
+	"ilha_animais_raros": {"niveis": Vector2i(170, 200), "nome": "Ilha dos Animais Raros", "base": "baseplate_animais_raros", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_tundra": {"niveis": Vector2i(60, 100), "nome": "Ilha da Tundra", "base": "baseplate_tundra", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_congelada": {"niveis": Vector2i(100, 140), "nome": "Deserto Congelado", "base": "baseplate_congelada", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_arvores": {"niveis": Vector2i(60, 100), "nome": "Ilha das Árvores Gigantes", "base": "baseplate_arvores", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_deserto": {"niveis": Vector2i(280, 340), "nome": "Ilha do Deserto", "base": "baseplate_deserto", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_montanha": {"niveis": Vector2i(340, 400), "nome": "Ilha da Montanha", "base": "baseplate_montanha", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_gigante": {"niveis": Vector2i(340, 400), "nome": "Ilha Gigante", "base": "baseplate_gigante", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_canion": {"niveis": Vector2i(230, 280), "nome": "Ilha do Cânion", "base": "baseplate_canion", "mar": "east_blue", "elenco_mp": ["nenhum"]},
+	"ilha_ninho": {"niveis": Vector2i(140, 180), "nome": "Ilha do Ninho", "base": "baseplate_ninho", "mar": "east_blue", "elenco_mp": ["nenhum"]},
 	DECIMA: {"niveis": Vector2i(400, 460), "nome": "Cabo Gêmeo", "base": "baseplate_cabo_gemeo", "mar": "grand_line", "elenco_mp": ["pirate"]},
 	VIGESIMA_SEGUNDA: {"niveis": Vector2i(1350, 1500), "nome": "Marineford", "base": "baseplate_marineford", "mar": "grand_line", "elenco_mp": ["pirate"]},
 	VIGESIMA_PRIMEIRA: {"niveis": Vector2i(1270, 1350), "nome": "Amazon Lily", "base": "baseplate_amazon_lily", "mar": "grand_line", "elenco_mp": ["pirate"]},
@@ -98,6 +109,17 @@ const TABELA := {
 	DECIMA_PRIMEIRA: {"niveis": Vector2i(460, 520), "nome": "Whiskey Peak", "base": "baseplate_whiskey_peak", "mar": "grand_line", "elenco_mp": ["pirate"]},
 	NONA: {"niveis": Vector2i(340, 400), "nome": "Loguetown", "base": "baseplate_loguetown", "mar": "east_blue", "elenco_mp": ["pirate", "marine"]},
 }
+## A ordem da viagem (19/12/2026): a bússola do vendedor de barcos leva à próxima desta lista. Ilha nova na jornada = mais uma entrada.
+const JORNADA: Array[String] = [INICIAL, MACACOS, COMERCIO, QUARTA, QUINTA, SEXTA, SETIMA, OITAVA, NONA, DECIMA, DECIMA_PRIMEIRA, DECIMA_SEGUNDA,
+	DECIMA_TERCEIRA, DECIMA_QUARTA, DECIMA_QUINTA, DECIMA_SEXTA, DECIMA_SETIMA, DECIMA_OITAVA, DECIMA_NONA, VIGESIMA, VIGESIMA_PRIMEIRA, VIGESIMA_SEGUNDA]
+
+
+## A ilha depois de `id` na jornada; "" = fora dela ou na última.
+static func proxima(id: String) -> String:
+	var i := JORNADA.find(id)
+	return JORNADA[i + 1] if i >= 0 and i + 1 < JORNADA.size() else ""
+
+
 ## Faixa de nível dos inimigos da ilha (17/12/2026): os comuns ficam entre `x` e `y`; os chefes, em `y`. Não bloqueia a viagem.
 ## Ilha desconhecida ("" = no mar): Vector2i.ZERO.
 static func niveis(id: String) -> Vector2i:

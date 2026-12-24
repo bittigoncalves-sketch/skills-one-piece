@@ -342,6 +342,7 @@ func _joquei(siri: Node3D, cor: Color, nome: String, numero: int) -> Dictionary:
 	corpo.add_child(rig)
 	rig.montar_em(corpo)
 	rig.montar("base")
+	rig.dessincronizar()
 	if rig.modelo() != null:
 		NpcDaIlha.tingir(rig.modelo(), {"capa": cor, "calca": cor.darkened(0.55)})
 	var rotulo := Label3D.new()

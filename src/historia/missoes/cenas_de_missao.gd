@@ -53,6 +53,7 @@ func _ready() -> void:
 	cena = CenaDeMissao.new()
 	cena.hud = hud
 	cena.jogador_de = jogador_de
+	cena.progressao = progressao
 	add_child(cena)
 
 
@@ -95,6 +96,9 @@ func _observar_chegadas() -> void:
 		if id in vistas or _fila.any(func(p: Dictionary) -> bool: return p.missao == id) \
 				or str(progressao.call("estado_da_missao", id)) != Missoes.DISPONIVEL or not id in Missoes.proximas(progressao):
 			continue
+		var antes := str(Missoes.dados(id).get("depois_de", ""))
+		if not antes.is_empty() and str(progressao.call("estado_da_missao", antes)) != Missoes.ENTREGUE:
+			continue                          # a cena automática segue a ordem da história (aceitar pela janela é livre)
 		var tipo := str(Missoes.dados(id).get("npc", ""))
 		for n in j.get_tree().get_nodes_in_group("npc"):
 			if str(n.get("tipo")) == tipo and n is Node3D and (n as Node3D).global_position.distance_to(j.global_position) <= RAIO_DA_CHEGADA:

@@ -185,6 +185,11 @@ func montar(bib: BibliotecaDeModelos, id: String, a_ficha: Dictionary, a_area: D
 	add_child(cs)
 	_instalar_hurtbox(medidas)
 	animador.montar(_modelo, str(ficha.get("corpo", "quadrupede")), _altura, _comprimento)
+	if animador.tem_clipes():          # os de malha única já respiram e pesam no próprio `AnimadorDeAnimal`
+		var vida := VidaDoNpc.instalar(self, _modelo, _visual)
+		if vida != null:
+			vida.intensidade = 0.45 if boss() else 0.75
+			vida.dor_propria = not animador.tem_clipe_de_dano()
 	_desvio_yaw = PI * 0.5 if ficha.get("corpo", "") == "caranguejo" else 0.0
 	_yaw = randf() * TAU
 	_visual.rotation.y = _yaw + _desvio_yaw
@@ -298,7 +303,7 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	if is_in_group(BarrasDeChefes.GRUPO):
 		amount = VidaEmBarras.filtrar(self, amount, health, max_health)   # chefe: 10 barras (10/11/2026)
 	health = maxf(health - amount, 0.0)
-	FxUtil.flash_red(_modelo)
+	ReacaoDeGolpe.ao_ferir(self, _modelo, from_pos, knockback, _hitstun, health > 0.0, false)      # o tranco é do `animador`
 	_irritado_ate = _tempo + IRRITADO_POR
 	# Bicho pequeno voa longe com o mesmo golpe; o grande quase não se mexe.
 	_empurrao += knockback / clampf(_altura, 0.3, 3.0) * 0.6
@@ -350,7 +355,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_process_corpo(delta: float) -> void:
-	if PresoNoCombo.preso(self) and estado != Estado.MORTO:
+	if PresoNoCombo.preso(self) and estado != Estado.MORTO:          # só a gravidade: quem foi preso no meio de um salto não fica no ar
+		var cai := 0.0 if is_on_floor() or FichaDeAnimal.voa(ficha) else maxf(velocity.y - GRAVIDADE * delta, -25.0)
+		velocity = Vector3(0.0, cai, 0.0)
+		_empurrao = Vector3.ZERO
+		move_and_slide()
+		return
+	# Paralisado enquanto recebe o dano (22/12/2026): o cérebro não roda, mas o empurrão do golpe continua levando o bicho.
+	if ReacaoDeGolpe.paralisado(self) and estado != Estado.MORTO:
+		var queda := 0.0 if is_on_floor() or FichaDeAnimal.voa(ficha) else maxf(velocity.y - GRAVIDADE * delta, -25.0)
+		velocity = Vector3(0.0, queda, 0.0) + _empurrao
+		_empurrao = _empurrao.move_toward(Vector3.ZERO, delta * 10.0)
+		move_and_slide()
+		if not ReacaoDeGolpe.e_chefe(self):          # o chefe fica congelado no quadro do golpe, que retoma depois
+			animador.animar(delta, Vector3.ZERO, 1.0, 1.0, "parado", 0.0)
 		return
 	if (has_meta("captura_vento") and is_instance_valid(get_meta("captura_vento"))) or (has_meta("arremesso_vento") and is_instance_valid(get_meta("arremesso_vento"))):
 		return
@@ -580,6 +598,8 @@ func _acertar(quem: Node3D, conferir: bool) -> void:
 func _vivo_no(n: Node3D) -> bool:
 	if n == null or not is_instance_valid(n) or not n.is_inside_tree():
 		return false
+	if n.get("morrendo") == true:                       # cena de morte: a vida pode regenerar no meio dela
+		return false
 	var vida: Variant = n.get("health")
 	return vida == null or float(vida) > 0.0
 
@@ -709,6 +729,9 @@ func _chao(delta: float) -> float:
 			global_position + Vector3.DOWN * 200.0, 1, [get_rid()])
 		var h := get_world_3d().direct_space_state.intersect_ray(q)
 		_chao_cache = h["position"].y if not h.is_empty() else 0.0
+		var agua := AguaDoMundo.nivel_em(global_position.x, global_position.z)
+		if not is_nan(agua):
+			_chao_cache = maxf(_chao_cache, agua)      # sobre o mar, voa acima da superfície, não do leito
 	return _chao_cache
 
 

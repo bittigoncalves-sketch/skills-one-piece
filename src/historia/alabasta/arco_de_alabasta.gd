@@ -123,7 +123,7 @@ func chamar(missao: String) -> Array[PersonagemMinePiece]:
 		nascer("mp_bon_clay", "Mr. 2 Bon Clay", e, missao, FACCAO, true, VIDA_OFICIAL, 0.0)
 		_avisar("MR. 2! Okama-way!")
 	elif missao == M3:
-		nascer("mp_mr_1", "Mr. 1", e, missao, FACCAO, true, VIDA_OFICIAL, 0.0)
+		nascer("mp_mr_1", "Mr. 1", e, missao, FACCAO, true, VIDA_OFICIAL, 0.0, "pi_mr_1_ref")      # corpo pedido aqui: Mr. 3 e Wapol também nascem de mp_mr_1
 		for k in 2:
 			nascer("mp_pirate_pirate%d" % (3 + k), "Agente da Baroque", e + Vector3(-5.0 + k * 10.0, 0, 6), missao, FACCAO, false, 1.4, 0.0)
 		_avisar("MR. 1! A lâmina que corta tudo!")

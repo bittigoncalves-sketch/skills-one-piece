@@ -128,6 +128,10 @@ class Manchas extends AkumaGolpe:
 			traco(alvo_ + desloc, alvo_ + corte - Vector3.UP * 0.45 + desloc, MARFIM, 0.2, 0.07)
 		som("snap", _de, 0.9 + 0.06 * _dados)
 
+	func _canal_voltou(seg: float) -> void:
+		_dados -= 4
+		_ate_quando -= seg
+
 
 # ====================================================================================================== C
 ## Um maxilar de ar (Gagan): projétil único, 22 m/s por 17,6 m, 130, para no primeiro que pegar.

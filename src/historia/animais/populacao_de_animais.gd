@@ -32,6 +32,8 @@ const TENTATIVAS_DE_PONTO := 16
 ## o código e as áreas do mapa continuam; para religar, `CHEFES_NASCEM := true` ou acrescente o id em `CHEFES_QUE_NASCEM`.
 const CHEFES_NASCEM := false
 const CHEFES_QUE_NASCEM := ["gorila_rei"]
+## Feras gigantes das ilhas secundárias (23/12/2026): nascem as que têm golpes nesta tabela.
+const GolpesDeFera := preload("res://src/historia/bosses/feras/golpes_de_fera.gd")
 ## ILHA TODA (10/11/2026, pedido do dono: "ao invés de spawnarem na vila, aumente o spawn para toda a ilha"): estas espécies deixam de nascer
 ## e de passear só no volume pequeno da vila e passam a usar a PLACA da ilha inteira. De fora: a vaca e os cavalos (ficam onde estão).
 ## Como a área ficou muito maior, nasce o dobro (`QUANTIDADE_NA_ILHA_TODA`) e o sorteio tenta mais pontos (a ilha tem água, telhado e pedra).
@@ -129,7 +131,7 @@ func definir_jogador(j: Node3D) -> void:
 
 ## Área de chefe que não deve nascer agora (ver `CHEFES_NASCEM`). Área comum sempre nasce.
 static func chefe_nasce(area: Dictionary) -> bool:
-	if CHEFES_NASCEM or str(area.get("especie", "")) in CHEFES_QUE_NASCEM:
+	if CHEFES_NASCEM or str(area.get("especie", "")) in CHEFES_QUE_NASCEM or GolpesDeFera.tem(str(area.get("especie", ""))):
 		return true
 	var ficha = area.get("ficha")
 	return not (ficha is Dictionary and bool(ficha.get("boss", false)))
@@ -148,6 +150,9 @@ func _povoar(bib: BibliotecaDeModelos, areas: Array[Dictionary]) -> void:
 			elif area["especie"] == "gorila_rei":
 				animal.free()
 				animal = load("res://src/historia/bosses/gorila_rei/gorila_rei_da_ilha.gd").new()
+			elif GolpesDeFera.tem(area["especie"]):
+				animal.free()
+				animal = load("res://src/historia/bosses/feras/fera_da_ilha.gd").new()
 			animal.montar(bib, area["especie"], area["ficha"], area)
 			add_child(animal)
 			animal.alvo = jogador
@@ -181,7 +186,8 @@ func sortear_ponto(area: Dictionary, animal: AnimalDaIlha = null) -> Vector3:
 	var base: Basis = area["base"]
 	var voa := FichaDeAnimal.voa(area["ficha"])
 	for _t in int(area.get("tentativas", TENTATIVAS_DE_PONTO)):
-		var local := Vector3(randf_range(-meio.x, meio.x), 0, randf_range(-meio.z, meio.z))
+		var solta := 0.5 if GolpesDeFera.tem(str(area.get("especie", ""))) else 1.0        # fera gigante nasce no miolo do covil, não entre as árvores da borda
+		var local := Vector3(randf_range(-meio.x, meio.x), 0, randf_range(-meio.z, meio.z)) * solta
 		var p := centro + base * local
 		if not _longe_de_npc_de_missao(area, p):
 			continue
@@ -191,6 +197,9 @@ func sortear_ponto(area: Dictionary, animal: AnimalDaIlha = null) -> Vector3:
 			continue
 		var chao: Vector3 = h["position"]
 		if voa:                            # voa por cima de tudo: copa, telhado, rio
+			var agua := AguaDoMundo.nivel_em(chao.x, chao.z)
+			if not is_nan(agua):
+				chao.y = maxf(chao.y, agua)      # em alto-mar o raio só acha o leito: a gaivota do Baratie nascia submersa
 			return chao + Vector3.UP * float(area["ficha"].get("altura_voo", 8.0))
 		var quem := _peca_do_chao(h["collider"], chao)
 		if quem.is_empty():
@@ -220,6 +229,9 @@ func _longe_de_npc_de_missao(area: Dictionary, ponto: Vector3) -> bool:
 ## Reavalia depois se uma área inteira ficou dentro da zona protegida; parar ao descarregar a ilha.
 func _tentar_renascer(animal: AnimalDaIlha, primeira_vez := false) -> void:
 	if not is_instance_valid(animal) or animal.is_queued_for_deletion() or not animal.is_inside_tree() or animal.estado != AnimalDaIlha.Estado.MORTO:
+		return
+	if ZonaDeCombate.luta_com_chefe:
+		get_tree().create_timer(NOVA_TENTATIVA_DE_NASCIMENTO).timeout.connect(_tentar_renascer.bind(animal, primeira_vez))      # espera a luta acabar
 		return
 	var ponto := animal.ponto_de_origem if animal.boss() and not primeira_vez else sortear_ponto(animal.area, animal)
 	if ponto != Vector3.INF and _longe_de_npc_de_missao(animal.area, ponto):

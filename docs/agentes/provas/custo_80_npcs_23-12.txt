@@ -1,0 +1,42 @@
+RODADA 1 VARIANTE nada carga=0.87
+CENA 80 NPCs, bichos ["dawn_animal_urso", "dawn_animal_javali", "dawn_animal_tigre", "dawn_animal_lobo", "fauna_macaco"], nos=5040, VidaDoNpc=80, Articulacoes=80
+QUADRO espalhado mediana=7.675 media=7.699 p95=9.048 p99=10.054 pior=10.907 ms
+QUADRO so_andando mediana=9.512 media=9.258 p95=10.926 p99=11.796 pior=13.274 ms
+QUADRO todos_juntos mediana=10.864 media=9.907 p95=13.402 p99=19.677 pior=20.952 ms
+FUNCAO pareado vida+juntas: mediana de 12 pares=0.874 ms (de 0.568 a 1.224); quadro com tudo=15.228 ms
+FUNCAO pareado so vida: mediana de 12 pares=0.308 ms (de 0.088 a 0.665); quadro com tudo=15.530 ms
+FUNCAO pareado so juntas: mediana de 12 pares=0.494 ms (de 0.245 a 0.872); quadro com tudo=15.627 ms
+FUNCAO VidaDoNpc.avancar x80 mediana=0.477 pior=0.723 ms
+FUNCAO Articulacoes.avancar x80 mediana=0.584 pior=0.890 ms
+FUNCAO FxUtil.flash_dano x60 mediana=2.097 pior=2.525 ms
+FUNCAO ReacaoDeGolpe.tranco x60 mediana=0.045 pior=0.131 ms
+FUNCAO ReacaoDeGolpe.paralisar_por_dano x60 mediana=0.163 pior=0.261 ms
+FUNCAO take_damage inteiro x80 mediana=6.834 pior=7.701 ms
+RODADA 2 VARIANTE nada carga=1.11
+CENA 80 NPCs, bichos ["dawn_animal_urso", "dawn_animal_javali", "dawn_animal_tigre", "dawn_animal_lobo", "fauna_macaco"], nos=5040, VidaDoNpc=80, Articulacoes=80
+QUADRO espalhado mediana=7.533 media=7.505 p95=8.520 p99=9.175 pior=13.703 ms
+QUADRO so_andando mediana=9.339 media=9.178 p95=10.923 p99=11.969 pior=16.767 ms
+QUADRO todos_juntos mediana=11.156 media=9.838 p95=13.176 p99=19.338 pior=20.353 ms
+FUNCAO pareado vida+juntas: mediana de 12 pares=0.787 ms (de 0.631 a 1.394); quadro com tudo=15.137 ms
+FUNCAO pareado so vida: mediana de 12 pares=0.296 ms (de 0.081 a 0.615); quadro com tudo=15.484 ms
+FUNCAO pareado so juntas: mediana de 12 pares=0.490 ms (de 0.084 a 0.662); quadro com tudo=15.455 ms
+FUNCAO VidaDoNpc.avancar x80 mediana=0.466 pior=0.709 ms
+FUNCAO Articulacoes.avancar x80 mediana=0.581 pior=0.859 ms
+FUNCAO FxUtil.flash_dano x60 mediana=2.067 pior=2.502 ms
+FUNCAO ReacaoDeGolpe.tranco x60 mediana=0.046 pior=0.151 ms
+FUNCAO ReacaoDeGolpe.paralisar_por_dano x60 mediana=0.162 pior=0.267 ms
+FUNCAO take_damage inteiro x80 mediana=6.807 pior=7.724 ms
+RODADA 3 VARIANTE nada carga=1.07
+CENA 80 NPCs, bichos ["dawn_animal_urso", "dawn_animal_javali", "dawn_animal_tigre", "dawn_animal_lobo", "fauna_macaco"], nos=5040, VidaDoNpc=80, Articulacoes=80
+QUADRO espalhado mediana=7.597 media=7.562 p95=8.503 p99=9.659 pior=12.230 ms
+QUADRO so_andando mediana=9.256 media=9.013 p95=10.551 p99=11.094 pior=14.422 ms
+QUADRO todos_juntos mediana=10.823 media=9.756 p95=13.068 p99=19.003 pior=20.116 ms
+FUNCAO pareado vida+juntas: mediana de 12 pares=0.824 ms (de 0.522 a 1.065); quadro com tudo=15.033 ms
+FUNCAO pareado so vida: mediana de 12 pares=0.360 ms (de -0.078 a 0.744); quadro com tudo=15.540 ms
+FUNCAO pareado so juntas: mediana de 12 pares=0.424 ms (de 0.244 a 0.737); quadro com tudo=15.444 ms
+FUNCAO VidaDoNpc.avancar x80 mediana=0.470 pior=0.717 ms
+FUNCAO Articulacoes.avancar x80 mediana=0.583 pior=0.885 ms
+FUNCAO FxUtil.flash_dano x60 mediana=2.111 pior=2.498 ms
+FUNCAO ReacaoDeGolpe.tranco x60 mediana=0.046 pior=0.138 ms
+FUNCAO ReacaoDeGolpe.paralisar_por_dano x60 mediana=0.160 pior=0.252 ms
+FUNCAO take_damage inteiro x80 mediana=6.918 pior=7.791 ms

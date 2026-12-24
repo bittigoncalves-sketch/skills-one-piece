@@ -5,6 +5,9 @@ extends Node3D
 const SHADER := preload("res://src/world/oceano_historia.gdshader")
 const MAX_BASES := 64
 const SEGMENTOS := 256
+## O shader percorre a lista de ilhas em CADA pixel: só entram as que estão a menos disto da câmera (19/12/2026, "navegação travando").
+const RAIO_DAS_ILHAS := 900.0
+const REFAZER_A_CADA := 60.0      # m andados pela câmera
 ## MAR POR HORÁRIO (17/12/2026, pedido do dono): [hora, fator da altura, fator da rapidez]. Entre duas linhas, transição suave.
 ## Amanhecer calmo, vento à tarde, noite agitada. Calibrar aqui (altura 1 = as ondas de antes; acima de ~2,3 a arrebentação sobe na praia).
 const ONDAS_POR_HORA := [
@@ -29,6 +32,8 @@ var nivel := -0.65
 var _documento: DocumentoMapa
 var _atualizacao_pendente := false
 var _tempo_simulado := 0.0
+var _ilhas_de_onde := Vector2.INF
+var _segmentos := SEGMENTOS
 var _mar_da_hora := Vector2.ZERO      # fatores em uso; zero = sem ciclo de dia e noite (arena, editor)
 
 
@@ -49,26 +54,47 @@ func configurar(mapa: Dictionary) -> void:
 		return (p["posicao"] as Vector3).y + (p["tamanho"] as Vector3).y * 0.5 > TOPO_MINIMO_DE_TERRA)
 	if terras.is_empty():
 		terras = bases.duplicate()
+	nivel = INF
+	for p in terras:
+		var pos: Vector3 = p["posicao"]
+		var tam: Vector3 = p["tamanho"]
+		nivel = minf(nivel, maxf(pos.y + tam.y * 0.5, 0.0) + nivel_relativo)      # placa afundada (costa recortada) não baixa o mar
+	position.y = nivel
+	_ilhas_de_onde = Vector2.INF
+	_enviar_ilhas(Vector2.INF)
+	material.set_shader_parameter("largura_raso", largura_agua_clara)
+	material.set_shader_parameter("altura_ondas", altura_ondas)
+	material.set_shader_parameter("velocidade", velocidade_ondas)
+
+
+## Põe no shader as ilhas perto de `centro` (INF = todas, até existir câmera).
+func _enviar_ilhas(centro: Vector2) -> void:
 	var caixas := PackedVector4Array()
 	var giros := PackedVector2Array()
 	caixas.resize(MAX_BASES)
 	giros.resize(MAX_BASES)
-	nivel = INF
-	for i in terras.size():
-		var p := terras[i]
+	var n := 0
+	for p in terras:
 		var pos: Vector3 = p["posicao"]
 		var tam: Vector3 = p["tamanho"]
+		if centro != Vector2.INF and centro.distance_to(Vector2(pos.x, pos.z)) - Vector2(tam.x, tam.z).length() * 0.5 > RAIO_DAS_ILHAS:
+			continue
 		var angulo := deg_to_rad((p["rotacao_graus"] as Vector3).y)
-		caixas[i] = Vector4(pos.x, pos.z, tam.x * 0.5, tam.z * 0.5)
-		giros[i] = Vector2(cos(angulo), sin(angulo))
-		nivel = minf(nivel, maxf(pos.y + tam.y * 0.5, 0.0) + nivel_relativo)      # placa afundada (costa recortada) não baixa o mar
-	position.y = nivel
+		caixas[n] = Vector4(pos.x, pos.z, tam.x * 0.5, tam.z * 0.5)
+		giros[n] = Vector2(cos(angulo), sin(angulo))
+		n += 1
 	material.set_shader_parameter("bases", caixas)
 	material.set_shader_parameter("giros", giros)
-	material.set_shader_parameter("quantidade_bases", terras.size())
-	material.set_shader_parameter("largura_raso", largura_agua_clara)
-	material.set_shader_parameter("altura_ondas", altura_ondas)
-	material.set_shader_parameter("velocidade", velocidade_ondas)
+	material.set_shader_parameter("quantidade_bases", n)
+
+
+## Modo gráfico (chamado pelo `PerfilGrafico`): malha mais grossa e, no batata, sem relevo por pixel.
+func definir_detalhe(segmentos: int, por_pixel: bool) -> void:
+	if material != null:
+		material.set_shader_parameter("relevo_por_pixel", por_pixel)
+	if segmentos != _segmentos and superficie != null:
+		_segmentos = segmentos
+		superficie.mesh = _malha(segmentos)
 
 
 func ligar_editor(doc: DocumentoMapa) -> void:
@@ -170,11 +196,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _criar_superficie() -> void:
+	add_to_group(&"oceano_historia")
 	material = ShaderMaterial.new()
 	material.shader = SHADER
 	superficie = MeshInstance3D.new()
 	superficie.name = "Superficie"
-	superficie.mesh = _malha()
+	superficie.mesh = _malha(_segmentos)
 	superficie.material_override = material
 	superficie.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# O shader desloca vértices até ±altura_ondas; a caixa plana original cortaria
@@ -189,30 +216,34 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	var aqui := Vector2(camera.global_position.x, camera.global_position.z)
+	if _ilhas_de_onde == Vector2.INF or aqui.distance_to(_ilhas_de_onde) > REFAZER_A_CADA:
+		_ilhas_de_onde = aqui
+		_enviar_ilhas(aqui)
 	# O relevo usa coordenadas MUNDIAIS: seguir a câmera só move a tesselação,
 	# não arrasta ondas/textura junto do jogador. Longe, a malha fica progressiva.
 	global_position = Vector3(snappedf(camera.global_position.x, 1.0), nivel,
 		snappedf(camera.global_position.z, 1.0))
 
 
-static func _coordenada(i: int) -> float:
-	var t := (float(i) / SEGMENTOS - 0.5) * 2.0
+static func _coordenada(i: int, segmentos := SEGMENTOS) -> float:
+	var t := (float(i) / segmentos - 0.5) * 2.0
 	var a := absf(t)
 	return signf(t) * (a * 128.0 if a <= 0.75 else 96.0 + pow((a - 0.75) * 4.0, 2.0) * 15904.0)
 
 
-static func _malha() -> ArrayMesh:
+static func _malha(segmentos := SEGMENTOS) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normais := PackedVector3Array()
 	var indices := PackedInt32Array()
-	for z in SEGMENTOS + 1:
-		for x in SEGMENTOS + 1:
-			vertices.append(Vector3(_coordenada(x), 0.0, _coordenada(z)))
+	for z in segmentos + 1:
+		for x in segmentos + 1:
+			vertices.append(Vector3(_coordenada(x, segmentos), 0.0, _coordenada(z, segmentos)))
 			normais.append(Vector3.UP)
-	for z in SEGMENTOS:
-		for x in SEGMENTOS:
-			var a := z * (SEGMENTOS + 1) + x
-			var c := a + SEGMENTOS + 1
+	for z in segmentos:
+		for x in segmentos:
+			var a := z * (segmentos + 1) + x
+			var c := a + segmentos + 1
 			indices.append_array(PackedInt32Array([a, a + 1, c, a + 1, c + 1, c]))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

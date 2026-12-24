@@ -757,6 +757,11 @@ class Clipes:
                     loc = self.rig.pose.bones["root"].location
                     self.rig.pose.bones["root"].location = (loc[0], loc[1], -float(v))    # Z do osso = −Y do mundo
                     continue
+                if osso.endswith("@"):                                          # "osso@": desloca em metros do mundo (x, y, z), p. ex. recolher no casco
+                    pb = self.rig.pose.bones.get(osso[:-1])
+                    if pb is not None:
+                        pb.location = (float(v[0]), float(v[2]), -float(v[1]))
+                    continue
                 if osso not in self.rig.pose.bones:
                     continue
                 v = tuple(v) + (0.0,) * (3 - len(v))

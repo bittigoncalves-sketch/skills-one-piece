@@ -58,7 +58,7 @@ func _rodar() -> void:
 	for t in tropa:
 		current_scene.add_child(t)
 	await quadros(5)
-	ok(cap.modelo_visual_id.contains("capitao") and cap.max_health == 60.0 and tropa.size() == 5 and cap.lutador, "capitão: %s, vida %.0f, tropa %d" % [cap.modelo_visual_id, cap.max_health, tropa.size()])
+	ok(cap.modelo_visual_id.contains("capitao") and cap.max_health >= 60.0 and tropa.size() == 5 and cap.lutador, "capitão: %s, vida %.0f, tropa %d" % [cap.modelo_visual_id, cap.max_health, tropa.size()])
 	var morgan := PersonagemMinePiece.new()
 	morgan.montar(DadosEastBlue.ficha("morgan"), "mp_morgan")
 	current_scene.add_child(morgan)

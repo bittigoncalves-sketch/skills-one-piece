@@ -13,9 +13,7 @@ extends Control
 #    • aceita, `{"alvos_de_golpe": id}` → os (até 6 mais perto) animais/personagens vivos daquela espécie/ficha (o Gorila-rei, os macacos saqueadores);
 #    • aceita, nós que um sistema registrou com `MarcadorDeMissao.marcar(no, missao, altura, ligado)` (grupo `objetivo_de_missao`): cachos, totens, o fruto
 #      dourado, o Buggy, o instrutor, o baú… — cada objetivo na tela (22/11/2026, pedido do dono: "um marcador em cada um dos objetivos").
-#  Nenhuma em andamento (17/10/2026, pedido do dono: "quando uma missão acaba sempre
-#  deixar marcado onde o jogador pode iniciar a próxima") → o NPC da próxima missão
-#  disponível, com o "?" (`Missoes.proximas`). Entregue: nada.
+#  Missão disponível ou entregue: nada (19/12/2026, pedido do dono: só o que foi aceito aparece na tela).
 #
 #  COMO DESENHA: losango dourado sobre a cabeça do alvo, com a distância embaixo; na
 #  entrega, um "?" dentro (o mesmo sinal do NPC). Visto através de paredes, como todo
@@ -110,12 +108,6 @@ func alvos() -> Array[Dictionary]:
 				var n := _npc(str(d["npc"]))
 				if n != null:
 					saida.append({"no": n, "altura": ALTURA_NPC, "entregar": true})
-	for id in Missoes.proximas(progressao):
-		if so != null and not (so as Array).has(id):
-			continue
-		var n := _npc(str(Missoes.dados(id)["npc"]))
-		if n != null and not saida.any(func(a: Dictionary) -> bool: return a["no"] == n):
-			saida.append({"no": n, "altura": ALTURA_NPC, "entregar": true})
 	return saida
 
 

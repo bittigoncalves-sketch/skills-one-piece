@@ -47,6 +47,8 @@ var objetos: ObjetosDasCasas
 ## Cada folha: {no, tipo, sinal, base, t, alvo, abertura, alcance, solta, faixa}.
 var folhas: Array[Dictionary] = []
 var helices: Array[Node3D] = []
+static var fundir := true          # o medidor de desempenho desliga para comparar
+var fundidas: Array[CasaFundida] = []
 var _relogio := 0.0
 
 
@@ -62,7 +64,13 @@ func ligar_no_mapa(raiz: Node3D, mapa: Dictionary, biblioteca: BibliotecaDeModel
 		var corpo := raiz.get_node_or_null(NodePath(String(p["id"])))
 		var modelo := corpo.get_node_or_null("Modelo") as Node3D if corpo != null else null
 		if modelo != null:
+			var antes := folhas.size()
 			n += registrar_modelo(modelo, id_modelo in SEMPRE_ABERTOS)
+			if fundir and folhas.size() > antes and not (id_modelo in SEMPRE_ABERTOS):
+				var casa := CasaFundida.montar(modelo, id_modelo, folhas.slice(antes))
+				if casa != null:
+					casa.atualizar()
+					fundidas.append(casa)
 	return n
 
 
@@ -185,6 +193,8 @@ func _decidir() -> void:
 				perto = true
 				break
 		f["alvo"] = 1.0 if perto else 0.0
+	for casa in fundidas:
+		casa.atualizar()
 
 
 var _contagem_podar := 0
@@ -197,6 +207,7 @@ func _podar_se_preciso() -> void:
 	_contagem_podar = 0
 	folhas.assign(folhas.filter(func(f: Dictionary) -> bool: return is_instance_valid(f["no"])))
 	helices.assign(helices.filter(func(h: Node3D) -> bool: return is_instance_valid(h)))
+	fundidas.assign(fundidas.filter(func(c: CasaFundida) -> bool: return is_instance_valid(c.no)))
 	if assentos != null:
 		assentos.podar()
 	if objetos != null:
@@ -221,6 +232,8 @@ func assentar_agora() -> void:
 			continue
 		f["t"] = f["alvo"]
 		no.basis = (f["base"] as Basis) * Basis(Vector3.UP, float(f["sinal"]) * float(f["abertura"]) * float(f["t"]))
+	for casa in fundidas:
+		casa.atualizar()
 
 ## Nó guardado numa lista que pode ter sido liberado (ilha descarregada): `as Node3D` num objeto liberado dá erro e ABORTA a função
 ## (antes de 03/12/2026 isso travava portas/assentos/objetos depois de sair da Ilha Inicial). Confere a validade ANTES do cast.

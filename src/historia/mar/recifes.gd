@@ -25,6 +25,7 @@ const RAIO_MONTAR := 150.0
 const RAIO_SOLTAR := 230.0
 const ALCANCE_DE_DESENHO := 120.0
 const SEMENTE := 1410
+const FATIA_US := 3000                  # quanto um quadro pode gastar plantando (19/12/2026)
 
 ## Espécies: malha no GLB, paleta (base, ponta) ×4 em sRGB, escala, balanço, detalhe,
 ## quanto afunda no chão (fração da altura) e se inclina com o chão.
@@ -62,6 +63,7 @@ var _malhas := {}
 var _materiais := {}
 var _blocos := {}                       # Vector2i → Node3D
 var _fila: Array[Vector2i] = []
+var _plantio := {}                      # bloco sendo plantado aos poucos; vazio = nenhum
 var _relogio := 0.0
 var _colonias := FastNoiseLite.new()
 var _florestas := FastNoiseLite.new()
@@ -122,14 +124,29 @@ func _process(delta: float) -> void:
 	var p := cam.global_position
 	var nivel := relevo.nivel
 	visible = p.y < nivel + 0.3
+	# De barco a superfície esconde o fundo: plantar o que não se vê travava a navegação (19/12/2026).
+	# A folga acima do nível deixa os blocos prontos para quem está prestes a mergulhar parado.
+	if p.y > nivel + 1.5:
+		_plantio = {}
+		return
 	_relogio -= delta
 	if _relogio <= 0.0:
 		_relogio = 0.25
 		_atualizar_fila(Vector2(p.x, p.z))
-	if not _fila.is_empty():
-		var c: Vector2i = _fila.pop_front()
-		if not _blocos.has(c):
-			_blocos[c] = _montar_bloco(c)
+	if _plantio.is_empty():
+		while not _fila.is_empty() and _blocos.has(_fila[0]):
+			_fila.pop_front()
+		if _fila.is_empty():
+			return
+		_plantio = _novo_plantio(_fila.pop_front())
+	var ate := Time.get_ticks_usec() + FATIA_US
+	while Time.get_ticks_usec() < ate:
+		if _plantar_um(_plantio):
+			var c: Vector2i = _plantio.bloco
+			if not _blocos.has(c):
+				_blocos[c] = _montar_no(c, _plantio.saida)
+			_plantio = {}
+			return
 
 
 func _camera() -> Camera3D:
@@ -174,27 +191,41 @@ func montar_em_volta(p: Vector2, raio := RAIO_MONTAR) -> void:
 ## Instâncias de um bloco: espécie → Array[Transform3D] (+ dados). Puro (sem nó):
 ## os testes leem daqui.
 func plantar(c: Vector2i) -> Dictionary:
-	var saida := {}
+	var estado := _novo_plantio(c)
+	while not _plantar_um(estado):
+		pass
+	return estado.saida
+
+
+func _novo_plantio(c: Vector2i) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(c.x, c.y, SEMENTE))
-	var origem := Vector2(c) * BLOCO
+	return {"bloco": c, "rng": rng, "i": 0, "j": 0, "saida": {}}
+
+
+## Um candidato da grade; true = o bloco acabou. A ordem dos sorteios é a de sempre (o recife não muda).
+func _plantar_um(estado: Dictionary) -> bool:
 	var n := int(BLOCO / PASSO)
-	for j in n:
-		for i in n:
-			var x := origem.x + (i + rng.randf()) * PASSO
-			var z := origem.y + (j + rng.randf()) * PASSO
-			var sorte := rng.randf()
-			var s := relevo.amostra(x, z)
-			var prof := relevo.nivel - s.x
-			if prof < 3.0 or prof > 70.0:
-				continue
-			var especie := _escolher(rng, sorte, x, z, s, prof)
-			if especie.is_empty() or not _malhas.has(especie):
-				continue
+	var rng: RandomNumberGenerator = estado.rng
+	var origem := Vector2(estado.bloco) * BLOCO
+	var i: int = estado.i
+	var j: int = estado.j
+	estado.i = (i + 1) % n
+	if i == n - 1:
+		estado.j = j + 1
+	var x := origem.x + (i + rng.randf()) * PASSO
+	var z := origem.y + (j + rng.randf()) * PASSO
+	var sorte := rng.randf()
+	var s := relevo.amostra(x, z)
+	var prof := relevo.nivel - s.x
+	if prof >= 3.0 and prof <= 70.0:
+		var especie := _escolher(rng, sorte, x, z, s, prof)
+		if not especie.is_empty() and _malhas.has(especie):
+			var saida: Dictionary = estado.saida
 			if not saida.has(especie):
 				saida[especie] = []
 			saida[especie].append(_instancia(rng, especie, x, z, s))
-	return saida
+	return estado.j >= n
 
 
 ## Qual espécie (ou nenhuma) nasce num candidato.
@@ -259,10 +290,13 @@ func _instancia(rng: RandomNumberGenerator, especie: String, x: float, z: float,
 
 
 func _montar_bloco(c: Vector2i) -> Node3D:
+	return _montar_no(c, plantar(c))
+
+
+func _montar_no(c: Vector2i, plantas: Dictionary) -> Node3D:
 	var no := Node3D.new()
 	no.name = "Recife_%d_%d" % [c.x, c.y]
 	add_child(no)
-	var plantas := plantar(c)
 	for especie in plantas:
 		var lista: Array = plantas[especie]
 		var mm := MultiMesh.new()

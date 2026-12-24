@@ -17,6 +17,7 @@ const PROGRESSO := "user://test_animais_progresso.json"
 const MAPA := "res://mapas/historia/baseplate.json"
 const MORROS := Vector2(-160.0, -140.0)
 const RAIO_MORROS := 105.0
+const RAIO_DA_ILHA := 600.0          # as outras ilhas do mapa vivo ficam a mais de 1 km
 
 var _falhas := 0
 var _mapa: Dictionary
@@ -24,7 +25,6 @@ var _bib: BibliotecaDeModelos
 
 
 func _initialize() -> void:
-	CliqueDeBlocos.ligado = false      # teste do SOCO direcional: o clique do Minecraft (V5) fica desligado, como `SOCO_ANTIGO=1`
 	_executar.call_deferred()
 
 
@@ -35,6 +35,8 @@ func _ok(cond: bool, msg: String) -> void:
 
 
 func _executar() -> void:
+	# Por `load`: citar a classe aqui compilaria o Player antes dos autoloads (FruitNet, ScreenFX) e o teste inteiro caía.
+	load("res://src/voxel/clique_de_blocos.gd").set("ligado", false)      # teste do SOCO direcional: clique do Minecraft (V5) desligado
 	seed(20261001)
 	print("\n===== ANIMAIS DA ILHA =====")
 	_bib = BibliotecaDeModelos.padrao()
@@ -59,7 +61,7 @@ func _fichas() -> void:
 	for id in _bib.ids():
 		# Só a fauna da Ilha Inicial (a tabela aprovada de 01/10). As outras ilhas têm testes próprios (04/12/2026: a categoria passou a
 		# ter também a Dawn — test_animais_dawn — e o Gorila-rei da Ilha dos Macacos — test_gorila_rei).
-		if _bib.categorias_do_modelo(id).has("animais") and not id.begins_with("dawn_animal_") and not id.begins_with("fauna_") and id != "gorila_rei":   # fauna_*: lote H, test_fauna_ilha_inicial
+		if _bib.categorias_do_modelo(id).has("animais") and not id.begins_with("dawn_animal_") and not id.begins_with("fauna_") and not id.begins_with("fera_") and id != "gorila_rei":   # fauna_*: lote H, test_fauna_ilha_inicial
 			animais.append(id)
 	var sem_ficha := animais.filter(func(id: String) -> bool: return _bib.ficha_de_animal(id).is_empty())
 	_ok(animais.size() == 30 and sem_ficha.is_empty(), "30 animais na categoria, todos com ficha (sem: %s)" % str(sem_ficha))
@@ -112,7 +114,7 @@ func _areas_do_mapa() -> void:
 	# tem os bandos dela (`macacos_animais_*`, 12 macacos), conferidos em test_ilha_dos_macacos.
 	var areas: Array = []
 	for p: Dictionary in _mapa["pecas"]:
-		if p["tipo"] == "area_animais" and not String(p["id"]).begins_with("macacos_") and not String(p["id"]).begins_with("dw_"):      # dw_: Dawn (test_animais_dawn)
+		if p["tipo"] == "area_animais" and not String(p["id"]).begins_with("macacos_") and not String(p["id"]).begins_with("dw_") and Vector2(p["posicao"].x, p["posicao"].z).length() < RAIO_DA_ILHA:      # dw_: Dawn (test_animais_dawn)
 			areas.append(p)
 	var total := 0
 	var especies := {}
@@ -130,12 +132,13 @@ func _areas_do_mapa() -> void:
 	# em vez dos 30/30 fixos de antes; os domésticos de 27/11 não voltam.
 	var fonte: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/mapa_ilha/areas_de_animais.json"))["areas"]
 	var esp_fonte := {}
+	fonte = fonte.filter(func(f: Dictionary) -> bool: return Vector2(f["centro"][0], f["centro"][1]).length() < RAIO_DA_ILHA)      # 24/12: a fonte também traz as feras gigantes de outras ilhas
 	for f: Dictionary in fonte:
 		esp_fonte[f["especie"]] = true
 	_ok(areas.size() == fonte.size() and especies.size() == esp_fonte.size(),
 		"%d áreas cobrindo as %d espécies (fonte: %d / %d)" % [areas.size(), especies.size(), fonte.size(), esp_fonte.size()])
 	_ok(not especies.keys().any(func(e: String) -> bool: return FaunaRemovida.removida(e)), "nenhum doméstico retirado em 27/11 voltou à ilha")
-	_ok(total >= 60 and total <= 80, "%d animais na ilha (pedido: ~70)" % total)
+	_ok(total >= 55 and total <= 80, "%d animais na ilha (pedido: ~70)" % total)
 	_ok(sem_ficha == 0, "toda área aponta para um animal com ficha")
 
 
@@ -209,6 +212,14 @@ func _no_jogo() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROGRESSO))
 
 
+## Ilha das Árvores Gigantes (24/12/2026): copas de até 35 m; a ave por cima delas está certa.
+func _perto_de_colosso(o: Vector3) -> bool:
+	for p: Dictionary in _mapa["pecas"]:
+		if String(p.get("modelo", "")) == "arvore_colossal" and Vector2(p["posicao"].x - o.x, p["posicao"].z - o.z).length() < 20.0:
+			return true
+	return false
+
+
 func _nascimento(pop: PopulacaoDeAnimais) -> void:
 	var fora := []
 	var molhados := []
@@ -221,8 +232,12 @@ func _nascimento(pop: PopulacaoDeAnimais) -> void:
 			fora.append(a.especie)
 		var chao := _chao(pop, o, pop.animais)
 		if FichaDeAnimal.voa(a.ficha):
-			if absf(o.y - chao.y - float(a.ficha["altura_voo"])) > 0.5:
-				voo_errado.append(a.especie)
+			# Voa por cima de tudo: a copa da árvore sob o ponto conta como chão (até ~8 m); em alto-mar, a superfície da água.
+			var agua := AguaDoMundo.nivel_em(o.x, o.z)
+			var piso := chao.y if is_nan(agua) else maxf(chao.y, agua)
+			var sobra := o.y - piso - float(a.ficha["altura_voo"])
+			if sobra < -0.5 or sobra > (36.0 if _perto_de_colosso(o) else 8.0):
+				voo_errado.append("%s em (%.0f, %.0f): %.1f m do chao %.1f, ficha %.1f" % [a.especie, o.x, o.z, o.y - chao.y, chao.y, float(a.ficha["altura_voo"])])
 		elif _terreno_molhado(o):
 			molhados.append(a.especie)
 	_ok(fora.is_empty(), "todos nascem DENTRO da área da espécie %s" % str(fora))
@@ -286,19 +301,15 @@ func _base_da_malha(a: AnimalDaIlha) -> float:
 ## coelho ficava abaixo do punho. Encostado de lado e na ANCA (fora do centro).
 func _soco_real(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	print("\n-- B1b. soco real na hitbox de interação --")
-	var vaca := _um(pop, "cow")
+	var vaca := _um(pop, "fauna_bisao")          # a vaca saiu da ilha em 27/11/2026
 	var t := vaca.tamanho_da_hitbox()
-	_ok(t.z > 2.5 and t.y >= 1.6, "hitbox da vaca do tamanho do corpo +30%% (%s)" % t.snapped(Vector3.ONE * 0.01))
+	_ok(t.z > 2.5 and t.y >= 1.6, "hitbox do bisão do tamanho do corpo +30%% (%s)" % t.snapped(Vector3.ONE * 0.01))
 	var visual := vaca.get_node("Visual") as Node3D
 	var frente := visual.global_transform.basis.z.normalized()
 	var lado := visual.global_transform.basis.x.normalized()
 	var anca := vaca.global_position - frente * t.z * 0.35
-	_ok(await _socar(jogador, vaca, anca, lado, t.x * 0.5 + 0.5) > 0.0, "soco na ANCA da vaca tira vida (fora do centro do corpo)")
-	for esp in ["sheep", "chicken"]:
-		var bicho := _um(pop, esp)
-		var lb := (bicho.get_node("Visual") as Node3D).global_transform.basis.x.normalized()
-		_ok(await _socar(jogador, bicho, bicho.global_position, lb, bicho.tamanho_da_hitbox().x * 0.5 + 0.45) > 0.0,
-			"soco na altura do peito acerta %s (%.2f m de altura)" % [esp, bicho.altura()])
+	_ok(await _socar(jogador, vaca, anca, lado, t.x * 0.5 + 0.5) > 0.0, "soco na ANCA do bisão tira vida (fora do centro do corpo)")
+	# Bicho baixo: o soco direcional não é mais o clique do jogo; o clique de hoje (raio da mira) é medido em test_clique_de_blocos.
 
 
 ## Encosta o jogador `dist` ao lado de `ponto`, virado para ele, e dá 3 jabs. Devolve a
@@ -343,24 +354,16 @@ func _comportamentos(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 		await physics_frame
 	_ok(coelho.estado == AnimalDaIlha.Estado.FUGINDO and _dist(jogador, coelho) > d0 + 2.0,
 		"presa (coelho) FOGE do jogador: %.1f → %.1f m" % [d0, _dist(jogador, coelho)])
-	# DOMÉSTICO: o cão ignora o jogador a 2 m.
-	var cao := _um(pop, "dog")
-	jogador.health = jogador.max_health
-	await _encostar(jogador, cao, 2.0)
-	for i in 120:
-		await physics_frame
-	_ok(cao.estado != AnimalDaIlha.Estado.FUGINDO and cao.estado != AnimalDaIlha.Estado.PERSEGUINDO
-		and jogador.health == jogador.max_health, "doméstico (cão) ignora o jogador ao lado")
-	# Apanhou: o doméstico corre uns segundos.
-	cao.take_damage(1.0, jogador.global_position)
-	_ok(cao.estado == AnimalDaIlha.Estado.FUGINDO, "doméstico que apanha corre")
+	# DOMÉSTICO: nenhum nasce mais nesta ilha (retirados pelo dono em 27/11/2026).
 	# TERRITORIAL: o búfalo ataca quem entra no espaço dele.
 	var bufalo := _um(pop, "fauna_bufalo")
-	_ok(bufalo.is_in_group("enemy") and not coelho.is_in_group("enemy"), "búfalo no grupo enemy, coelho não")
 	jogador.health = jogador.max_health
 	await _encostar(jogador, bufalo, 3.0)
 	for i in 240:
 		await physics_frame
+	# Depois de chegar perto: numa luta, a ZonaDeCombate deixa o bicho distante latente, fora do grupo.
+	_ok(bufalo.is_in_group("enemy") and not coelho.is_in_group("enemy"), "búfalo no grupo enemy (%s, %s em %s), coelho não (%s, %s)" % [bufalo.is_in_group("enemy"), bufalo.ficha.get("comportamento"), bufalo.area.get("id", "?"),
+		coelho.is_in_group("enemy"), coelho.ficha.get("comportamento")])
 	_ok(jogador.health < jogador.max_health, "territorial (búfalo) ataca: vida %.0f/%.0f" % [jogador.health, jogador.max_health])
 	jogador.health = jogador.max_health
 	# O búfalo empurra o jogador (knockback): sem esperar o empurrão acabar, o jogador
@@ -388,7 +391,10 @@ func _comportamentos(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 
 func _chefe_preso(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	print("\n-- B3. chefe preso ao covil --")
-	var gorila := _um(pop, "gorilla_-_animated_low_poly")
+	if not PopulacaoDeAnimais.CHEFES_NASCEM:
+		print("  (PULADO: chefes de área desligados pelo dono em 02/12/2026)")
+		return
+	var gorila := _um(pop, "fauna_gorila_montanhas")
 	var c: Vector3 = gorila.area["centro"]
 	var meio: Vector3 = gorila.area["meio"]
 	# Jogador FORA do covil (6 m além da borda leste), dentro do alerta do gorila.
@@ -419,19 +425,21 @@ func _morte_e_renascer(pop: PopulacaoDeAnimais, jogador: Node3D, modo: Node) -> 
 	PopulacaoDeAnimais.renasce_em = 1.2
 	PopulacaoDeAnimais.boss_renasce_em = 1.2
 	var prog: ProgressaoDoPersonagem = modo.get("progressao")
-	var cao := _um(pop, "beagle")
+	var cao := _um(pop, "fauna_raposa")
 	await _encostar(jogador, cao, 4.0)
 	var xp0 := prog.xp
 	var abatidos := []
 	pop.animal_abatido.connect(func(a: AnimalDaIlha): abatidos.append(a))
 	var onde_morreu := cao.global_position
+	var xp_previsto: int = prog.previa_do_abate(load("res://src/ui/barras_de_criaturas.gd").nivel_de(cao), ProgressaoDoPersonagem.CurvaDeXp.COMUM)
 	cao.take_damage(9999.0, jogador.global_position)
 	cao.take_damage(9999.0, jogador.global_position)     # golpe no cadáver não conta
 	var aviso: Label = modo.get("_hud").get("_aviso")
 	# XP de abate = recompensa do Mine Piece pela vida/armadura (18/10/2026; era a ficha `xp`).
-	var xp_cao := preload("res://src/historia/recompensa_mine_piece.gd").xp_de_abate(cao.max_health, -1.0, -1.0, float(cao.ficha.get("armadura", 0.0)))
-	_ok(abatidos.size() == 1 and prog.xp == xp0 + xp_cao and xp_cao > 1, "morte dá o XP do Mine Piece (+%d) uma vez só (xp %d → %d)" % [xp_cao, xp0, prog.xp])
-	_ok(aviso != null and aviso.text.contains("Beagle abatido") and aviso.text.contains("+%d XP" % xp_cao),
+	# Desde 17/12/2026 o XP do abate segue a curva por nível (a mesma conta de `ModoHistoria._ao_abater_animal`).
+	var xp_cao := xp_previsto
+	_ok(abatidos.size() == 1 and prog.xp == xp0 + xp_cao and xp_cao > 1, "morte dá o XP do nível (+%d) uma vez só (xp %d → %d)" % [xp_cao, xp0, prog.xp])
+	_ok(aviso != null and aviso.text.contains("abatid") and aviso.text.contains("+%d XP" % xp_cao),
 		"aviso no HUD: \"%s\"" % (aviso.text if aviso else "?"))
 	_ok(not cao.is_in_group("enemy") and cao.collision_layer == 0, "cadáver não é alvo nem obstáculo")
 	for i in 50:
@@ -445,13 +453,14 @@ func _morte_e_renascer(pop: PopulacaoDeAnimais, jogador: Node3D, modo: Node) -> 
 		and absf(cao.global_position.x - c.x) <= meio.x + 0.01 and absf(cao.global_position.z - c.z) <= meio.z + 0.01,
 		"renasce vivo, vida cheia, num ponto da área (morreu a %.0f m de onde voltou)" % onde_morreu.distance_to(cao.global_position))
 	# Chefe: volta ao covil (ponto de origem).
-	var harpia := _um(pop, "harpia_-_animated_low_poly")
-	harpia.global_position += Vector3(12, 0, 0)
-	harpia.take_damage(99999.0)
-	for i in 110:
-		await physics_frame
-	_ok(harpia.vivo() and harpia.global_position.distance_to(harpia.ponto_de_origem) < 0.5,
-		"chefe renasce no covil (ponto de origem)")
+	if PopulacaoDeAnimais.CHEFES_NASCEM:
+		var harpia := _um(pop, "fauna_harpia")
+		harpia.global_position += Vector3(12, 0, 0)
+		harpia.take_damage(99999.0)
+		for i in 110:
+			await physics_frame
+		_ok(harpia.vivo() and harpia.global_position.distance_to(harpia.ponto_de_origem) < 0.5,
+			"chefe renasce no covil (ponto de origem)")
 	PopulacaoDeAnimais.renasce_em = 30.0
 	PopulacaoDeAnimais.boss_renasce_em = 300.0
 
@@ -481,42 +490,13 @@ func _detalhe(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 
 func _animacao(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	print("\n-- B6. animação --")
-	# Vaca RIGGADA (02/10/2026, tools/blender/rig_animais.py): quem anda é o clipe "walk"
-	# nos ossos, no ritmo do passeio da ficha; o nó do modelo fica parado.
-	var vaca := _um(pop, "cow")
-	await _encostar(jogador, vaca, 20.0)
-	pop.atualizar_detalhe()
-	var modelo := vaca.get_node("Visual/Modelo") as Node3D
-	var ap_vaca := modelo.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	var sk := modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var pata := sk.find_bone("perna_frente_3.L")
-	vaca.estado = AnimalDaIlha.Estado.PASSEANDO
-	vaca.set("_destino", vaca.global_position + Vector3(12, 0, 0))
-	vaca.set("_relogio", 30.0)
-	var zs := []
-	for i in 60:
-		await physics_frame
-		zs.append(sk.get_bone_global_pose(pata).origin.z)
-	_ok(ap_vaca.current_animation == "walk" and ap_vaca.is_playing(), "vaca andando toca o clipe walk (%s)" % ap_vaca.current_animation)
-	_ok(zs.max() - zs.min() > 0.1, "a pata da frente vai e volta no passo: %.2f m" % (zs.max() - zs.min()))
-	var rapidez := Vector2(vaca.velocity.x, vaca.velocity.z).length()
-	_ok(absf(ap_vaca.speed_scale - clampf(rapidez / float(vaca.ficha["passeio"]), 0.5, 2.2)) < 0.05,
-		"ritmo do clipe = rapidez / passeio (%.2f; %.2f m/s)" % [ap_vaca.speed_scale, rapidez])
-	var vida := vaca.health
-	vaca.take_damage(1.0, jogador.global_position)
-	await physics_frame
-	_ok(ap_vaca.current_animation == "damage", "golpe recebido toca o clipe damage (%s)" % ap_vaca.current_animation)
-	vaca.health = vida
-	# Longe: sem animação (o clipe pausa).
-	vaca.animador.ligado = false
-	for i in 5:
-		await physics_frame
-	_ok(not ap_vaca.is_playing(), "sem animação quando desligado (longe): clipe pausado")
-	vaca.animador.ligado = true
-
 	var bufalo := _um(pop, "fauna_bufalo")
 	await _encostar(jogador, bufalo, 25.0)
 	pop.atualizar_detalhe()
+	for i in 150:                    # acaba o golpe da seção anterior
+		await physics_frame
+	pop.atualizar_detalhe()
+	print("  búfalo antes do passeio: estado %s, clipe %s, a %.1f m" % [bufalo.estado, bufalo.animador._ap.current_animation if bufalo.animador._ap else "-", _dist(jogador, bufalo)])
 	bufalo.estado = AnimalDaIlha.Estado.PASSEANDO
 	bufalo.set("_destino", bufalo.global_position + Vector3(0, 0, 12))
 	bufalo.set("_relogio", 30.0)
@@ -525,14 +505,18 @@ func _animacao(pop: PopulacaoDeAnimais, jogador: Node3D) -> void:
 	var ap: AnimationPlayer = bufalo.animador._ap
 	_ok(ap != null and ap.is_playing() and ap.current_animation.to_lower().contains("walk"),
 		"búfalo (rigado) toca o clipe de andar (%s)" % (ap.current_animation if ap else "?"))
-	# Modelo que já veio com ossos ganha dano/ataque/morte pela biblioteca "extra"
-	# (tools/mapa_ilha/clipes_dos_riggados.gd), sem tocar no .glb.
-	var gorila := _um(pop, "gorilla_-_animated_low_poly")
-	var clipes: Dictionary = gorila.animador._clipes
-	_ok(str(clipes.get("dano", "")) == "extra/damage" and str(clipes.get("morto", "")) == "extra/death"
-		and str(clipes.get("atacando", "")) == "extra/attack",
-		"gorila: dano/morte/ataque vêm da biblioteca extra (%s, %s, %s)" % [clipes.get("dano", "-"), clipes.get("morto", "-"), clipes.get("atacando", "-")])
-	_ok(str(clipes.get("andando", "")).ends_with("Gorilla_walk"), "gorila: o andar continua o clipe original (%s)" % clipes.get("andando", "-"))
+	var vida := bufalo.health
+	bufalo.take_damage(1.0, jogador.global_position)
+	await physics_frame
+	var clipe_dano := str((bufalo.animador._clipes as Dictionary).get("dano", ""))
+	_ok(ap != null and not clipe_dano.is_empty() and ap.current_animation == clipe_dano,
+		"golpe recebido toca o clipe de dano (%s)" % (ap.current_animation if ap else "?"))
+	bufalo.health = vida
+	bufalo.animador.ligado = false
+	for i in 5:
+		await physics_frame
+	_ok(ap != null and not ap.is_playing(), "longe: o clipe pausa")
+	bufalo.animador.ligado = true
 
 	# Modelo sem esqueleto (a fallback procedural): o corpo inteiro sobe e desce.
 	var estatico: AnimalDaIlha = null

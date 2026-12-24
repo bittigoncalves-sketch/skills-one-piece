@@ -132,6 +132,10 @@ func ao_receber_dano(quantidade: float, de_quem: Node3D) -> float:
 
 ## Chefes do mod batem ×1,5 (18/12/2026): sem isto o golpe forte da Alvida tirava ~20 de 100; o alvo aprovado para chefe é 25–35.
 const ESCALA_DO_GOLPE_DE_CHEFE := 1.5
+## Golpe que já nasce na faixa aprovada (combo básico com piso/teto e `GolpesDeChefe`, 22/12/2026): só desfaz a resistência base do jogador
+## (×0,793 em `DadosEastBlue.dano_recebido`), para 30–35 declarados tirarem 30–35 dos 100. Com o ×1,5 tiravam 36–42, antes do nível.
+const META_NA_FAIXA := "golpe_na_faixa"
+const ESCALA_DO_GOLPE_NA_FAIXA := 1.26
 
 
 func dano_final(quantidade: float) -> float:
@@ -161,7 +165,7 @@ func dano_final(quantidade: float) -> float:
 		if bool(atq.no.get_meta("dano_dawn_calibrado", false)):
 			return q * float(atq.no.get_meta("fator_dano_nivel", 1.0))
 		if NivelDosInimigos.e_chefe(atq.no):
-			q *= ESCALA_DO_GOLPE_DE_CHEFE
+			q *= ESCALA_DO_GOLPE_NA_FAIXA if atq.no.has_meta(META_NA_FAIXA) else ESCALA_DO_GOLPE_DE_CHEFE
 		if atq.no is PersonagemMinePiece:
 			q *= float((atq.no as PersonagemMinePiece).ficha.get("escala_do_golpe", 1.0))     # a Doll (mini-chefe) usa golpes mais fortes que o posto dela
 		# Bichos e chefes-animais (`AnimalDaIlha`) já multiplicam o fator de nível no próprio golpe.

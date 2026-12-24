@@ -1,5 +1,7 @@
 # Ilha dos Macacos, missões do Guarda, bússola e desenho por distância — plano (08/10/2026)
 
+> **23/12/2026:** o Mestre do Geppo saiu do jogo a pedido do dono (com Geppo sem custo dava para vencer o chefe do céu). As menções abaixo são históricas.
+
 Pedido do dono: "adicionar mais uma ilha, a ilha dos macacos, está ilha ficará afastada
 da ilha atual e será repleta de arvores gigantes. para chegar a esta ilha o jogador pode
 navegar pelo mar ou então completar todas as missões do guarda da vila que cede as

@@ -133,7 +133,8 @@ func take_damage(amount: float, _from_pos: Vector3 = Vector3.ZERO, knockback: Ve
 		return
 	health -= amount
 	# Feedback de dano: pisca vermelho, número flutuante, som e contador na HUD.
-	FxUtil.flash_red(_model)
+	FxUtil.flash_dano(_model)
+	ReacaoDeGolpe.paralisar_por_dano(self, knockback, hitstun)
 	
 	if _model:
 		var dur_knockdown := get_meta("knockdown_dur", 0.0) as float

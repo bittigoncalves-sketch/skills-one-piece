@@ -25,6 +25,16 @@ var jogador_de: Callable
 var raid: Node = null
 var lod: Node = null          # `lod_das_ilhas.gd` (tem `perto_ate`)
 var em_combate := false
+## LUTA COM CHEFE (23/12/2026, pedido do dono: "impedir o spawn externo para não baixar o FPS"): um chefe perto perdeu vida há pouco (golpe do jogador
+## ou dos aliados dele). Enquanto durar, ninguém de fora nasce nem renasce (animais, piratas naturais, ninhos, selvagens perguntam aqui) e quem não é
+## da luta some além de `RAIO_DO_CHEFE`. Chefe, tropa da missão, raid, aliados e quem já está brigando ficam.
+static var luta_com_chefe := false
+const RAIO_DO_CHEFE := 45.0
+const CHEFE_PERTO := 70.0
+const CHEFE_POR := 20.0               # s sem o chefe perder vida (ou com ele morto ou longe) até a luta acabar
+var _chefe: Node3D = null
+var _chefe_ate := 0.0
+var _vida_dos_chefes := {}
 var _fim := 0.0
 var _relogio := 0.0
 var _suspensas: Array = []            # criaturas que ESTA zona deixou latentes
@@ -50,7 +60,8 @@ func atualizar() -> void:
 	if j == null or not is_instance_valid(j):
 		return
 	var agora := Time.get_ticks_msec() / 1000.0
-	if _motivo_de_combate(j):
+	luta_com_chefe = _lutando_com_chefe(j, agora)
+	if luta_com_chefe or _motivo_de_combate(j):
 		_fim = agora + SAIR_APOS
 	var novo := agora < _fim
 	if novo != em_combate:
@@ -61,6 +72,29 @@ func atualizar() -> void:
 			_suspensas.clear()
 	if em_combate:
 		_suspender_e_soltar(j.global_position)
+
+
+func _exit_tree() -> void:
+	luta_com_chefe = false
+
+
+func _lutando_com_chefe(j: Node3D, agora: float) -> bool:
+	var vidas := {}
+	for c in get_tree().get_nodes_in_group(BarrasDeChefes.GRUPO):
+		if not (c is Node3D) or c.is_queued_for_deletion() or c.get("health") == null or float(c.get("health")) <= 0.0 \
+				or (c as Node3D).global_position.distance_to(j.global_position) > CHEFE_PERTO:
+			continue
+		var vida := float(c.get("health"))
+		vidas[c.get_instance_id()] = vida
+		if vida < float(_vida_dos_chefes.get(c.get_instance_id(), vida)) - 0.01:
+			_chefe = c
+			_chefe_ate = agora + CHEFE_POR
+	_vida_dos_chefes = vidas
+	return is_instance_valid(_chefe) and vidas.has(_chefe.get_instance_id()) and agora < _chefe_ate
+
+
+func raio() -> float:
+	return RAIO_DO_CHEFE if luta_com_chefe else RAIO
 
 
 func _motivo_de_combate(j: Node3D) -> bool:
@@ -78,7 +112,7 @@ func _motivo_de_combate(j: Node3D) -> bool:
 ## Quem a zona NÃO suspende.
 static func e_intocavel(no: Node) -> bool:
 	return no.is_in_group(BarrasDeChefes.GRUPO) or no.is_in_group("invocados_do_jogador") or no.is_in_group("invocados_do_mod") \
-		or no.is_in_group("pets_historia") or no.has_meta("raider") or Povoamento.esta_latente(no) \
+		or no.is_in_group("pets_historia") or no.has_meta("raider") or no.has_meta("arco_missao") or no.has_meta("tropa_do_chefe") or Povoamento.esta_latente(no) \
 		or (no.has_method("em_combate") and bool(no.em_combate()))
 
 
@@ -91,14 +125,14 @@ func _suspender_e_soltar(centro: Vector3) -> void:
 			vistos[no] = true
 			if e_intocavel(no):
 				continue
-			if (no as Node3D).global_position.distance_to(centro) > RAIO + FOLGA:
+			if (no as Node3D).global_position.distance_to(centro) > raio() + FOLGA:
 				Povoamento.latente(no, true)
 				no.set_meta(META_SUSPENSA, true)
 				_suspensas.append(no)
 	# quem voltou para dentro do raio acorda
 	var dentro: Array = []
 	for no in _suspensas:
-		if not is_instance_valid(no) or (no as Node3D).global_position.distance_to(centro) <= RAIO - FOLGA:
+		if not is_instance_valid(no) or (no as Node3D).global_position.distance_to(centro) <= raio() - FOLGA:
 			dentro.append(no)
 	for no in dentro:
 		_suspensas.erase(no)

@@ -437,6 +437,8 @@ func _passo_campo(dt: float) -> void:
 				AkumaAcerto.sugar(a, nucleo, float(g.puxar), true)
 			if g.get("prender", false):
 				AkumaAcerto.travar(a)
+				if not AkumaGolpe.imune_a_prisao(a):
+					PresoNoCombo.prender(a, float(g.tique) + 0.1)
 			if g.has("lento") and tique:
 				AkumaAcerto.lentidao(a, float(g.lento[0]), float(g.lento[1]))
 				if fruta == "mero_mero":

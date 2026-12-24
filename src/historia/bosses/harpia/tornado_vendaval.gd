@@ -58,6 +58,7 @@ func _physics_process(delta: float) -> void:
 		if hb.is_valid():
 			excluidos.append(hb)
 	_mover(passo, excluidos)
+	EspelhoDeEntidades.acompanhar_aviso(self)
 	for alvo in vivos:
 		if alvo == conjurador or _capturados.has(alvo.get_instance_id()):
 			continue

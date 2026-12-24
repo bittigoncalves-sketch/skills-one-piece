@@ -62,7 +62,7 @@ func _esperar_cenas() -> void:
 
 func _derrubar(alvo: Node) -> void:
 	var golpes := 0
-	while is_instance_valid(alvo) and not alvo.has_meta("arco_caiu") and golpes < 200:
+	while is_instance_valid(alvo) and not alvo.has_meta("arco_caiu") and golpes < 600:   # chefe com 10 barras e 1 s imune por barra: 200 golpes não bastam
 		alvo.call("take_damage", 500.0, j.global_position)
 		golpes += 1
 		await create_timer(0.3).timeout
@@ -135,6 +135,7 @@ func _rodar() -> void:
 	var mohji := _chefe()
 	ok("nascem Mohji, Richie e 3 piratas (%d)" % arco.inimigos.size(), mohji != null and arco.inimigos.size() == 5)
 	ok("o Chouchou guarda a loja", arco._chouchou != null)
+	ok("Richie com o corpo próprio", arco.inimigos.any(func(p) -> bool: return p.modelo_visual_id == "pi_richie_ref" and p.player_de_animacao() != null))
 	if mohji != null:
 		ok("Mohji no chão (y %.1f)" % mohji.global_position.y, absf(mohji.global_position.y - arco.ponto("loja").y) < 4.0)
 		await _derrubar(mohji)
@@ -149,7 +150,7 @@ func _rodar() -> void:
 	for p in arco.inimigos:                      # só o canhão: o bando parado, para medir a bala sozinha
 		p.process_mode = Node.PROCESS_MODE_DISABLED
 	await create_timer(1.5).timeout
-	j.set("health", 32.0)
+	j.set("health", float(j.get("max_health")))   # vida cheia (a barra é 100; com 32 da escala antiga a bala matava e o arco reiniciava)
 	await _ir(arco.ponto("canhao") + Vector3(0, 1.0, 14.0), 60)
 	await _esperar_cenas()                       # a cutscene de entrega de missão deixa o jogador imune
 	j.set_meta("damage_immune", false)
@@ -171,6 +172,7 @@ func _rodar() -> void:
 		p.process_mode = Node.PROCESS_MODE_INHERIT
 	if cabaji != null:
 		await _derrubar(cabaji)
+		print("DIAG cabaji valido=%s vida=%s/%s caiu=%s" % [is_instance_valid(cabaji), cabaji.get("health") if is_instance_valid(cabaji) else -1, cabaji.get("max_health") if is_instance_valid(cabaji) else -1, is_instance_valid(cabaji) and cabaji.has_meta("arco_caiu")])
 	ok("Cabaji caído conta", prog.estado_da_missao("o_canhao_do_buggy") == Missoes.PRONTA and prog.entregar_missao("o_canhao_do_buggy"))
 	await create_timer(1.0).timeout
 	ok("sem Cabaji, o canhão cala", not arco.bala_no_ar)
@@ -182,7 +184,7 @@ func _rodar() -> void:
 	ok("o Buggy e 5 piratas no picadeiro (%d)" % arco.inimigos.size(), buggy != null and arco.inimigos.size() == 6)
 	if buggy != null:
 		ok("vida do Buggy escalada pelo nível (%.0f)" % float(buggy.ficha["vida"]),
-			is_equal_approx(float(buggy.ficha["vida"]), 150.0 * ArcoDoBuggy.VIDA_BUGGY * arco.fator_de_nivel()))
+			is_equal_approx(float(buggy.ficha["vida"]), ArcoDeIlha.vida_de_chefe("", 150.0 * ArcoDoBuggy.VIDA_BUGGY)))
 		await _derrubar(buggy)
 	ok("Buggy caído conta", prog.estado_da_missao("o_palhaco") == Missoes.PRONTA and prog.entregar_missao("o_palhaco"))
 	await create_timer(1.5).timeout

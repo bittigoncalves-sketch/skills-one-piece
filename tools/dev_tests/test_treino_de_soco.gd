@@ -91,10 +91,10 @@ func _rodar() -> void:
 	print("\n-- regras (puras) --")
 	var R = load("res://src/historia/treino/regras_do_treino.gd")
 	ok("XP da sessão: 0 acertos = 0, 1 a 3 = 250, 4 a 6 = 500", R.xp_da_sessao(0) == 0 and R.xp_da_sessao(1) == 250 and R.xp_da_sessao(3) == 250 and R.xp_da_sessao(4) == 500 and R.xp_da_sessao(6) == 500)
-	ok("nível 1 e 2 podem treinar, nível 3 é recusado", R.motivo_para_nao_treinar(prog) == "" and prog.nivel == 1)
+	ok("nível 1 pode treinar", R.motivo_para_nao_treinar(prog) == "" and prog.nivel == 1)
 	var nivel_salvo: int = prog.nivel
 	prog.nivel = 3
-	ok("ao ATINGIR o nível 3 o instrutor recusa com a fala da força excedida", R.motivo_para_nao_treinar(prog).contains("força excede"))
+	ok("sem limite de nível (19/12/2026): no nível 3 ainda treina", R.motivo_para_nao_treinar(prog) == "")
 	prog.nivel = nivel_salvo
 
 	print("\n-- sessão completa acertando tudo --")
@@ -161,7 +161,7 @@ func _rodar() -> void:
 	var antigo = ProgressaoDoPersonagem.new()
 	antigo.nivel = 5
 	antigo.xp = 7
-	ok("save que já passou do limite sem fazer a missão: migra para 'entregue' sem pagar XP", R.migrar_save_acima_do_limite(antigo) and antigo.estado_da_missao("treino") == "entregue" and antigo.xp == 7 and not R.migrar_save_acima_do_limite(antigo))
+	ok("sem limite, save de nível alto não é migrado (faz o treino normalmente)", not R.migrar_save_acima_do_limite(antigo) and antigo.estado_da_missao("treino") == "disponivel" and antigo.xp == 7)
 	var novo_prog = ProgressaoDoPersonagem.new()
 	ok("save abaixo do limite não migra (a missão continua disponível)", not R.migrar_save_acima_do_limite(novo_prog) and novo_prog.estado_da_missao("treino") == "disponivel")
 	await frames(200)
@@ -201,17 +201,16 @@ func _rodar() -> void:
 	await frames(200)
 	ok("0 acertos = 0 XP e não conta como treino", R.treinos_feitos(prog) == feitos0 and prog.xp == xp1 and treino.fase == 0)
 
-	print("\n-- repetir até o nível 3, depois recusa --")
+	print("\n-- repetir sem limite de nível --")
 	prog.nivel = 1
 	prog.xp = 0
 	var sessoes := 0
-	while R.motivo_para_nao_treinar(prog) == "" and sessoes < 40:
+	while sessoes < 6:
 		sessoes += 1
 		ok("sessão %d (nível %d) começa" % [sessoes, prog.nivel], treino.pedir_inicio() == "")
 		await sessao_completa(true)
 		await frames(200)
-	ok("depois de %d treinos o nível chegou a %d e o instrutor recusa" % [sessoes, prog.nivel], prog.nivel >= 3 and sessoes >= 2 and sessoes < 40)
-	ok("pedir_inicio recusa com a fala de força excedida", treino.pedir_inicio().contains("força excede") and treino.fase == 0)
+	ok("depois de %d treinos o nível passou de 3 (%d) e o instrutor segue aceitando" % [sessoes, prog.nivel], prog.nivel > 3 and R.motivo_para_nao_treinar(prog) == "")
 	ok("a missão continua entregue uma vez só e não reabre", prog.estado_da_missao("treino") == "entregue")
 
 	modo.set("mapa_forcado", "")

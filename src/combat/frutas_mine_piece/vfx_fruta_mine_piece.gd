@@ -240,7 +240,7 @@ static func som(de: Node, caminho: String, onde: Vector3, volume := 1.0, tom := 
 ## Só toca (sem replicar): é o que o convidado executa ao receber o RPC.
 static func tocar(de: Node, caminho: String, onde: Vector3, volume := 1.0, tom := 1.0) -> void:
 	var raiz := VfxGoroMinePiece._raiz(de)
-	if raiz == null or not ResourceLoader.exists(caminho):
+	if raiz == null or caminho.ends_with(".ogg") or not ResourceLoader.exists(caminho):      # .ogg = som do mod: desligado (19/12)
 		return
 	var p := AudioStreamPlayer3D.new()
 	p.stream = load(caminho)

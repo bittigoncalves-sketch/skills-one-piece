@@ -57,13 +57,13 @@ func _rodar() -> void:
 	ok("recrutador abre a loja de companheiros e conta como vendedor (localizador)", loja != null and loja.get_script().resource_path.ends_with("loja_do_recrutador.gd") and loja.vende())
 	var prog: ProgressaoDoPersonagem = cena.get("progressao")
 	var bib := MapaMontador.biblioteca_em_uso()
-	prog.ouro = 250
+	prog.ouro = 100
 	var membros0: int = P.estado(prog).membros.size()
 	var linhas: Array = loja.linhas(prog, bib)
-	ok("2 ofertas (pirata 100, marinheiro 100)", linhas.size() == 2 and int(linhas[0]["preco"]) == 100 and int(linhas[1]["preco"]) == 100)
-	var aviso: String = loja.executar(prog, bib, "comprar", "pirata")
+	ok("4 ofertas a 40 (três portes de pirata e marinheiro)", linhas.size() == 4 and linhas.all(func(x): return int(x["preco"]) == 40))
+	var aviso: String = loja.executar(prog, bib, "comprar", "pirata_magro")
 	print("  aviso: " + aviso)
-	ok("comprar o pirata cobra 100", prog.ouro == 150)
+	ok("comprar o pirata cobra 40", prog.ouro == 60)
 	ok("o pirata entra na tripulação", P.estado(prog).membros.size() == membros0 + 1)
 	var id: String = str(P.estado(prog).membros.keys().back())
 	var chave := Tripulacao.tripulante_de(id)
@@ -76,15 +76,17 @@ func _rodar() -> void:
 	ok("o companheiro comprado tem corpo visível (%d malhas)" % _malhas(corpo), _malhas(corpo) > 0)
 	corpo.queue_free()
 	loja.executar(prog, bib, "comprar", "marinheiro")
-	ok("comprar o marinheiro cobra 100 (sobram 50)", prog.ouro == 50 and P.estado(prog).membros.size() == membros0 + 2)
-	var sem: String = loja.executar(prog, bib, "comprar", "pirata")
-	ok("sem moedas: recusa e não cobra (%s)" % sem, prog.ouro == 50 and P.estado(prog).membros.size() == membros0 + 2)
-	ok("o botão fica desligado sem moedas (50 < 100)", not bool((loja.linhas(prog, bib)[0]["botoes"] as Array)[0]["ativo"]))
+	ok("comprar o marinheiro cobra 40 (sobram 20)", prog.ouro == 20 and P.estado(prog).membros.size() == membros0 + 2)
+	var sem: String = loja.executar(prog, bib, "comprar", "pirata_gordo")
+	ok("sem moedas: recusa e não cobra (%s)" % sem, prog.ouro == 20 and P.estado(prog).membros.size() == membros0 + 2)
 	prog.ouro = 100000
+	var repetido: String = loja.executar(prog, bib, "comprar", "pirata_magro")
+	ok("o mesmo personagem não se compra duas vezes (%s)" % repetido, prog.ouro == 100000 and repetido.contains("já é"))
+	var R := load("res://src/historia/tripulantes/recrutamento.gd")
 	while P.estado(prog).membros.size() < P.MAX_MEMBROS:
-		loja.executar(prog, bib, "comprar", "pirata")
+		R.entrar_na_tripulacao(prog, R.gravar_humano(prog, "pi_pirate_m_ref", "Enche", 100.0))
 	var ouro_cheio := prog.ouro
-	var cheio: String = loja.executar(prog, bib, "comprar", "pirata")
+	var cheio: String = loja.executar(prog, bib, "comprar", "pirata_gordo")
 	ok("tripulação cheia (%d): recusa e não cobra (%s)" % [P.MAX_MEMBROS, cheio], prog.ouro == ouro_cheio and cheio.contains("cheia"))
 	var ouro_c := prog.ouro
 	cartas.loja().executar(prog, bib, "comprar", "carta_1")

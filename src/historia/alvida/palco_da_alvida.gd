@@ -13,6 +13,10 @@ const ALVIDA := "mp_alvida"
 const TRIPULANTES := ["mp_pirate_pirate4", "mp_pirate_pirate5", "mp_pirate_pirate6", "mp_pirate_pirate7", "mp_pirate_pirate8", "mp_pirate_pirate3"]
 ## Onde a tripulação ASSISTE ao duelo (deslocamento da arena; x/z dentro da faixa livre do convés, z>0 = atrás dos lutadores para quem vê de −Z): arquibancada de pé, olhando o duelo.
 const LUGARES_DA_PLATEIA := [Vector3(-2.7, 0, 2.1), Vector3(-0.5, 0, 2.3), Vector3(1.7, 0, 2.3), Vector3(3.9, 0, 2.1), Vector3(5.2, 0, 0.9), Vector3(-3.8, 0, 0.9)]
+## Os `mp_*` saíram do jogo com o mod (19/12/2026) e a biblioteca devolve caixa branca: a cena usa os corpos aprovados, na escala que o combate dá.
+const CORPOS := {"mp_alvida": "sop_alvida_boss", "mp_pirate_pirate4": "pi_pirate_m_gordo1_ref", "mp_pirate_pirate5": "pi_pirate_f_magro4_ref",
+	"mp_pirate_pirate6": "pi_pirate_m_normal2_ref", "mp_pirate_pirate7": "pi_pirate_f_normal5_ref", "mp_pirate_pirate8": "pi_pirate_m_magro3_ref",
+	"mp_pirate_pirate3": "pi_pirate_m_normal1_ref"}
 const BARRIL := "barrel_2"
 const ESCALA_DO_BARRIL := 2.4                    # o barril do catálogo tem 0,7 m: aqui cabe uma pessoa (1,7 m)
 const CALADO := 3.52                             # m da quilha abaixo da linha d'água (`linha` do `mpe_ship_alvida.perfil_navio.json`)
@@ -103,8 +107,18 @@ static func carregar(bib: BibliotecaDeModelos, id: String) -> Node3D:
 	return caixa
 
 
+func _corpo(id: String) -> Node3D:
+	var novo: String = CORPOS.get(id, "")
+	var caminho := "res://mapas/modelos/%s.glb" % novo
+	if novo.is_empty() or not ResourceLoader.exists(caminho):
+		return _modelo(id)
+	var corpo := (load(caminho) as PackedScene).instantiate() as Node3D
+	corpo.scale = Vector3.ONE * PersonagemMinePiece.escala_do_humanoide(DadosEastBlue.ficha("alvida" if id == ALVIDA else "pirate"), novo)
+	return corpo
+
+
 func _ator(id: String, nome: String, onde: Vector3, giro: float) -> Node3D:
-	var a := _modelo(id)
+	var a := _corpo(id)
 	a.name = nome
 	a.set_meta("modelo_id", id)
 	add_child(a)

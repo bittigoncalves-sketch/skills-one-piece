@@ -78,7 +78,7 @@ func selecao_real() -> void:
 		"especie": ID, "quantidade": 1, "posicao": Vector3.ZERO,
 		"tamanho": Vector3(32, 30, 32), "rotacao_graus": Vector3.ZERO}]}, bib)
 	await quadros(3)
-	ok(pop.animais.size() == 1, "população instancia a Harpia do catálogo")
+	ok(pop.animais.size() == (1 if PopulacaoDeAnimais.CHEFES_NASCEM else 0), "população respeita a chave dos chefes de área (desligada pelo dono em 02/12/2026)")
 	if pop.animais.is_empty():
 		pop.queue_free(); return
 	var b: AnimalDaIlha = pop.animais[0]
@@ -160,6 +160,7 @@ func morte_e_retorno() -> void:
 	var c: Node = b.get("combate")
 	ok(c.iniciar_investida(j), "prepara ataque antes da morte")
 	await quadros(20)
+	b.set_meta(VidaEmBarras.META_MORTE_ABSOLUTA, true)      # chefe tem 10 barras: um golpe só não o mata mais
 	b.take_damage(b.max_health + 1.0, j.global_position)
 	await quadros(70)
 	ok(not b.vivo() and not j.esta_arremessado(), "morte da Harpia interrompe ataque sem impacto atrasado")

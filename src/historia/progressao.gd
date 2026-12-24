@@ -29,7 +29,7 @@ signal itens_do_mod_mudaram
 ## Cada nível ganho, na ordem ({de, para}).
 signal subiu_de_nivel(de: int, para: int)
 const FORMATO := "skills-one-piece/progresso"
-## v3 (04/11/2026): `reanimacoes` — quando o coração voltou a bater (as 3 chances em 30 min).
+## v3 (04/11/2026): guardava as reanimações do coração, removidas em 19/12/2026 (campo ignorado na leitura).
 const VERSAO := 4
 
 const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
@@ -45,7 +45,7 @@ const RegrasDosAtributos := preload("res://src/historia/atributos_mine_piece.gd"
 ## Habilidades de movimento do Barba Negra (15/10/2026): 1000 moedas cada.
 const PRECO_HABILIDADE := 1000
 ## Preço por habilidade (08/11/2026: o pulo no ar passa a custar 10 moedas; 20/11/2026: o dash também, pedido do dono); a que não está aqui vale `PRECO_HABILIDADE`.
-const PRECOS_HABILIDADE := {"pulo_duplo": 50, "dash": 50}
+const PRECOS_HABILIDADE := {"pulo_duplo": 50, "dash": 50, "soru": 1, "mira": 1}
 
 
 static func preco_da_habilidade(chave: String) -> int:
@@ -53,16 +53,15 @@ static func preco_da_habilidade(chave: String) -> int:
 # 17/12/2026 (dono): iniciante com 100 de energia e ~0,7 de regeneração/s — 30 e 20 davam três pulos e um minuto e meio de espera.
 const CUSTO_PULO_NO_AR := 10.0
 const CUSTO_DASH_NO_AR := 8.0
+## 19/12/2026: Soru (R), comprado do Barba Negra. Proposta (o pedido não disse custo): calibrar aqui.
+const CUSTO_DO_SORU := 15.0
 ## 20/11/2026 (dono): "dash sem tempo de recarga — ao terminar um já pode usar o outro". Só o dash em curso (0,28 s) separa um do outro; o que limita é a energia.
 const RECARGA_DASH_NO_AR := 0.0
 ## 20/11/2026 (dono): o "pulo duplo" comprado virou GEPPO — pula no ar enquanto houver energia (30 por pulo). Sem teto de pulos; só a energia limita.
 const SALTOS_DO_GEPPO_COMPRADO := 9999
-const HABILIDADES_A_VENDA: Array[String] = ["pulo_duplo", "dash"]
-## TÉCNICA GEPPO (18/11/2026, pedido do dono): "movimentação aérea com dash aéreo sem recarga e jumps no ar". Ensinada pelo Mestre do Geppo na Ilha dos Macacos
-## (`loja_do_mestre_geppo.gd`). Com ela: `SALTOS_DO_GEPPO` pulos no ar por voo (recarregam no chão), dash no ar sem recarga e sem energia, pulo sem energia.
-## Decisões minhas (a confirmar): 5 pulos, preço 2000, sem custo de energia. Fica FORA de `HABILIDADES_A_VENDA` (essa lista é a do Barba Negra).
-const SALTOS_DO_GEPPO := 5
-const PRECO_DO_GEPPO := 2000
+const HABILIDADES_A_VENDA: Array[String] = ["pulo_duplo", "dash", "soru", "mira"]
+## O Geppo GRÁTIS (Mestre do Geppo, 18/11/2026) saiu em 23/12/2026, pedido do dono: os jogadores lutavam do céu contra os chefes sem pagar nada.
+## Só existe o do Barba Negra, que gasta energia por pulo; save antigo é convertido em `serializacao_do_progresso.gd`.
 const SKILL_MAXIMO := 4                      # §20
 const NOMES_SKILL := ["Não aprendida", "Básica", "Treinada", "Avançada", "Domínio"]   # §20
 ## §28/§29
@@ -115,7 +114,7 @@ var xp := 0
 var conquistas_mod: Dictionary = {}
 var ouro := 0                                # §13
 var skills := {"combate": SKILL_MINIMA["combate"], "espada": 0, "fruta": 0}
-var desbloqueios := {"dash": false, "pulo_duplo": false, "bussola": false, "geppo": false, "ilha_comercio": false, "navio_merry": false, "ilha_quarta": false, "ilha_quinta": false, "ilha_sexta": false, "ilha_setima": false, "ilha_oitava": false, "ilha_nona": false, "ilha_decima": false, "ilha_decima_primeira": false, "ilha_decima_segunda": false, "ilha_decima_terceira": false, "ilha_decima_quarta": false, "ilha_decima_quinta": false, "ilha_decima_sexta": false, "ilha_decima_setima": false, "ilha_decima_oitava": false, "ilha_decima_nona": false, "ilha_vigesima": false, "ilha_vigesima_primeira": false, "ilha_vigesima_segunda": false}
+var desbloqueios := {"dash": false, "pulo_duplo": false, "soru": false, "mira": false, "bussola": false, "ilha_comercio": false, "navio_merry": false, "ilha_quarta": false, "ilha_quinta": false, "ilha_sexta": false, "ilha_setima": false, "ilha_oitava": false, "ilha_nona": false, "ilha_decima": false, "ilha_decima_primeira": false, "ilha_decima_segunda": false, "ilha_decima_terceira": false, "ilha_decima_quarta": false, "ilha_decima_quinta": false, "ilha_decima_sexta": false, "ilha_decima_setima": false, "ilha_decima_oitava": false, "ilha_decima_nona": false, "ilha_vigesima": false, "ilha_vigesima_primeira": false, "ilha_vigesima_segunda": false}
 ## As 5 missões de NPC da Ilha dos Macacos; entregar as cinco libera a vila de comércio (a do Gorila-rei, `rei_da_selva`, NÃO conta — decisão do dono, 02/12/2026).
 const MISSOES_DOS_MACACOS := ["cesto_de_bananas", "pesca_do_cais", "os_saqueadores", "fruto_dourado", "os_quatro_totens"]
 ## Akuma no Mi comida (id da fruta) ou "". Uma por personagem: comer é definitivo no
@@ -287,26 +286,6 @@ var sistemas := {}
 
 ## Ilhas onde o personagem já pisou (vai para o save): aviso de chegada, bússola.
 var ilhas_visitadas: Array[String] = [Ilhas.INICIAL]
-## Instantes (ms de relógio real, época Unix) em que o jogador usou o minigame do coração: a
-## janela de 3 chances em 30 minutos (`ReanimacaoDoCoracao`) sobrevive a fechar o jogo. Guarda só
-## as últimas `MAX_REANIMACOES_GUARDADAS`; reiniciar a campanha zera junto com o resto.
-const MAX_REANIMACOES_GUARDADAS := 8
-var reanimacoes_ms: Array[int] = []
-
-func registrar_reanimacao(agora_ms: int) -> void:
-	reanimacoes_ms.append(agora_ms)
-	if reanimacoes_ms.size() > MAX_REANIMACOES_GUARDADAS:
-		reanimacoes_ms = reanimacoes_ms.slice(reanimacoes_ms.size() - MAX_REANIMACOES_GUARDADAS)
-	mudou.emit()      # grava no disco (o Modo História salva a cada mudança)
-
-func reanimacoes_na_janela(agora_ms: int, janela_ms: int) -> int:
-	var limite := agora_ms - janela_ms
-	var n := 0
-	for t in reanimacoes_ms:
-		if t > limite:
-			n += 1
-	return n
-
 ## Ilha onde o personagem está agora ("" = no mar). Não vai para o save: quem marca é o
 ## `DetectorDeIlha` do Modo História, pela posição.
 var ilha := Ilhas.INICIAL
@@ -328,6 +307,9 @@ static func xp_para(n: int) -> int:
 
 ## Primeira chegada a uma ilha: entra na lista. Devolve true só na primeira vez.
 func visitar(id: String) -> bool:
+	if str((sistemas.get("bussola", {}) as Dictionary).get("destino", "")) == id:
+		sistemas.erase("bussola")          # chegou aonde a bússola comprada levava
+		mudou.emit()
 	if not Ilhas.existe(id) or id in ilhas_visitadas:
 		return false
 	ilhas_visitadas.append(id)
@@ -415,15 +397,6 @@ func capacidades() -> CapacidadesDoJogador:
 	c.recarga_dash_no_ar = RECARGA_DASH_NO_AR
 	if c.can_double_jump:
 		c.saltos_no_ar = SALTOS_DO_GEPPO_COMPRADO
-	if bool(desbloqueios["geppo"]):
-		# Técnica Geppo: tudo no ar liberado, de graça e sem esperar.
-		c.geppo = true
-		c.can_dash = true
-		c.can_double_jump = true
-		c.saltos_no_ar = SALTOS_DO_GEPPO
-		c.custo_pulo_no_ar = 0.0
-		c.custo_dash_no_ar = 0.0
-		c.recarga_dash_no_ar = 0.0
 	# `can_use_skills` CONTINUA falso: ele abriria os modos 1/2/3, o T, o E e o Corpo de
 	# Ferro da arena. A fruta libera só as técnicas dela e o voo.
 	c.can_use_fruit = (fruta_em_uso() and ativo == "fruta") or (ativo == "luta" and tem_estilo_base())
@@ -628,7 +601,8 @@ func sincronizar_vestes() -> void:
 		var novo := "original"
 		if item != _veste_vista[peca]:
 			if item.is_empty() or Vestes.categoria_de(item) == categoria:
-				novo = Vestes.opcao_de(item) if not item.is_empty() else "original"
+				# 18/12/2026: tirar a peça deixa a parte NUA (antes voltava ao traje pintado, e parecia que a roupa não saía)
+				novo = Vestes.opcao_de(item) if not item.is_empty() else ("nenhuma" if categoria in ["roupa", "calca", "sapatos"] else "original")
 				if str(aparencia.get(categoria, "original")) != novo:
 					aparencia[categoria] = novo
 					mudou_visual = true
@@ -659,7 +633,7 @@ func pontos_de_armadura() -> int:
 		var item := InventarioMinecraft.id_de(inventario.pilha(InventarioMinecraft.ARMADURA_INI + peca))
 		if not item.is_empty():
 			total += Vestes.pontos_do_item(item)
-		elif str(aparencia.get(categoria, "original")) != "original":
+		elif not str(aparencia.get(categoria, "original")) in ["original", "nenhuma"]:
 			total += int(Vestes.PONTOS[peca])
 	return total
 
@@ -809,25 +783,10 @@ func durabilidade_de(id: String) -> int:
 	return int(durabilidade_ef.get(id, LaminasEpicFight.durabilidade_maxima(id)))
 
 
-## Gasta usos (1 por golpe que acerta, como `WeaponItem.postHurtEnemy`). Quebrou (zerou)? A arma some do inventário, é guardada e não volta (`ef_quebradas`). Devolve true se quebrou.
-func gastar_durabilidade(id: String, n := 1) -> bool:
-	id = LaminasEpicFight.resolver(id)
-	if not equipamentos.has(id):
-		return false
-	var resta := durabilidade_de(id) - n
-	if resta > 0:
-		durabilidade_ef[id] = resta
-		return false
-	durabilidade_ef.erase(id)
-	ef_quebradas[id] = true
-	equipamentos.erase(id)
-	if lamina_ef == id:
-		equipar_lamina(id, false)
-	else:
-		if lamina_ef_sec == id:
-			lamina_ef_sec = ""
-		mudou.emit()
-	return true
+## 19/12/2026, decisão do dono: arma do Epic Fight NÃO quebra mais (a lança de ouro durava 32 golpes e sumia com as técnicas, deixando um item
+## fantasma na mochila). Fica a assinatura, que o golpe chama a cada acerto; devolve sempre false (nada quebrou).
+func gastar_durabilidade(_id: String, _n := 1) -> bool:
+	return false
 
 
 ## Segunda arma na mão esquerda. Só vale com a principal empunhada, do mesmo tipo dual do mod (adaga+adaga, espada+espada) e outro item.
@@ -979,6 +938,7 @@ func ganhar_xp(quantidade: int) -> int:
 
 # ------------------------------------------------- missões dos NPCs (08/10/2026)
 const Missoes := preload("res://src/historia/missoes/missoes.gd")
+const Consequencias := preload("res://src/historia/consequencias/regras.gd")
 
 
 ## "disponivel", "aceita", "pronta" (abates na meta, falta entregar) ou "entregue".
@@ -1012,15 +972,15 @@ func abates_da_missao(id: String) -> int:
 func aceitar_missao(id: String) -> bool:
 	if not Missoes.existe(id) or estado_da_missao(id) != Missoes.DISPONIVEL:
 		return false
-	var antes := str(Missoes.dados(id).get("depois_de", ""))
-	if not antes.is_empty() and estado_da_missao(antes) != Missoes.ENTREGUE:
-		return false                          # cadeia: uma por vez, na ordem
+	if Missoes.falta_a_anterior(id, self):
+		return false                          # cadeia: só entre missões do mesmo NPC
 	if nivel < int(Missoes.dados(id).get("nivel_minimo", 0)):
 		return false                          # missão com nível mínimo (a luta do Buggy, 21/11/2026)
 	missoes[id] = {"estado": Missoes.ACEITA, "abates": 0}
 	if bool(Missoes.dados(id).get("entrega_vara", false)):
 		equipamentos["vara_de_pesca"] = true
 		vara_equipada = true              # quem aceita a pesca já tem a vara na hotbar
+	Consequencias.ao_aceitar(self, id)    # missão de risco: a crise começa aqui (23/12/2026)
 	mudou.emit()
 	return true
 
@@ -1030,8 +990,9 @@ func aceitar_missao(id: String) -> bool:
 ## a meta). Devolve as missões que andaram. Missão com `itens` (18/10/2026, provisões)
 ## conta só a `parte` que ela pede, cada uma até a sua meta; `abates` = a soma.
 func contar_abate(alvo: String, quantos := 1, parte := "") -> Array[String]:
+	var salvou := Consequencias.alvo_abatido(self, alvo)
 	var andaram := _contar(alvo, quantos, parte)
-	if not andaram.is_empty():
+	if salvou or not andaram.is_empty():
 		mudou.emit()
 	return andaram
 
@@ -1067,7 +1028,7 @@ func entregar_missao(id: String) -> bool:
 	missoes[id]["estado"] = Missoes.ENTREGUE
 	ouro += int(d.get("ouro", 0))
 	if d.has("equipamento"): equipamentos[str(d.equipamento)] = true
-	if d.has("barco"): barcos[str(d["barco"])] = true      # o pescador dá um bote (02/12/2026); a frota o atraca (`Comando.lancar`)
+	if d.has("barco") and not Consequencias.sem_barco(self, str(d.barco)): barcos[str(d["barco"])] = true      # o pescador dá um bote (02/12/2026); a frota o atraca (`Comando.lancar`)
 	if id == "o_going_merry": desbloqueios["navio_merry"] = true     # entregue agora: a migração do save não o dá de novo se afundar
 	if d.has("alimentos"):
 		preload("res://src/historia/tripulantes/provisoes.gd").guardar(self, "pao", int(d.alimentos))
@@ -1204,16 +1165,6 @@ func comprar_habilidade(chave: String, preco: int) -> bool:
 	return true
 
 
-## Aprende a técnica Geppo por `preco` (Mestre do Geppo). Uma vez só; tudo-ou-nada.
-func aprender_geppo(preco: int = PRECO_DO_GEPPO) -> bool:
-	if bool(desbloqueios["geppo"]) or ouro < preco:
-		return false
-	ouro -= maxi(preco, 0)
-	desbloqueios["geppo"] = true
-	mudou.emit()
-	return true
-
-
 ## Roleta do Barba Negra: cobra `preco` e recruta `id`, tudo-ou-nada (um `mudou`, um save).
 ## Quem sorteia é o `CatalogoDeTripulantes.sortear`; `false` = sem moedas, id inválido ou já recrutado.
 func recrutar_por_sorteio(id: String, preco: int) -> bool:
@@ -1244,6 +1195,7 @@ func comprar_barco(id: String, preco: int) -> bool:
 ## Ferramenta de teste (F8, só em build de desenvolvimento): deixa o inventário com PELO MENOS `quantidade` desta fruta, sem gastar ouro.
 ## Idempotente (apertar de novo não acumula). Só frutas que a loja vende.
 func dar_fruta_de_teste(id: String, quantidade: int) -> bool:
+	id = str(ConteudoDoMod.MESMO_KIT.get(id, id))          # a loja vende uma só de cada par com o mesmo kit
 	if not PerfilDeFrutas.frutas_a_venda().has(id) or quantidade <= 0:
 		return false
 	var falta := quantidade - quantas_akuma(id)
@@ -1368,7 +1320,7 @@ func para_dict() -> Dictionary:
 		"pets_do_mapa_recebidos": pets_do_mapa_recebidos.duplicate(),
 		"frutas_compradas": frutas_compradas.duplicate(), "missoes": missoes.duplicate(true),
 		"barcos": barcos.duplicate(), "recrutados": recrutados.duplicate(), "ilhas_visitadas": ilhas_visitadas.duplicate(),
-		"sistemas": sistemas.duplicate(true), "reanimacoes": reanimacoes_ms.duplicate(), "local_salvo": local_salvo.duplicate()}
+		"sistemas": sistemas.duplicate(true), "local_salvo": local_salvo.duplicate()}
 
 
 ## O arquivo de progresso fica no computador de quem joga e pode ser editado ou

@@ -1,0 +1,52 @@
+test_animacao_de_captura test_animacao_do_mod test_animacao_do_mod_rede test_animacao_npcs test_animacao_todas_frutas test_animacoes_do_builder test_animais_dawn test_animais test_animais_ilha_toda_e_dano test_animais_voxel test_articulacoes test_flecha_do_stand test_gura_animacoes test_ilha_animais_raros test_loja_frutas_precos test_luta_empurrao_paralisia test_ocean_man test_ope_animacoes test_paralisia_npcs test_pika_z_paralisa test_praia_oceano test_reacao_de_chefe test_reacao_de_dano_inimigo test_reacao_de_golpe test_rotina_oceano_bestas docs/PLANO_CONSEQUENCIAS.md
+22
+== test_animacao_de_captura saida=0 30s (rodado agora) log=.cache_test
+== test_animacao_do_mod saida=0 15s (rodado agora) log=.cache_testes/t
+== test_animacao_do_mod_rede saida=0 3s (rodado agora) log=.cache_test
+      1 RESULTADO: 0 falha(s)
+      1 SCRIPT ERROR: Invalid access to property or key 'akuma' on a b
+      1 SCRIPT ERROR: Invalid access to property or key 'akuma' on a base object of type 'Node (ControladorFrutaMinePiece)'.
+      2 SCRIPT ERROR: Invalid access to property or key 'akuma' on a base object of type 'null instance'.
+      1 SCRIPT ERROR: Invalid call. Nonexistent function '_documento (
+      1 SCRIPT ERROR: Invalid call. Nonexistent function '_documento (via call)' in base 'Node3D (ModoHistoria.gd)'.
+      1 [vigia] PRESO: houve SCRIPT ERROR e nenhuma saída há 45 s; encerrado para liberar a fila
+== test_animais_dawn saida=0 3s (rodado agora) log=.cache_testes/test_
+      1   ❌ chefe fera_tartaruga_vaca: 1 só, no covil dos morros (4
+      1   ❌ 161 animais na ilha (pedido: ~70)
+      1   ❌ 30 animais na categoria, todos com ficha (sem: [])
+      1   ❌ 60 áreas cobrindo as 27 espécies (fonte: 24 / 21)
+      1   ❌ chefe fera_tartaruga_vaca: 1 só, no covil dos morros (4512 m do centro)
+== test_animais_ilha_toda_e_dano saida=0 25s (rodado agora) log=.cache
+      1 FALHA fauna_bufalo: sem .voxel.scn
+      1 FALHA besta_mar_bovina: sem .voxel.scn
+      1 FALHA fauna_aguia: sem .voxel.scn
+      1 FALHA fauna_alce: sem .voxel.scn
+      1 FALHA fauna_bisao: sem .voxel.scn
+      1 RESULTADO: 6068 verificações, falhas=0
+== test_flecha_do_stand saida=0 14s (rodado agora) log=.cache_testes/t
+== test_gura_animacoes saida=0 18s (rodado agora) log=.cache_testes/te
+      1 ILHA_ANIMAIS_RAROS falhas=0
+== test_loja_frutas_precos saida=0 3s (rodado agora) log=.cache_testes
+== test_luta_empurrao_paralisia saida=0 16s (rodado agora) log=.cache_
+== test_ocean_man saida=0 131s (rodado agora) log=.cache_testes/test_o
+      1 FALHA: base ope_gamma: VFX permanece no punho real
+      1 FALHA: base ope_gamma: VFX permanece no punho real
+      1 FALHA: base ope_room: VFX permanece no punho real
+      1 FALHA: base ope_shambles: VFX permanece no punho real
+      1 FALHA: base ope_takt: VFX permanece no punho real
+      1 PARALISIA_NPCS falhas=0
+      1   ❌ mesmo Z no ar, sem o Modo História: cai (0.00 m) — a 
+      1   ❌ mesmo Z no ar, sem o Modo História: cai (0.00 m) — a arena não mudou
+      1   ❌ o Z publicado tem "Paralisa segurando" ligado
+      1 PRAIA_RESULTADO falhas=0
+== test_reacao_de_chefe saida=0 15s (rodado agora) log=.cache_testes/t
+== test_reacao_de_dano_inimigo saida=0 6s (rodado agora) log=.cache_te
+      1 RESULTADO: 0 falha(s)
+      1 FALHA besta_mar_bovina: volta fisicamente à praia e dorme
+      1 FALHA besta_mar_bovina: ciclo visita emergindo
+      1 FALHA besta_mar_bovina: ciclo visita mergulhando
+      1 FALHA besta_mar_bovina: ciclo visita nadando_submerso
+      1 FALHA besta_mar_bovina: corpo inteiro entra na água (0.047)
+FIM15
+
+[exited with code 0]

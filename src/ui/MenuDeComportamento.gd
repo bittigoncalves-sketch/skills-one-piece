@@ -42,11 +42,6 @@ func _ready() -> void:
 	_coluna.add_child(dica)
 	var suprimentos := HFlowContainer.new()
 	_coluna.add_child(suprimentos)
-	for id in P.ITENS:
-		if str(P.ITENS[id].tipo) == "material":
-			continue                                   # coletáveis que não se comem (04/12/2026): só receita/venda
-		var item := str(id)
-		suprimentos.add_child(EstiloDaHistoria.botao("Consumir " + str(P.ITENS[id].nome), func(): P.consumir(progressao, item)))
 	_deposito = SpinBox.new()
 	_deposito.min_value = 1
 	_deposito.max_value = 1000000
@@ -211,16 +206,13 @@ func _criar_cartao(membro: String) -> Dictionary:
 	var caixa := VBoxContainer.new()
 	caixa.add_theme_constant_override("separation", 5)
 	painel.add_child(caixa)
-	var retrato := Label.new()
-	retrato.text = _nome(membro).left(1).to_upper()
-	retrato.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	retrato.custom_minimum_size.y = 46
-	retrato.add_theme_font_size_override("font_size", 30)
+	var quadro := PanelContainer.new()
 	var fundo := StyleBoxFlat.new()
 	fundo.bg_color = cor.darkened(0.35)
 	fundo.set_corner_radius_all(4)
-	retrato.add_theme_stylebox_override("normal", fundo)
-	caixa.add_child(retrato)
+	quadro.add_theme_stylebox_override("panel", fundo)
+	quadro.add_child(_foto(membro))
+	caixa.add_child(quadro)
 	var nome := Celula.new()
 	nome.membro_id = membro
 	nome.text = _nome(membro)
@@ -277,6 +269,37 @@ func _criar_cartao(membro: String) -> Dictionary:
 	return {"no": painel, "status": status, "vida": vida, "modos": modos, "ficha": ficha, "seguir": seguir}
 
 
+const LADO_DA_FOTO := 112
+const ALTURA_DO_HUMANO := 1.9
+
+
+## O retrato do companheiro: o modelo dele parado, de frente (18/12/2026). Sem renderizador (testes) o quadro fica vazio.
+func _foto(membro: String) -> Control:
+	var alvo := Control.new()
+	alvo.name = "Foto"
+	alvo.custom_minimum_size = Vector2(LADO_DA_FOTO, LADO_DA_FOTO)
+	alvo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var bib := MapaMontador.biblioteca_em_uso()
+	var modelo: Node3D = null
+	if Tripulacao.e_humano(membro):
+		var tripulante := Tripulacao.tripulante_de(membro)
+		var humano := TripulanteHumano.new()
+		humano.montar(tripulante, bib, Tripulacao.ficha_recrutada(progressao, tripulante))
+		humano.scale = Vector3.ONE / ALTURA_DO_HUMANO
+		modelo = humano
+	else:
+		modelo = Tripulacao.modelo_de_vitrine(progressao.especie_do_pet(membro), bib)
+	if modelo == null:
+		return alvo
+	for rotulo in modelo.find_children("*", "Label3D", true, false):
+		(rotulo as Label3D).visible = false
+	var vitrine := JanelaDaTripulacao.Vitrine.new()
+	vitrine.montar_modelo(modelo, LADO_DA_FOTO)
+	vitrine.set_anchors_preset(Control.PRESET_FULL_RECT)
+	alvo.add_child(vitrine)
+	return alvo
+
+
 ## O que o jogador tem na mochila e o companheiro pode vestir ou empunhar.
 func _listar_itens(menu: PopupMenu, membro: String) -> void:
 	menu.clear()
@@ -327,7 +350,7 @@ func _atualizar_status() -> void:
 		_cartoes[id].ficha.text += "\n" + Categorias.resumo(progressao, MapaMontador.biblioteca_em_uso(), id)      # o que ele consegue fazer
 		_cartoes[id].ficha.tooltip_text = str(C.CLASSES[c.classe].efeito)
 		_cartoes[id].seguir.text = "Ficar no navio" if bool(c.segue) else "Seguir você"
-		_cartoes[id].status.text = "%s · Vida %d/%d" % ["Morto" if bool(m.get("morto", false)) else ("Com você" if bool(m.get("segue", false)) else "No navio"), ceili(m.vida), ceili(m.vida_max)]
+		_cartoes[id].status.text = "Nível %d · %s · Vida %d/%d" % [C.nivel(progressao), "Morto" if bool(m.get("morto", false)) else ("Com você" if bool(m.get("segue", false)) else "No navio"), ceili(m.vida), ceili(m.vida_max)]
 
 func _nome(id: String) -> String:
 	return str(Tripulacao.aliado(progressao, null, id).get("nome", id))

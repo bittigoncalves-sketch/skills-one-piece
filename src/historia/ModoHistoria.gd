@@ -307,7 +307,15 @@ func _ready() -> void:
 	# Relevo em blocos (22/10/2026, docs/RELEVO_EM_BLOCOS_PLANO.md): um corpo por ilha no
 	# lugar da malha lisa das peças `terreno`. Sempre carregado: de longe a ilha é terra.
 	await MonitorDeCarga.etapa("Relevo das ilhas (blocos)")
-	var relevos := RelevoDasIlhas.montar(raiz_do_mapa, mapa)
+	var carga_adiada := CargaAdiada.new()      # o que é de ilha distante fica para depois de o jogador nascer
+	carga_adiada.name = CargaAdiada.NOME
+	raiz_do_mapa.add_child(carga_adiada)
+	var partida: Array[Vector3] = [mapa["spawn"]["posicao"]]
+	var salvo: Dictionary = progressao.local_salvo
+	if not salvo.is_empty():
+		partida.append(Vector3(float(salvo["x"]), float(salvo["y"]), float(salvo["z"])))
+	var adiar: CargaAdiada = null if _carregar_tudo() else carga_adiada
+	var relevos := RelevoDasIlhas.montar(raiz_do_mapa, mapa, adiar, partida)
 	# O gelo do V da Hie pinta só o cenário (10/10/2026): marcado antes de as peças virarem
 	# NPC, inimigo ou bicho. As texturas do gelo saem agora, no carregamento.
 	await MonitorDeCarga.etapa("Cenário, gelo e oceano")
@@ -324,6 +332,8 @@ func _ready() -> void:
 	por_ilha.append_array(relevos)
 	await MonitorDeCarga.etapa("Fundo do mar de cada ilha")
 	var montagem_do_fundo := FundoDoMar.preparar_por_ilha(self, mapa, oceano.get("bases"), oceano.get("nivel"))
+	montagem_do_fundo.adiada = adiar
+	montagem_do_fundo.perto = partida
 	while montagem_do_fundo.passo():
 		var prog := montagem_do_fundo.andamento()
 		MonitorDeCarga.andamento(prog[0], prog[1], prog[2])
@@ -357,7 +367,7 @@ func _ready() -> void:
 	porao.navegacao = _navegacao
 	porao.hud = _hud
 	add_child(porao)
-	_hud.ligar_interagivel(porao)
+	_hud.ligar_porao(porao)
 	# "Navegar?" e a tripulação (15/10/2026): o Y no barco pergunta antes de assumir o leme.
 	_navegacao.ilhas_de = func() -> Dictionary: return _ilhas.caixas if _ilhas != null else {}
 	_navegacao.ligar_tripulacao(_hud.ligar_tripulacao(progressao, bib), _companhia)
@@ -732,6 +742,21 @@ func _ready() -> void:
 	_ilhas.ilha_atual.connect(trocar_povoada)
 	_ilhas.ilha_atual.connect(_atualizar_renascimento)
 	_ilhas.ilha_atual.connect(vila.ao_chegar)
+	var vigia := preload("res://src/historia/consequencias/vigia_de_crises.gd").new()      # missões que, não cumpridas, mudam o mundo (23/12/2026)
+	vigia.name = "VigiaDeCrises"
+	vigia.progressao = progressao
+	vigia.jogador_de = jogador_local
+	vigia.caixas = _ilhas.caixas
+	vigia.avisar = _avisar_crise
+	vigia.pausado = _hud.pausa_aberta
+	vigia.armada.connect(_avisar_crise_ao_convidado)
+	add_child(vigia)
+	vigia.perdida.connect(func() -> void:
+		if _hud.loja_aberta():
+			_hud.fechar_loja()                       # podia ser a conversa com quem acabou de morrer
+		var e := get_node_or_null("EspelhoDeEntidades")
+		if e != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+			e.crises_perdidas.rpc(ProgressaoDoPersonagem.Consequencias.perdidas(progressao)))
 	# Raid do Mine Piece (18/10/2026; desde 04/12/2026 começa só pelos cartazes de procurado, `CartazesDeProcurado`).
 	raid = preload("res://src/historia/raid/raid.gd").new()
 	raid.name = "Raid"
@@ -770,6 +795,7 @@ func _ready() -> void:
 	props_dos_macacos.ligar({"progressao": progressao, "hud": _hud}, jogador_local)
 	if _ilhas.caixas.has(DetectorDeIlha.Ilhas.MACACOS):
 		var bussola: Control = _hud.ligar_bussola(progressao, _ilhas.caixas[DetectorDeIlha.Ilhas.MACACOS], jogador_local)
+		bussola.set("caixas", _ilhas.caixas)
 		if _ilhas.caixas.has(DetectorDeIlha.Ilhas.COMERCIO):
 			bussola.set("caixa_comercio", _ilhas.caixas[DetectorDeIlha.Ilhas.COMERCIO])
 		if _ilhas.caixas.has(DetectorDeIlha.Ilhas.QUARTA):
@@ -872,8 +898,8 @@ static func frutas_de_teste() -> Dictionary:
 	return saida
 
 
-## As logias refatoradas vão sempre ao inventário em build de desenvolvimento com janela (pedido do dono, 24/11/2026),
-## sem precisar de `SOP_FRUTAS_DE_TESTE`. Quantidade pequena: é para provar cada técnica, não para jogar.
+## O que o jogo DAVA ao entrar entre 24/11 e 19/12/2026 (até 3 de cada). Retirado a pedido do dono: agora compra-se
+## na loja. A lista fica para limpar os saves que já as receberam (`retirar_frutas_dadas`).
 static func frutas_refatoradas_de_teste() -> Dictionary:
 	var saida := {}
 	for id: String in CatalogoFrutasMinePiece.REFATORADAS:
@@ -908,11 +934,23 @@ static func dar_espada_de_teste(prog: ProgressaoDoPersonagem) -> void:
 	prog.mudou.emit()
 
 
+## Tira UMA vez por personagem as frutas que o login entregava. A fruta já comida fica. Devolve true se limpou agora.
+static func retirar_frutas_dadas(prog: ProgressaoDoPersonagem) -> bool:
+	var marca := prog.dados_de("limpeza")
+	if bool(marca.get("v2", false)):
+		return false
+	marca["v2"] = true
+	prog.sistemas["limpeza"] = marca
+	var dadas := frutas_refatoradas_de_teste()
+	for id: String in dadas:
+		prog.remover_akuma(id, int(dadas[id]))
+	prog.mudou.emit()
+	return true
+
+
 func _dar_frutas_de_teste() -> void:
 	if OS.is_debug_build() and DisplayServer.get_name() != "headless":
-		var refatoradas := frutas_refatoradas_de_teste()
-		for id: String in refatoradas:
-			progressao.dar_fruta_de_teste(id, int(refatoradas[id]))
+		retirar_frutas_dadas(progressao)
 	# 18/11/2026 (pedido do dono): ninguém começa com frutas dadas. Só com `SOP_FRUTAS_DE_TESTE=1` (e build de desenvolvimento) para quem precisa testar.
 	if not OS.is_debug_build() or DisplayServer.get_name() == "headless" or OS.get_environment("SOP_FRUTAS_DE_TESTE") != "1":
 		return
@@ -1119,6 +1157,10 @@ func _escolher_corpo() -> bool:
 	tela.corpo = progressao.corpo
 	tela.tom_de_pele = progressao.tom_de_pele
 	tela.aparencia = progressao.aparencia.duplicate()
+	if progressao.corpo.is_empty():       # só quem está começando: o save existente mantém a cara que tem
+		var Ap := preload("res://src/player/aparencia_historia.gd")
+		tela.tom_de_pele = Ap.TOM_DO_NOVO
+		tela.aparencia = Ap.PERSONAGEM_NOVO.duplicate()
 	add_child(tela)
 	while true:
 		var tipo: String = await tela.escolheu
@@ -1291,7 +1333,26 @@ func nascer_convidado(id: int, corpo: String, tom, aparencia: Dictionary, fruta 
 	var novo := _spawner_coop.spawn(_dados_de_spawn(id, base + lado, corpo, tom, aparencia, fruta_ok))
 	for pronto in _prontos_coop:
 		_mostrar_para(novo, pronto)
+	if VilaDestruida.esta(progressao):
+		get_node("EspelhoDeEntidades").vila_destruida.rpc_id(id)
+	if not ProgressaoDoPersonagem.Consequencias.perdidas(progressao).is_empty():
+		get_node("EspelhoDeEntidades").crises_perdidas.rpc_id(id, ProgressaoDoPersonagem.Consequencias.perdidas(progressao))
+	for crise in ProgressaoDoPersonagem.Consequencias.armadas(progressao):
+		get_node("EspelhoDeEntidades").aviso_de_crise.rpc_id(id, get_node("VigiaDeCrises").anuncio(crise))
 	return novo
+
+
+const AvisoDeCrise := preload("res://src/ui/aviso_de_crise.gd")
+func _avisar_crise(texto: String, do_convidado := "") -> void:
+	AvisoDeCrise.mostrar(self, texto)
+	_avisar_crise_ao_convidado(texto if do_convidado.is_empty() else do_convidado)
+
+
+func _avisar_crise_ao_convidado(texto: String) -> void:
+	var e := get_node_or_null("EspelhoDeEntidades")
+	if e != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		for id in _prontos_coop:
+			e.aviso_de_crise.rpc_id(id, texto)
 
 
 func _mostrar_para(jogador: Node, peer: int) -> void:
@@ -1441,6 +1502,9 @@ static func aplicar_progressao(jogador: Player, prog: ProgressaoDoPersonagem, ch
 static func equipar_fruta(jogador: Player, id: String) -> void:
 	if jogador == null:
 		return
+	id = str(ConteudoDoMod.MESMO_KIT.get(id, id))
+	if ConteudoDoMod.fruta_em_branco(id):
+		id = CatalogoFrutasMinePiece.LUTA          # fruta do mod sem golpes (19/12/2026): quem a tem luta com o combate básico
 	var perfil: PerfilDeFrutas = null
 	if not id.is_empty() and PERFIS_DE_FRUTA.has(id):
 		perfil = load(PERFIS_DE_FRUTA[id]) as PerfilDeFrutas
@@ -1492,6 +1556,7 @@ static func equipar_fruta(jogador: Player, id: String) -> void:
 		fruta_mp.name = "FrutaMinePiece"
 		fruta_mp.fruta_id = id
 		jogador.add_child(fruta_mp)
+	CliqueDaLuta.ajustar(jogador, id)
 	_aplicar_passiva_do_builder(jogador, id)
 	if jogador.current_fruit_id != id:
 		# Adiado como no nascimento: equipar mexe no modelo montado no `_ready`.
@@ -2013,7 +2078,17 @@ static func criar_civil(id: int, posicao: Vector3, corpo := "masculino", tom := 
 	# `position` local antes de entrar é seguro com o pai na origem.
 	# (A regra 3 do guia é sobre `global_position`/`look_at` fora da árvore.)
 	jogador.position = posicao
+	jogador.ready.connect(_atravessar_companheiros.bind(jogador), CONNECT_ONE_SHOT)
 	return jogador
+
+
+## Dois jogadores no mesmo ponto (nascer junto, teleporte): cada máquina punha o seu corpo em cima do outro e os dois subiam sem parar
+## (medido em 24/12/2026: de 61 m a 115 m em 55 quadros). No co-op os companheiros se atravessam; golpe não usa esta colisão.
+static func _atravessar_companheiros(jogador: Player) -> void:
+	for outro: Node in jogador.get_tree().get_nodes_in_group("player"):
+		if outro != jogador and outro is PhysicsBody3D:
+			jogador.add_collision_exception_with(outro)
+			(outro as PhysicsBody3D).add_collision_exception_with(jogador)
 
 
 static func colocar_civil(pai: Node3D, id: int, posicao: Vector3, corpo := "masculino", tom := ProgressaoDoPersonagem.TonsDePele.PADRAO, aparencia: Dictionary = {}) -> Player:
@@ -2070,9 +2145,8 @@ static func instalar_combate_direcional(jogador: Player) -> ExecutorCorpoACorpo:
 	vel_mp.name = "VelocidadeMinePiece"
 	vel_mp.jogador = jogador
 	jogador.add_child(vel_mp)
-	# Vida zero = o coração para e o jogador joga o minigame para fazê-lo voltar (até 3 vezes em 30 min);
-	# sem chance, nota baixa ou queda no vazio vale a morte de sempre (câmera lenta, texto, fade).
-	jogador.ao_morrer = ReanimacaoDoCoracao.iniciar
+	# Vida zero: a morte de sempre (câmera lenta, texto, fade). Sem ressurreição desde 19/12/2026 (pedido do dono).
+	jogador.ao_morrer = MorteDoJogador.iniciar
 	# Vida baixa desacelera o mundo ao redor (20 m) e, abaixo de 25 %, mostra as hitboxes dos disparos.
 	var tempo_local := TempoLocalDaHistoria.new()
 	tempo_local.name = "TempoLocalDaHistoria"

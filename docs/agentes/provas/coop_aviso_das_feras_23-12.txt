@@ -1,0 +1,497 @@
+# run_net_coop_reacao.sh feras (2 processos, loopback, headless), 23/12/2026
+# fica = parado no vermelho; foge = sai 30 m quando VÊ o aviso 72 % cheio; segue = anda 5 m/s de lado; cancela/pausa/morre/some = 0,4 s depois do início
+
+## ANTES (jogo sem a mudança; sonda sem 'morre', 'some', custo e altura do canhão)
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: o modelo gorila_rei existe
+FALHA HOST: gorila_rei / soco_chao / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / soco_chao / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / soco_chao / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / soco_chao / fica: enche no mesmo tempo (0.97 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / soco_chao / fica: some junto (1.20 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / soco_chao / fica: nada sobrou no chão
+PASS HOST: gorila_rei / soco_chao / fica: quem fica dentro leva o dano (8.0, 1.18 s depois do aviso)
+FALHA HOST: gorila_rei / soco_chao / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / soco_chao / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / soco_chao / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / soco_chao / foge: enche no mesmo tempo (0.97 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / soco_chao / foge: some junto (1.21 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / soco_chao / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / soco_chao / foge: sem dano (caiu 8.0)
+FALHA HOST: gorila_rei / giro / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / giro / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / giro / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / giro / fica: enche no mesmo tempo (0.78 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / giro / fica: some junto (0.99 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / giro / fica: nada sobrou no chão
+PASS HOST: gorila_rei / giro / fica: quem fica dentro leva o dano (7.5, 0.98 s depois do aviso)
+FALHA HOST: gorila_rei / giro / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / giro / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / giro / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / giro / foge: enche no mesmo tempo (0.79 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / giro / foge: some junto (1.01 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / giro / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / giro / foge: sem dano (caiu 7.5)
+FALHA HOST: gorila_rei / pulo_esmagar / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / pulo_esmagar / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / pulo_esmagar / fica: enche no mesmo tempo (0.74 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / fica: some junto (1.85 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / pulo_esmagar / fica: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / fica: quem fica dentro leva o dano (10.3, 1.84 s depois do aviso)
+FALHA HOST: gorila_rei / pulo_esmagar / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / pulo_esmagar / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / pulo_esmagar / foge: enche no mesmo tempo (0.73 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / foge: some junto (1.85 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / pulo_esmagar / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / pulo_esmagar / foge: sem dano (caiu 10.3)
+FALHA HOST: gorila_rei / investida / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / investida / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / investida / fica: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: gorila_rei / investida / fica: enche no mesmo tempo (0.87 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / investida / fica: some junto (1.48 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / investida / fica: nada sobrou no chão
+PASS HOST: gorila_rei / investida / fica: quem fica dentro leva o dano (9.2, 1.37 s depois do aviso)
+FALHA HOST: gorila_rei / investida / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / investida / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / investida / foge: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: gorila_rei / investida / foge: enche no mesmo tempo (0.87 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / investida / foge: some junto (1.91 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / investida / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / investida / foge: sem dano (caiu 9.2)
+FALHA HOST: gorila_rei / arremesso / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / arremesso / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / arremesso / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / arremesso / fica: enche no mesmo tempo (1.07 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / arremesso / fica: some junto (1.87 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / arremesso / fica: nada sobrou no chão
+PASS HOST: gorila_rei / arremesso / fica: quem fica dentro leva o dano (7.5, 2.04 s depois do aviso)
+FALHA HOST: gorila_rei / arremesso / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / arremesso / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / arremesso / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / arremesso / foge: enche no mesmo tempo (1.06 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / arremesso / foge: some junto (1.86 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / arremesso / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / arremesso / foge: sem dano (caiu 7.5)
+FALHA HOST: gorila_rei / furia / fica: o convidado viu o vermelho
+FALHA HOST: gorila_rei / furia / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / furia / fica: mesma forma, lugar e tamanho (forma 1, diferença 99.00 m)
+FALHA HOST: gorila_rei / furia / fica: enche no mesmo tempo (1.56 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / furia / fica: some junto (1.83 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / furia / fica: nada sobrou no chão
+PASS HOST: gorila_rei / furia / fica: quem fica dentro leva o dano (4.0, 1.80 s depois do aviso)
+FALHA HOST: gorila_rei / furia / foge: o convidado viu o vermelho
+FALHA HOST: gorila_rei / furia / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / furia / foge: mesma forma, lugar e tamanho (forma 1, diferença 99.00 m)
+FALHA HOST: gorila_rei / furia / foge: enche no mesmo tempo (1.57 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / furia / foge: some junto (1.84 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / furia / foge: nada sobrou no chão
+FALHA HOST: gorila_rei / furia / foge: sem dano (caiu 4.0)
+FALHA HOST: gorila_rei / pulo_esmagar / segue: o convidado viu o vermelho
+FALHA HOST: gorila_rei / pulo_esmagar / segue: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / segue: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / pulo_esmagar / segue: enche no mesmo tempo (0.73 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / segue: some junto (1.86 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / pulo_esmagar / segue: nada sobrou no chão
+FALHA HOST: gorila_rei / investida / segue: o convidado viu o vermelho
+FALHA HOST: gorila_rei / investida / segue: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / investida / segue: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: gorila_rei / investida / segue: enche no mesmo tempo (0.86 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / investida / segue: some junto (1.90 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / investida / segue: nada sobrou no chão
+FALHA HOST: gorila_rei / pulo_esmagar / cancela: o convidado viu o vermelho
+FALHA HOST: gorila_rei / pulo_esmagar / cancela: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / pulo_esmagar / cancela: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / pulo_esmagar / cancela: some junto (0.37 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / pulo_esmagar / cancela: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / cancela: sem dano (caiu 0.0)
+FALHA HOST: gorila_rei / soco_chao / pausa: o convidado viu o vermelho
+FALHA HOST: gorila_rei / soco_chao / pausa: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: gorila_rei / soco_chao / pausa: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: gorila_rei / soco_chao / pausa: enche no mesmo tempo (1.22 s aqui, 0.00 lá)
+FALHA HOST: gorila_rei / soco_chao / pausa: some junto (1.45 s aqui, 0.00 lá)
+PASS HOST: gorila_rei / soco_chao / pausa: nada sobrou no chão
+PASS HOST: gorila_rei / soco_chao / pausa: quem fica dentro leva o dano (8.0, 1.44 s depois do aviso)
+PASS HOST: o modelo dawn_animal_javali_rei existe
+FALHA HOST: dawn_animal_javali_rei / pisada / fica: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / pisada / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / pisada / fica: enche no mesmo tempo (0.74 s aqui, 0.00 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / fica: some junto (0.95 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / fica: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / pisada / fica: quem fica dentro leva o dano (7.2, 0.94 s depois do aviso)
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: enche no mesmo tempo (0.73 s aqui, 0.00 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: some junto (0.95 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: nada sobrou no chão
+FALHA HOST: dawn_animal_javali_rei / pisada / foge: sem dano (caiu 7.2)
+FALHA HOST: dawn_animal_javali_rei / investida / fica: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / investida / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / investida / fica: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / investida / fica: enche no mesmo tempo (0.97 s aqui, 0.00 lá)
+FALHA HOST: dawn_animal_javali_rei / investida / fica: some junto (1.64 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / investida / fica: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / fica: quem fica dentro leva o dano (8.6, 1.55 s depois do aviso)
+FALHA HOST: dawn_animal_javali_rei / investida / foge: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / investida / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / investida / foge: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / investida / foge: enche no mesmo tempo (0.97 s aqui, 0.00 lá)
+FALHA HOST: dawn_animal_javali_rei / investida / foge: some junto (2.02 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / investida / foge: nada sobrou no chão
+FALHA HOST: dawn_animal_javali_rei / investida / foge: sem dano (caiu 8.6)
+FALHA HOST: dawn_animal_javali_rei / investida / cancela: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / investida / cancela: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / investida / cancela: mesma forma, lugar e tamanho (forma 2, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / investida / cancela: some junto (0.37 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / investida / cancela: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / cancela: sem dano (caiu 0.0)
+FALHA HOST: dawn_animal_javali_rei / pisada / pausa: o convidado viu o vermelho
+FALHA HOST: dawn_animal_javali_rei / pisada / pausa: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / pausa: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: dawn_animal_javali_rei / pisada / pausa: enche no mesmo tempo (0.98 s aqui, 0.00 lá)
+FALHA HOST: dawn_animal_javali_rei / pisada / pausa: some junto (1.21 s aqui, 0.00 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: quem fica dentro leva o dano (7.2, 1.19 s depois do aviso)
+FALHA HOST: canhão do Buggy / fica: o convidado viu o vermelho
+FALHA HOST: canhão do Buggy / fica: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: canhão do Buggy / fica: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: canhão do Buggy / fica: enche no mesmo tempo (1.47 s aqui, 0.00 lá)
+FALHA HOST: canhão do Buggy / fica: some junto (1.48 s aqui, 0.00 lá)
+PASS HOST: canhão do Buggy / fica: nada sobrou no chão
+FALHA HOST: canhão do Buggy / fica: quem fica dentro leva o dano (0.0, 0.00 s depois do aviso)
+FALHA HOST: canhão do Buggy / foge: o convidado viu o vermelho
+FALHA HOST: canhão do Buggy / foge: um só vermelho em cada tela (1 aqui, 0 lá)
+FALHA HOST: canhão do Buggy / foge: mesma forma, lugar e tamanho (forma 0, diferença 99.00 m)
+FALHA HOST: canhão do Buggy / foge: enche no mesmo tempo (1.46 s aqui, 0.00 lá)
+FALHA HOST: canhão do Buggy / foge: some junto (1.46 s aqui, 0.00 lá)
+PASS HOST: canhão do Buggy / foge: nada sobrou no chão
+PASS HOST: canhão do Buggy / foge: sem dano (caiu 0.0)
+PASS HOST: o modelo fauna_harpia existe
+PASS HOST: harpia / investida / fica: o golpe começou
+FALHA HOST: harpia / investida / fica: o convidado viu o vento
+FALHA HOST: harpia / investida / fica: dura o mesmo (0.76 s aqui, 0.00 lá)
+PASS HOST: harpia / investida / fica: nada sobrou
+PASS HOST: harpia / investida / cancela: o golpe começou
+FALHA HOST: harpia / investida / cancela: o convidado viu o vento
+FALHA HOST: harpia / investida / cancela: dura o mesmo (0.37 s aqui, 0.00 lá)
+PASS HOST: harpia / investida / cancela: nada sobrou
+PASS HOST: harpia / vendaval / fica: o golpe começou
+FALHA HOST: harpia / vendaval / fica: o convidado viu o vento
+FALHA HOST: harpia / vendaval / fica: dura o mesmo (6.07 s aqui, 0.00 lá)
+FALHA HOST: harpia / vendaval / fica: o tornado anda igual (73.1 m aqui, 0.0 lá)
+PASS HOST: harpia / vendaval / fica: nada sobrou
+=== host feras: 134 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado feras: 0 falhas ===
+saida host=1 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/avisos/antes.{host,cli}.log
+
+## DEPOIS
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: o modelo gorila_rei existe
+PASS HOST: gorila_rei / soco_chao / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / soco_chao / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / soco_chao / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / soco_chao / fica: enche no mesmo tempo (0.97 s aqui, 1.00 lá)
+PASS HOST: gorila_rei / soco_chao / fica: some junto (1.22 s aqui, 1.30 lá)
+PASS HOST: gorila_rei / soco_chao / fica: nada sobrou no chão
+PASS HOST: gorila_rei / soco_chao / fica: quem fica dentro leva o dano (8.0, 0.99 s depois do aviso)
+PASS HOST: gorila_rei / soco_chao / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / soco_chao / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / soco_chao / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / soco_chao / foge: enche no mesmo tempo (0.97 s aqui, 0.98 lá)
+PASS HOST: gorila_rei / soco_chao / foge: some junto (1.22 s aqui, 1.28 lá)
+PASS HOST: gorila_rei / soco_chao / foge: nada sobrou no chão
+PASS HOST: gorila_rei / soco_chao / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / giro / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / giro / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / giro / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / giro / fica: enche no mesmo tempo (0.79 s aqui, 0.80 lá)
+PASS HOST: gorila_rei / giro / fica: some junto (1.00 s aqui, 1.10 lá)
+PASS HOST: gorila_rei / giro / fica: nada sobrou no chão
+PASS HOST: gorila_rei / giro / fica: quem fica dentro leva o dano (7.5, 0.79 s depois do aviso)
+PASS HOST: gorila_rei / giro / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / giro / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / giro / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / giro / foge: enche no mesmo tempo (0.79 s aqui, 0.80 lá)
+PASS HOST: gorila_rei / giro / foge: some junto (1.01 s aqui, 1.10 lá)
+PASS HOST: gorila_rei / giro / foge: nada sobrou no chão
+PASS HOST: gorila_rei / giro / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / pulo_esmagar / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / pulo_esmagar / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / pulo_esmagar / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / pulo_esmagar / fica: enche no mesmo tempo (0.73 s aqui, 0.75 lá)
+PASS HOST: gorila_rei / pulo_esmagar / fica: some junto (1.86 s aqui, 1.95 lá)
+PASS HOST: gorila_rei / pulo_esmagar / fica: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / fica: quem fica dentro leva o dano (10.3, 1.65 s depois do aviso)
+PASS HOST: gorila_rei / pulo_esmagar / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / pulo_esmagar / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / pulo_esmagar / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / pulo_esmagar / foge: enche no mesmo tempo (0.73 s aqui, 0.75 lá)
+PASS HOST: gorila_rei / pulo_esmagar / foge: some junto (1.86 s aqui, 1.94 lá)
+PASS HOST: gorila_rei / pulo_esmagar / foge: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / investida / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / investida / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / investida / fica: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: gorila_rei / investida / fica: enche no mesmo tempo (0.87 s aqui, 0.90 lá)
+PASS HOST: gorila_rei / investida / fica: some junto (1.90 s aqui, 1.87 lá)
+PASS HOST: gorila_rei / investida / fica: nada sobrou no chão
+PASS HOST: gorila_rei / investida / fica: quem fica dentro leva o dano (9.2, 1.17 s depois do aviso)
+PASS HOST: gorila_rei / investida / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / investida / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / investida / foge: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: gorila_rei / investida / foge: enche no mesmo tempo (0.87 s aqui, 0.89 lá)
+PASS HOST: gorila_rei / investida / foge: some junto (1.77 s aqui, 1.86 lá)
+PASS HOST: gorila_rei / investida / foge: nada sobrou no chão
+PASS HOST: gorila_rei / investida / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / arremesso / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / arremesso / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / arremesso / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / arremesso / fica: enche no mesmo tempo (1.06 s aqui, 1.10 lá)
+PASS HOST: gorila_rei / arremesso / fica: some junto (1.86 s aqui, 2.15 lá)
+PASS HOST: gorila_rei / arremesso / fica: nada sobrou no chão
+PASS HOST: gorila_rei / arremesso / fica: quem fica dentro leva o dano (7.5, 1.84 s depois do aviso)
+PASS HOST: gorila_rei / arremesso / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / arremesso / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / arremesso / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / arremesso / foge: enche no mesmo tempo (1.07 s aqui, 1.08 lá)
+PASS HOST: gorila_rei / arremesso / foge: some junto (1.87 s aqui, 2.15 lá)
+PASS HOST: gorila_rei / arremesso / foge: nada sobrou no chão
+PASS HOST: gorila_rei / arremesso / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / furia / fica: o convidado viu o vermelho
+PASS HOST: gorila_rei / furia / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / furia / fica: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: gorila_rei / furia / fica: enche no mesmo tempo (1.57 s aqui, 1.58 lá)
+PASS HOST: gorila_rei / furia / fica: some junto (1.84 s aqui, 1.90 lá)
+PASS HOST: gorila_rei / furia / fica: nada sobrou no chão
+PASS HOST: gorila_rei / furia / fica: quem fica dentro leva o dano (4.0, 1.60 s depois do aviso)
+PASS HOST: gorila_rei / furia / foge: o convidado viu o vermelho
+PASS HOST: gorila_rei / furia / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / furia / foge: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: gorila_rei / furia / foge: enche no mesmo tempo (1.57 s aqui, 1.58 lá)
+PASS HOST: gorila_rei / furia / foge: some junto (1.84 s aqui, 1.90 lá)
+PASS HOST: gorila_rei / furia / foge: nada sobrou no chão
+PASS HOST: gorila_rei / furia / foge: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / pulo_esmagar / segue: o convidado viu o vermelho
+PASS HOST: gorila_rei / pulo_esmagar / segue: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / pulo_esmagar / segue: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / pulo_esmagar / segue: enche no mesmo tempo (0.74 s aqui, 0.75 lá)
+PASS HOST: gorila_rei / pulo_esmagar / segue: some junto (1.87 s aqui, 1.95 lá)
+PASS HOST: gorila_rei / pulo_esmagar / segue: nada sobrou no chão
+PASS HOST: gorila_rei / investida / segue: o convidado viu o vermelho
+PASS HOST: gorila_rei / investida / segue: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / investida / segue: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: gorila_rei / investida / segue: enche no mesmo tempo (0.86 s aqui, 0.90 lá)
+PASS HOST: gorila_rei / investida / segue: some junto (1.90 s aqui, 1.87 lá)
+PASS HOST: gorila_rei / investida / segue: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / cancela: o convidado viu o vermelho
+PASS HOST: gorila_rei / pulo_esmagar / cancela: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / pulo_esmagar / cancela: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / pulo_esmagar / cancela: some junto (0.37 s aqui, 0.38 lá)
+PASS HOST: gorila_rei / pulo_esmagar / cancela: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / cancela: sem dano (caiu 0.0)
+PASS HOST: gorila_rei / soco_chao / pausa: o convidado viu o vermelho
+PASS HOST: gorila_rei / soco_chao / pausa: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / soco_chao / pausa: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / soco_chao / pausa: enche no mesmo tempo (1.22 s aqui, 1.25 lá)
+PASS HOST: gorila_rei / soco_chao / pausa: some junto (1.47 s aqui, 1.55 lá)
+PASS HOST: gorila_rei / soco_chao / pausa: nada sobrou no chão
+PASS HOST: gorila_rei / soco_chao / pausa: quem fica dentro leva o dano (8.0, 1.25 s depois do aviso)
+PASS HOST: a chamada por quadro custa menos de 5 µs
+PASS HOST: gorila_rei / pulo_esmagar / some: o convidado viu o vermelho
+PASS HOST: gorila_rei / pulo_esmagar / some: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: gorila_rei / pulo_esmagar / some: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: gorila_rei / pulo_esmagar / some: some junto (0.39 s aqui, 0.39 lá)
+PASS HOST: gorila_rei / pulo_esmagar / some: nada sobrou no chão
+PASS HOST: gorila_rei / pulo_esmagar / some: sem dano (caiu 0.0)
+PASS HOST: o modelo dawn_animal_javali_rei existe
+PASS HOST: dawn_animal_javali_rei / pisada / fica: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / pisada / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / pisada / fica: enche no mesmo tempo (0.74 s aqui, 0.75 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / fica: some junto (0.95 s aqui, 1.06 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / fica: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / pisada / fica: quem fica dentro leva o dano (7.2, 0.74 s depois do aviso)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / pisada / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: enche no mesmo tempo (0.74 s aqui, 0.75 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: some junto (0.97 s aqui, 1.05 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / foge: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / pisada / foge: sem dano (caiu 0.0)
+PASS HOST: dawn_animal_javali_rei / investida / fica: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / investida / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / investida / fica: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / investida / fica: enche no mesmo tempo (0.97 s aqui, 0.99 lá)
+PASS HOST: dawn_animal_javali_rei / investida / fica: some junto (1.66 s aqui, 1.68 lá)
+PASS HOST: dawn_animal_javali_rei / investida / fica: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / fica: quem fica dentro leva o dano (8.6, 1.33 s depois do aviso)
+PASS HOST: dawn_animal_javali_rei / investida / foge: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / investida / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / investida / foge: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / investida / foge: enche no mesmo tempo (0.97 s aqui, 0.98 lá)
+PASS HOST: dawn_animal_javali_rei / investida / foge: some junto (2.05 s aqui, 2.15 lá)
+PASS HOST: dawn_animal_javali_rei / investida / foge: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / foge: sem dano (caiu 0.0)
+PASS HOST: dawn_animal_javali_rei / investida / cancela: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / investida / cancela: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / investida / cancela: mesma forma, lugar e tamanho (forma 2, diferença 0.05 m)
+PASS HOST: dawn_animal_javali_rei / investida / cancela: some junto (0.37 s aqui, 0.38 lá)
+PASS HOST: dawn_animal_javali_rei / investida / cancela: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / cancela: sem dano (caiu 0.0)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: enche no mesmo tempo (0.98 s aqui, 0.99 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: some junto (1.22 s aqui, 1.30 lá)
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / pisada / pausa: quem fica dentro leva o dano (7.2, 0.99 s depois do aviso)
+PASS HOST: dawn_animal_javali_rei / investida / morre: o convidado viu o vermelho
+PASS HOST: dawn_animal_javali_rei / investida / morre: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: dawn_animal_javali_rei / investida / morre: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: dawn_animal_javali_rei / investida / morre: some junto (0.37 s aqui, 0.38 lá)
+PASS HOST: dawn_animal_javali_rei / investida / morre: nada sobrou no chão
+PASS HOST: dawn_animal_javali_rei / investida / morre: sem dano (caiu 0.0)
+PASS HOST: canhão do Buggy / fica: o convidado viu o vermelho
+PASS HOST: canhão do Buggy / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: canhão do Buggy / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: canhão do Buggy / fica: enche no mesmo tempo (1.46 s aqui, 1.48 lá)
+PASS HOST: canhão do Buggy / fica: some junto (1.46 s aqui, 1.80 lá)
+PASS HOST: canhão do Buggy / fica: nada sobrou no chão
+PASS HOST: canhão do Buggy / fica: quem fica dentro leva o dano (6.0, 1.50 s depois do aviso)
+PASS HOST: canhão do Buggy / fica: o vermelho está no chão, não na cabeça do alvo (0.00 m acima)
+PASS HOST: canhão do Buggy / foge: o convidado viu o vermelho
+PASS HOST: canhão do Buggy / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: canhão do Buggy / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: canhão do Buggy / foge: enche no mesmo tempo (1.47 s aqui, 1.48 lá)
+PASS HOST: canhão do Buggy / foge: some junto (1.47 s aqui, 1.78 lá)
+PASS HOST: canhão do Buggy / foge: nada sobrou no chão
+PASS HOST: canhão do Buggy / foge: sem dano (caiu 0.0)
+PASS HOST: canhão do Buggy / foge: o vermelho está no chão, não na cabeça do alvo (0.00 m acima)
+PASS HOST: o modelo fauna_harpia existe
+PASS HOST: harpia / investida / fica: o golpe começou
+PASS HOST: harpia / investida / fica: o convidado viu o vento
+PASS HOST: harpia / investida / fica: dura o mesmo (0.77 s aqui, 0.81 lá)
+PASS HOST: harpia / investida / fica: nada sobrou
+PASS HOST: harpia / investida / cancela: o golpe começou
+PASS HOST: harpia / investida / cancela: o convidado viu o vento
+PASS HOST: harpia / investida / cancela: dura o mesmo (0.37 s aqui, 0.39 lá)
+PASS HOST: harpia / investida / cancela: nada sobrou
+PASS HOST: harpia / vendaval / fica: o golpe começou
+PASS HOST: harpia / vendaval / fica: o convidado viu o vento
+PASS HOST: harpia / vendaval / fica: dura o mesmo (6.06 s aqui, 6.11 lá)
+PASS HOST: harpia / vendaval / fica: o tornado anda igual (73.1 m aqui, 73.0 lá)
+PASS HOST: harpia / vendaval / fica: nada sobrou
+=== host feras: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado feras: 0 falhas ===
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/avisos/depois_feras.{host,cli}.log
+
+## DEPOIS, medidas dos dois lados
+MEDIDA HOST: gorila_rei / soco_chao / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.97,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.22,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.99,"encheu_s":1.0,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.3,"vida_caiu":8.0,"viu":true}
+MEDIDA HOST: gorila_rei / soco_chao / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.97,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.22,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.98,"forma":0.0,"fugiu":true,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.28,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / giro / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.79,"forma":0,"fugiu":false,"geo":[0.0,60.05,-4.0,6.2,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.0,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.79,"encheu_s":0.8,"forma":0.0,"fugiu":false,"geo":[0.0,60.05,-4.0,6.2,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.1,"vida_caiu":7.5,"viu":true}
+MEDIDA HOST: gorila_rei / giro / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.79,"forma":0,"fugiu":false,"geo":[0.0,60.05,-4.0,6.2,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.01,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.8,"forma":0.0,"fugiu":true,"geo":[0.0,60.05,-4.0,6.2,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.1,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / pulo_esmagar / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.73,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.86,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":1.65,"encheu_s":0.75,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.95,"vida_caiu":10.3,"viu":true}
+MEDIDA HOST: gorila_rei / pulo_esmagar / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.73,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.86,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.75,"forma":0.0,"fugiu":true,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.94,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / investida / fica
+   aqui      {"andou":0.02,"dano_s":0.0,"encheu_s":0.87,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,7.0,3.6],"junto":1,"no_fim":0,"saiu_s":1.9,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.04,"dano_s":1.17,"encheu_s":0.9,"forma":2.0,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,7.0,3.6],"junto":1.0,"no_fim":0.0,"saiu_s":1.87,"vida_caiu":9.2,"viu":true}
+MEDIDA HOST: gorila_rei / investida / foge
+   aqui      {"andou":0.02,"dano_s":0.0,"encheu_s":0.87,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,7.0,3.6],"junto":1,"no_fim":0,"saiu_s":1.77,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.05,"dano_s":0.0,"encheu_s":0.89,"forma":2.0,"fugiu":true,"geo":[0.0,60.0,-9.0,0.0,60.0,7.0,3.6],"junto":1.0,"no_fim":0.0,"saiu_s":1.86,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / arremesso / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.06,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,3.3,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.86,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":1.84,"encheu_s":1.1,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,3.3,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":2.15,"vida_caiu":7.5,"viu":true}
+MEDIDA HOST: gorila_rei / arremesso / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.07,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,3.3,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.87,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":1.08,"forma":0.0,"fugiu":true,"geo":[0.0,60.0,0.0,3.3,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":2.15,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / furia / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.57,"forma":1,"fugiu":false,"geo":[0.0,60.05,-5.0,9.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.84,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":1.6,"encheu_s":1.58,"forma":1.0,"fugiu":false,"geo":[0.0,60.05,-5.0,9.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.9,"vida_caiu":4.0,"viu":true}
+MEDIDA HOST: gorila_rei / furia / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.57,"forma":1,"fugiu":false,"geo":[0.0,60.05,-5.0,9.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.84,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":1.58,"forma":1.0,"fugiu":true,"geo":[0.0,60.05,-5.0,9.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.9,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / pulo_esmagar / segue
+   aqui      {"andou":2.16,"dano_s":0.0,"encheu_s":0.74,"forma":0,"fugiu":false,"geo":[2.25,60.0,0.0,6.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.87,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":2.23,"dano_s":1.63,"encheu_s":0.75,"forma":0.0,"fugiu":false,"geo":[2.25,60.0,0.0,6.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.95,"vida_caiu":10.3,"viu":true}
+MEDIDA HOST: gorila_rei / investida / segue
+   aqui      {"andou":1.96,"dano_s":0.0,"encheu_s":0.86,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,3.83,60.0,6.53,3.6],"junto":1,"no_fim":0,"saiu_s":1.9,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":1.92,"dano_s":1.18,"encheu_s":0.9,"forma":2.0,"fugiu":false,"geo":[0.0,60.0,-9.0,3.83,60.0,6.53,3.6],"junto":1.0,"no_fim":0.0,"saiu_s":1.87,"vida_caiu":9.2,"viu":true}
+MEDIDA HOST: gorila_rei / pulo_esmagar / cancela
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":0.37,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":0.38,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: gorila_rei / soco_chao / pausa
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.22,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.47,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":1.25,"encheu_s":1.25,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.2,4.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.55,"vida_caiu":8.0,"viu":true}
+MEDIDA HOST: CUSTO em µs por chamada no anfitrião: {"com convidado":0.237,"mandar uma correção":6.1,"sem aviso no ar (jogo solo)":0.132}
+MEDIDA HOST: gorila_rei / pulo_esmagar / some
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":0.39,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,6.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":0.39,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / pisada / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.74,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":0.95,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.04,"dano_s":0.74,"encheu_s":0.75,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.06,"vida_caiu":7.2,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / pisada / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.74,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":0.97,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.05,"dano_s":0.0,"encheu_s":0.75,"forma":0.0,"fugiu":true,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.05,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / investida / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.97,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1,"no_fim":0,"saiu_s":1.66,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.04,"dano_s":1.33,"encheu_s":0.99,"forma":2.0,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1.0,"no_fim":0.0,"saiu_s":1.68,"vida_caiu":8.6,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / investida / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.97,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1,"no_fim":0,"saiu_s":2.05,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.05,"dano_s":0.0,"encheu_s":0.98,"forma":2.0,"fugiu":true,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1.0,"no_fim":0.0,"saiu_s":2.15,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / investida / cancela
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1,"no_fim":0,"saiu_s":0.37,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":2.0,"fugiu":false,"geo":[0.0,60.05,-9.0,0.0,60.05,9.0,3.4],"junto":1.0,"no_fim":0.0,"saiu_s":0.38,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / pisada / pausa
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.98,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.22,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.04,"dano_s":0.99,"encheu_s":0.99,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,3.4,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.3,"vida_caiu":7.2,"viu":true}
+MEDIDA HOST: dawn_animal_javali_rei / investida / morre
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":0.0,"forma":2,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1,"no_fim":0,"saiu_s":0.37,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.04,"dano_s":0.0,"encheu_s":0.0,"forma":2.0,"fugiu":false,"geo":[0.0,60.0,-9.0,0.0,60.0,9.0,3.4],"junto":1.0,"no_fim":0.0,"saiu_s":0.38,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: canhão do Buggy / fica
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.46,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,4.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.46,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":1.5,"encheu_s":1.48,"forma":0.0,"fugiu":false,"geo":[0.0,60.0,0.0,4.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.8,"vida_caiu":6.0,"viu":true}
+MEDIDA HOST: canhão do Buggy / foge
+   aqui      {"andou":0.0,"dano_s":0.0,"encheu_s":1.47,"forma":0,"fugiu":false,"geo":[0.0,60.0,0.0,4.5,0.0,0.0],"junto":1,"no_fim":0,"saiu_s":1.47,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":0.0,"dano_s":0.0,"encheu_s":1.48,"forma":0.0,"fugiu":true,"geo":[0.0,60.0,0.0,4.5,0.0,0.0],"junto":1.0,"no_fim":0.0,"saiu_s":1.78,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: harpia / investida / fica
+   aqui      {"andou":0.92,"dano_s":0.0,"encheu_s":0.0,"forma":-1,"fugiu":false,"geo":[],"junto":1,"no_fim":0,"saiu_s":0.77,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":1.04,"dano_s":1.09,"encheu_s":0.0,"forma":-1.0,"fugiu":false,"geo":[],"junto":1.0,"no_fim":0.0,"saiu_s":0.81,"vida_caiu":5.6,"viu":true}
+MEDIDA HOST: harpia / investida / cancela
+   aqui      {"andou":0.99,"dano_s":0.0,"encheu_s":0.0,"forma":-1,"fugiu":false,"geo":[],"junto":1,"no_fim":0,"saiu_s":0.37,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":1.01,"dano_s":0.0,"encheu_s":0.0,"forma":-1.0,"fugiu":false,"geo":[],"junto":1.0,"no_fim":0.0,"saiu_s":0.39,"vida_caiu":0.0,"viu":true}
+MEDIDA HOST: harpia / vendaval / fica
+   aqui      {"andou":73.14,"dano_s":0.0,"encheu_s":0.0,"forma":-1,"fugiu":false,"geo":[],"junto":1,"no_fim":0,"saiu_s":6.06,"vida_caiu":0.0,"viu":true}
+   convidado {"andou":72.98,"dano_s":0.0,"encheu_s":0.0,"forma":-1.0,"fugiu":false,"geo":[],"junto":2.0,"no_fim":0.0,"saiu_s":6.11,"vida_caiu":0.0,"viu":true}
+
+## REGRESSÃO: chefe e reacao
+=== host chefe: 0 falhas ===
+=== convidado chefe: 0 falhas ===
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/avisos/depois_chefe.{host,cli}.log
+=== host reacao: 0 falhas ===
+=== convidado reacao: 0 falhas ===
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/avisos/depois_reacao.{host,cli}.log
+## CONTROLE (cópia sem a mudança)
+controle_dawn.log:  ❌ o uivo do alfa SOA junto do clipe (0 emissor)
+controle_test_gorila_rei.log:GORILA_REI_RESULTADO falhas=0
+controle_test_harpia_investida.log:  ❌ população instancia a Harpia do catálogo
+controle_test_harpia_investida.log:  ❌ morte da Harpia interrompe ataque sem impacto atrasado
+controle_test_harpia_investida.log:HARPIA_INVESTIDA_RESULTADO falhas=2

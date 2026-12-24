@@ -15,6 +15,8 @@ const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
 var npc := ""
 var missao := ""
 var progressao: ProgressaoDoPersonagem
+const Consequencias := preload("res://src/historia/consequencias/regras.gd")
+var _arriscar := ""                  # missão de risco com o aviso na tela, à espera do "Aceitar o risco"
 
 
 ## A missão a mostrar: a da vez na cadeia do NPC; com todas entregues, a última.
@@ -36,6 +38,10 @@ func fala() -> String:
 	var d := Missoes.dados(missao)
 	if d.is_empty() or progressao == null:
 		return ""
+	d = Consequencias.com_textos(missao, d, progressao)
+	var crise := Consequencias.arma_com(missao, progressao)
+	if not crise.is_empty() and _arriscar == missao:
+		return str(Consequencias.Crises.TABELA[crise]["risco"])
 	match progressao.estado_da_missao(missao):
 		Missoes.DISPONIVEL: return str(d["oferta"])
 		Missoes.ACEITA: return str(d["andamento"])
@@ -48,6 +54,7 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 	var d := Missoes.dados(missao)
 	if d.is_empty():
 		return []
+	d = Consequencias.com_textos(missao, d, prog)
 	var premio := "Recompensa: %d XP + %s" % [int(d["xp"]), moedas(int(d["ouro"]))]
 	if str(d.get("premio", "")) in ["ilha_quarta", "ilha_quinta", "ilha_sexta", "ilha_setima", "ilha_oitava", "ilha_nona", "ilha_decima", "ilha_decima_primeira", "ilha_decima_segunda", "ilha_decima_terceira", "ilha_decima_quarta", "ilha_decima_quinta", "ilha_decima_sexta", "ilha_decima_setima", "ilha_decima_oitava", "ilha_decima_nona", "ilha_vigesima", "ilha_vigesima_primeira", "ilha_vigesima_segunda"]:
 		premio += " + a rota da próxima ilha"
@@ -64,18 +71,27 @@ func linhas(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos) -> Array[Di
 	match prog.estado_da_missao(missao):
 		Missoes.DISPONIVEL:
 			botoes = [botao("Aceitar", "aceitar")]
+			var crise := Consequencias.arma_com(missao, prog)
+			if not crise.is_empty():
+				botoes = [botao("Aceitar", "avisar_risco")]
+				if _arriscar == missao:
+					detalhe = Consequencias.Crises.resumo(crise)
+					botoes = [botao("Aceitar o risco", "aceitar"), botao("Ainda não", "desistir")]
 		Missoes.ACEITA:
 			detalhe = andamento
 			botoes = [botao("Em andamento", "", false)]
 		Missoes.PRONTA:
 			detalhe = andamento
 			botoes = [botao("Entregar", "entregar")]
+		Missoes.FALHOU:
+			detalhe = "Perdida"
+			botoes = [botao("Perdida", "", false)]
 		_:
 			detalhe = "Concluída  ·  %s" % premio
 			botoes = [botao("Concluída", "", false)]
-	var anterior := str(d.get("depois_de", ""))
-	if not anterior.is_empty() and prog.estado_da_missao(anterior) != Missoes.ENTREGUE:
-		botoes = [botao("Conclua a missão anterior", "", false)]
+	if Missoes.falta_a_anterior(missao, prog):
+		var outra := Missoes.exigida_que_falta(missao, prog)
+		botoes = [botao("Conclua a missão anterior" if outra.is_empty() else "Antes: %s" % str(Missoes.dados(outra)["nome"]), "", false)]
 	if missao == "faccao_inicial" and prog.estado_da_missao("ferraria") == Missoes.ENTREGUE and prog.estado_da_missao(missao) != Missoes.ENTREGUE:
 		botoes = [botao("Pirata", "pirata"), botao("Marinheiro", "marinheiro")]
 	return [linha(missao, str(d["nome"]), detalhe, botoes)]
@@ -89,7 +105,11 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 		prog.sistemas["faccao"] = {"id": acao}
 		prog.contar_abate("faccao_inicial")
 		if prog.entregar_missao(missao): return "Você escolheu %s e recebeu 60 pães. Coma pelo menu B." % acao.capitalize()
+	if acao == "avisar_risco" or acao == "desistir":
+		_arriscar = missao if acao == "avisar_risco" else ""
+		return ""
 	if acao == "aceitar" and prog.aceitar_missao(missao):
+		_arriscar = ""
 		return "Missão aceita: %s  ·  0 / %d" % [d["nome"], int(d["meta"])]
 	var comercio_antes := bool(prog.desbloqueios.get("ilha_comercio", false))
 	if acao == "entregar" and prog.entregar_missao(missao):
@@ -138,7 +158,7 @@ func executar(prog: ProgressaoDoPersonagem, _bib: BibliotecaDeModelos, acao: Str
 			texto += "  ·  %s (N › FRUTAS)" % PerfilDeFrutas.nome_da_fruta(str(d["fruta"]))
 		if not comercio_antes and bool(prog.desbloqueios.get("ilha_comercio", false)):
 			texto += "  ·  BÚSSOLA: aponta para a Dawn Island"
-		if d.has("barco"):
+		if d.has("barco") and prog.barcos.has(str(d["barco"])):
 			var nav := Engine.get_main_loop().get_first_node_in_group("navegacao_historia") as Node
 			var motivo: String = nav.lancar(str(d["barco"]), str(d.get("barco_npc", ""))) if nav != null else "O porto não está pronto."
 			texto += "  ·  BOTE seu atracado fora da ilha (Y no leme)" if motivo.is_empty() else "  ·  BOTE seu (%s)" % motivo

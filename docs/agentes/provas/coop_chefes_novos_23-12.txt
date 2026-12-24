@@ -1,0 +1,133 @@
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: mp_crocodile tem ficha
+PASS HOST: Novo_mp_crocodile nasce com corpo próprio (pi_crocodile_ref)
+PASS HOST: mp_mr_1 tem ficha
+PASS HOST: Novo_pi_mr_3_ref nasce com corpo próprio (pi_mr_3_ref)
+PASS HOST: mp_richie tem ficha
+PASS HOST: Novo_mp_richie nasce com corpo próprio (pi_richie_ref)
+PASS HOST: mp_dorry tem ficha
+PASS HOST: Novo_mp_dorry nasce com corpo próprio (pi_dorry_ref)
+PASS HOST: ArcoChefe: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58.0,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoSoco: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77.0,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoAtirador: o convidado vê o mesmo corpo | aqui {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0,"sorteio":"89"} | lá {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63.0,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"89"}
+PASS HOST: ArcoCapitao: o convidado vê o mesmo corpo | aqui {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63.0,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoDoll: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0,"sorteio":"53"} | lá {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62.0,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0.0,"sorteio":"53"}
+PASS HOST: ArcoTashigi: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0,"sorteio":"13"} | lá {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57.0,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0.0,"sorteio":"13"}
+PASS HOST: Novo_mp_crocodile: o convidado vê o mesmo corpo | aqui {"altura":2.45,"classe":"personagem","escala":1.0,"malhas":73,"modelo":"pi_crocodile_ref","mosquete":false,"nome":"\"Desert King\" Sir Crocodile - Seven Warlords of the Sea","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.45,"classe":"personagem","escala":1.0,"malhas":73.0,"modelo":"pi_crocodile_ref","mosquete":false,"nome":"\"Desert King\" Sir Crocodile - Seven Warlords of the Sea","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: Novo_pi_mr_3_ref: o convidado vê o mesmo corpo | aqui {"altura":2.3,"classe":"personagem","escala":0.937,"malhas":68,"modelo":"pi_mr_3_ref","mosquete":false,"nome":"Mr. 1 \"The Killer\" Daz Bonez","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.3,"classe":"personagem","escala":0.937,"malhas":68.0,"modelo":"pi_mr_3_ref","mosquete":false,"nome":"Mr. 1 \"The Killer\" Daz Bonez","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: Novo_mp_richie: o convidado vê o mesmo corpo | aqui {"altura":2.0,"classe":"personagem","escala":1.0,"malhas":18,"modelo":"pi_richie_ref","mosquete":false,"nome":"Richie","sabres_escondidos":0,"sorteio":"12"} | lá {"altura":2.0,"classe":"personagem","escala":1.0,"malhas":18.0,"modelo":"pi_richie_ref","mosquete":false,"nome":"Richie","sabres_escondidos":0.0,"sorteio":"12"}
+PASS HOST: Novo_mp_dorry: o convidado vê o mesmo corpo | aqui {"altura":11.0,"classe":"personagem","escala":4.49,"malhas":107,"modelo":"pi_dorry_ref","mosquete":false,"nome":"Dorry the Blue Ogre","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":11.0,"classe":"personagem","escala":4.49,"malhas":107.0,"modelo":"pi_dorry_ref","mosquete":false,"nome":"Dorry the Blue Ogre","sabres_escondidos":0.0,"sorteio":"87"}
+MEDIDA HOST: ~ArcoChefe PASSEIO | aqui: clipes ["idle", "walk", "sprint", "idle", "punch_gomu_gatling1", "", "idle"], maior dobra 1.86 rad, golpe pedido 'punch' | convidado: {"andou":11.9,"clipe_processa":true,"clipes":["idle","walk","sprint","walk","idle","punch_gomu_gatling1","","idle"],"corpo_processa":false,"dobra":1.86,"juntas_processam":true,"longe_da_camera":22.4,"modo":4.0,"tem_juntas":true,"tem_vida":true,"vida":0.167,"vida_local_mudou":false,"vida_processa":true}
+PASS HOST: ~ArcoChefe: o corpo do fantoche segue desligado (process_mode 4.0, vida local mudou: false)
+PASS HOST: ~ArcoChefe: juntas dobram no convidado ao andar (1.86 rad; aqui 1.86)
+PASS HOST: ~ArcoChefe: clipe parado, andando e parado de novo no convidado ["idle", "walk", "sprint", "walk", "idle", "punch_gomu_gatling1", "", "idle"]
+PASS HOST: ~ArcoChefe: clipe de corrida no convidado (tem)
+PASS HOST: ~ArcoChefe: o clipe de golpe 'punch' toca no convidado
+PASS HOST: Selvagem_zoro: o convidado vê o mesmo corpo | aqui {"classe":"personagem_selvagem.gd","malhas":92,"marca":"2153521158","nome":"Zoro (selvagem)","pes":0.0,"topo":1.86} | lá {"classe":"personagem_selvagem.gd","malhas":92.0,"marca":"2153521158","nome":"Zoro (selvagem)","pes":0.0,"topo":1.87}
+PASS HOST: Selvagem_dadan: o convidado vê o mesmo corpo | aqui {"classe":"personagem_selvagem.gd","malhas":54,"marca":"2021591752","nome":"Curly Dadan (selvagem)","pes":-0.01,"topo":2.02} | lá {"classe":"personagem_selvagem.gd","malhas":54.0,"marca":"2021591752","nome":"Curly Dadan (selvagem)","pes":-0.01,"topo":2.04}
+PASS HOST: Morador_0: o convidado vê o mesmo corpo | aqui {"classe":"morador_da_dawn.gd","malhas":55,"marca":"805881547","nome":"Kayo · Lenhador","pes":0.0,"topo":2.05} | lá {"classe":"morador_da_dawn.gd","malhas":55.0,"marca":"805881547","nome":"Kayo · Lenhador","pes":-0.02,"topo":2.06}
+PASS HOST: Morador_1: o convidado vê o mesmo corpo | aqui {"classe":"morador_da_dawn.gd","malhas":52,"marca":"426758757","nome":"Riku · Lavrador","pes":0.0,"topo":2.05} | lá {"classe":"morador_da_dawn.gd","malhas":52.0,"marca":"426758757","nome":"Riku · Lavrador","pes":-0.01,"topo":2.07}
+PASS HOST: npc_ferreiro: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":44,"marca":"784330654","nome":"Ferreiro","pes":-0.01,"topo":3.05} | lá {"classe":"npc_da_ilha.gd","malhas":44.0,"marca":"784330654","nome":"Ferreiro","pes":0.0,"topo":3.05}
+PASS HOST: npc_pescador: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":45,"marca":"1929480794","nome":"Pescador","pes":-0.01,"topo":2.85} | lá {"classe":"npc_da_ilha.gd","malhas":45.0,"marca":"1929480794","nome":"Pescador","pes":0.0,"topo":2.85}
+PASS HOST: npc_dadan: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":54,"marca":"2021591752","nome":"Curly Dadan","pes":-0.01,"topo":2.02} | lá {"classe":"npc_da_ilha.gd","malhas":54.0,"marca":"2021591752","nome":"Curly Dadan","pes":-0.01,"topo":2.08}
+PASS HOST: npc_barba_negra: o convidado vê o mesmo corpo | aqui {"classe":"npc_da_ilha.gd","malhas":1,"marca":"1665771440","nome":"Barba Negra","pes":0.0,"topo":0.9} | lá {"classe":"npc_da_ilha.gd","malhas":1.0,"marca":"1665771440","nome":"Barba Negra","pes":0.0,"topo":0.9}
+PASS HOST: Boneco: o convidado vê o mesmo corpo | aqui {"classe":"boneco_de_duelo.gd","malhas":52,"marca":"1968322481","nome":"","pes":0.0,"topo":1.5} | lá {"classe":"boneco_de_duelo.gd","malhas":52.0,"marca":"1968322481","nome":"","pes":-0.01,"topo":1.51}
+PASS HOST: Besta: o convidado vê o mesmo corpo | aqui {"classe":"besta_do_mar.gd","malhas":1,"marca":"3877385539","nome":"","pes":0.0,"topo":13.77} | lá {"classe":"besta_do_mar.gd","malhas":1.0,"marca":"3877385539","nome":"","pes":0.0,"topo":13.77}
+PASS HOST: Selvagem_zoro: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: Selvagem_zoro: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Selvagem_zoro: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Selvagem_dadan: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: Selvagem_dadan: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Selvagem_dadan: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Morador_0: anda no convidado mexendo o corpo (5.7 m, 1.55 rad, clipes [""])
+PASS HOST: Morador_0: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Morador_0: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Morador_1: anda no convidado mexendo o corpo (5.7 m, 1.59 rad, clipes [""])
+PASS HOST: Morador_1: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Morador_1: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_ferreiro: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_ferreiro: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_ferreiro: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_pescador: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_pescador: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_pescador: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_dadan: anda no convidado mexendo o corpo (5.7 m, 1.06 rad, clipes ["idle", "walk"])
+PASS HOST: npc_dadan: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_dadan: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: npc_barba_negra: anda no convidado mexendo o corpo (5.8 m, 1.64 rad, clipes [""])
+PASS HOST: npc_barba_negra: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: npc_barba_negra: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Boneco: anda no convidado mexendo o corpo (5.7 m, 1.62 rad, clipes [""])
+PASS HOST: Boneco: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Boneco: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Besta: anda no convidado mexendo o corpo (5.7 m, 0.30 rad, clipes ["andando_terra"])
+PASS HOST: Besta: olha para o mesmo lado (1.00 rad; aqui 1,00)
+PASS HOST: Besta: é só imagem no convidado (processa false, camada 0.0, grupos [])
+PASS HOST: Selvagem_dadan: o clipe de golpe toca no convidado ["headbutt_1"]
+PASS HOST: Selvagem_zoro: ferido, pisca no convidado e o vermelho sai ({"corpo":"","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":33.4,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":104.0})
+PASS HOST: Morador_1: ferido, pisca no convidado e o vermelho sai ({"corpo":"MoradorDaDawn","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":26.5,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0})
+PASS HOST: Boneco: ferido, pisca no convidado e o vermelho sai ({"corpo":"BonecoDeDuelo","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":25.6,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":96.0})
+PASS HOST: Besta: ferido, pisca no convidado e o vermelho sai ({"corpo":"","giro_de_peca":0.28,"intensidade_no_fim":0.0,"longe_da_camera":45.8,"piscada":0.94,"processa":false,"tranco":0.28,"vermelhas_antes":0.0,"vermelhas_no_fim":0.0,"vermelhas_pico":1.0})
+MEDIDA HOST: maior pacote de posição com 45 entidades: 868 bytes (vida do morador 40.0)
+PASS HOST: o maior pacote não confiável fica abaixo de 1,2 KB
+PASS HOST: Selvagem_zoro: some do convidado quando sai do anfitrião
+PASS HOST: Selvagem_dadan: some do convidado quando sai do anfitrião
+PASS HOST: Morador_0: some do convidado quando sai do anfitrião
+PASS HOST: Morador_1: some do convidado quando sai do anfitrião
+PASS HOST: npc_ferreiro: some do convidado quando sai do anfitrião
+PASS HOST: npc_pescador: some do convidado quando sai do anfitrião
+PASS HOST: npc_dadan: some do convidado quando sai do anfitrião
+PASS HOST: npc_barba_negra: some do convidado quando sai do anfitrião
+PASS HOST: Boneco: some do convidado quando sai do anfitrião
+PASS HOST: Besta: some do convidado quando sai do anfitrião
+MEDIDA HOST: mosquete mirando no convidado | tiros aqui 1 | {"aceso_s":1.1,"antes_do_dano_s":1.26,"arma_longe_da_mao":0.0,"bala_aqui":0.0,"no_fim":false,"perto_do_peito":0.62,"vida_caiu":1.8}
+PASS HOST: mosquete mirando no convidado: vê o laser chegar nele (aceso 1.10 s, a 0.62 m do peito)
+PASS HOST: mosquete mirando no convidado: vê 1.26 s antes de perder vida (1.8)
+PASS HOST: mosquete mirando no convidado: o laser não fica preso e o convidado não atira
+PASS HOST: mosquete mirando no convidado: o mosquete está na mão (0.00 m dela)
+MEDIDA HOST: mosquete mirando no convidado, cortado aos 0,4 s | tiros aqui 0 | {"aceso_s":0.41,"antes_do_dano_s":0.0,"arma_longe_da_mao":0.0,"bala_aqui":0.0,"no_fim":false,"perto_do_peito":0.62,"vida_caiu":0.0}
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o laser apaga junto (aceso 0.41 s)
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o laser não fica preso e o convidado não atira
+PASS HOST: mosquete mirando no convidado, cortado aos 0,4 s: o mosquete está na mão (0.00 m dela)
+MEDIDA HOST: Tashigi sem pausa | vermelho cheio aqui em 0.60 s, no convidado em 0.59 s | {"encheu_em":0.59,"onda":14.0,"onda_andou":5.85,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Tashigi sem pausa: o vermelho enche no mesmo tempo (0.60 s aqui, 0.59 s lá)
+PASS HOST: Tashigi sem pausa: nada sobrou no convidado
+PASS HOST: Tashigi sem pausa: o convidado vê a onda (14 quadros, 5.8 m; aqui 14 quadros)
+MEDIDA HOST: Tashigi ferida no aviso | vermelho cheio aqui em 0.85 s, no convidado em 0.86 s | {"encheu_em":0.86,"onda":14.0,"onda_andou":7.81,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Tashigi ferida no aviso: o vermelho enche no mesmo tempo (0.85 s aqui, 0.86 s lá)
+PASS HOST: Tashigi ferida no aviso: nada sobrou no convidado
+PASS HOST: Tashigi ferida no aviso: o convidado vê a onda (14 quadros, 7.8 m; aqui 14 quadros)
+MEDIDA HOST: Tashigi ferida com a onda no ar | vermelho cheio aqui em 0.85 s, no convidado em 0.85 s | {"encheu_em":0.85,"onda":29.0,"onda_andou":6.07,"onda_parou_s":0.25,"sobra":0.0}
+PASS HOST: Tashigi ferida com a onda no ar: o vermelho enche no mesmo tempo (0.85 s aqui, 0.85 s lá)
+PASS HOST: Tashigi ferida com a onda no ar: nada sobrou no convidado
+PASS HOST: Tashigi ferida com a onda no ar: o convidado vê a onda (29 quadros, 6.1 m; aqui 29 quadros)
+PASS HOST: Tashigi ferida com a onda no ar: a onda para no ar também lá (0.25 s)
+MEDIDA HOST: Krieg sem pausa | vermelho cheio aqui em 0.98 s, no convidado em 0.99 s | {"encheu_em":0.99,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Krieg sem pausa: o vermelho enche no mesmo tempo (0.98 s aqui, 0.99 s lá)
+PASS HOST: Krieg sem pausa: nada sobrou no convidado
+MEDIDA HOST: Krieg ferido no aviso | vermelho cheio aqui em 1.24 s, no convidado em 1.24 s | {"encheu_em":1.24,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Krieg ferido no aviso: o vermelho enche no mesmo tempo (1.24 s aqui, 1.24 s lá)
+PASS HOST: Krieg ferido no aviso: nada sobrou no convidado
+PASS HOST: Soco do Krieg ferido no aviso: o soco começou aqui
+MEDIDA HOST: Soco do Krieg ferido no aviso | vermelho cheio aqui em 0.45 s, no convidado em 0.44 s | {"encheu_em":0.44,"onda":0.0,"onda_andou":0.0,"onda_parou_s":0.0,"sobra":0.0}
+PASS HOST: Soco do Krieg ferido no aviso: o vermelho enche no mesmo tempo (0.45 s aqui, 0.44 s lá)
+PASS HOST: Soco do Krieg ferido no aviso: nada sobrou no convidado
+PASS HOST: inimigo do mapa que renasce volta com o corpo dele | lá {"altura":2.05,"classe":"personagem","escala":0.994,"malhas":20.0,"modelo":"pi_bandit_m3","mosquete":true,"nome":"Bandido da montanha","sabres_escondidos":0.0,"sorteio":"89"}
+PASS HOST: ArcoChefe: some do convidado quando sai do anfitrião
+PASS HOST: ArcoSoco: some do convidado quando sai do anfitrião
+PASS HOST: ArcoAtirador: some do convidado quando sai do anfitrião
+PASS HOST: ArcoCapitao: some do convidado quando sai do anfitrião
+PASS HOST: ArcoDoll: some do convidado quando sai do anfitrião
+PASS HOST: ArcoTashigi: some do convidado quando sai do anfitrião
+PASS HOST: Novo_mp_crocodile: some do convidado quando sai do anfitrião
+PASS HOST: Novo_pi_mr_3_ref: some do convidado quando sai do anfitrião
+PASS HOST: Novo_mp_richie: some do convidado quando sai do anfitrião
+PASS HOST: Novo_mp_dorry: some do convidado quando sai do anfitrião
+PASS HOST: pacote atrasado depois da remoção não traz o fantasma ({"sumiu_antes":true,"voltou":false})
+PASS HOST: a mesma chave que volta de verdade aparece de novo ({"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77.0,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"87"})
+=== host corpos: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado corpos: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/v8.{host,cli}.log

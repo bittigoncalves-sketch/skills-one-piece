@@ -1,0 +1,41 @@
+# Convidado vê o corpo dos inimigos nascidos em jogo (23/12/2026). Antes: 'marcador, sem corpo' em esp_chefes_coop_golpe_visto_23-12.txt
+## corpos
+      1 === convidado corpos: 0 falhas ===
+      1 erros de motor no log: host=1 convidado=1
+      1 === host corpos: 0 falhas ===
+      1 PASS HOST: ArcoCapitao: o convidado vê o mesmo corpo | aqui {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63.0,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0.0,"sorteio":"87"}
+      1 PASS HOST: ArcoChefe: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58.0,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0.0,"sorteio":"87"}
+      1 saida host=0 convidado=0 logs=/tmp/desempenho-e-rede_corpos.{host,cli}.log
+## chefe
+      1 === convidado chefe: 0 falhas ===
+      1 erros de motor no log: host=1 convidado=1
+      1 === host chefe: 0 falhas ===
+      1 PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o vermelho sai com o cancelamento (30 quadros; cancelado aos 30)
+      1 saida host=0 convidado=0 logs=/tmp/desempenho-e-rede_chefe.{host,cli}.log
+## reacao
+      1 === convidado reacao: 0 falhas ===
+      1 erros de motor no log: host=1 convidado=1
+      1 === host reacao: 0 falhas ===
+      1 saida host=0 convidado=0 logs=/tmp/desempenho-e-rede_reacao.{host,cli}.log
+FIM
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: ArcoChefe: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":58.0,"modelo":"pi_pirate_m_magro3_ref","mosquete":false,"nome":"Chefe do Bando","sabres_escondidos":0.0,"sorteio":"87
+PASS HOST: ArcoSoco: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.05,"classe":"personagem","escala":0.837,"malhas":77.0,"modelo":"pi_pirate_m_gordo2_ref","mosquete":false,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"87"}
+PASS HOST: ArcoAtirador: o convidado vê o mesmo corpo | aqui {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0,"sorteio":"89"} | lá {"altura":1.97,"classe":"personagem","escala":0.803,"malhas":63.0,"modelo":"pi_pirate_f_magro5_ref","mosquete":true,"nome":"Pirata","sabres_escondidos":0.0,"sorteio":"89"}
+PASS HOST: ArcoCapitao: o convidado vê o mesmo corpo | aqui {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0,"sorteio":"87"} | lá {"altura":2.2,"classe":"personagem","escala":0.9,"malhas":63.0,"modelo":"pi_marine_f_capitao5_ref","mosquete":false,"nome":"Capitão da Marinha","sabres_escondidos":0.0,"so
+PASS HOST: ArcoDoll: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0,"sorteio":"53"} | lá {"altura":2.05,"classe":"personagem","escala":1.088,"malhas":62.0,"modelo":"of_doll","mosquete":false,"nome":"Doll","sabres_escondidos":0.0,"sorteio":"53"}
+PASS HOST: ArcoTashigi: o convidado vê o mesmo corpo | aqui {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0,"sorteio":"13"} | lá {"altura":2.05,"classe":"personagem","escala":1.157,"malhas":57.0,"modelo":"of_tashigi","mosquete":false,"nome":"Tashigi","sabres_escondidos":0.0,"sorteio":"13"}
+MEDIDA HOST: ~ArcoChefe PASSEIO | aqui: clipes ["idle", "walk", "sprint", "idle", "punch_gomu_gatling1", "", "idle"], maior dobra 1.86 rad, golpe pedido 'punch' | convidado: {"andou":11.9,"clipe_processa":true,"clipes":["idle","walk","sprint","walk","idle","punch_gomu_gatling1","","idle"],"corpo_processa":false,"dobra":1.85,"juntas_processam":true,"longe_da_camera":22.4,"modo":4.0,"tem_juntas":true,"tem_vida":true,"v
+PASS HOST: ~ArcoChefe: o corpo do fantoche segue desligado (process_mode 4.0, vida local mudou: false)
+PASS HOST: ~ArcoChefe: juntas dobram no convidado ao andar (1.85 rad; aqui 1.86)
+PASS HOST: ~ArcoChefe: clipe parado, andando e parado de novo no convidado ["idle", "walk", "sprint", "walk", "idle", "punch_gomu_gatling1", "", "idle"]
+PASS HOST: ~ArcoChefe: clipe de corrida no convidado (tem)
+PASS HOST: ~ArcoChefe: o clipe de golpe 'punch' toca no convidado
+PASS HOST: ArcoChefe: some do convidado quando sai do anfitrião
+PASS HOST: ArcoSoco: some do convidado quando sai do anfitrião
+PASS HOST: ArcoAtirador: some do convidado quando sai do anfitrião
+PASS HOST: ArcoCapitao: some do convidado quando sai do anfitrião
+PASS HOST: ArcoDoll: some do convidado quando sai do anfitrião
+PASS HOST: ArcoTashigi: some do convidado quando sai do anfitrião
+PASS CONVIDADO: nasceu

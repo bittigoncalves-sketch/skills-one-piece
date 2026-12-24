@@ -141,14 +141,6 @@ func _chefe_caiu(missao: String) -> void:
 
 
 # ------------------------------------------------------------------ roteiros
-func _morador(tipo: String, onde: Vector3, olhar: Vector3) -> void:
-	var a := _objeto(_modelo(tipo), onde)
-	_encarar(a, olhar)
-	if a != null and VisualDeMorador.tem(tipo) and VariantesDeHumanoide.substituto(tipo) == "":      # corpo do remaster já vem vestido
-		var f := NpcDaIlha.ficha(tipo)
-		VisualDeMorador.vestir(a, {"capa": f["capa"], "calca": f["calca"]})
-
-
 func _planos_festa(p: Vector3) -> Array[Dictionary]:
 	_morador("npc_igaram", p + Vector3(2.0, 0, 0), p + Vector3(-3.0, 0, 0))
 	return [

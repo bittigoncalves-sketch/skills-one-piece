@@ -35,6 +35,12 @@ func raios(k: String) -> Vector2:
 	return RAIOS.get(k, RAIOS[TERRESTRE])
 
 
+## O passeio da besta do mar vai a mais de 100 m da praia, além do raio de sono: dormindo no caminho, ela parava no meio do mar e nunca
+## mergulhava (23/12/2026). Passeio começado termina; ela dorme de volta na praia.
+func em_combate(no: Node) -> bool:
+	return super(no) or (no.has_method("em_passeio") and bool(no.em_passeio()))
+
+
 func e_gerenciavel(no: Node) -> bool:
 	if not (no is Node3D) or not is_instance_valid(no) or not no.is_inside_tree():
 		return false

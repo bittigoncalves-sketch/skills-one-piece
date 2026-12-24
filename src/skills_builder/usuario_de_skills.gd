@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		_recargas[id] = maxf(0.0, float(_recargas[id]) - delta)
 	_ocupado = maxf(0.0, _ocupado - delta)
 	_relogio -= delta
-	if _ocupado > 0.0 or _relogio > 0.0 or not _pode_agir():
+	if _ocupado > 0.0 or _relogio > 0.0 or not _pode_agir() or ReacaoDeGolpe.paralisado(ator):
 		return
 	_relogio = PERIODO
 	for s in skills:

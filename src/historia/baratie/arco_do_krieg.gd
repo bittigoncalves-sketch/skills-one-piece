@@ -185,14 +185,6 @@ func _agora() -> float:
 
 
 # ------------------------------------------------------------------ roteiros
-func _morador(tipo: String, onde: Vector3, olhar: Vector3) -> void:
-	var a := _objeto(_modelo(tipo), onde)
-	_encarar(a, olhar)
-	if a != null and VisualDeMorador.tem(tipo) and VariantesDeHumanoide.substituto(tipo) == "":      # corpo do remaster já vem vestido
-		var f := NpcDaIlha.ficha(tipo)
-		VisualDeMorador.vestir(a, {"capa": f["capa"], "calca": f["calca"]})
-
-
 func _planos_prato(p: Vector3) -> Array[Dictionary]:
 	var gin := _objeto(_modelo("mp_gin"), p + Vector3(-2.5, 0, 0))
 	_encarar(gin, p + Vector3(2.5, 0, 0))

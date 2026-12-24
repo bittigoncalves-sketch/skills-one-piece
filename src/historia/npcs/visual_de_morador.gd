@@ -15,7 +15,6 @@ const APARENCIAS := {
 	"npc_vendedor_frutas": {"corpo": "feminino", "tom": "claro", "aparencia": {"cabelo": "cabelo_rabo_cavalo_laco", "cor_cabelo": "preto"}},
 	"npc_corrida": {"corpo": "masculino", "tom": "medio", "aparencia": {"cabelo": "cabelo_spiky_curto", "cor_cabelo": "loiro"}},
 	"npc_vendedor_barcos": {"corpo": "masculino", "tom": "claro", "aparencia": {"cabelo": "curto", "cor_cabelo": "branco", "acc_rosto": "barba_curta"}},
-	"npc_mestre_geppo": {"corpo": "masculino", "tom": "escuro", "aparencia": {"cabelo": "cabelo_crespo_curto", "cor_cabelo": "castanho"}},
 	"npc_makino": {"corpo": "feminino", "tom": "claro", "aparencia": {"cabelo": "cabelo_menta_rabo_baixo", "acc_cabeca": "bandana_listrada"}},
 	# Higuma refeito pela referência do anime (03/12/2026, art_src/references/higuma/): cabelo preto longo com coque, bigode fino + cavanhaque
 	# longo, peito aberto com colar de contas laranja (tools/blender/higuma_visual.py; liberadas em aparencia_historia.gd EXCLUSIVAS_DE_NPC). Casaco = sobretudo aberto bordô (comparado com kimono e casaco de capitão nas capturas de 03/12).

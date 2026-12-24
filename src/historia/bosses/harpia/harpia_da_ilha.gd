@@ -13,7 +13,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if (has_meta("captura_vento") and is_instance_valid(get_meta("captura_vento"))) or (has_meta("arremesso_vento") and is_instance_valid(get_meta("arremesso_vento"))):
 		return
-	if vivo() and is_instance_valid(combate) and combate.atualizar(delta):
+	if vivo() and PresoNoCombo.preso(self):          # preso por técnica (23/12/2026): o golpe anunciado se perde e ele não escolhe outro
+		if is_instance_valid(combate) and combate.ativo():
+			combate.cancelar()
+		super._physics_process(delta)
+		return
+	if vivo() and is_instance_valid(combate) and not ReacaoDeGolpe.paralisado(self) and combate.atualizar(delta):
 		return
 	super._physics_process(delta)
 
@@ -24,6 +29,10 @@ func take_damage(amount: float, from_pos: Vector3 = Vector3.ZERO, knockback: Vec
 	super.take_damage(amount, from_pos, knockback, hitstun)
 	if vivo() and health < antes and is_instance_valid(combate):
 		combate.reagir(_quem_bateu(from_pos))
+
+func ao_paralisar(_segundos: float) -> void:
+	if is_instance_valid(combate):
+		combate.pausar()
 
 func _tentar_atacar(_quem: Node3D, _distancia: float) -> void:
 	# O kit substitui o golpe genérico de garras, que não pode acertar em paralelo.

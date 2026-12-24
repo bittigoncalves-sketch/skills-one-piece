@@ -8,7 +8,7 @@ const MAX_SEGUINDO := 6
 const LEALDADE_INICIAL := 50.0
 const LEALDADE_MINIMA := 20.0           # abaixo disso se recusa a seguir: fica no navio
 const FATIA_DO_OURO := 0.10             # cada seguidor ganha 10 % do ouro que o jogador ganha, sem tirar dele
-const QUEDA_S := 45.0                   # caído sem socorro por isso: volta ao navio
+const QUEDA_S := 60.0                   # caído sem socorro por isso: ressuscita ao lado do jogador (18/12/2026)
 const REANIMAR_S := 3.0
 const REANIMAR_RAIO := 2.5
 const PRECO_DA_ARMADURA := 60
@@ -199,11 +199,16 @@ static func fator_do_aliado(corpo: Node) -> float:
 	return fator_de_dano(sistema.progressao, str(corpo.get_meta("membro_tripulacao"))) if sistema != null else 1.0
 
 
+## Nível dos aliados = o do jogador (é ele que entra em `fator_de_dano`). Só este ponto decide: a barra, a etiqueta e o HUD leem daqui.
+static func nivel(prog: ProgressaoDoPersonagem) -> int:
+	return maxi(1, prog.nivel) if prog != null else 1
+
+
 ## Multiplicador do dano causado: nível do jogador (mesma curva das técnicas), lealdade (0,75–1,25), arma e apoio de músico/domador.
 static func fator_de_dano(prog: ProgressaoDoPersonagem, id: String) -> float:
 	var m := dados(prog, id)
 	if m.is_empty(): return 1.0
-	var f := (0.75 + float(m.lealdade) / 200.0) * StatusDoJogador.fator_de_inimigo(prog.nivel) * fator_da_arma(str(m.arma))
+	var f := (0.75 + float(m.lealdade) / 200.0) * StatusDoJogador.fator_de_inimigo(nivel(prog)) * fator_da_arma(str(m.arma))
 	var grupo := seguindo(prog)
 	if _tem_classe(prog, grupo, "musico"): f *= 1.15
 	if m.classe == "pet" and _tem_classe(prog, grupo, "domador"): f *= 1.2

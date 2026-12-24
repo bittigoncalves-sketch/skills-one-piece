@@ -101,7 +101,13 @@ static func frutas_a_venda() -> Array[String]:
 	# As demais frutas do mod (08/11/2026): o jogador as usa pelo fluxo do mod (`ControladorFrutaDoMod`). Ficam de fora as que
 	# já têm venda (arena) e as que a tradução nativa cobre (Moku, Nikyu).
 	saida.append_array(frutas_so_do_mod())
-	return saida
+	# Fichas diferentes com o MESMO kit (Ope, Nikyu, Goro: 23/12/2026) viram uma só na prateleira; quem já comprou a outra continua usando.
+	var unicas: Array[String] = []
+	for id in saida:
+		var de_verdade := str(ConteudoDoMod.MESMO_KIT.get(id, id))
+		if not unicas.has(de_verdade):
+			unicas.append(de_verdade)
+	return unicas
 
 
 ## Frutas do mod que NÃO existem na arena nem têm tradução nativa: vendidas só pelo fluxo do mod, 1 moeda.
@@ -133,7 +139,8 @@ const PODER_DAS_FRUTAS := {
 	# 1 · Comum: utilidade e golpes simples
 	"bara_bara": 1, "buki_buki": 1, "suke_suke": 1, "bomu_bomu": 1, "noro_noro": 1, "riki_riki": 1, "kiro_kiro": 1, "bisu_bisu": 1,
 	"supa_supa": 1, "batto_batto": 1, "horo_horo": 1,
-	"atsu_atsu": 2, "susu_susu": 2, "gasu_gasu": 4, "yuki_yuki": 4,
+	"ocean_man": 5, "the_world": 5, "hierophant_green": 4, "magicians_red": 4, "silver_chariot": 4, "star_platinum": 5, "emperor": 4, "sex_pistols": 4, "aerosmith": 4, "cream": 5, "white_album": 4,
+	"atsu_atsu": 2, "susu_susu": 2, "gasu_gasu": 4, "yuki_yuki": 4, "numa_numa": 3, "ori_ori": 3, "oto_oto": 3, "shiro_shiro": 4,
 	# 2 · Incomum: zoans comuns e paramecias de controle
 	"kira_kira": 2, "mero_mero": 2, "soru_soru": 2, "uta_uta": 2, "inu_inu_wolf": 2, "ushi_ushi_giraffe": 2, "neko_neko_leopard": 2,
 	# 3 · Rara: zoans antigos, e paramecias/logias de nicho
@@ -150,7 +157,8 @@ const PODER_DAS_FRUTAS := {
 
 
 ## FRUTAS DO CODEX a 1 moeda para o dono testar (pedido de 18/12/2026). GATILHO: tirar daqui antes de outras pessoas jogarem.
-const FRUTAS_DO_CODEX: Array[String] = ["atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki"]
+const FRUTAS_DO_CODEX: Array[String] = ["atsu_atsu", "gasu_gasu", "susu_susu", "yuki_yuki",
+	"bara_bara", "batto_batto", "mochi_mochi", "noro_noro", "numa_numa", "ori_ori", "oto_oto", "shiro_shiro"]
 
 
 ## Poder (1–5) da fruta; o Kit do Builder não é fruta (não tem poder).
@@ -171,7 +179,29 @@ static func frutas_do_poder(poder: int) -> Array[String]:
 	return saida
 
 
+## TESTE (19/12/2026, pedido do dono): TODAS as frutas a 1 moeda. 0 = preços normais (raridade).
+## GATILHO: voltar a 0 antes de entregar o jogo a outras pessoas.
+static var preco_de_teste := 1          # variável para os testes conferirem os preços normais
+
+## As mais novas primeiro, no topo da loja (pedido de 19/12/2026). Fruta nova entra no começo.
+const FRUTAS_NOVAS: Array[String] = ["cream", "white_album", "aerosmith", "sex_pistols", "emperor", "star_platinum", "silver_chariot", "magicians_red", "the_world", "hierophant_green", "ocean_man", "mero_mero", "atsu_atsu", "mochi_mochi", "susu_susu", "bara_bara",
+	"gasu_gasu", "yuki_yuki", "batto_batto", "noro_noro", "numa_numa", "ori_ori", "oto_oto", "shiro_shiro"]
+
+
+## Ordem da vitrine: novas (na ordem da lista), depois por preço e nome.
+static func antes_na_loja(a: String, b: String) -> bool:
+	var na := FRUTAS_NOVAS.find(a)
+	var nb := FRUTAS_NOVAS.find(b)
+	if na != nb:
+		return nb < 0 or (na >= 0 and na < nb)
+	var pa := preco_na_loja(a)
+	var pb := preco_na_loja(b)
+	return pa < pb if pa != pb else nome_da_fruta(a).naturalnocasecmp_to(nome_da_fruta(b)) < 0
+
+
 static func preco_na_loja(id: String) -> int:
+	if preco_de_teste > 0:
+		return preco_de_teste
 	if id == KitDoBuilder.ID:
 		return SkillsPublicadas.preco(id)
 	if FRUTAS_DO_CODEX.has(id):
@@ -179,6 +209,15 @@ static func preco_na_loja(id: String) -> int:
 	return int(PRECO_POR_PODER[poder_da_fruta(id) - 1])
 
 static func imagem_na_loja(id: String) -> String:
+	if ItensDeFruta.STANDS.has(id):
+		return "res://assets/ui/frutas/%s.png" % id
+	if ConteudoDoMod.fruta_em_branco(id):
+		return "res://assets/ui/frutas/em_branco.png"
+	if ConteudoDoMod.KIT_DE_23_12.has(id):
+		var nosso := "res://assets/ui/frutas/akuma/%s.png" % id.trim_suffix("_mine_piece")
+		return nosso if ResourceLoader.exists(nosso) else "res://assets/ui/frutas/em_branco.png"
+	if FRUTAS_DO_CODEX.has(id) and ResourceLoader.exists("res://assets/ui/frutas/akuma/%s.png" % id):
+		return "res://assets/ui/frutas/akuma/%s.png" % id
 	if id == "hito_hito_daibutsu":
 		return "res://assets/models/buda/buda_loja.png"
 	if CatalogoFrutasMinePiece.contem(id):
@@ -191,12 +230,15 @@ static func imagem_na_loja(id: String) -> String:
 
 ## "ope_ope" → "Ope Ope no Mi".
 static func nome_da_fruta(id: String) -> String:
+	if ItensDeFruta.STANDS.has(id):
+		return "%s (Stand)" % ItensDeFruta.STANDS[id]
 	if CatalogoFrutasMinePiece.contem(id):
 		return str(CatalogoFrutasMinePiece.FICHAS[id].nome)
 	if FRUTAS_DO_CODEX.has(id):
 		return id.get_slice("_", 0).capitalize() + " " + id.get_slice("_", 1).capitalize() + " no Mi"
-	if frutas_so_do_mod().has(id):
+	if frutas_so_do_mod().has(id) and not ConteudoDoMod.KIT_DE_23_12.has(id):
 		return id.replace("_", " ").capitalize() + " (Mine Piece)"
+	if id == "hito_hito_daibutsu": return "Hito Hito no Mi · Daibutsu"
 	if id == "tori_tori_phoenix": return "Tori Tori no Mi · Phoenix"
 	if id == "rocket":
 		return "Rocket"

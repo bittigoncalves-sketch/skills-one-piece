@@ -10,7 +10,7 @@ extends SceneTree
 #    • no ar, segurando Z ~1 s: não cai nem desliza;
 #    • soltar: o raio sai e a queda volta;
 #    • no chão, segurando: não anda;
-#    • controle positivo: sem o perfil da história (= arena) o mesmo Z no ar CAI.
+#    • controle positivo: soltou, a queda volta. (23/12/2026: saíram as checagens do Skills Builder, desligado em 06/12; a Pika é nativa.)
 # ============================================================================
 
 const SAVE := "user://test_pika_z_paralisa_progresso.json"
@@ -52,8 +52,6 @@ func rodar() -> void:
 	ok(prog.comer_fruta("pika_pika"), "come a Pika")
 	await quadros(20)
 	ok(str(p.get("current_fruit_id")) == "pika_pika" and p.get("perfil_de_frutas") != null, "Pika equipada com o perfil da história")
-	ok(bool(KitDoBuilder.skill("Z", "pika_pika").get("ativacao", {}).get("paralisar_segurando", false)),
-		"o Z publicado tem \"Paralisa segurando\" ligado")
 
 	print("\n-- no ar --")
 	var y_ar := await _no_ar_segurando()
@@ -79,13 +77,6 @@ func rodar() -> void:
 	await quadros(90)
 	p.call("clear_spawned_skills")
 
-	print("\n-- controle positivo: arena (sem perfil da história) --")
-	var perfil: Variant = p.get("perfil_de_frutas")
-	p.set("perfil_de_frutas", null)
-	var arena := await _no_ar_segurando()
-	ok(arena[0] > 1.0, "mesmo Z no ar, sem o Modo História: cai (%.2f m) — a arena não mudou" % arena[0])
-	p.release_charge("Z")
-	p.set("perfil_de_frutas", perfil)
 	_fim()
 
 

@@ -17,7 +17,7 @@ extends RefCounted
 #  GATILHO: se o custo de 3 NPCs por ilha aparecer na medição (`Cronometro` NpcDaIlha.process), criar só quando o jogador chegar perto do cais.
 # ============================================================================
 
-const TIPOS: Array[String] = ["npc_vendedor_barcos", "npc_barba_negra", "npc_recrutador"]
+const TIPOS: Array[String] = ["npc_vendedor_barcos", "npc_barba_negra", "npc_recrutador", "npc_armeiro", "npc_dio"]      # armeiro em toda ilha: 19/12/2026; Dio: 23/12/2026
 const DISTANCIA := 40.0           # m do centro do píer até a fileira (terra adentro)
 const LATERAL := 5.5              # m da estrada (eixo do píer) até o 1º; a estrada tem 3 m de meia-largura
 const PASSO := 3.4                # m entre dois NPCs (o Barba Negra, de 2,25 m, não bate no vizinho)
@@ -129,6 +129,83 @@ static func _ja_tem(existentes: Array, tipo: String, ponto: Vector3) -> bool:
 		if str(e["tipo"]) == tipo and (e["pos"] as Vector3).distance_to(ponto) < JA_TEM:
 			return true
 	return false
+
+
+## CHEF EM TODA VILA (18/12/2026, pedido do dono): um por agrupamento de casas, num ponto livre perto do meio dele. Vila = o mesmo critério que
+## afasta os piratas (`casas_de_vila`: três casas ou mais juntas; acampamento não conta).
+const RAIO_DO_AGRUPAMENTO := 60.0
+
+
+static func pontos_das_vilas(mapa: Dictionary) -> Array[Dictionary]:
+	var casas: PackedVector2Array = preload("res://src/historia/east_blue/spawn_natural_mine_piece.gd").casas_de_vila(mapa, {})
+	var grupos: Array = []
+	for c in casas:
+		var achou := false
+		for g: Array in grupos:
+			if g[0].distance_to(c) <= RAIO_DO_AGRUPAMENTO:
+				g.append(c)
+				achou = true
+				break
+		if not achou:
+			grupos.append([c])
+	var pecas: Array = mapa.get("pecas", [])
+	var saida: Array[Dictionary] = []
+	for g: Array in grupos:
+		var meio := Vector2.ZERO
+		for c: Vector2 in g:
+			meio += c
+		meio /= g.size()
+		var ponto := Vector2.INF
+		for anel in 8:
+			for k in 12:
+				var o := meio + Vector2.from_angle(TAU * k / 12.0) * (anel * 3.0)
+				if not _bate_em_construcao(pecas, {}, o):
+					ponto = o
+					break
+			if ponto != Vector2.INF:
+				break
+		if ponto == Vector2.INF:
+			continue
+		var base := 1.0                    # altura estimada: o pé da casa mais próxima; `assentar_no_chao` corrige
+		var menor := INF
+		for p: Dictionary in pecas:
+			if not (p.has("posicao") and p.has("tamanho") and "casa" in str(p.get("modelo", "")).to_lower()):
+				continue
+			var d := Vector2((p["posicao"] as Vector3).x, (p["posicao"] as Vector3).z).distance_to(ponto)
+			if d < menor:
+				menor = d
+				base = (p["posicao"] as Vector3).y - (p["tamanho"] as Vector3).y * 0.5
+		saida.append({"pos": Vector3(ponto.x, base + FOLGA_DO_PE, ponto.y), "casas": g.size()})
+	return saida
+
+
+static func colocar_chefs(raiz: Node3D, mapa: Dictionary, bib: BibliotecaDeModelos, controlador: NpcsDaIlha) -> void:
+	var existentes: Array = []
+	for n: NpcDaIlha in controlador.npcs:
+		if is_instance_valid(n) and n.tipo == "npc_comida":
+			existentes.append({"tipo": n.tipo, "pos": n.position})
+	var i := 0
+	var lugares := pontos_das_vilas(mapa)
+	if lugares.is_empty() and existentes.is_empty():
+		var cais := pontos(mapa.get("pecas", []))          # ilha sem vila de casas (Macacos, Arlong…): o chef fica ao lado da fileira do cais
+		if not cais.is_empty():
+			var a: Vector3 = cais[0]["pos"]
+			var b: Vector3 = cais[cais.size() - 1]["pos"]
+			var passo := (b - a) / float(maxi(cais.size() - 1, 1))
+			lugares = [{"pos": b + (passo if passo.length() > 0.5 else Vector3(PASSO, 0, 0)), "casas": 0}]
+	for d: Dictionary in lugares:
+		if _ja_tem(existentes, "npc_comida", d["pos"]):
+			continue
+		var npc := NpcDaIlha.new()
+		npc.name = "ChefDaVila_%d_%d_%d" % [i, roundi((d["pos"] as Vector3).x), roundi((d["pos"] as Vector3).z)]
+		i += 1
+		npc.tipo = "npc_comida"
+		npc.biblioteca = bib
+		npc.sem_missao = true
+		npc.tolerancia_do_chao = TOLERANCIA
+		npc.position = d["pos"]
+		raiz.add_child(npc)
+		controlador.npcs.append(npc)
 
 
 ## Cria as cópias na ilha `raiz`. `controlador` guarda a lista dos NPCs (E, bússola, poda).

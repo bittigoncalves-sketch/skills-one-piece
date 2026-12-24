@@ -23,10 +23,10 @@ func _rodar() -> void:
 	var R := RegrasDoResgateDoBau
 	# --- regras puras
 	var p0 := ProgressaoDoPersonagem.new()
-	ok("sem o desafio do Buggy resolvido a missão NÃO pode ser aceita", not p0.aceitar_missao(R.MISSAO))
 	var lj0 = preload("res://src/historia/npcs/loja_do_barba_negra.gd").new()
 	lj0.set("npc", "npc_barba_negra"); lj0.set("missao", R.MISSAO); lj0.set("progressao", p0)
-	ok("BLOQUEADA (sem o Buggy): a fala é a das lojas, não a oferta", lj0.fala().contains("Tiro a fruta") and not lj0.fala().contains("Um baú misterioso"))
+	ok("sem o Buggy (outro NPC) a missão já é oferecida (19/12/2026)", lj0.fala().contains("Um baú misterioso"))
+	ok("e pode ser aceita", p0.aceitar_missao(R.MISSAO))
 	var p := _com_buggy_resolvido()
 	ok("depois do Buggy a missão está disponível", p.estado_da_missao(R.MISSAO) == "disponivel")
 	ok("sem aceitar não começa a procura", not R.deve_comecar(p) and not R.comecar(p))

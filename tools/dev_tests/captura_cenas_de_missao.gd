@@ -30,7 +30,7 @@ const ROTEIROS := {
 		["fruto_dourado", "entregue", "npc_macaco_vigia", [[2.0, "mac_fruto_e1_pronta"], [6.6, "mac_fruto_e2_cumprida"]]],
 		["os_quatro_totens", "aceita", "npc_macaco_curandeiro", [[1.6, "mac_totens_o1_titulo"], [11.6, "mac_totens_o4_objetivo"]]],
 		["os_quatro_totens", "entregue", "npc_macaco_curandeiro", [[2.0, "mac_totens_e1_pronta"], [6.6, "mac_totens_e2_cumprida"]]],
-		["rei_da_selva", "entregue", "npc_mestre_geppo", [[2.0, "mac_rei_e1_pronta"], [6.6, "mac_rei_e2_cumprida"]]],
+		["rei_da_selva", "entregue", "npc_macaco_vigia", [[2.0, "mac_rei_e1_pronta"], [6.6, "mac_rei_e2_cumprida"]]],
 	],
 	"ilha_vila_comercio": [
 		["o_bandido_higuma", "aceita", "npc_makino", [[1.6, "dawn_higuma_o1_titulo"], [11.6, "dawn_higuma_o4_objetivo"]]],

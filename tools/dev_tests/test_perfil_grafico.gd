@@ -112,14 +112,51 @@ func _executar() -> void:
 	_ok(cfg.load(PerfilGrafico.ARQUIVO) == OK and int(cfg.get_value("grafico", "modo", -1)) == PerfilGrafico.Modo.ECONOMIA, "gravada em user://perfil_grafico.cfg")
 	PerfilGrafico.definir_modo(PerfilGrafico.Modo.NORMAL, self)
 
-	print("\n-- janela do M --")
-	var hud = cena.get_node("HistoriaHud")
-	var seletor := hud.central().find_child("Graficos", true, false) as OptionButton
-	_ok(seletor != null and seletor.item_count == 3, "a janela Aparência tem o seletor Gráficos (Automático/Normal/Economia)")
-	seletor.item_selected.emit(2)
-	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.ECONOMIA and perfil.economia, "escolher Economia no seletor liga o modo")
+	print("\n-- menu do ESC --")
+	var menu := MenuDePausa.new()
+	root.add_child(menu)
+	var seletor := menu.find_child("Desempenho", true, false) as OptionButton
+	_ok(seletor != null and seletor.item_count == 5, "o ESC tem o seletor de desempenho (Automático + 4 PCs)")
+	seletor.item_selected.emit(3)
+	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.CONSIDERAVEL and perfil.economia, "PC considerável liga os cortes")
 	seletor.item_selected.emit(1)
-	_ok(not perfil.economia, "escolher Normal desliga")
+	_ok(PerfilGrafico.modo == PerfilGrafico.Modo.BATATA and is_equal_approx(root.scaling_3d_scale, 0.6) and GramaInterativa.alcance == 0.0,
+		"PC batata: resolução 60% e sem grama 3D")
+	seletor.item_selected.emit(4)
+	_ok(not perfil.economia and is_equal_approx(root.scaling_3d_scale, 1.0) and GramaInterativa.alcance == 40.0, "PC moderno devolve tudo")
+	menu.queue_free()
+
+	print("\n-- emergência de FPS --")
+	perfil.medir_fps = func() -> float: return 20.0
+	perfil._idade = PerfilGrafico.CARENCIA_DA_CARGA        # carência da carga já passou
+	perfil.vigiar_fps(PerfilGrafico.TEMPO_PARA_APERTAR)
+	_ok(perfil.emergencia == 1 and ModelosDeArvoreNoAnel.distancia_2d == 60.0 and not GramaInterativa.com_pisada,
+		"FPS baixo: árvores distantes em 2D e grama sem reação (degrau %d)" % perfil.emergencia)
+	perfil.vigiar_fps(PerfilGrafico.TEMPO_PARA_APERTAR)
+	_ok(perfil.emergencia == 2 and GramaInterativa.alcance == 0.0, "continua baixo: só os blocos")
+	perfil.medir_fps = func() -> float: return 40.0
+	perfil.vigiar_fps(60.0)
+	_ok(perfil.emergencia == 2, "entre 30 e 50 não mexe")
+	perfil.medir_fps = func() -> float: return 60.0
+	perfil.vigiar_fps(PerfilGrafico.TEMPO_PARA_SOLTAR)
+	perfil.vigiar_fps(PerfilGrafico.TEMPO_PARA_SOLTAR)
+	_ok(perfil.emergencia == 0 and GramaInterativa.alcance == 40.0 and ModelosDeArvoreNoAnel.distancia_2d == 0.0, "FPS bom: volta ao normal")
+
+	print("\n-- sono dos NPCs --")
+	var jogador := Node3D.new()
+	jogador.add_to_group("player")
+	root.add_child(jogador)
+	var npc := Node3D.new()
+	npc.add_to_group("npc")
+	root.add_child(npc)
+	npc.global_position = Vector3(200, 0, 0)
+	SonoDosNpcs.atualizar(self, 90.0)
+	_ok(not npc.visible and npc.process_mode == Node.PROCESS_MODE_DISABLED and npc.is_in_group("npc"), "NPC longe dorme, mas continua no grupo (bússola o acha)")
+	jogador.global_position = Vector3(195, 0, 0)
+	SonoDosNpcs.atualizar(self, 90.0)
+	_ok(npc.visible and npc.process_mode == Node.PROCESS_MODE_INHERIT, "o jogador chega: acorda")
+	jogador.queue_free()
+	npc.queue_free()
 
 	# devolve o arquivo do dono
 	if _cfg_existia:

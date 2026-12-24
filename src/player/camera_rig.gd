@@ -64,6 +64,15 @@ const FOV_LUNETA := 22.0      # sniper da Buki: ~3x de aumento
 # Afastamento em 3ª pessoa (ajustável no scroll, 2–15 m). Era 6,0; o dono pediu a
 # câmera mais próxima do jogador em 16/09/2026 — vale para arena e Modo História.
 var distancia: float = 4.0
+## Recuo e subida pedidos por uma técnica (voo de corvos, enxame), somados à distância do jogador. 0 = normal.
+var folga := 0.0
+var folga_altura := 0.0
+
+
+func pedir_folga(recuo: float, altura: float) -> void:
+	folga = recuo
+	folga_altura = altura
+	aplicar_perspectiva()
 
 ## CÂMERA NO LEME (18/11/2026, pedido do dono: "o jogador tem que ver o mar tranquilamente e o que está na frente; afaste a câmera o suficiente em cada barco").
 ## Quem pilota chama `entrar_navegacao` com o enquadramento do casco (`enquadramento_de_barco`): a câmera recua e SOBE na medida do barco, o próprio casco deixa
@@ -260,9 +269,9 @@ func aplicar_perspectiva() -> void:
 		_ombro.position.x = 0.0
 		_spring.spring_length = 0.0
 	else:
-		position.y = CAM_HEIGHT_TPS * escala_do_corpo - _queda_agachar + _altura_navegando
+		position.y = CAM_HEIGHT_TPS * escala_do_corpo - _queda_agachar + _altura_navegando + folga_altura
 		_ombro.position.x = 0.0 if _de_frente else SHOULDER_RIGHT
-		_spring.spring_length = distancia
+		_spring.spring_length = distancia + folga
 	# De frente: o braço da mola gira meia volta e a câmera fica NA FRENTE do corpo, olhando para ele.
 	_ombro.rotation.y = PI if _de_frente else 0.0
 
@@ -404,7 +413,7 @@ func atualizar(delta: float, velocidade: Vector3, vel_ref: float, no_chao: bool,
 		# 02/10 o corpo leva 0,3–0,6 s para parar; esperando a velocidade zerar,
 		# a câmera ficava longe esse tempo todo (medido: 5,15 m contra 4,05 m
 		# parado). O balanço e a inclinação continuam seguindo o corpo.
-		var alvo_dist: float = distancia + (0.0 if parando else _afastamento(spd, sprint))
+		var alvo_dist: float = distancia + folga + (0.0 if parando else _afastamento(spd, sprint))
 		if _close_t > 0.0:
 			_close_t = maxf(_close_t - delta, 0.0)
 			alvo_dist *= _close_fracao

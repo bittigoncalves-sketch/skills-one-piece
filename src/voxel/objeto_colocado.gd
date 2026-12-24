@@ -50,7 +50,10 @@ func _caixa(tam: Vector3, pos: Vector3, cor: Color) -> void:
 func _montar() -> void:
 	var cor: Color = ItensDeOficio.COLOCAVEIS[id].cor
 	var t := tamanho
-	match id:
+	var mesa := ItensDoRemaster.cena("mesa_de_trabalho") if id == "bancada" else null
+	if mesa != null:
+		add_child(mesa.instantiate())                                        # a mesa do Codex (19/12/2026); sem o arquivo, caixas
+	match "" if mesa != null else id:
 		"bancada":
 			_caixa(Vector3(t.x, 0.14, t.z), Vector3(0, t.y - 0.07, 0), cor)                       # tampo
 			_caixa(Vector3(t.x, 0.03, t.z), Vector3(0, t.y - 0.005, 0), cor.lightened(0.18))

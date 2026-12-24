@@ -50,7 +50,7 @@ static func icone(id: String) -> Texture2D:
 ## Item que representa o que a aparência veste nessa categoria ("" = nada vestido).
 static func item_da_aparencia(aparencia: Dictionary, categoria: String) -> String:
 	var opcao := str(aparencia.get(categoria, "original"))
-	return "" if opcao == "original" else id_do_item(categoria, opcao)
+	return "" if opcao == "original" or opcao == "nenhuma" else id_do_item(categoria, opcao)
 
 
 ## Armadura de metal (os pontos do Minecraft), por material: cabeça, peito, pernas, pés.
@@ -70,6 +70,6 @@ static func pontos_do_item(id: String) -> int:
 static func pontos_da_aparencia(aparencia: Dictionary) -> int:
 	var total := 0
 	for categoria: String in PECAS:
-		if str(aparencia.get(categoria, "original")) != "original":
+		if not str(aparencia.get(categoria, "original")) in ["original", "nenhuma"]:
 			total += int(PONTOS[PECAS[categoria]])
 	return total

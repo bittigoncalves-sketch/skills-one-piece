@@ -36,7 +36,6 @@ func rodar() -> void:
 		await physics_frame
 	var j: CharacterBody3D = get_first_node_in_group("player")
 	ok(j.ao_morrer.is_valid(), "a história instala o gancho da morte")
-	ReanimacaoDoCoracao.habilitada = false          # esta bateria mede a morte de sempre (o coração tem teste próprio)
 	var casa: Vector3 = j.ponto_de_renascimento
 	j.global_position = casa + Vector3(7, 0, 3)
 	var inimigo := PersonagemMinePiece.new()

@@ -78,10 +78,8 @@ func rodar() -> void:
 	var central: Control = hud.central()
 	var moch: Control = hud.mochila()
 	var c_central := central.get_global_rect().get_center()
-	# 19/11/2026: a página tem a grade e, à direita, o painel de itens; o CONJUNTO é que fica centralizado na janela
-	var conjunto := moch.get_global_rect().merge(hud.inventario().get_global_rect())
-	var c_moch := conjunto.get_center()
-	ok(central.aberta() and absf(c_central.x - c_moch.x) < 60.0, "a mochila (grade + painel de itens) fica centralizada na janela (Δx %.0f px)" % absf(c_central.x - c_moch.x))
+	var c_moch := moch.get_global_rect().get_center()      # 18/12/2026: sem o painel da direita, a grade sozinha fica no centro
+	ok(central.aberta() and absf(c_central.x - c_moch.x) < 60.0, "a mochila fica centralizada na janela (Δx %.0f px)" % absf(c_central.x - c_moch.x))
 	# ---- item do jogo na mochila: arrastar para a mochila tira da hotbar (e o número some)
 	inv.clique(InventarioMinecraft.HOTBAR_INI + 8, 0)
 	inv.clique(InventarioMinecraft.MOCHILA_INI, 0)

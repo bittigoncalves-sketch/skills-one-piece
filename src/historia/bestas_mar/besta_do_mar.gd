@@ -11,6 +11,7 @@ const BOLHAS_POR_SALVA := 5
 const ABERTURA_BOLHAS := 6.0
 const Perfis := preload("res://src/historia/bestas_mar/perfis.json")
 const Sweep := preload("res://src/combat/SwordSweep.gd")
+const FORCA_DO_JATO := 1.4            # × o dano da bolha; com 2,0 a serpente (chefe, com o nível) tirava ~50 de 100 (24/12/2026)
 const ACAO := ["irritado", "atacando", "recebendo_dano", "disparando_ataque"]
 const DISPARO_EM := 0.54
 const ESQUECER_EM := 5.0
@@ -90,6 +91,7 @@ func montar(bib: BibliotecaDeModelos, id: String, peca: Dictionary) -> void:
 	health = max_health
 	var info := bib.info(id)
 	var medidas: Vector3 = peca["tamanho"]
+	set_meta("tamanho_pedido", medidas)      # o convidado do co-op monta o mesmo corpo (`fantoches_do_coop.gd`)
 	_escala = medidas / (info["tamanho"] as Vector3)
 	_altura = medidas.y
 	_raio = maxf(0.3, 1.6 * minf(_escala.x, _escala.z))
@@ -163,6 +165,11 @@ func em_combate() -> bool:
 	return agressiva
 
 
+## Indo, no mar ou voltando do passeio (o de quem tem praia e mar).
+func em_passeio() -> bool:
+	return mar.is_finite() and not agressiva and (_banho or _passeando or _voltando)
+
+
 func centro_do_corpo() -> Vector3:
 	# O meio da área de dano, que acompanha a postura (deitada, o corpo vai à frente).
 	if _no_dano and _no_dano.is_inside_tree():
@@ -229,12 +236,23 @@ func _physics_process(delta: float) -> void:
 	_recarga = maxf(0.0, _recarga - dt)
 	var nivel := AguaDoMundo.nivel_em(global_position.x, global_position.z)
 	nadando = not is_nan(nivel)
+	if PresoNoCombo.preso(self):          # presa por técnica: o disparo em preparo se perde e a pose para
+		if estado == "disparando_ataque":
+			mudar("idle")
+		velocity = Vector3.ZERO
+		_empurrao = Vector3.ZERO
+		return
 	# Entrou ou saiu da água: o mesmo estado troca de clipe (nadar ↔ se arrastar).
 	animador.mudar(clipe_do_estado(estado))
 	animador.avancar(dt)
 	_postura(dt)
 	if get_meta("is_frozen", false) or get_meta("in_black_hole", false):
 		velocity = Vector3.ZERO
+		return
+	if ReacaoDeGolpe.paralisado(self):          # recebendo dano: não escolhe nem avança o golpe; o empurrão continua
+		velocity = _empurrao
+		_empurrao = _empurrao.move_toward(Vector3.ZERO, delta * 10.0)
+		move_and_slide()
 		return
 	if estado in ACAO:
 		_atualizar_acao()
@@ -514,7 +532,7 @@ func _atualizar_acao() -> void:
 				var raio := Compressor.new()
 				raio.atirador = self
 				raio.rumo = rumo
-				raio.dano = float(ficha.dano) * 2.0
+				raio.dano = float(ficha.dano) * FORCA_DO_JATO
 				raio.alcance = float(ficha.alcance)
 				get_parent().add_child(raio)
 				raio.global_position = boca
@@ -573,7 +591,7 @@ func take_damage(amount: float, from_pos := Vector3.ZERO, knockback := Vector3.Z
 	_passeando = false
 	_banho = false
 	_voltando = false
-	FxUtil.flash_red(modelo)
+	ReacaoDeGolpe.ao_ferir(self, modelo, from_pos, knockback, _hitstun, vivo())
 	if not vivo():
 		_concluir_derrota()
 		return

@@ -64,9 +64,9 @@ func _executar() -> void:
 	for i in 60:
 		await physics_frame
 
+	# 18/12/2026: o Y não abre mais a janela (checado no fim); ela segue testada abrindo-a direto.
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
-	_ok("Y no barco pergunta antes de assumir o leme", jan.visible and not nav.ativo() and hud.is_menu_open())
+	_abrir_janela()
 	var pagina := jan.find_child("Pergunta", true, false) as Control
 	_ok("a pergunta é \"Deseja navegar?\" com Sim e Não", pagina != null and pagina.visible and pagina.find_child("Sim", true, false) != null and pagina.find_child("Nao", true, false) != null)
 	await _tecla_toque(KEY_ESCAPE)
@@ -80,7 +80,7 @@ func _executar() -> void:
 
 	# SIM → montagem.
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	await physics_frame
 	var montagem := jan.find_child("Montagem", true, false) as Control
@@ -117,7 +117,7 @@ func _executar() -> void:
 
 	# CANCELAR na montagem = recusa.
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	jan.cancelar()
 	await physics_frame
@@ -125,7 +125,7 @@ func _executar() -> void:
 
 	# ZARPAR com 3.
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	for i in 3:
 		jan.colocar(i, str(ids[i]))
@@ -164,7 +164,7 @@ func _executar() -> void:
 	for i in 20:
 		await physics_frame
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	var cartao_humano: Node = jan.find_child("Aliado_humano_nami", true, false)
 	_ok("a Nami recrutada aparece entre os aliados da janela", cartao_humano != null)
@@ -195,7 +195,7 @@ func _executar() -> void:
 	for i in 20:
 		await physics_frame
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	jan.colocar(0, "humano_sanji")
 	jan.colocar(1, "c1")
@@ -244,7 +244,7 @@ func _executar() -> void:
 	for i in 20:
 		await physics_frame
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	jan.colocar(0, "humano_nami")
 	jan.colocar(1, "c1")
@@ -307,12 +307,20 @@ func _executar() -> void:
 	# O BOTE da frota zarpa sem ninguém (no fim: os quadros extras deslocam o relógio que reconvoca os pets livres).
 	barco.set_meta("frota", "boat")
 	await _ir_ao_barco()
-	await _tecla_toque(KEY_Y)
+	_abrir_janela()
 	jan.responder_sim()
 	jan.zarpar()
 	for i in 5:
 		await physics_frame
 	_ok("o bote zarpa sem ninguém escolhido e o jogador assume o leme", nav.viagem_ativa and nav.ativo())     # quem está "seguindo" embarca sozinho (sobrevivencia.gd)
+
+	nav._terminar_viagem("")
+	nav.sair(true)
+	await _ir_ao_barco()
+	await _tecla_toque(KEY_Y)
+	for i in 5:
+		await physics_frame
+	_ok("Y no barco zarpa sem abrir menu: no leme ou com a Nami (a bordo: %d, leme=%s, nami=%s)" % [nav.tripulacao.size(), nav.ativo(), nav.nami_conduz], not jan.visible and (nav.ativo() or nav.nami_conduz) and not nav.tripulacao.is_empty())
 	nav._terminar_viagem("")
 	barco.remove_meta("frota")
 
@@ -358,3 +366,8 @@ func _ok(rotulo: String, cond: bool) -> void:
 	if cond: _ok_n += 1
 	else: _falhas += 1
 	print("   %s %s" % ["✓" if cond else "❌", rotulo])
+
+
+func _abrir_janela() -> void:
+	nav._pendente = barco
+	jan.perguntar(str(barco.get_meta("frota", "")))

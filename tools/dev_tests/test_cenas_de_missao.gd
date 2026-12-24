@@ -40,7 +40,7 @@ func rodar() -> void:
 	# --- títulos e recompensas lidos da tabela ---
 	ok(CenaDeMissao.titulo_da_missao("treino") == "MISSÃO 1" and CenaDeMissao.titulo_da_missao("alvida_no_navio") == "MISSÃO 5", "campanha numerada (1 e 5)")
 	ok(CenaDeMissao.titulo_da_missao("cesto_de_bananas") == "MISSÃO · ILHA DOS MACACOS", "missão de ilha leva o nome da ilha (%s)" % CenaDeMissao.titulo_da_missao("cesto_de_bananas"))
-	ok(CenaDeMissao.recompensas("treino").is_empty(), "treino (0 XP, 0 moedas): sem cartões")
+	ok(CenaDeMissao.recompensas("treino").size() == 1, "treino (0 XP, 100 moedas desde 17/12): só o cartão das moedas (%d)" % CenaDeMissao.recompensas("treino").size())
 	ok(CenaDeMissao.recompensas("pesca_do_cais").size() == 3, "pesca do cais: XP + moedas + barco")
 
 	# --- gatilho ---
@@ -201,7 +201,7 @@ func rodar() -> void:
 
 	# --- SOLO: o NPC longe ---
 	var longe := NpcDaIlha.new()
-	longe.tipo = "npc_mestre_geppo"
+	longe.tipo = "npc_macaco_vigia"
 	mundo.add_child(longe)
 	longe.global_position = Vector3(60, 0, 0)
 	jog.global_position = Vector3(0, 0, 0)

@@ -129,7 +129,7 @@ func chamar(missao: String) -> Array[PersonagemMinePiece]:
 		_proxima_leva = 2.0
 		_avisar("Soldados do Wapol! Leva %d" % leva)
 	else:
-		nascer("mp_mr_1", "Wapol", e, missao, FACCAO, true, VIDA_WAPOL, 0.0)
+		nascer("mp_mr_1", "Wapol", e, missao, FACCAO, true, VIDA_WAPOL, 0.0, "pi_wapol_ref")
 		for k in 2:
 			nascer("mp_pirate_pirate%d" % (3 + k), "Soldado do Wapol", e + Vector3(-5.0 + k * 10.0, 0, 6), missao, FACCAO, false, 1.4, 0.0)
 		_avisar("WAPOL! Cuidado com o Baku Baku no Mi!")

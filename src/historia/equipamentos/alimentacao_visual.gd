@@ -84,10 +84,14 @@ func _fim_do_akuma() -> void:
 func comendo_akuma() -> bool:
 	return _comendo_akuma
 
+## Clipe do gesto em curso: a flecha do Stand é um item "comida" com gesto próprio.
+func _gesto() -> String:
+	return "flecha" if tipo == "comida" and AlimentosVoxel.e_flecha(variante) else tipo
+
 func _iniciar(item: String, duracao := 0.0) -> void:
 	tipo = item
 	tempo = 0.0
-	_escala_de_tempo = Poses.clipe(item).length / duracao if duracao > 0.0 else 1.0
+	_escala_de_tempo = Poses.clipe(_gesto()).length / duracao if duracao > 0.0 else 1.0
 	_ultimo_t = -0.001
 	_agenda = AlimentosVoxel.agenda(variante, item)
 	_atualizar_visual()
@@ -115,9 +119,11 @@ func _physics_process(delta: float) -> void:
 		if not str(_j.get_meta("custom_pose", "")).is_empty() or (_j._proc_anim != null and (not _j._proc_anim.acao_clipe.is_empty() or _j._proc_anim._baked != null)):
 			cancelar()
 		else:
+			var antes := tempo
 			tempo += delta * _escala_de_tempo
+			if _gesto() == "flecha": _luz_da_flecha(antes, tempo)
 			_tocar_sons_ate(tempo)
-			if tempo >= Poses.clipe(tipo).length:
+			if tempo >= Poses.clipe(_gesto()).length:
 				var concluir := _ao_concluir
 				_ao_concluir = Callable()
 				_ao_interromper = Callable()
@@ -170,7 +176,7 @@ func _tocar(familia: String, db: float) -> void:
 	_som.play()
 
 func _publicar_pose() -> void:
-	_j.set_meta("alimentacao_pose", {"tipo": tipo, "tempo": tempo})
+	_j.set_meta("alimentacao_pose", {"tipo": _gesto(), "tempo": tempo})
 
 func cancelar() -> void:
 	var interromper := _ao_interromper
@@ -212,6 +218,9 @@ func _atualizar_visual() -> void:
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(visual): return
+	if AlimentosVoxel.e_flecha(_tipo_visual):
+		visual.global_basis = _basis_da_flecha()
+		return
 	# Compensa o socket depois do rig: garrafa em pé na espera, gargalo voltado
 	# para a boca no gole. Não atravessa a cabeça seguindo o eixo do antebraço.
 	var elevacao := 0.0
@@ -229,6 +238,9 @@ func _process(_delta: float) -> void:
 ## medidas do corpo em blocos; item continua preso à mão, sem flutuar até a boca.
 func ajustar_contato() -> void:
 	if tempo < 0.0 or not _j._char_model.has_meta("corpo_historia"): return
+	if _gesto() == "flecha":
+		_cravar_flecha()
+		return
 	var duracao := Poses.clipe(tipo).length
 	var peso := smoothstep(.22, .58, tempo) * (1.0 - smoothstep(duracao - .55, duracao - .08, tempo))
 	if peso < .001: return
@@ -249,6 +261,44 @@ func ajustar_contato() -> void:
 	YoruRig.solve_two_bone(nos["UpperArm_R"], nos["ForeArm_R"], mao, alvo, polo)
 	if is_instance_valid(visual):
 		visual.global_basis = orientacao
+
+## Ponta em +Y do modelo: na espera aponta para a frente e para o alto; no gesto vira por cima até mirar o próprio peito.
+func _basis_da_flecha() -> Basis:
+	var w := _peso_da_flecha()
+	return _j._char_model.global_basis.orthonormalized() * Basis(Vector3.RIGHT, lerpf(-1.1, PI * 0.5, w))
+
+func _peso_da_flecha() -> float:
+	return smoothstep(0.08, 0.5, tempo) * (1.0 - smoothstep(2.1, 2.4, tempo)) if tempo >= 0.0 else 0.0
+
+## Centro do peito: entre os ombros, um palmo abaixo.
+func _peito() -> Vector3:
+	var nos: Dictionary = _j._proc_anim._n
+	if not nos.has("UpperArm_R") or not nos.has("UpperArm_L"): return _j.global_position + Vector3.UP * 0.4
+	return ((nos["UpperArm_R"] as Node3D).global_position + (nos["UpperArm_L"] as Node3D).global_position) * 0.5 - _j._char_model.global_basis.y.normalized() * 0.10
+
+func _cravar_flecha() -> void:
+	var w := _peso_da_flecha()
+	var nos: Dictionary = _j._proc_anim._n
+	if w < 0.001 or not nos.has("ForeArm_R"): return
+	var base := _j._char_model.global_basis.orthonormalized()
+	var mao := _j._rig.item_handle
+	var alvo := mao.global_position.lerp(_peito() - base.z * Poses.mao_da_flecha(tempo), w)
+	YoruRig.solve_two_bone(nos["UpperArm_R"], nos["ForeArm_R"], mao, alvo, base * Vector3(1, -0.4, 0.2))
+	if is_instance_valid(visual): visual.global_basis = _basis_da_flecha()
+
+## Clarão dourado ao cravar, veios de água enquanto o poder entra e uma onda quando o Stand desperta. Roda em todos os peers.
+func _luz_da_flecha(antes: float, agora: float) -> void:
+	var ouro := Color("ffd257")
+	var agua := Color("2fe0e0")
+	var onde := _peito() - _j._char_model.global_basis.orthonormalized().z * 0.16
+	if antes < Poses.CRAVA and agora >= Poses.CRAVA:
+		AkumaVisual.estouro(get_tree(), onde, ouro, agua, 0.16, 26, 3.2)
+		AkumaVisual.onda(get_tree(), _j.global_position + Vector3.DOWN * 0.85, 2.2, ouro, agua, 0.45)
+	for t: float in [1.25, 1.45, 1.65]:
+		if antes < t and agora >= t: AkumaVisual.estouro(get_tree(), onde, agua, ouro, 0.12, 8, 1.8)
+	if antes < 2.15 and agora >= 2.15:
+		AkumaVisual.estouro(get_tree(), _j.global_position + Vector3.UP * 0.3, agua, Color.WHITE, 0.4, 40, 5.0)
+		AkumaVisual.onda(get_tree(), _j.global_position + Vector3.DOWN * 0.85, 3.4, agua, ouro, 0.6)
 
 ## Ponto do item (no espaço local do `visual`) que deve tocar a boca: o gargalo da bebida; o pão/comida vai com a mão. O modelo voxel é centrado
 ## (a boca da garrafa fica ~10 cm acima do centro); o modelo antigo tinha o pivô na pega (gargalo a 20,4 cm).

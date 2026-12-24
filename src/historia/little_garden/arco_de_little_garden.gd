@@ -121,7 +121,7 @@ func chamar(missao: String) -> Array[PersonagemMinePiece]:
 		_avisar("Dorry e Brogy! Cem anos de duelo — e agora são dois contra você!")
 	elif missao == M3:
 		var e := ponto("pantano")
-		nascer("mp_mr_1", "Mr. 3", e, missao, FACCAO, true, VIDA_MR3, 0.0)
+		nascer("mp_mr_1", "Mr. 3", e, missao, FACCAO, true, VIDA_MR3, 0.0, "pi_mr_3_ref")
 		for k in 2:
 			nascer("mp_pirate_pirate%d" % (3 + k), "Agente da Baroque", e + Vector3(-5.0 + k * 10.0, 0, 6), missao, FACCAO, false, 1.4, 0.0)
 		_avisar("MR. 3! Cuidado com a cera!")

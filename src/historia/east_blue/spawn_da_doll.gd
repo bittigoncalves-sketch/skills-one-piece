@@ -20,7 +20,7 @@ static func ilha_tem_doll(ilha: String) -> bool:
 
 
 ## Um ciclo (1 s): faz nascer a Doll da ilha `ilha` se couber. Devolve a que nasceu, ou null.
-func ciclo(raiz: Node3D, ilha: String, jogador: Vector3, rng: RandomNumberGenerator) -> PersonagemMinePiece:
+func ciclo(raiz: Node3D, ilha: String, jogador: Vector3, rng: RandomNumberGenerator, proibido := Callable()) -> PersonagemMinePiece:
 	if not ilha_tem_doll(ilha) or Time.get_ticks_msec() < int(_volta_em.get(ilha, 0)):
 		return null
 	if is_instance_valid(_vivas.get(ilha)):
@@ -30,7 +30,7 @@ func ciclo(raiz: Node3D, ilha: String, jogador: Vector3, rng: RandomNumberGenera
 		var a := rng.randf() * TAU
 		var p := jogador + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(DISTANCIA.x, DISTANCIA.y)
 		var pe := _chao(raiz, p)
-		if pe == Vector3.INF:
+		if pe == Vector3.INF or (proibido.is_valid() and proibido.call(pe)):
 			continue
 		var doll := PersonagemMinePiece.new()
 		doll.montar(ficha, str(ficha.get("modelo", "")))

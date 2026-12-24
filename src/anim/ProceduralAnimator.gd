@@ -223,6 +223,11 @@ var _knockdown_w := 0.0     # pose de queda no chão (src/mechanics/RecepcaoDeDa
 var _recovery_t := 0.0      # timer do tranco elástico de recepção (chicote)
 var _t := 0.0
 
+
+## NPC: relógio do idle sorteado, para a multidão não respirar em uníssono.
+func dessincronizar() -> void:
+	_t = randf() * 100.0
+
 var _hitstop_timer: float = 0.0
 var _hitstop_shake: float = 0.0
 

@@ -21,6 +21,8 @@ var progressao: ProgressaoDoPersonagem
 var abaixo_de: Control   # as barras de vida e energia
 var espaco_extra := 0.0
 var _ilha_vista := ""
+var _crise_vista := ""          # a linha da crise (tempo e quedas) muda sem `mudou`
+const Consequencias := preload("res://src/historia/consequencias/regras.gd")
 var _icones: HBoxContainer      # ícones (do Codex) das missões em andamento que têm `icone`, abaixo do texto (Ilha dos Macacos v2)
 
 
@@ -36,6 +38,17 @@ func _ready() -> void:
 	add_theme_color_override("font_shadow_color", Color.BLACK)
 	add_theme_constant_override("shadow_offset_x", 1)
 	add_theme_constant_override("shadow_offset_y", 1)
+	add_theme_color_override("font_color", ArteDoHud.OURO_CLARO)
+	var quadro := StyleBoxFlat.new()
+	quadro.bg_color = ArteDoHud.FUNDO
+	quadro.set_border_width_all(2)
+	quadro.border_color = ArteDoHud.OURO
+	quadro.set_corner_radius_all(4)
+	quadro.content_margin_left = 42.0                 # o pergaminho
+	quadro.content_margin_right = 10.0
+	quadro.content_margin_top = 6.0
+	quadro.content_margin_bottom = 6.0
+	add_theme_stylebox_override("normal", quadro)
 	_icones = HBoxContainer.new()
 	_icones.name = "Icones"
 	_icones.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -46,9 +59,22 @@ func _ready() -> void:
 	atualizar()
 
 
+## Pergaminho na margem do quadro.
+func _draw() -> void:
+	if text.is_empty():
+		return
+	draw_rect(Rect2(12, 10, 18, 22), Color(0.90, 0.80, 0.55))
+	draw_rect(Rect2(9, 7, 24, 5), ArteDoHud.OURO)
+	draw_rect(Rect2(9, 30, 24, 5), ArteDoHud.OURO)
+	for i in 3:
+		draw_rect(Rect2(15, 15 + i * 5, 12, 2), ArteDoHud.MADEIRA)
+
+
 func _process(_delta: float) -> void:
 	if progressao != null and progressao.ilha != _ilha_vista:
 		_ilha_vista = progressao.ilha            # trocar de ilha muda as missões "Próxima" (o detector não emite `mudou`)
+		atualizar()
+	if Consequencias.linha_de_tela(progressao) != _crise_vista:
 		atualizar()
 	if abaixo_de != null:
 		position = abaixo_de.position + Vector2(0.0, abaixo_de.size.y + ESPACO + espaco_extra)
@@ -62,6 +88,9 @@ func _process(_delta: float) -> void:
 func atualizar() -> void:
 	var entradas := escolher(entradas_de(progressao), str(progressao.get("ilha")) if progressao != null else "")
 	var partes: PackedStringArray = []
+	_crise_vista = Consequencias.linha_de_tela(progressao)
+	if not _crise_vista.is_empty():
+		partes.append(_crise_vista)
 	_ids_na_tela.clear()
 	for e in entradas:
 		partes.append(str(e["texto"]))
@@ -73,7 +102,7 @@ func atualizar() -> void:
 var _ids_na_tela: Array[String] = []
 
 
-## Todas as linhas possíveis, na ordem da tabela: {id, texto, prioridade} (0 = missão de NPC em andamento, 1 = paralela em andamento, 2 = próxima).
+## Só as missões ACEITAS (19/12/2026, pedido do dono), na ordem da tabela: {id, texto, prioridade} (0 = missão de NPC, 1 = paralela).
 static func entradas_de(prog: Object) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	if prog == null:
@@ -86,9 +115,6 @@ static func entradas_de(prog: Object) -> Array[Dictionary]:
 				saida.append({"id": id, "prioridade": prioridade, "texto": "◆ %s — %s" % [d["nome"], Missoes.contagem(id, prog)]})
 			Missoes.PRONTA:
 				saida.append({"id": id, "prioridade": prioridade, "texto": "◆ %s — volte ao %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")]})
-	for id in Missoes.proximas(prog):
-		var d := Missoes.dados(id)
-		saida.append({"id": id, "prioridade": 2, "texto": "◇ Próxima: %s — fale com %s" % [d["nome"], NpcDaIlha.ficha(str(d["npc"])).get("nome", "NPC")]})
 	return saida
 
 

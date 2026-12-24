@@ -42,7 +42,9 @@ var _intervalo := 1.5
 var _direcao := Vector3.FORWARD
 var _de := Vector3.ZERO
 var _acertou := false
+var _travado := false                  # a mira parou de seguir o alvo
 var _morto := false
+var _pausado := false                  # paralisia de chefe: o convidado do co-op vê o vermelho parar também
 var _cast := 0
 static var _proximo_cast := 740000     # faixa própria de ids de golpe (o Gorila usa 700000+)
 
@@ -114,6 +116,7 @@ func iniciar(nome: String, quem: Node3D) -> void:
 	corpo.estado = AnimalDaIlha.Estado.PERSEGUINDO
 	_virar_para_alvo(1.0)
 	_direcao = _frente()
+	_aviso.vestir(Aviso.nivel_do_dano(investida_dano if nome == "investida" else pisada_dano))
 	if nome == "investida":
 		_aviso.faixa(_pes(), _pes() + _direcao * investida_comprimento, investida_largura)
 		_tocar("walk", 2.4, 0.1)                       # raspa as patas no lugar
@@ -122,6 +125,9 @@ func iniciar(nome: String, quem: Node3D) -> void:
 	else:
 		_aviso.disco(_centro_da_pisada(), pisada_raio)
 		_tocar("attack", IMPACTO_DO_ATTACK / pisada_aviso, 0.1)
+	_travado = false
+	var corre := nome == "investida"
+	EspelhoDeEntidades.difundir_desenho(_aviso, investida_aviso if corre else pisada_aviso, investida_comprimento / investida_velocidade if corre else 0.0)
 
 
 func _virar_para_alvo(peso: float) -> void:
@@ -142,6 +148,10 @@ func atualizar(delta: float) -> bool:
 	if not corpo.vivo():
 		cancelar()
 		return false
+	if _pausado:
+		_pausado = false
+		_parar_clipe(false)
+		EspelhoDeEntidades.difundir_pausa(corpo, _aviso, false)
 	for k in _recargas.keys():
 		_recargas[k] = maxf(0.0, float(_recargas[k]) - delta)
 	_intervalo = maxf(0.0, _intervalo - delta)
@@ -159,6 +169,10 @@ func atualizar(delta: float) -> bool:
 					_aviso.faixa(_pes(), _pes() + _direcao * investida_comprimento, investida_largura)
 				else:
 					_aviso.disco(_centro_da_pisada(), pisada_raio)
+				EspelhoDeEntidades.acompanhar_aviso(_aviso)
+			elif not _travado:
+				_travado = true
+				EspelhoDeEntidades.acompanhar_aviso(_aviso, true)
 			_aviso.preencher(t / dur)
 			if t >= dur:
 				_contato()
@@ -274,7 +288,24 @@ func morreu() -> void:
 	_tocar("death", 1.0, 0.1)
 
 
+## `ReacaoDeGolpe.paralisar`: até retomar, `atualizar` não roda.
+func pausar() -> void:
+	if ativo() and etapa != "recuperacao" and not _pausado:
+		_pausado = true
+		_parar_clipe(true)
+		EspelhoDeEntidades.difundir_pausa(corpo, _aviso, true)
+
+
+## O gesto espera junto com o vermelho; senão a pata chega ao chão antes do dano.
+func _parar_clipe(sim: bool) -> void:
+	if _ap != null:
+		_ap.speed_scale = 0.0 if sim else 1.0
+
+
 func cancelar() -> void:
+	if _pausado:
+		_parar_clipe(false)
+	_pausado = false
 	golpe = ""
 	etapa = ""
 	if is_instance_valid(_aviso):

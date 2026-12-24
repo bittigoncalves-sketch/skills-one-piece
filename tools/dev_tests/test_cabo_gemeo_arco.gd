@@ -143,6 +143,7 @@ func _rodar() -> void:
 	ok("aceita", prog.aceitar_missao("os_cacadores_de_baleia"))
 	await _esperar_chegada("costa")
 	ok("três inimigos (%d)" % arco.inimigos.size(), arco.inimigos.size() == 3)
+	ok("Mr. 9 com o corpo próprio", _chefe() != null and _chefe().modelo_visual_id == "pi_mr_9_ref" and _chefe().player_de_animacao() != null)
 	ok("em terra firme", arco.inimigos.all(func(p) -> bool: return p.global_position.y > 0.0 and p.global_position.y < 14.0))
 	for i in 3:
 		arco.podar_inimigos()
