@@ -22,6 +22,9 @@ const LIMIAR := 0.02                                   # m: menos que isso não 
 # 17/12/2026: os barcos da frota e os companheiros também são espelhados (o convidado vê o casco, a vida dele e quem segue o anfitrião).
 const GRUPOS: Array[String] = ["enemy", "npc", "alvo_de_golpe", "barcos_historia", "pets_historia", "perigo_do_mar"]
 
+## Servidor: convidados cuja cena já existe (`estou_ouvindo`). Antes disso um pacote só gera "Node not found" no outro lado.
+var ouvintes: Array[int] = []
+
 ## A raiz do mapa deste lado (servidor: a da história; convidado: a da cena enxuta).
 var raiz: Node3D
 
@@ -37,6 +40,28 @@ var _alvos := {}                                       # convidado: caminho → 
 var _cache := {}                                       # convidado: caminho → nó
 var _vidas_pendentes := {}                             # convidado: caminho → vida recebida antes de o nó existir
 var _marcadores := {}                                  # convidado: caminho → marcador visual (entidade sem nó correspondente aqui)
+
+
+func _ready() -> void:
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		estou_ouvindo.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func estou_ouvindo() -> void:
+	var peer := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or peer <= 1 or peer in ouvintes:
+		return
+	ouvintes.append(peer)
+	_ultimo.clear()                                        # o retrato completo vai na próxima rodada
+	if not _sem_peca.is_empty():                           # o que já saiu do mapa antes de ele chegar
+		_remover.rpc_id(peer, _rodada, PackedStringArray(_sem_peca.keys()))
+
+
+func _difundir(metodo: StringName, args: Array) -> void:
+	for id in ouvintes:
+		if id in multiplayer.get_peers():
+			callv(&"rpc_id", [id, metodo] + args)
 
 
 func _physics_process(dt: float) -> void:
@@ -56,7 +81,7 @@ func _servidor(dt: float) -> void:
 		var ciclo := get_tree().get_first_node_in_group("ciclo_dia_noite") as CicloDiaNoite
 		if ciclo != null:
 			var clima := get_tree().get_first_node_in_group(VentoDoMar.GRUPO) as VentoDoMar
-			_hora_do_anfitriao.rpc(ciclo.hora, Vector3(clima.rumo, clima.forca, clima.chuva) if clima != null else Vector3.ZERO)
+			_difundir(&"_hora_do_anfitriao", [ciclo.hora, Vector3(clima.rumo, clima.forca, clima.chuva) if clima != null else Vector3.ZERO])
 	_t += dt
 	if _t < PERIODO:
 		return
@@ -76,7 +101,7 @@ func _servidor(dt: float) -> void:
 	var agora := {}
 	for g in GRUPOS:
 		for no in get_tree().get_nodes_in_group(g):
-			if not (no is Node3D) or no.is_in_group("player"):
+			if not (no is Node3D) or no.is_in_group("player") or no.has_meta("do_convidado"):
 				continue
 			var cena := get_tree().current_scene
 			var chave := ""
@@ -124,10 +149,10 @@ func _servidor(dt: float) -> void:
 			if fim > i and bytes > BYTES_DO_LOTE:
 				break
 			fim += 1
-		_receber.rpc(_rodada, chaves.slice(i, fim), pos.slice(i, fim), giro.slice(i, fim), tipos.slice(i, fim), vidas.slice(i, fim), visuais.slice(i, fim))
+		_difundir(&"_receber", [_rodada, chaves.slice(i, fim), pos.slice(i, fim), giro.slice(i, fim), tipos.slice(i, fim), vidas.slice(i, fim), visuais.slice(i, fim)])
 		i = fim
 	if not sumidos.is_empty():
-		_remover.rpc(_rodada, sumidos)
+		_difundir(&"_remover", [_rodada, sumidos])
 
 
 func _convidado(dt: float) -> void:
@@ -663,7 +688,7 @@ static func difundir_aviso(arvore: SceneTree, forma: int, a: Vector3, b: Vector3
 	espelho._aviso_n += 1
 	var n: int = espelho._aviso_n
 	var estilo: Variant = desenho.get("estilo") if desenho != null else null          # cor do perigo e símbolo
-	espelho._aviso.rpc(forma, a, b, medida, duracao, atraso, n, fica, int(estilo) if estilo != null else ESTILO_COMUM)
+	espelho._difundir(&"_aviso", [forma, a, b, medida, duracao, atraso, n, fica, int(estilo) if estilo != null else ESTILO_COMUM])
 	if desenho != null:
 		desenho.set_meta("aviso_n", n)
 		desenho.set_meta("aviso_ate", Time.get_ticks_msec() + int((duracao + fica + atraso) * 1000.0) - 60)      # a pausa do chefe empurra este prazo
@@ -700,10 +725,10 @@ static func acompanhar_aviso(desenho: Node3D, travou := false) -> void:
 	desenho.set_meta("aviso_segue_em", Time.get_ticks_msec() + SEGUE_MS)
 	var g := _geometria(desenho)
 	if travou:
-		espelho._aviso_travou.rpc(int(desenho.get_meta("aviso_n")), g[0], g[1])
+		espelho._difundir(&"_aviso_travou", [int(desenho.get_meta("aviso_n")), g[0], g[1]])
 	elif g != desenho.get_meta("aviso_g", []):
 		desenho.set_meta("aviso_g", g)
-		espelho._aviso_segue.rpc(int(desenho.get_meta("aviso_n")), g[0], g[1])
+		espelho._difundir(&"_aviso_segue", [int(desenho.get_meta("aviso_n")), g[0], g[1]])
 
 
 ## [a, b] do desenho, no formato das FORMA_*.
@@ -728,7 +753,7 @@ func _apagar_no_convidado(desenho: Node, so_escondeu := false) -> void:
 	desenho.remove_meta("aviso_n")
 	if (desenho.has_meta("aviso_parou") or Time.get_ticks_msec() < int(desenho.get_meta("aviso_ate"))) and is_inside_tree() \
 			and multiplayer.has_multiplayer_peer() and not multiplayer.get_peers().is_empty():
-		_aviso_cancelado.rpc(n)
+		_difundir(&"_aviso_cancelado", [n])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -781,7 +806,7 @@ static func difundir_pausa(quem: Node, desenho: Variant, sim: bool) -> void:
 			d.remove_meta("aviso_parou")
 	var espelho := _com_convidado(quem)
 	if espelho != null:
-		espelho._pausa.rpc(espelho._chave_no_servidor(quem), n, sim)
+		espelho._difundir(&"_pausa", [espelho._chave_no_servidor(quem), n, sim])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -822,7 +847,7 @@ func _entidade(chave: String) -> Node3D:
 static func difundir_onda(quem: Node3D, de: Vector3, ate: Vector3, graus: float, duracao: float) -> void:
 	var espelho := _com_convidado(quem)
 	if espelho != null:
-		espelho._onda.rpc(espelho._chave_no_servidor(quem), de, ate, graus, duracao)
+		espelho._difundir(&"_onda", [espelho._chave_no_servidor(quem), de, ate, graus, duracao])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -841,9 +866,9 @@ static func difundir_mira(quem: Node3D, fase: int, ponto: Vector3) -> void:
 	if espelho == null:
 		return
 	if fase == AtiradorDeMosquete.Mira.SEGUE:
-		espelho._mira_segue.rpc(espelho._chave_no_servidor(quem), ponto)
+		espelho._difundir(&"_mira_segue", [espelho._chave_no_servidor(quem), ponto])
 	else:
-		espelho._mira.rpc(espelho._chave_no_servidor(quem), fase, ponto)
+		espelho._difundir(&"_mira", [espelho._chave_no_servidor(quem), fase, ponto])
 
 
 @rpc("authority", "call_remote", "unreliable")
@@ -871,7 +896,7 @@ static func difundir_clipe(quem: Node, clipe: String, duracao: float) -> void:
 	var espelho := _com_convidado(quem)
 	if espelho == null:
 		return
-	espelho._clipe.rpc(espelho._chave_no_servidor(quem), clipe, duracao)
+	espelho._difundir(&"_clipe", [espelho._chave_no_servidor(quem), clipe, duracao])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -896,7 +921,7 @@ static func difundir_golpe(quem: Node3D, etapa: int, chave_do_golpe: String, ind
 	var espelho := _com_convidado(quem)
 	if espelho == null:
 		return
-	espelho._golpe_de_chefe.rpc(espelho._chave_no_servidor(quem), etapa, chave_do_golpe, indice, area.a, area.dir, float(area.comprimento), de, altura)
+	espelho._difundir(&"_golpe_de_chefe", [espelho._chave_no_servidor(quem), etapa, chave_do_golpe, indice, area.a, area.dir, float(area.comprimento), de, altura])
 
 
 @rpc("authority", "call_remote", "reliable")

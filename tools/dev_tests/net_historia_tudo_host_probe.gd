@@ -45,6 +45,10 @@ func rodar() -> void:
 	var piloto := false
 	var premiado := false
 	var t := 0
+	var fantasma: Node = null
+	var vida_vista := 0.0
+	var golpeado := false
+	var sumiu := false
 	var espada_no: Node = null
 	while t < 36000 and not root.multiplayer.get_peers().is_empty() and is_instance_valid(pc):
 		await physics_frame
@@ -58,6 +62,15 @@ func rodar() -> void:
 		if espada_no == null: espada_no = pc.get_node_or_null("EspadaDaHistoria")
 		if espada_no != null and espada_no.ativa: espada = true
 		if pc.combate_direcional != null and pc.combate_direcional.estado == 5: guarda = true
+		for n in get_nodes_in_group("enemy"):
+			if n.has_meta("do_convidado"):
+				if fantasma == null:
+					fantasma = n
+					vida_vista = n.health
+				elif not golpeado and t % 30 == 0 and n.global_position.distance_to(pc.global_position) < 8.0:
+					golpeado = true
+					n.take_damage(6.0, cena.jogador_local().global_position)
+		if golpeado and not is_instance_valid(fantasma): sumiu = true
 		# fase dos canhões: o convidado pede o leme; o casco vai até ele e um alvo fica no través
 		if FileAccess.file_exists("user://coop_fase_canhao") and not piloto:
 			barco.global_position += pc.global_position - barco.posto()
@@ -71,4 +84,6 @@ func rodar() -> void:
 	ok(guarda, "HOST: a guarda do convidado subiu no servidor")
 	ok(piloto, "HOST: o convidado assumiu o leme")
 	ok(float(alvo.get("golpes")) > 0.0, "HOST: o canhão pedido pelo convidado acertou o alvo (dano %.0f)" % float(alvo.get("golpes")))
+	ok(golpeado and vida_vista > 0.0, "HOST: viu o inimigo de missão do convidado e o feriu")
+	ok(sumiu, "HOST: o corpo sumiu quando o inimigo do convidado saiu")
 	quit(0)

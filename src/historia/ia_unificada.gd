@@ -94,7 +94,7 @@ func varrer(dt: float) -> void:
 	var agora := Time.get_ticks_msec()
 	var grupos := {}                         # chave → Array de {no, d2, por_si, fixo}
 	for no in membros():
-		if no.has_meta("espelhado") or no.is_in_group("fantoche_coop"):
+		if no.has_meta("espelhado") or no.has_meta("do_convidado") or no.is_in_group("fantoche_coop"):
 			continue                                  # co-op: quem pensa por ele é o anfitrião
 		var gerenciavel := e_gerenciavel(no)
 		if not gerenciavel and not e_ancora(no):

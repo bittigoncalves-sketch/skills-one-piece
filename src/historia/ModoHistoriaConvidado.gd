@@ -6,7 +6,7 @@ extends "res://src/historia/ModoHistoria.gd"
 ##   · inimigos, bestas, animais e personagens do mapa são FANTOCHES movidos pelo `EspelhoDeEntidades`, e quem os fere é o anfitrião;
 ##   · o corpo nasce pelo `MultiplayerSpawner` do servidor;
 ##   · soco, espada, guarda e o leme do barco do anfitrião viram pedidos (`AcoesDoConvidado`).
-## Missões são do progresso DELE: os inimigos que elas criam existem só nesta máquina.
+## Missões são do progresso DELE: os inimigos que elas criam nascem aqui; o anfitrião os vê e acerta (`inimigos_do_convidado.gd`).
 ## A raiz TEM de se chamar "ModoHistoria" (ver o .tscn): os caminhos do spawner e do `Players` precisam ser idênticos nos dois lados.
 
 const ModoHistoriaScript := preload("res://src/historia/ModoHistoria.gd")
@@ -38,6 +38,9 @@ func _ready() -> void:
 	_acoes.espelho = _espelho
 	_acoes.jogador_de = jogador_local
 	add_child(_acoes)
+	var meus := preload("res://src/historia/inimigos_do_convidado.gd").new()
+	meus.name = "InimigosDoConvidado"
+	add_child(meus)
 	await super()
 
 

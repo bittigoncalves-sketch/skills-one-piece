@@ -148,6 +148,28 @@ func rodar() -> void:
 		if menor < antes - 1.0: feitas += 1
 		else: sem_efeito.append(fruta)
 	ok(feitas > 0, "CONVIDADO: a técnica Z cobrou energia em %d de %d frutas; sem cobrança: %s" % [feitas, lista.size(), ", ".join(sem_efeito)])
+	# INIMIGO DE MISSÃO: nasce só aqui; o anfitrião tem de vê-lo e feri-lo
+	var dados := load("res://src/historia/east_blue/dados_east_blue.gd")
+	var meu := PersonagemMinePiece.new()
+	dados.ficha("")
+	for qual in dados._fichas.keys():
+		if not dados.ficha(qual).is_empty():
+			meu.montar(dados.ficha(qual).duplicate(true), qual)
+			break
+	meu.renasce = false
+	meu.position = eu.global_position + Vector3(3.0, 0.3, 0.0)
+	c.add_child(meu)
+	var antes := meu.health                              # a vida pode SUBIR no começo (o nível acompanha o jogador): conta só a queda
+	var perdeu := 0.0
+	for i in 900:
+		await physics_frame
+		if meu.health < antes: perdeu = antes - meu.health
+		antes = meu.health
+		if perdeu > 0.0: break
+	ok(perdeu > 0.0, "CONVIDADO: o golpe do anfitrião tirou vida do inimigo de missão dele (%.1f)" % perdeu)
+	await quadros(30)
+	meu.queue_free()
+	await quadros(150)
 	# CANHÕES pelo convidado
 	p.fruta = ""
 	p.item_ativo = "luta"

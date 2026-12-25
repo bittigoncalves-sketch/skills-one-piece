@@ -69,7 +69,7 @@ func aplicar() -> void:
 	tirar_da_particao(streaming)
 	var espelho := get_parent().get_node_or_null("EspelhoDeEntidades") if get_parent() != null else null
 	if espelho != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
-		espelho.vila_destruida.rpc()
+		espelho._difundir(&"vila_destruida", [])
 
 
 ## Só o mapa, sem save nem bote: também serve ao convidado do co-op.

@@ -295,7 +295,7 @@ func _animar_captura(alvo: Node3D, t: Dictionary) -> void:
 
 ## Corpo que a bola pode acertar: inimigo, bicho ou besta, vivo e que não seja do jogador.
 static func e_alvo(no: Node) -> bool:
-	if not (no is Node3D) or not is_instance_valid(no) or no.is_in_group("player") or no.has_meta("membro_tripulacao"):
+	if not (no is Node3D) or not is_instance_valid(no) or no.is_in_group("player") or no.has_meta("membro_tripulacao") or no.has_meta("do_convidado"):
 		return false
 	for g in GRUPOS_DE_ALVO:
 		if no.is_in_group(g):

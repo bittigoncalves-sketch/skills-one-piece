@@ -16,7 +16,7 @@ const FACCAO_DO_MAPA := "mapa"
 
 
 func membros() -> Array:
-	return get_tree().get_nodes_in_group("enemy")
+	return get_tree().get_nodes_in_group("enemy").filter(func(n: Node) -> bool: return not n.has_meta("do_convidado"))
 
 
 static func faccao_de(no: Node) -> String:

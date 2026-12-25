@@ -768,7 +768,7 @@ func _ready() -> void:
 			_hud.fechar_loja()                       # podia ser a conversa com quem acabou de morrer
 		var e := get_node_or_null("EspelhoDeEntidades")
 		if e != null and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
-			e.crises_perdidas.rpc(ProgressaoDoPersonagem.Consequencias.perdidas(progressao)))
+			e._difundir(&"crises_perdidas", [ProgressaoDoPersonagem.Consequencias.perdidas(progressao)]))
 	# Raid do Mine Piece (18/10/2026; desde 04/12/2026 começa só pelos cartazes de procurado, `CartazesDeProcurado`).
 	raid = preload("res://src/historia/raid/raid.gd").new()
 	raid.name = "Raid"
@@ -1322,6 +1322,9 @@ func _ligar_coop() -> void:
 	espelho.name = "EspelhoDeEntidades"
 	espelho.raiz = _raiz_do_mapa
 	add_child(espelho)
+	var dele := preload("res://src/historia/inimigos_do_convidado.gd").new()      # inimigos de missão do convidado: aqui se veem e se acertam
+	dele.name = "InimigosDoConvidado"
+	add_child(dele)
 	print("[ModoHistoria] sala de co-op aberta: convidados nascem em %s" % str(_jogadores.get_path()))
 
 
