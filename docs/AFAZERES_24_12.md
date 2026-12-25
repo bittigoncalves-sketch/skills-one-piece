@@ -14,13 +14,16 @@
 - [x] Colisão do relevo e fundo do mar de ilhas distantes só são feitos quando o jogador chega a 900 m (-500 MB de RAM, -140 MB de vídeo); 38 ilhas conferidas.
 - [x] Teste automatizado não grava mais no save real (apagou a campanha do dono em 24/12; cópia em `progresso.json.bak-apagado-por-teste-24-12`).
 - [x] Convidado com vida, energia, dash e fruta da própria ficha; água; vida dos inimigos e chefes; energia e recarga cobradas dele.
+- [x] Relevo e fundo do mar com vértices compactados sem fresta: vídeo 706 → 639 MB, carregamento +0,75 s (`test_malha_compacta`, sem furos).
+- [x] Scripts `jogar*.sh` e `servidor.sh` limitam as arenas do alocador: RAM de ~3,9 para 3,4–3,6 GB.
+- [x] O anfitrião vê e fere os inimigos de missão do convidado.
+- [x] Fim dos ~95 avisos "Node not found" na entrada.
+- [x] Convidado aceita e entrega missão conversando (tecla E) e pesca um peixe até o fim.
+- [x] Z/X/C/F das frutas iguais no solo e no convidado; corrigidas as técnicas que checavam o chão (Atsu X, Suna Z, Buda, Zushi, era do gelo).
 
 ## Aberto
-- [ ] Jogo ainda usa ~3,5 GB de RAM no modo batata (eram 4,0). Maiores parcelas: relevo em blocos e montagem da ilha inicial. Medir no PC de 8 GB.
-- [ ] Compactar os vértices do relevo e do fundo do mar pouparia ~100 MB de vídeo; não foi feito para não abrir frestas entre blocos.
-- [ ] Log do convidado: ~95 linhas "Node not found EspelhoDeEntidades" enquanto a cena troca (o anfitrião transmite antes; sem efeito visto).
-- [ ] Medir o desempenho no PC servidor (8 GB). Só foi medido no PC principal (RTX 3050).
-- [ ] Em rede, a técnica Z cobrou energia em 12 das 18 frutas testadas, igual ao jogo solo (3 ids antigos não equipam; mera, kira e mero não cobram). X, C e F não foram testados.
-- [x] Sonda em rede (18/18): o convidado entrega missão, as cenas terminam, o pet sai, ele monta e arremessa a linha.
-- [ ] No convidado falta conferir jogando: conversar com o NPC para entregar, puxar um peixe até o fim.
-- [ ] Inimigos das missões do convidado existem só no PC dele (o anfitrião não os vê); crises e vila destruída seguem o anfitrião.
+- [ ] Medir e jogar no PC servidor (8 GB). Abrir por `./jogar.sh` ou `./jogar_historia.sh`: aberto pelo editor do Godot o limite de memória não vale.
+- [ ] Ainda 3,4–3,6 GB de RAM no modo batata; o maior salto é o relevo das 38 ilhas (~1,2 GB). Próximo passo seria montar o relevo distante só quando a ilha estiver à vista.
+- [ ] Os inimigos de missão do convidado só atacam o convidado; crises e vila destruída seguem o anfitrião.
+- [ ] Buda, Zushi e era do gelo: corrigidos, sem teste em rede próprio.
+- [ ] `net_historia_host_probe`: o soco direcional falhou em 1 de 3 execuções (corrida de tempo entre os processos).
