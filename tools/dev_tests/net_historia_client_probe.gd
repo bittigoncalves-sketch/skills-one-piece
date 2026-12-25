@@ -11,6 +11,7 @@ func _init() -> void:
 	rodar.call_deferred()
 
 func rodar() -> void:
+	DirAccess.remove_absolute("user://coop_soco_conferido")
 	var modo = load("res://src/historia/ModoHistoria.gd")
 	modo.set("mapa_forcado", "res://tools/dev_tests/fixtures/mapa_baseplate.json")
 	modo.set("progresso_forcado", "user://coop_cliente.json")
@@ -127,10 +128,12 @@ func rodar() -> void:
 	var golpes := [0]
 	if eu2 != null and eu2.combate_direcional != null:
 		eu2.combate_direcional.golpe_iniciado.connect(func(_g, _i) -> void: golpes[0] += 1)
-		for i in 900:
+		for i in 3600:                                   # golpeia até o anfitrião conferir (os dois contam o tempo separados)
 			if i % 45 == 0:
 				eu2.combate_direcional.pedir_ataque(0)
 			await physics_frame
+			if i >= 300 and FileAccess.file_exists("user://coop_soco_conferido"):
+				break
 	ok(golpes[0] > 0, "CONVIDADO: deu %d golpe(s) direcionais" % golpes[0])
 	print("net_historia_client_probe: %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)

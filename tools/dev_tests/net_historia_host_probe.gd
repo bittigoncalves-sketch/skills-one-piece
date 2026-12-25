@@ -120,6 +120,7 @@ func rodar() -> void:
 	ok(socado, "HOST: o soco direcional do convidado feriu no anfitrião (dano %.1f)" % float(soco.get("golpes")))
 	var copia: Node3D = jogadores.get_node_or_null(convidado)
 	ok(copia != null and copia.get("combate_direcional") != null and copia.get("entrada_combate_direcional") == null, "HOST: o corpo do convidado tem o combate e não lê o teclado daqui")
+	FileAccess.open("user://coop_soco_conferido", FileAccess.WRITE).store_string("1")
 	for i in 1500:
 		await physics_frame
 	print("net_historia_host_probe: %d falhas" % falhas)
