@@ -34,6 +34,9 @@ if [ ! -f "$CACHE" ]; then
     exit $?
 fi
 
+# Modelos de Stand que faltam (fora do git): gera e importa, para o clone que já tinha cache.
+"$PROJ/tools/preparar_stands.sh" || { [ $? -eq 10 ] && "$GODOT" --headless --path "$PROJ" --import >/dev/null 2>&1; } || true
+
 # `class_name` declarados no fonte (só no início da linha — evita comentário e
 # texto solto). Comparados um a um com o que o cache registra.
 faltando=""

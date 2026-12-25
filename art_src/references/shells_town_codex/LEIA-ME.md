@@ -1,0 +1,14 @@
+# Shells Town — folhas de referência S1–S6
+
+Referências conceituais geradas com a ferramenta de imagens nativa do Codex em 04/12/2026, para orientar a modelagem. Não são modelos, plantas cotadas aprovadas nem evidência de integração no jogo. As réguas impressas são sugestões da geração; confirmar escala e espaço no mapa e no rig.
+
+- **S2 — estátua:** `estatua_morgan_tres_vistas.png` mostra frente, perfil, costas e tombada; a mandíbula de ferro está legível, mas o machado parece segurado. Em `estatua_morgan_braco_machado_alternativa.png`, a lâmina termina no antebraço, porém a mandíbula não parece metálica e há um chapéu de pirata. Combinar a mandíbula e o figurino da primeira com o braço da segunda. As alturas impressas (15 m e 18 m) são propostas independentes, não medidas acertadas.
+- **S3 — cruz:** `cruz_de_execucao.png` mostra frente, perfil, costas e 3/4, com cordas e altura indicada de 3 m. Verificar posicionamento das cordas contra o rig do Zoro.
+- **S5 — NPCs:** `npcs_rika_mae_coby.png` reúne as três folhas sem reduzir os originais, também disponíveis separadamente como `rika_tres_vistas.png`, `mae_da_rika_tres_vistas.png` e `coby_tres_vistas.png`. Cada personagem tem frente, perfil e costas. As escalas são ilustrativas e as de Rika e Coby incluem rótulos/logotipos além dos solicitados.
+- **S1 — base:** `base_153_tres_vistas.png` mostra fachada com MARINE, laterais, pátio e portão. A imagem não inclui a estátua no telhado e acrescenta legendas de materiais; acrescentar a estátua na modelagem e ajustar a implantação ao mapa. As cotas e os módulos gerados são apenas propostas.
+- **S4 — restaurante:** `restaurante_da_mae_da_rika_tres_vistas.png` mostra o exterior; `restaurante_da_mae_da_rika_interior.png`, salão e planta em corte. O interior foi gerado separadamente e não corresponde exatamente à fachada, às aberturas e ao telhado; reconciliar antes de construir. As medidas sugeridas não foram verificadas.
+- **S6 — Zoro:** `zoro_amarrado_e_de_pe.png` tem frente, perfil e costas de pé e uma vista amarrada. Os punhos e bainhas das três espadas requerem conferência na modelagem. Usar a cruz S3 como referência principal de estrutura.
+
+## Prompts resumidos
+
+Cada folha foi gerada separadamente como conceito 3D em blocos/voxel legíveis, materiais de aparência pixelada, acabamento detalhado, fundo neutro e escala em metros. O pedido incluiu: S2 Morgan com mandíbula de ferro, mão-machado, pedestal e versão tombada (segunda tentativa enfatiza prótese sem mão); S3 cruz de madeira de ~3 m com cordas e vistas; S5 Rika de vestido e tranças, mãe de avental, Coby de cabelo rosa, óculos e uniforme de recruta, cada qual em três vistas; S1 base com torre MARINE, muro, portão e pátio; S4 restaurante costeiro com três vistas e interior com salão, balcão e cozinha; S6 Zoro de bandana e três espadas de pé e amarrado sem espadas.

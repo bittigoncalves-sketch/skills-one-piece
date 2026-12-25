@@ -1,0 +1,71 @@
+{
+  "arquivo": "/home/gabriel-bitti/dev/skills-one-piece/remaster/shells_town/salto_pirata_v5.blend",
+  "blender": "5.2.0 LTS",
+  "cena": "Scene",
+  "piso": "patamar_00 • Maciço",
+  "quadros": [
+    130,
+    285
+  ],
+  "tolerancia_cm": 1.0,
+  "base_rigida": true,
+  "metros_por_unidade": 1.0,
+  "sistema": "METRIC",
+  "pecas": {
+    "Leme pirata bota_d": {
+      "penetracao": [
+        [
+          182,
+          185
+        ]
+      ],
+      "folga": [
+        [
+          130,
+          181
+        ]
+      ],
+      "sem_piso": [],
+      "minimo": {
+        "cm": -15.78114,
+        "quadro": 183
+      },
+      "maximo": {
+        "cm": 14.14537,
+        "quadro": 180
+      },
+      "final_cm": 0.0,
+      "quadros_com_vertices_fora": 0
+    },
+    "Leme pirata bota_e": {
+      "penetracao": [
+        [
+          132,
+          138
+        ],
+        [
+          182,
+          183
+        ]
+      ],
+      "folga": [
+        [
+          185,
+          285
+        ]
+      ],
+      "sem_piso": [],
+      "minimo": {
+        "cm": -4.0,
+        "quadro": 134
+      },
+      "maximo": {
+        "cm": 13.35626,
+        "quadro": 186
+      },
+      "final_cm": 10.228538513183594,
+      "quadros_com_vertices_fora": 0
+    }
+  },
+  "ha_divergencias": true
+}

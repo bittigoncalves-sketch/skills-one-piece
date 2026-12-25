@@ -1,0 +1,12 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Animações ["C", "Clique", "G", "OCEAN_MAN", "V", "X", "Z"] • ossos do rival 69
+Efeitos de raiz 265 de 265
+OCEAN_MAN | quadros 818.0 | desvio máximo em m 0.00013007437519 no quadro 521 ponto 1
+G | quadros 189.0 | desvio máximo em m 0.00039212673437 no quadro 188 ponto 24
+V | quadros 210.0 | desvio máximo em m 0.00041635963134 no quadro 209 ponto 24
+C | quadros 97.0 | desvio máximo em m 0.00041861427599 no quadro 96 ponto 24
+X | quadros 85.0 | desvio máximo em m 0.00045825372217 no quadro 84 ponto 26
+Z | quadros 126.0 | desvio máximo em m 0.00042180533637 no quadro 125 ponto 24
+Clique | quadros 111.0 | desvio máximo em m 0.00046746732551 no quadro 110 ponto 24
+Quadros comparados 1636 | falhas 0

@@ -1,0 +1,109 @@
+# Sonda 'chefe' (co-op em 2 processos), 23/12/2026. COM a difusão do golpe:
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: Jango / Chakram, visto pelo convidado: o chefe nasceu com o kit jango
+MEDIDA HOST: Jango / Chakram, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_jango (marcador, sem corpo)","nome":74.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":66.0,"vida_caiu":0.0,"voo":20.0,"voou":10.96}
+PASS HOST: Jango / Chakram, visto pelo convidado: leu o nome (74 quadros, sobre marcador_tMP_jango (marcador, sem corpo))
+PASS HOST: Jango / Chakram, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Jango / Chakram, visto pelo convidado: viu o projétil (20 quadros, 11.0 m)
+PASS HOST: Jango / Chakram, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Jango / Chakram, visto pelo convidado: nada sobrou
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o chefe nasceu com o kit krieg
+MEDIDA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado | {"cubos":44.0,"dono":"marcador_tMP_krieg (marcador, sem corpo)","nome":195.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":101.0,"vida_caiu":0.0,"voo":35.0,"voou":6.65}
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: leu o nome (195 quadros, sobre marcador_tMP_krieg (marcador, sem corpo))
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o contato (44 cubos)
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o projétil (35 quadros, 6.7 m)
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: nada sobrou
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o chefe nasceu com o kit bando_de_water7
+MEDIDA HOST: Chefe do Bando / Strong Right, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_pirate (marcador, sem corpo)","nome":73.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":67.0,"vida_caiu":0.0,"voo":18.0,"voou":11.2}
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: leu o nome (73 quadros, sobre marcador_tMP_pirate (marcador, sem corpo))
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o projétil (18 quadros, 11.2 m)
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o chefe nasceu com o kit base_de_marineford
+MEDIDA HOST: Capitão da Base / Galaxy Impact, visto pelo convidado | {"cubos":22.0,"dono":"marcador_tMP_pirate (marcador, sem corpo)","nome":111.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":103.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: leu o nome (111 quadros, sobre marcador_tMP_pirate (marcador, sem corpo))
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: viu o contato (22 cubos)
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o chefe nasceu com o kit guarda_do_ceu
+MEDIDA HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado | {"cubos":0.0,"dono":"marcador_tMP_pirate (marcador, sem corpo)","nome":29.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":85.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: leu o nome (29 quadros, sobre marcador_tMP_pirate (marcador, sem corpo))
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: sem contato, e o nome saiu com o cancelamento
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: nada sobrou
+MEDIDA HOST: Um, Dois, Jango! em anfitriao: vida máxima 100, dano na escala da história: true
+MEDIDA HOST: Um, Dois, Jango! em anfitriao | dano 35.5, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.32,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0
+PASS HOST: Um, Dois, Jango! em anfitriao: feriu (35.5)
+PASS HOST: Um, Dois, Jango! em anfitriao: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 71 quadros congelado)
+PASS HOST: Um, Dois, Jango! em anfitriao: voltou a andar (4.32 m em 1,2 s)
+PASS HOST: Um, Dois, Jango! em anfitriao: a cópia do servidor se soltou
+PASS HOST: Um, Dois, Jango! em anfitriao: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Um, Dois, Jango! em convidado: vida máxima 2048, dano na escala da história: false
+MEDIDA HOST: Um, Dois, Jango! em convidado | dano 5.0, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":3.88,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.
+PASS HOST: Um, Dois, Jango! em convidado: feriu (5.0)
+PASS HOST: Um, Dois, Jango! em convidado: viu o vermelho (84 quadros)
+PASS HOST: Um, Dois, Jango! em convidado: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 71 quadros congelado)
+PASS HOST: Um, Dois, Jango! em convidado: voltou a andar (3.88 m em 1,2 s)
+PASS HOST: Um, Dois, Jango! em convidado: a cópia do servidor se soltou
+PASS HOST: Um, Dois, Jango! em convidado: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Candle Lock em anfitriao: vida máxima 100, dano na escala da história: true
+MEDIDA HOST: Candle Lock em anfitriao | dano 35.7, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.7,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m G
+PASS HOST: Candle Lock em anfitriao: feriu (35.7)
+PASS HOST: Candle Lock em anfitriao: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 59 quadros congelado)
+PASS HOST: Candle Lock em anfitriao: voltou a andar (4.70 m em 1,2 s)
+PASS HOST: Candle Lock em anfitriao: a cópia do servidor se soltou
+PASS HOST: Candle Lock em anfitriao: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+MEDIDA HOST: Candle Lock em convidado: vida máxima 2048, dano na escala da história: false
+MEDIDA HOST: Candle Lock em convidado | dano 5.2, is_frozen aqui: logo true, ~3 s depois do prazo false (pose '', relógio da pose -1.0) | quem apanhou: {"andou_depois":4.27,"andou_preso":0.0,"linha":["0.1s 0.00m GELO dano Stunned","0.2s 0.00m GELO dano Stunned","0.3s 0.00m GELO dano Stunned","0.4s 0.00m GELO dano Stunned","0.5s 0.00m GELO dano Stunned","0.6s 0.00m GELO dano Stunned","0.7s 0.00m G
+PASS HOST: Candle Lock em convidado: feriu (5.2)
+PASS HOST: Candle Lock em convidado: viu o vermelho (54 quadros)
+PASS HOST: Candle Lock em convidado: ficou preso (andou 0.00 m entre 0,5 s e o fim do prazo, com W apertado; 59 quadros congelado)
+PASS HOST: Candle Lock em convidado: voltou a andar (4.27 m em 1,2 s)
+PASS HOST: Candle Lock em convidado: a cópia do servidor se soltou
+PASS HOST: Candle Lock em convidado: depois do prazo o servidor aceita a técnica X (limpando is_frozen à mão: true)
+=== host chefe: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado chefe: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/especialista-chefes_visto.{host,cli}.log
+
+# SEM (cópia com difundir_golpe devolvendo na primeira linha):
+PASS HOST: Jango / Chakram, visto pelo convidado: o chefe nasceu com o kit jango
+MEDIDA HOST: Jango / Chakram, visto pelo convidado | {"cubos":0.0,"dono":"","nome":0.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":67.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+FALHA HOST: Jango / Chakram, visto pelo convidado: leu o nome (0 quadros, sobre )
+FALHA HOST: Jango / Chakram, visto pelo convidado: viu o contato (0 cubos)
+FALHA HOST: Jango / Chakram, visto pelo convidado: viu o projétil (0 quadros, 0.0 m)
+PASS HOST: Jango / Chakram, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Jango / Chakram, visto pelo convidado: nada sobrou
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o chefe nasceu com o kit krieg
+MEDIDA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado | {"cubos":0.0,"dono":"","nome":0.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":103.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+FALHA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: leu o nome (0 quadros, sobre )
+FALHA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o contato (0 cubos)
+FALHA HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: viu o projétil (0 quadros, 0.0 m)
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Krieg / Gás Venenoso MH5, visto pelo convidado: nada sobrou
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o chefe nasceu com o kit bando_de_water7
+MEDIDA HOST: Chefe do Bando / Strong Right, visto pelo convidado | {"cubos":0.0,"dono":"","nome":0.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":67.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+FALHA HOST: Chefe do Bando / Strong Right, visto pelo convidado: leu o nome (0 quadros, sobre )
+FALHA HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o contato (0 cubos)
+FALHA HOST: Chefe do Bando / Strong Right, visto pelo convidado: viu o projétil (0 quadros, 0.0 m)
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Chefe do Bando / Strong Right, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o chefe nasceu com o kit base_de_marineford
+MEDIDA HOST: Capitão da Base / Galaxy Impact, visto pelo convidado | {"cubos":0.0,"dono":"","nome":0.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":103.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+FALHA HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: leu o nome (0 quadros, sobre )
+FALHA HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: viu o contato (0 cubos)
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Base / Galaxy Impact, visto pelo convidado: nada sobrou
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o chefe nasceu com o kit guarda_do_ceu
+MEDIDA HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado | {"cubos":0.0,"dono":"","nome":0.0,"sobra_cubos":0.0,"sobra_nome":0.0,"sobra_voo":0.0,"vermelho":85.0,"vida_caiu":0.0,"voo":0.0,"voou":0.0}
+FALHA HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: leu o nome (0 quadros, sobre )
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: sem contato, e o nome saiu com o cancelamento
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: o convidado não perdeu vida
+PASS HOST: Capitão da Guarda / Drop Mountain CANCELADO, visto pelo convidado: nada sobrou
+=== host chefe: 12 falhas ===
+=== convidado chefe: 0 falhas ===
+saida host=1 convidado=0 logs=/tmp/especialista-chefes_neg.{host,cli}.log

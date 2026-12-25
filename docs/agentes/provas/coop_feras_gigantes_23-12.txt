@@ -1,0 +1,236 @@
+PASS HOST: o convidado entrou
+PASS HOST: o pirata do mapa existe
+PASS HOST: o modelo fera_urso_tigre existe
+MEDIDA HOST: fera_urso_tigre / mordida / fica
+PASS HOST: fera_urso_tigre / mordida / fica: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / mordida / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / mordida / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / mordida / fica: enche no mesmo tempo (0.70 s aqui, 0.70 lá)
+PASS HOST: fera_urso_tigre / mordida / fica: some junto (0.93 s aqui, 1.01 lá)
+PASS HOST: fera_urso_tigre / mordida / fica: nada sobrou no chão
+PASS HOST: fera_urso_tigre / mordida / fica: quem fica dentro leva o dano (8.0, 0.70 s depois do aviso)
+MEDIDA HOST: fera_urso_tigre / mordida / foge
+PASS HOST: fera_urso_tigre / mordida / foge: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / mordida / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / mordida / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / mordida / foge: enche no mesmo tempo (0.70 s aqui, 0.70 lá)
+PASS HOST: fera_urso_tigre / mordida / foge: some junto (0.92 s aqui, 1.00 lá)
+PASS HOST: fera_urso_tigre / mordida / foge: nada sobrou no chão
+PASS HOST: fera_urso_tigre / mordida / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_urso_tigre / patada / fica
+PASS HOST: fera_urso_tigre / patada / fica: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / patada / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / patada / fica: mesma forma, lugar e tamanho (forma 3, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / patada / fica: enche no mesmo tempo (0.75 s aqui, 0.75 lá)
+PASS HOST: fera_urso_tigre / patada / fica: some junto (1.57 s aqui, 1.65 lá)
+PASS HOST: fera_urso_tigre / patada / fica: nada sobrou no chão
+PASS HOST: fera_urso_tigre / patada / fica: quem fica dentro leva o dano (4.0, 0.73 s depois do aviso)
+MEDIDA HOST: fera_urso_tigre / patada / foge
+PASS HOST: fera_urso_tigre / patada / foge: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / patada / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / patada / foge: mesma forma, lugar e tamanho (forma 3, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / patada / foge: enche no mesmo tempo (0.75 s aqui, 0.75 lá)
+PASS HOST: fera_urso_tigre / patada / foge: some junto (1.57 s aqui, 1.66 lá)
+PASS HOST: fera_urso_tigre / patada / foge: nada sobrou no chão
+PASS HOST: fera_urso_tigre / patada / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_urso_tigre / agarrao / fica
+PASS HOST: fera_urso_tigre / agarrao / fica: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / agarrao / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / agarrao / fica: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / agarrao / fica: enche no mesmo tempo (0.98 s aqui, 0.98 lá)
+PASS HOST: fera_urso_tigre / agarrao / fica: some junto (1.21 s aqui, 1.30 lá)
+PASS HOST: fera_urso_tigre / agarrao / fica: nada sobrou no chão
+PASS HOST: fera_urso_tigre / agarrao / fica: quem fica dentro leva o dano (9.2, 1.00 s depois do aviso)
+MEDIDA HOST: fera_urso_tigre / agarrao / foge
+PASS HOST: fera_urso_tigre / agarrao / foge: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / agarrao / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / agarrao / foge: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / agarrao / foge: enche no mesmo tempo (0.98 s aqui, 0.99 lá)
+PASS HOST: fera_urso_tigre / agarrao / foge: some junto (1.23 s aqui, 1.28 lá)
+PASS HOST: fera_urso_tigre / agarrao / foge: nada sobrou no chão
+PASS HOST: fera_urso_tigre / agarrao / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_urso_tigre / rugido / fica
+PASS HOST: fera_urso_tigre / rugido / fica: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / rugido / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / rugido / fica: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / rugido / fica: enche no mesmo tempo (1.38 s aqui, 1.39 lá)
+PASS HOST: fera_urso_tigre / rugido / fica: some junto (1.63 s aqui, 1.70 lá)
+PASS HOST: fera_urso_tigre / rugido / fica: nada sobrou no chão
+PASS HOST: fera_urso_tigre / rugido / fica: quem fica dentro leva o dano (7.2, 1.40 s depois do aviso)
+MEDIDA HOST: fera_urso_tigre / rugido / foge
+PASS HOST: fera_urso_tigre / rugido / foge: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / rugido / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / rugido / foge: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / rugido / foge: enche no mesmo tempo (1.38 s aqui, 1.38 lá)
+PASS HOST: fera_urso_tigre / rugido / foge: some junto (1.62 s aqui, 1.70 lá)
+PASS HOST: fera_urso_tigre / rugido / foge: nada sobrou no chão
+PASS HOST: fera_urso_tigre / rugido / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_urso_tigre / rugido / pausa
+PASS HOST: fera_urso_tigre / rugido / pausa: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / rugido / pausa: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / rugido / pausa: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / rugido / pausa: enche no mesmo tempo (1.64 s aqui, 1.63 lá)
+PASS HOST: fera_urso_tigre / rugido / pausa: some junto (1.88 s aqui, 1.95 lá)
+PASS HOST: fera_urso_tigre / rugido / pausa: nada sobrou no chão
+PASS HOST: fera_urso_tigre / rugido / pausa: quem fica dentro leva o dano (7.2, 1.65 s depois do aviso)
+MEDIDA HOST: fera_urso_tigre / rugido / cancela
+PASS HOST: fera_urso_tigre / rugido / cancela: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / rugido / cancela: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / rugido / cancela: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / rugido / cancela: some junto (0.08 s aqui, 0.10 lá)
+PASS HOST: fera_urso_tigre / rugido / cancela: nada sobrou no chão
+PASS HOST: fera_urso_tigre / rugido / cancela: sem dano (caiu 0.0)
+MEDIDA HOST: fera_urso_tigre / rugido / morre
+PASS HOST: fera_urso_tigre / rugido / morre: o convidado viu o vermelho
+PASS HOST: fera_urso_tigre / rugido / morre: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_urso_tigre / rugido / morre: mesma forma, lugar e tamanho (forma 1, diferença 0.00 m)
+PASS HOST: fera_urso_tigre / rugido / morre: some junto (0.08 s aqui, 0.10 lá)
+PASS HOST: fera_urso_tigre / rugido / morre: nada sobrou no chão
+PASS HOST: fera_urso_tigre / rugido / morre: sem dano (caiu 0.0)
+PASS HOST: o modelo fera_tigre_elefante existe
+MEDIDA HOST: fera_tigre_elefante / presas / fica
+PASS HOST: fera_tigre_elefante / presas / fica: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / presas / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / presas / fica: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / presas / fica: enche no mesmo tempo (1.19 s aqui, 1.20 lá)
+PASS HOST: fera_tigre_elefante / presas / fica: some junto (2.55 s aqui, 2.60 lá)
+PASS HOST: fera_tigre_elefante / presas / fica: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / presas / fica: quem fica dentro leva o dano (9.8, 1.71 s depois do aviso)
+MEDIDA HOST: fera_tigre_elefante / presas / foge
+PASS HOST: fera_tigre_elefante / presas / foge: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / presas / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / presas / foge: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / presas / foge: enche no mesmo tempo (1.19 s aqui, 1.20 lá)
+PASS HOST: fera_tigre_elefante / presas / foge: some junto (2.55 s aqui, 2.60 lá)
+PASS HOST: fera_tigre_elefante / presas / foge: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / presas / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tigre_elefante / tromba / fica
+PASS HOST: fera_tigre_elefante / tromba / fica: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / tromba / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / tromba / fica: mesma forma, lugar e tamanho (forma 3, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / tromba / fica: enche no mesmo tempo (0.88 s aqui, 0.90 lá)
+PASS HOST: fera_tigre_elefante / tromba / fica: some junto (1.13 s aqui, 1.20 lá)
+PASS HOST: fera_tigre_elefante / tromba / fica: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / tromba / fica: quem fica dentro leva o dano (8.0, 0.92 s depois do aviso)
+MEDIDA HOST: fera_tigre_elefante / tromba / foge
+PASS HOST: fera_tigre_elefante / tromba / foge: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / tromba / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / tromba / foge: mesma forma, lugar e tamanho (forma 3, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / tromba / foge: enche no mesmo tempo (0.88 s aqui, 0.90 lá)
+PASS HOST: fera_tigre_elefante / tromba / foge: some junto (1.13 s aqui, 1.20 lá)
+PASS HOST: fera_tigre_elefante / tromba / foge: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / tromba / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tigre_elefante / pisao / fica
+PASS HOST: fera_tigre_elefante / pisao / fica: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / pisao / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / pisao / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / pisao / fica: enche no mesmo tempo (1.38 s aqui, 1.39 lá)
+PASS HOST: fera_tigre_elefante / pisao / fica: some junto (1.61 s aqui, 1.70 lá)
+PASS HOST: fera_tigre_elefante / pisao / fica: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / pisao / fica: quem fica dentro leva o dano (9.2, 1.42 s depois do aviso)
+MEDIDA HOST: fera_tigre_elefante / pisao / foge
+PASS HOST: fera_tigre_elefante / pisao / foge: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / pisao / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / pisao / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / pisao / foge: enche no mesmo tempo (1.38 s aqui, 1.39 lá)
+PASS HOST: fera_tigre_elefante / pisao / foge: some junto (1.62 s aqui, 1.70 lá)
+PASS HOST: fera_tigre_elefante / pisao / foge: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / pisao / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tigre_elefante / pisao / pausa
+PASS HOST: fera_tigre_elefante / pisao / pausa: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / pisao / pausa: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / pisao / pausa: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / pisao / pausa: enche no mesmo tempo (1.64 s aqui, 1.63 lá)
+PASS HOST: fera_tigre_elefante / pisao / pausa: some junto (1.88 s aqui, 1.95 lá)
+PASS HOST: fera_tigre_elefante / pisao / pausa: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / pisao / pausa: quem fica dentro leva o dano (9.2, 1.66 s depois do aviso)
+MEDIDA HOST: fera_tigre_elefante / pisao / cancela
+PASS HOST: fera_tigre_elefante / pisao / cancela: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / pisao / cancela: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / pisao / cancela: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / pisao / cancela: some junto (0.08 s aqui, 0.08 lá)
+PASS HOST: fera_tigre_elefante / pisao / cancela: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / pisao / cancela: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tigre_elefante / pisao / morre
+PASS HOST: fera_tigre_elefante / pisao / morre: o convidado viu o vermelho
+PASS HOST: fera_tigre_elefante / pisao / morre: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tigre_elefante / pisao / morre: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tigre_elefante / pisao / morre: some junto (0.08 s aqui, 0.10 lá)
+PASS HOST: fera_tigre_elefante / pisao / morre: nada sobrou no chão
+PASS HOST: fera_tigre_elefante / pisao / morre: sem dano (caiu 0.0)
+PASS HOST: o modelo fera_tartaruga_vaca existe
+MEDIDA HOST: fera_tartaruga_vaca / chifres / fica
+PASS HOST: fera_tartaruga_vaca / chifres / fica: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / chifres / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / fica: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / chifres / fica: enche no mesmo tempo (1.28 s aqui, 1.30 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / fica: some junto (2.75 s aqui, 2.80 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / fica: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / chifres / fica: quem fica dentro leva o dano (9.2, 1.90 s depois do aviso)
+MEDIDA HOST: fera_tartaruga_vaca / chifres / foge
+PASS HOST: fera_tartaruga_vaca / chifres / foge: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / chifres / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / foge: mesma forma, lugar e tamanho (forma 2, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / chifres / foge: enche no mesmo tempo (1.28 s aqui, 1.28 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / foge: some junto (2.75 s aqui, 2.80 lá)
+PASS HOST: fera_tartaruga_vaca / chifres / foge: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / chifres / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tartaruga_vaca / casco / fica
+PASS HOST: fera_tartaruga_vaca / casco / fica: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / casco / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / casco / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / casco / fica: enche no mesmo tempo (1.68 s aqui, 1.68 lá)
+PASS HOST: fera_tartaruga_vaca / casco / fica: some junto (3.15 s aqui, 3.20 lá)
+PASS HOST: fera_tartaruga_vaca / casco / fica: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / casco / fica: quem fica dentro leva o dano (4.3, 2.26 s depois do aviso)
+MEDIDA HOST: fera_tartaruga_vaca / casco / foge
+PASS HOST: fera_tartaruga_vaca / casco / foge: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / casco / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / casco / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / casco / foge: enche no mesmo tempo (1.68 s aqui, 1.68 lá)
+PASS HOST: fera_tartaruga_vaca / casco / foge: some junto (3.13 s aqui, 3.20 lá)
+PASS HOST: fera_tartaruga_vaca / casco / foge: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / casco / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tartaruga_vaca / queda / fica
+PASS HOST: fera_tartaruga_vaca / queda / fica: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / queda / fica: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / queda / fica: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / queda / fica: enche no mesmo tempo (1.28 s aqui, 1.28 lá)
+PASS HOST: fera_tartaruga_vaca / queda / fica: some junto (1.53 s aqui, 1.60 lá)
+PASS HOST: fera_tartaruga_vaca / queda / fica: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / queda / fica: quem fica dentro leva o dano (9.8, 1.30 s depois do aviso)
+MEDIDA HOST: fera_tartaruga_vaca / queda / foge
+PASS HOST: fera_tartaruga_vaca / queda / foge: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / queda / foge: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / queda / foge: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / queda / foge: enche no mesmo tempo (1.28 s aqui, 1.28 lá)
+PASS HOST: fera_tartaruga_vaca / queda / foge: some junto (1.53 s aqui, 1.60 lá)
+PASS HOST: fera_tartaruga_vaca / queda / foge: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / queda / foge: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tartaruga_vaca / queda / pausa
+PASS HOST: fera_tartaruga_vaca / queda / pausa: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / queda / pausa: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / queda / pausa: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / queda / pausa: enche no mesmo tempo (1.53 s aqui, 1.53 lá)
+PASS HOST: fera_tartaruga_vaca / queda / pausa: some junto (1.78 s aqui, 1.85 lá)
+PASS HOST: fera_tartaruga_vaca / queda / pausa: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / queda / pausa: quem fica dentro leva o dano (9.8, 1.55 s depois do aviso)
+MEDIDA HOST: fera_tartaruga_vaca / queda / cancela
+PASS HOST: fera_tartaruga_vaca / queda / cancela: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / queda / cancela: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / queda / cancela: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / queda / cancela: some junto (0.08 s aqui, 0.10 lá)
+PASS HOST: fera_tartaruga_vaca / queda / cancela: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / queda / cancela: sem dano (caiu 0.0)
+MEDIDA HOST: fera_tartaruga_vaca / queda / morre
+PASS HOST: fera_tartaruga_vaca / queda / morre: o convidado viu o vermelho
+PASS HOST: fera_tartaruga_vaca / queda / morre: um só vermelho em cada tela (1 aqui, 1 lá)
+PASS HOST: fera_tartaruga_vaca / queda / morre: mesma forma, lugar e tamanho (forma 0, diferença 0.00 m)
+PASS HOST: fera_tartaruga_vaca / queda / morre: some junto (0.09 s aqui, 0.10 lá)
+PASS HOST: fera_tartaruga_vaca / queda / morre: nada sobrou no chão
+PASS HOST: fera_tartaruga_vaca / queda / morre: sem dano (caiu 0.0)
+=== host feras: 0 falhas ===
+PASS CONVIDADO: nasceu
+=== convidado feras: 0 falhas ===
+erros de motor no log: host=1 convidado=1
+saida host=0 convidado=0 logs=/tmp/claude-1000/s/528682100767/scratchpad/feras3.{host,cli}.log

@@ -1,0 +1,182 @@
+# agente-chefe 23/12 14:32: PresoNoCombo (Mero, Soru, esgrima V) e paralisia por dano, no jogo (fixture).
+R fera_urso_tigre livre: relogio 0.167->0.300 clipe 0.538->0.648 dano=48.1 malhas_vermelhas=0 chefe=true etapa=contatos preso_ainda=false
+R fera_urso_tigre preso: relogio 0.167->0.300 clipe 0.149->0.259 dano=40.2 malhas_vermelhas=0 chefe=true etapa= preso_ainda=true
+R fera_urso_tigre paralisado: relogio 0.167->0.167 clipe 0.534->0.644 dano=940.2 malhas_vermelhas=2 chefe=true etapa=aviso preso_ainda=false
+R fera_tigre_elefante livre: relogio 0.167->0.300 clipe 0.133->0.231 dano=45.9 malhas_vermelhas=0 chefe=true etapa= preso_ainda=false
+R fera_tigre_elefante preso: relogio 0.167->0.300 clipe 0.477->0.575 dano=45.9 malhas_vermelhas=0 chefe=true etapa= preso_ainda=true
+R fera_tigre_elefante paralisado: relogio 0.167->0.167 clipe 0.477->0.575 dano=45.9 malhas_vermelhas=2 chefe=true etapa= preso_ainda=false
+R fera_tartaruga_vaca livre: relogio 0.167->0.300 clipe 0.156->0.270 dano=48.8 malhas_vermelhas=0 chefe=true etapa= preso_ainda=false
+R fera_tartaruga_vaca preso: relogio 0.167->0.300 clipe 0.561->0.674 dano=48.8 malhas_vermelhas=0 chefe=true etapa= preso_ainda=true
+R fera_tartaruga_vaca paralisado: relogio 0.167->0.167 clipe 0.155->0.269 dano=48.8 malhas_vermelhas=2 chefe=true etapa= preso_ainda=false
+R gorila_rei livre: relogio 0.183->0.317 clipe 0.162->0.291 dano=944.4 malhas_vermelhas=0 chefe=true etapa=aviso preso_ainda=false
+R gorila_rei preso: relogio 0.183->0.317 clipe 0.162->0.291 dano=44.4 malhas_vermelhas=0 chefe=true etapa= preso_ainda=true
+R gorila_rei paralisado: relogio 0.183->0.183 clipe 0.168->0.291 dano=44.4 malhas_vermelhas=7 chefe=true etapa=aviso preso_ainda=false
+R dawn_animal_javali_rei livre: relogio 0.183->0.317 clipe 0.100->0.172 dano=28.5 malhas_vermelhas=0 chefe=true etapa= preso_ainda=false
+R dawn_animal_javali_rei preso: relogio 0.183->0.317 clipe 0.100->0.172 dano=28.5 malhas_vermelhas=0 chefe=true etapa= preso_ainda=true
+R dawn_animal_javali_rei paralisado: relogio 0.183->0.183 clipe 0.100->0.172 dano=19.8 malhas_vermelhas=2 chefe=true etapa= preso_ainda=false
+R selvagem preso=false: andou 3.86 m, feriu 2 quadros
+R selvagem preso=true: andou 3.86 m, feriu 2 quadros
+R besta preso=false: andou 9.99 m, feriu 0 quadros
+R besta preso=true: andou 9.99 m, feriu 0 quadros
+R luffy ia_do_mod=<null> faccao=aliado invocado=false grupos=[&"npc", &"alvo_de_golpe", &"personagens_east_blue"]
+R luffy vida 220.0->218.2 alvo=1:<CharacterBody3D#1269095744130>
+R luffy depois de 60 golpes: vivo=false
+R FIM
+
+# SONDA
+extends SceneTree
+const PROG := "user://sonda_chefe_prisao.json"
+var j: Node3D
+var centro := Vector3.ZERO
+func _init() -> void:
+	rodar.call_deferred()
+func q(n: int) -> void:
+	for i in n:
+		await physics_frame
+func bicho(id: String, classe: String, dist: float) -> Node3D:
+	var bib: BibliotecaDeModelos = MapaMontador.biblioteca_em_uso()
+	var a = load(classe).new()
+	var ficha := bib.ficha_de_animal(id)
+	a.montar(bib, id, ficha, {"id": "s", "especie": id, "quantidade": 1, "centro": centro, "meio": Vector3(40, 30, 40), "base": Basis.IDENTITY, "ficha": ficha})
+	a.position = centro + Vector3(dist, 0.5, 0)
+	a.ponto_de_origem = a.position
+	current_scene.add_child(a)
+	a.alvo = j
+	a.max_health = 100000.0
+	a.health = 100000.0
+	return a
+func jog() -> void:
+	j.global_position = centro
+	j.set("velocity", Vector3.ZERO)
+	j.remove_meta("damage_immune")
+func rodar() -> void:
+	await process_frame
+	var modo = load("res://src/historia/ModoHistoria.gd")
+	modo.set("mapa_forcado", "res://tools/dev_tests/fixtures/mapa_baseplate.json")
+	modo.set("progresso_forcado", PROG)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROG))
+	var prog = load("res://src/historia/progressao.gd").carregar(PROG)
+	prog.corpo = "masculino"
+	prog.salvar(PROG)
+	root.get_node("GameFlow").start_story()
+	for i in 900:
+		await physics_frame
+		if get_first_node_in_group("player") != null: break
+	await q(150)
+	j = get_first_node_in_group("player")
+	centro = j.global_position
+	var F := "res://src/historia/bosses/feras/fera_da_ilha.gd"
+	for c: Array in [["fera_urso_tigre", F, "mordida", 6.0], ["fera_tigre_elefante", F, "pisao", 6.0], ["fera_tartaruga_vaca", F, "queda", 6.0],
+			["gorila_rei", "res://src/historia/bosses/gorila_rei/gorila_rei_da_ilha.gd", "giro", 3.0],
+			["dawn_animal_javali_rei", "res://src/historia/dawn/eventos/javali_rei_da_ilha.gd", "pisada", 3.0]]:
+		for modo_p: String in ["livre", "preso", "paralisado"]:
+			var a = await _novo(c)
+			a.combate.iniciar(c[2], j)
+			for i in 120:
+				jog()
+				await physics_frame
+				if a.combate.etapa == "aviso": break
+			await q(10)
+			j.max_health = 1000.0
+			j.health = 1000.0
+			var t0: float = a.combate.t
+			var ap: AnimationPlayer = a.combate.get("_ap")
+			var an0 := ap.current_animation_position if ap != null and ap.is_playing() else -1.0
+			if modo_p == "preso": PresoNoCombo.prender(a, 4.0)
+			if modo_p == "paralisado": a.take_damage(10.0, centro)
+			var pisca := 0
+			for m in a.find_children("*", "MeshInstance3D", true, false):
+				pisca += int((m as MeshInstance3D).material_overlay != null)
+			await q(8)
+			var t1: float = a.combate.t
+			var an1 := ap.current_animation_position if ap != null and ap.is_playing() else -1.0
+			var dano := 0.0
+			for i in 200:
+				jog()
+				await physics_frame
+				if j.health < 1000.0:
+					dano += 1000.0 - j.health
+					j.health = 1000.0
+			print("R %s %s: relogio %.3f->%.3f clipe %.3f->%.3f dano=%.1f malhas_vermelhas=%d chefe=%s etapa=%s preso_ainda=%s" % [c[0], modo_p, t0, t1, an0, an1, dano, pisca, ReacaoDeGolpe.e_chefe(a), a.combate.etapa, PresoNoCombo.preso(a)])
+			a.queue_free()
+			await q(5)
+	# selvagem e besta do mar presos (Mero, Soru, esgrima V)
+	for nome: String in ["selvagem", "besta"]:
+		for preso: bool in [false, true]:
+			var n: Node3D
+			var onde := centro + Vector3(7, 0.5, 0)
+			if nome == "selvagem":
+				n = load("res://src/historia/captura/personagem_selvagem.gd").new()
+				n.montar("dadan")
+				n.position = onde
+				n.casa = onde
+				n.jogador_de = func() -> Node3D: return j
+				current_scene.add_child(n)
+				n.call("_provocar")
+			else:
+				var bib := BibliotecaDeModelos.padrao()
+				n = load("res://src/historia/bestas_mar/besta_do_mar.gd").new()
+				n.montar(bib, "besta_mar_bovina", {"tamanho": bib.tamanho_padrao("besta_mar_bovina"), "rotacao_graus": Vector3.ZERO})
+				onde = centro + Vector3(float(n.ficha.alcance) + 8.0, 0.5, 0)
+				n.position = onde
+				current_scene.add_child(n)
+				n.origem = onde
+				n.praia = onde
+				n.alvo_de = func() -> Node3D: return j
+				n.alvo = j
+				n.agressiva = true
+				n.mudar("idle")
+			n.set("max_health", 100000.0)
+			n.set("health", 100000.0)
+			await q(30)
+			j.health = j.max_health
+			if preso: PresoNoCombo.prender(n, 4.0)
+			var de := n.global_position
+			var andou := 0.0
+			var feriu := 0
+			for i in 220:
+				jog()
+				await physics_frame
+				andou = maxf(andou, Vector2(n.global_position.x - de.x, n.global_position.z - de.z).length())
+				if j.health < j.max_health:
+					feriu += 1
+					j.health = j.max_health
+			print("R %s preso=%s: andou %.2f m, feriu %d quadros" % [nome, preso, andou, feriu])
+			n.queue_free()
+			await q(20)
+	# Luffy do mapa
+	var D = load("res://src/historia/east_blue/dados_east_blue.gd")
+	var P = load("res://src/historia/east_blue/personagem_mine_piece.gd")
+	var ficha: Dictionary = D.ficha("luffy_east_blue")
+	var l = P.new()
+	l.montar(ficha, str(ficha.get("modelo", "")))
+	l.position = centro + Vector3(4, 0.5, 0)
+	l.ponto_de_origem = l.position
+	current_scene.add_child(l)
+	await q(20)
+	var v: float = l.health
+	print("R luffy ia_do_mod=%s faccao=%s invocado=%s grupos=%s" % [l.ia_do_mod, ficha.get("faccao"), l.is_in_group("invocados_do_jogador"), str(l.get_groups())])
+	l.set_meta("dano_do_jogador", true)
+	l.take_damage(10.0, j.global_position)
+	l.remove_meta("dano_do_jogador")
+	for i in 120:
+		jog()
+		await physics_frame
+	print("R luffy vida %.1f->%.1f alvo=%s" % [v, l.health, l.cerebro.alvo])
+	for i in 60:
+		l.take_damage(1000.0, j.global_position)
+		await q(5)
+		if not is_instance_valid(l) or not l.vivo(): break
+	print("R luffy depois de 60 golpes: vivo=%s" % (is_instance_valid(l) and l.vivo()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROG))
+	print("R FIM")
+	quit(0)
+func _novo(c: Array) -> Node3D:
+	jog()
+	var a = bicho(c[0], c[1], float(c[3]))
+	for i in 30:
+		jog()
+		await physics_frame
+	a.combate.cancelar()
+	a.global_position = centro + Vector3(float(c[3]), 0.5, 0)
+	return a

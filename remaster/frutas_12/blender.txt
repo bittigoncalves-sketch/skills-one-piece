@@ -1,0 +1,13 @@
+OK atsu 4 286
+OK bara 4 268
+OK batto 4 286
+OK gasu 4 286
+OK mochi 5 377
+OK noro 4 268
+OK numa 4 304
+OK ori 4 268
+OK oto 4 268
+OK shiro 4 334
+OK susu 4 286
+OK yuki 4 286
+Validados 12 Blenders, 69 ossos, 98 vídeos, 7034 quadros

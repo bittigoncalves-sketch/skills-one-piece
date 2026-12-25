@@ -1,0 +1,437 @@
+[
+  {
+    "acao": "Pose_Capitao_das_Mares",
+    "inicio": 1,
+    "quadros": 48,
+    "amostra": 26,
+    "paralisia": [],
+    "tomadas": []
+  },
+  {
+    "acao": "X_Mare_de_Canhoes",
+    "inicio": 50,
+    "quadros": 79,
+    "amostra": 26,
+    "paralisia": [
+      [
+        33,
+        38
+      ],
+      [
+        45,
+        50
+      ],
+      [
+        57,
+        64
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Bateria"
+      },
+      {
+        "quadro": 23,
+        "nome": "Linha de tiro"
+      },
+      {
+        "quadro": 42,
+        "nome": "Impactos e marca"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Ancora_Fantasma",
+    "inicio": 130,
+    "quadros": 75,
+    "amostra": 26,
+    "paralisia": [
+      [
+        29,
+        62
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 18,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 27,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 44,
+        "nome": "Soco autom\u00e1tico"
+      }
+    ]
+  },
+  {
+    "acao": "Clique_Rajada_do_Capitao",
+    "inicio": 206,
+    "quadros": 70,
+    "amostra": 48,
+    "paralisia": [
+      [
+        10,
+        55
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Guarda"
+      },
+      {
+        "quadro": 17,
+        "nome": "Punhos"
+      },
+      {
+        "quadro": 42,
+        "nome": "Repuls\u00e3o"
+      }
+    ]
+  },
+  {
+    "acao": "C_Prisao_das_Profundezas",
+    "inicio": 277,
+    "quadros": 104,
+    "amostra": 55,
+    "paralisia": [
+      [
+        7,
+        19
+      ],
+      [
+        31,
+        90
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Rosa dos ventos"
+      },
+      {
+        "quadro": 17,
+        "nome": "Mergulho"
+      },
+      {
+        "quadro": 35,
+        "nome": "Pris\u00e3o"
+      },
+      {
+        "quadro": 82,
+        "nome": "Liberta\u00e7\u00e3o"
+      }
+    ]
+  },
+  {
+    "acao": "V_Dominio_dos_Sete_Mares",
+    "inicio": 382,
+    "quadros": 145,
+    "amostra": 87,
+    "paralisia": [
+      [
+        24,
+        122
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Comando e leme"
+      },
+      {
+        "quadro": 20,
+        "nome": "Alcance"
+      },
+      {
+        "quadro": 47,
+        "nome": "Arrasto"
+      },
+      {
+        "quadro": 76,
+        "nome": "Prepara\u00e7\u00e3o"
+      },
+      {
+        "quadro": 104,
+        "nome": "Impacto"
+      },
+      {
+        "quadro": 118,
+        "nome": "Onda circular"
+      }
+    ]
+  },
+  {
+    "acao": "F_Passagem_das_Mares",
+    "inicio": 528,
+    "quadros": 62,
+    "amostra": 21,
+    "paralisia": [
+      [
+        19,
+        25
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Partida"
+      },
+      {
+        "quadro": 13,
+        "nome": "Travessia"
+      },
+      {
+        "quadro": 31,
+        "nome": "Retomada"
+      }
+    ]
+  },
+  {
+    "acao": "X_Mare_de_Canhoes_Ar",
+    "inicio": 591,
+    "quadros": 79,
+    "amostra": 26,
+    "paralisia": [
+      [
+        33,
+        38
+      ],
+      [
+        45,
+        50
+      ],
+      [
+        57,
+        64
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Bateria"
+      },
+      {
+        "quadro": 23,
+        "nome": "Linha de tiro"
+      },
+      {
+        "quadro": 42,
+        "nome": "Impactos e marca"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Ancora_Fantasma_Ar",
+    "inicio": 671,
+    "quadros": 75,
+    "amostra": 26,
+    "paralisia": [
+      [
+        29,
+        62
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 18,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 27,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 44,
+        "nome": "Soco autom\u00e1tico"
+      }
+    ]
+  },
+  {
+    "acao": "Clique_Rajada_do_Capitao_Ar",
+    "inicio": 747,
+    "quadros": 70,
+    "amostra": 48,
+    "paralisia": [
+      [
+        10,
+        55
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Guarda"
+      },
+      {
+        "quadro": 17,
+        "nome": "Punhos"
+      },
+      {
+        "quadro": 42,
+        "nome": "Queda"
+      }
+    ]
+  },
+  {
+    "acao": "C_Prisao_das_Profundezas_Ar",
+    "inicio": 818,
+    "quadros": 104,
+    "amostra": 55,
+    "paralisia": [
+      [
+        7,
+        19
+      ],
+      [
+        31,
+        90
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Rosa dos ventos"
+      },
+      {
+        "quadro": 17,
+        "nome": "Mergulho"
+      },
+      {
+        "quadro": 35,
+        "nome": "Pris\u00e3o"
+      },
+      {
+        "quadro": 82,
+        "nome": "Liberta\u00e7\u00e3o"
+      }
+    ]
+  },
+  {
+    "acao": "F_Passagem_das_Mares_Ar",
+    "inicio": 923,
+    "quadros": 62,
+    "amostra": 21,
+    "paralisia": [
+      [
+        19,
+        25
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Partida"
+      },
+      {
+        "quadro": 13,
+        "nome": "Travessia"
+      },
+      {
+        "quadro": 31,
+        "nome": "Retomada"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Puxao_sem_marca",
+    "inicio": 986,
+    "quadros": 67,
+    "amostra": 42,
+    "paralisia": [
+      [
+        29,
+        54
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 18,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 27,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 44,
+        "nome": "Recolhimento"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Impacto_no_solo",
+    "inicio": 1054,
+    "quadros": 55,
+    "amostra": 31,
+    "paralisia": [],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 18,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 27,
+        "nome": "Impacto no piso"
+      }
+    ]
+  },
+  {
+    "acao": "G_Onda_Final",
+    "inicio": 1110,
+    "quadros": 171,
+    "amostra": 84,
+    "paralisia": [
+      [
+        54,
+        122
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "A prancha"
+      },
+      {
+        "quadro": 22,
+        "nome": "Forma\u00e7\u00e3o"
+      },
+      {
+        "quadro": 47,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 68,
+        "nome": "Surfe"
+      },
+      {
+        "quadro": 107,
+        "nome": "Quebra"
+      },
+      {
+        "quadro": 144,
+        "nome": "Capit\u00e3o"
+      }
+    ]
+  }
+]

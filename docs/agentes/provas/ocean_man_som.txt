@@ -1,0 +1,100 @@
+# OCEAN MAN, som, 23/12/2026. A: golpe sem os sons ligados
+  FALHA M1: cada momento toca o som certo no quadro certo (faltou ["punho@10", "punho@21", "punho@32", "punho_pesado@47"])
+  FALHA M1: todo acerto (4) tem um som cujo ataque cai a até 2 quadros (mudos: [10.0, 21.0, 32.0, 47.5])
+  FALHA M1: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA Z: cada momento toca o som certo no quadro certo (faltou ["corrente@17", "ancora@29", "puxao@34", "punho_pesado@56"])
+  FALHA Z: todo acerto (2) tem um som cujo ataque cai a até 2 quadros (mudos: [29.0, 56.4999999999999])
+  FALHA Z: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA X: cada momento toca o som certo no quadro certo (faltou ["canhao@22", "jato@33", "canhao@34", "jato@45", "canhao@46", "jato@57"])
+  FALHA X: todo acerto (3) tem um som cujo ataque cai a até 2 quadros (mudos: [33.0, 45.5, 57.4999999999999])
+  FALHA X: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA C: cada momento toca o som certo no quadro certo (faltou ["succao@7", "punho_pesado@24", "elos@31", "pulso@42", "pulso@56", "pulso@70"])
+  FALHA C: todo acerto (4) tem um som cujo ataque cai a até 2 quadros (mudos: [24.0, 42.0, 56.4999999999999, 70.4999999999999])
+  FALHA C: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA V: cada momento toca o som certo no quadro certo (faltou ["redemoinho@4", "succao@24", "pulso@47", "pulso@76", "punho_gigante@108", "expulsao@118"])
+  FALHA V: todo acerto (3) tem um som cujo ataque cai a até 2 quadros (mudos: [47.5, 76.4999999999999, 108.5])
+  FALHA V: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA F: cada momento toca o som certo no quadro certo (faltou ["travessia@7", "corte_dagua@19"])
+  FALHA F: todo acerto (1) tem um som cujo ataque cai a até 2 quadros (mudos: [19.0])
+  FALHA F: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA G: cada momento toca o som certo no quadro certo (faltou ["onda@7", "captura@54", "quebra@123"])
+  FALHA G: todo acerto (2) tem um som cujo ataque cai a até 2 quadros (mudos: [54.5, 123.5])
+  FALHA G: nenhum som sobra no fim (0; pico de 0 vozes)
+  FALHA V no meio: soando (0)
+  FALHA clique repetido: 5 rajadas, no máximo 0 vozes
+  FALHA soco no vazio soa mais fraco ([] dB)
+  FALHA rajada em cena para o teto de vozes
+  FALHA a onda está soando antes da troca
+=== ocean man: 98/124 ===
+# B: tocadores soltos na cena, sem teto de vozes
+  FALHA V cancelado: nada continua tocando (2)
+  FALHA teto de 8 vozes por jogador, mesmo com 30 pedidos (32)
+  FALHA trocar de fruta no meio do G cala tudo (1)
+=== ocean man: 122/125 ===
+# C: medida (python3 -I tools/audio/gerar_sons_ocean_man.py --medir)
+arquivo            dur s   pico dB  medio dB  ataque ms
+punho_ar            0.20      -3.7     -18.2       77.2
+punho               0.36      -3.7     -15.9        0.4
+punho_pesado        0.46      -3.7     -15.2        0.3
+canhao              0.55      -3.7     -13.8        0.3
+jato                0.50      -3.7     -16.2        0.4
+corrente            0.44      -3.7     -12.8        4.2
+ancora              0.50      -3.7     -16.2        0.3
+ancora_chao         0.62      -3.7     -16.2        0.3
+puxao               0.60      -3.7     -13.8        4.2
+succao              0.70      -3.7     -15.5        1.1
+elos                0.80      -3.7     -15.5        0.5
+pulso               0.46      -3.7     -12.9        0.3
+redemoinho          3.50      -3.7     -17.1       59.8
+punho_gigante       1.05      -3.7     -15.2        0.3
+expulsao            0.85      -3.7     -13.8        0.4
+travessia           0.95      -3.7     -14.3      115.4
+corte_dagua         0.45      -3.7     -17.4        0.4
+onda                3.90      -3.7     -15.6       40.3
+captura             0.60      -3.7     -15.5        0.4
+quebra              1.50      -3.7     -13.5        0.4
+tecnica (mistura)  dur s   pico dB  medio dB   (sem a atenuacao da distancia)
+M1                  2.03      -3.7     -18.6
+X                   2.48      -3.5     -17.5
+Z                   2.36      -3.7     -17.6
+Z_solo              1.59      -4.3     -18.2
+C                   2.84      -5.5     -17.0
+V                   4.78      -4.5     -19.7
+F                   1.18      -3.9     -20.3
+G                   5.60      -4.3     -18.5
+outras frutas do Codex
+atsu/M1                       -4.0     -18.0
+atsu/X                        -3.7     -16.3
+atsu/Z                        -4.2     -17.9
+mero/C                        -3.9     -20.3
+mero/V                        -3.9     -19.9
+mero/X                        -4.1     -21.9
+mero/Z                        -3.8     -18.9
+mochi/C                       -3.7     -15.1
+mochi/F                       -3.9     -17.9
+mochi/M                       -3.8     -14.7
+mochi/V                       -3.7     -16.2
+mochi/V_rajada                -3.7     -16.4
+mochi/X                       -3.7     -18.9
+mochi/Z                       -3.7     -15.0
+mochi/teleporte               -1.1     -15.9
+# D: co-op em 2 processos (run_net_coop_reacao.sh ocean)
+PASS HOST: convidado M1: os mesmos sons, na mesma ordem, dos dois lados (["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"] / ["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"])
+PASS HOST: convidado X: os mesmos sons, na mesma ordem, dos dois lados (["canhao", "jato", "canhao", "jato", "canhao", "jato"] / ["canhao", "jato", "canhao", "jato", "canhao", "jato"])
+PASS HOST: convidado Z: os mesmos sons, na mesma ordem, dos dois lados (["corrente", "ancora", "puxao", "punho_pesado"] / ["corrente", "ancora", "puxao", "punho_pesado"])
+PASS HOST: convidado C: os mesmos sons, na mesma ordem, dos dois lados (["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"] / ["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"])
+PASS HOST: convidado V: os mesmos sons, na mesma ordem, dos dois lados (["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"] / ["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"])
+PASS HOST: convidado F: os mesmos sons, na mesma ordem, dos dois lados (["travessia", "corte_dagua"] / ["travessia", "corte_dagua"])
+PASS HOST: convidado G: os mesmos sons, na mesma ordem, dos dois lados (["onda", "captura", "quebra"] / ["onda", "captura", "quebra"])
+PASS HOST: anfitriao M1: os mesmos sons, na mesma ordem, dos dois lados (["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"] / ["punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho", "punho_ar", "punho_pesado"])
+PASS HOST: anfitriao X: os mesmos sons, na mesma ordem, dos dois lados (["canhao", "jato", "canhao", "jato", "canhao", "jato"] / ["canhao", "jato", "canhao", "jato", "canhao", "jato"])
+PASS HOST: anfitriao Z: os mesmos sons, na mesma ordem, dos dois lados (["corrente", "ancora", "puxao", "punho_pesado"] / ["corrente", "ancora", "puxao", "punho_pesado"])
+PASS HOST: anfitriao C: os mesmos sons, na mesma ordem, dos dois lados (["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"] / ["succao", "punho_pesado", "elos", "pulso", "pulso", "pulso"])
+PASS HOST: anfitriao V: os mesmos sons, na mesma ordem, dos dois lados (["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"] / ["redemoinho", "succao", "pulso", "pulso", "punho_gigante", "expulsao"])
+PASS HOST: anfitriao F: os mesmos sons, na mesma ordem, dos dois lados (["travessia", "corte_dagua"] / ["travessia", "corte_dagua"])
+PASS HOST: anfitriao G: os mesmos sons, na mesma ordem, dos dois lados (["onda", "captura", "quebra"] / ["onda", "captura", "quebra"])
+PASS HOST: troca de fruta no meio do V: nenhum som sobra (aqui 0, lá 0.0)
+=== host ocean: 0 falhas ===
+=== convidado ocean: 0 falhas ===
+saida host=0 convidado=0 logs=/tmp/desempenho-e-rede_ocean.{host,cli}.log
+saida 0

@@ -1,0 +1,8 @@
+# Decisão do dono (14/12/2026): os arquivos do remaster ficam só no computador, fora do git.
+0.1/*/*
+!0.1/*/.gitkeep
+corpo_original/*
+!corpo_original/.gitkeep
+transformacoes_zoan/*/*
+!transformacoes_zoan/*/.gitkeep
+rework/0.1/

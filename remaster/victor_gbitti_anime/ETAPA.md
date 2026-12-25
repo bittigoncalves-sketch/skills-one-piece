@@ -1,0 +1,10 @@
+## O último segundo · Edição anime
+Preservar os arquivos anteriores. Manter 90 segundos, Victor azul, Gbitti verde e o empate. Substituir a repetição da galeria por uma luta nova de 50 segundos. Prioridade escolhida para o duelo nas paredes, disparos aéreos e contra-ataques ao pousar. Verificar a geometria, as trajetórias, a transparência, a rotação dos selos e a montagem com som.
+
+A cena foi reconstruída em remaster/victor_gbitti_anime. A abertura e o empate vêm da edição anterior. fonte/galeria.py define o caminho XYZ e as posturas do trecho 670–2169. fonte/contatos.py calibra o alcance e corrige a profundidade dos pontos de apoio antes da emissão. Os arquivos poderes_ar, cintilas, translucido, planos_ar e luz.cpp geram técnicas, materiais, câmera e composição. Roteiro e som incorporados. A primeira prova mostrou interseções nos relevos da parede. Nova medição no arquivo corrigido confirmou 31 contatos a até 8,8 mm e cinco janelas com folga mínima de 6 mm. Aprovação de enquadramento no teste de 2.700 quadros. Próximo passo é validar a exportação, a montagem e a reprodução.
+
+## Conferência final
+Na primeira exportação, a escala nula dos ecos ao desaparecer gerou erros de rotação no Godot. A escala mínima agora é 0,00001. O GLB reexportado passou em 27.000 comparações e na importação de cinco esqueletos sem erros. O teste das emissões mediu 907 lotes, materiais com transparência e rotação de sete selos. O áudio comprimido teve pico acima de zero na primeira montagem. A codificação final usa AAC a 320 kb/s e os picos medidos são −3,7 dBFS no filme e −4,3 dBFS no destaque. Validados 90 s, 2.700 quadros, 38 capítulos, prévia de 16,5 s e integridade dos arquivos. Blender aberto no quadro 1971 com materiais, câmera e servidor do complemento ativo. Campanha inalterada.
+
+## Identificação por cor
+O gerador de títulos usa Azul para Victor e Verde para Gbitti. A edição integral e o destaque foram refeitos, mantendo os nomes de edição dentro do Blender. A edição anterior está em anteriores/. Conferência das cartelas, dos 38 capítulos e da cópia Azul x Verde na Área de Trabalho.

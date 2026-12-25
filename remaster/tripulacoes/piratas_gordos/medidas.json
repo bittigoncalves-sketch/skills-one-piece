@@ -1,0 +1,56 @@
+{
+  "piratas_gordos_01": {
+    "malhas": 122,
+    "triangulos": 6412,
+    "xyz": [
+      1.7846,
+      0.6115,
+      1.7692
+    ]
+  },
+  "piratas_gordos_02": {
+    "malhas": 112,
+    "triangulos": 5972,
+    "xyz": [
+      1.7846,
+      0.6115,
+      1.7692
+    ]
+  },
+  "piratas_gordos_03": {
+    "malhas": 122,
+    "triangulos": 6412,
+    "xyz": [
+      1.7846,
+      0.6115,
+      1.7692
+    ]
+  },
+  "piratas_gordos_04": {
+    "malhas": 117,
+    "triangulos": 6384,
+    "xyz": [
+      1.7846,
+      0.7625,
+      1.7692
+    ]
+  },
+  "piratas_gordos_05": {
+    "malhas": 123,
+    "triangulos": 6648,
+    "xyz": [
+      1.7846,
+      0.6914,
+      1.7692
+    ]
+  },
+  "piratas_gordos_06": {
+    "malhas": 131,
+    "triangulos": 7000,
+    "xyz": [
+      1.7846,
+      0.6914,
+      1.7692
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+capitao • malhas 68
+stand • malhas 151
+Malhas 530 | ossos do casaco 9
+Efeitos independentes 297 | controle Leme guardiao mao_d:<Node3D#736888919364> | leme Stand timao:<MeshInstance3D#751619315890>
+Pose_Capitao_das_Mares | 1.6 s | pico 2 | pulso 0.082 m | leme 0.0 voltas
+X_Mare_de_Canhoes | 2.633 s | pico 28 | pulso 1.421 m | leme 0.0 voltas
+Z_Ancora_Fantasma | 2.5 s | pico 18 | pulso 1.708 m | leme 0.0 voltas
+Clique_Rajada_do_Capitao | 2.333 s | pico 25 | pulso 2.633 m | leme 0.0 voltas
+C_Prisao_das_Profundezas | 3.467 s | pico 27 | pulso 3.512 m | leme 0.0 voltas
+V_Dominio_dos_Sete_Mares | 4.833 s | pico 25 | pulso 4.88 m | leme 3.0 voltas
+F_Passagem_das_Mares | 2.067 s | pico 23 | pulso 4.868 m | leme 0.0 voltas
+X_Mare_de_Canhoes_Ar | 2.633 s | pico 28 | pulso 1.421 m | leme 0.0 voltas
+Z_Ancora_Fantasma_Ar | 2.5 s | pico 18 | pulso 1.685 m | leme 0.0 voltas
+Clique_Rajada_do_Capitao_Ar | 2.333 s | pico 25 | pulso 2.549 m | leme 0.0 voltas
+C_Prisao_das_Profundezas_Ar | 3.467 s | pico 27 | pulso 4.176 m | leme 0.0 voltas
+F_Passagem_das_Mares_Ar | 2.067 s | pico 23 | pulso 5.001 m | leme 0.0 voltas
+Z_Puxao_sem_marca | 2.233 s | pico 17 | pulso 1.708 m | leme 0.0 voltas
+Z_Impacto_no_solo | 1.833 s | pico 18 | pulso 1.633 m | leme 0.0 voltas
+G • alvo transportado 7.986 m
+G_Onda_Final | 5.7 s | pico 23 | pulso 12.208 m | leme 0.0 voltas
+Desvio dos pesos da crista 0.0000011920929
+Maior diferença entre os seis controles no Blender e no Godot em metros 0.00031040649628
+Clipes 15 | quadros 1281 | falhas 0

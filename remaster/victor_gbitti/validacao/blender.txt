@@ -1,0 +1,50 @@
+00:00.324  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/victor_gbitti/duelo.blend"
+Duas cópias de 69 ossos, cenário, áudio incorporado e 12 cápsulas
+Contato 445 _R distância até a cabeça (m) 0.0
+Contato 454 _L distância até a cabeça (m) 0.0
+Contato 459 _R distância até a cabeça (m) 0.0
+Contato 465 _L distância até a cabeça (m) 0.0
+Contato 470 _R distância até a cabeça (m) 0.0
+Contato 476 _L distância até a cabeça (m) 0.0
+Contato 481 _R distância até a cabeça (m) 0.0
+Contato 487 _L distância até a cabeça (m) 0.0
+Contato 492 _R distância até a cabeça (m) 0.0
+Contato 498 _L distância até a cabeça (m) 0.0
+Contato 507 _R distância até a cabeça (m) 0.0
+Contato 521 _L distância até a cabeça (m) 0.0
+Cura 733 19
+Cura 860 0
+Contato 1275 _R distância até a cabeça (m) 0.0
+Contato 1284 _L distância até a cabeça (m) 0.0
+Contato 1289 _R distância até a cabeça (m) 0.0
+Contato 1295 _L distância até a cabeça (m) 0.0
+Contato 1300 _R distância até a cabeça (m) 0.0
+Contato 1306 _L distância até a cabeça (m) 0.0
+Contato 1311 _R distância até a cabeça (m) 0.0
+Contato 1317 _L distância até a cabeça (m) 0.0
+Contato 1322 _R distância até a cabeça (m) 0.0
+Contato 1328 _L distância até a cabeça (m) 0.0
+Contato 1337 _R distância até a cabeça (m) 0.0
+Contato 1351 _L distância até a cabeça (m) 0.0
+Contato 1945 _R distância até a cabeça (m) 0.0
+Contato 1954 _L distância até a cabeça (m) 0.0
+Contato 1960 _R distância até a cabeça (m) 0.0
+Contato 1965 _L distância até a cabeça (m) 0.0
+Contato 1970 _R distância até a cabeça (m) 0.0
+Contato 1976 _L distância até a cabeça (m) 0.0
+Contato 1982 _R distância até a cabeça (m) 0.0
+Contato 1987 _L distância até a cabeça (m) 0.0
+Contato 1992 _R distância até a cabeça (m) 0.0
+Contato 1998 _L distância até a cabeça (m) 0.0
+Contato 2007 _R distância até a cabeça (m) 0.0
+Contato 2021 _L distância até a cabeça (m) 0.0
+Cura 2234 19
+Cura 2363 0
+Cura 2522 19
+Empate 2674 altura mínima dos corpos [0.0355, 0.0355]
+Empate 2700 altura mínima dos corpos [0.0355, 0.0355]
+Extremos de giro da cabeça -53.9200097422223 56.32002210334888 e da raiz de Gbitti no domínio 89.999995674289 89.999995674289
+Extremos laterais na parede [10.833273887634277, 11.494999885559082, 11.126648902893066, 10.718592643737793, 10.921529769897461, 11.00100040435791]
+Deslocamento dos pés e balas no bloqueio 1.420783523994196e-05 maior folga dos punhos 0.0
+Enquadramento conferido. Quadros dedicados ao pó [2582, 2583, 2584, 2585, 2586, 2587, 2588, 2589, 2590, 2591]
+OK Blender 2700

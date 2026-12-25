@@ -1,0 +1,28 @@
+RODADA 1 VARIANTE nada carga=0.90
+CENA 80 NPCs, bichos ["dawn_animal_urso", "dawn_animal_javali", "dawn_animal_tigre", "dawn_animal_lobo", "fauna_macaco"], nos=5671, VidaDoNpc=80, Articulacoes=80
+QUADRO espalhado mediana=8.000 media=7.961 p95=8.796 p99=9.162 pior=9.643 ms
+QUADRO so_andando mediana=10.024 media=9.883 p95=11.357 p99=11.836 pior=16.765 ms
+QUADRO todos_juntos mediana=11.072 media=9.488 p95=13.281 p99=18.995 pior=21.221 ms
+FUNCAO pareado vida+juntas: mediana de 12 pares=0.864 ms (de 0.316 a 1.098); quadro com tudo=14.117 ms
+FUNCAO pareado so vida: mediana de 12 pares=0.328 ms (de -0.113 a 0.625); quadro com tudo=14.277 ms
+FUNCAO pareado so juntas: mediana de 12 pares=0.399 ms (de 0.184 a 0.595); quadro com tudo=14.237 ms
+FUNCAO VidaDoNpc.avancar x80 mediana=0.478 pior=0.749 ms
+FUNCAO Articulacoes.avancar x80 mediana=0.605 pior=0.914 ms
+FUNCAO FxUtil.flash_dano x60 mediana=2.420 pior=2.799 ms
+FUNCAO ReacaoDeGolpe.tranco x60 mediana=0.047 pior=0.130 ms
+FUNCAO ReacaoDeGolpe.paralisar_por_dano x60 mediana=0.167 pior=0.274 ms
+FUNCAO take_damage inteiro x80 mediana=6.969 pior=7.772 ms
+RODADA 2 VARIANTE nada carga=1.13
+CENA 80 NPCs, bichos ["dawn_animal_urso", "dawn_animal_javali", "dawn_animal_tigre", "dawn_animal_lobo", "fauna_macaco"], nos=5671, VidaDoNpc=80, Articulacoes=80
+QUADRO espalhado mediana=8.002 media=7.991 p95=8.759 p99=9.285 pior=9.627 ms
+QUADRO so_andando mediana=10.048 media=9.880 p95=11.348 p99=11.979 pior=12.356 ms
+QUADRO todos_juntos mediana=11.207 media=9.532 p95=13.307 p99=19.633 pior=20.868 ms
+FUNCAO pareado vida+juntas: mediana de 12 pares=0.792 ms (de 0.328 a 0.909); quadro com tudo=14.125 ms
+FUNCAO pareado so vida: mediana de 12 pares=0.330 ms (de -0.051 a 0.725); quadro com tudo=14.270 ms
+FUNCAO pareado so juntas: mediana de 12 pares=0.430 ms (de 0.252 a 0.623); quadro com tudo=14.314 ms
+FUNCAO VidaDoNpc.avancar x80 mediana=0.486 pior=0.760 ms
+FUNCAO Articulacoes.avancar x80 mediana=0.593 pior=0.915 ms
+FUNCAO FxUtil.flash_dano x60 mediana=2.437 pior=2.826 ms
+FUNCAO ReacaoDeGolpe.tranco x60 mediana=0.045 pior=0.138 ms
+FUNCAO ReacaoDeGolpe.paralisar_por_dano x60 mediana=0.166 pior=0.263 ms
+FUNCAO take_damage inteiro x80 mediana=6.989 pior=7.796 ms

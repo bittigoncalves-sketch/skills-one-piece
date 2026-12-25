@@ -1,119 +1,126 @@
 {
-  "version": 1,
   "skills": {
     "canvas-generative": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "7d936c2ade982f6b469b066155a7cf330155f01431afc2c691668877dc5783b8",
       "skillPath": "skills/_jutsu/canvas-generative/SKILL.md",
-      "computedHash": "c7375289c298afb276d5d467cb309dcd213e110541d046c7de440cc221e8c572"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "cast": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "8f7d5e63e34aad050a6e724d9a26ef66bf7dd20884918fa094e866be68afce51",
       "skillPath": "skills/cast/SKILL.md",
-      "computedHash": "a88486cb22495c3c82176f648d778021d302cf8c18b10ed351e7d439c12848f8"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "compose-graphics": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "4e041e153859f4586c0d2503d561a61d87efa297f074a399685b7f2158a412bb",
       "skillPath": "skills/_jutsu/compose-graphics/SKILL.md",
-      "computedHash": "dd419a512e3ca5245db6e0b1390ca19162e0f5ac06a99a50525cd47af4015ed6"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "compose-motion": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "553cc086d7dcab6d7533c418b59b2085af7dd7b9364ea826fcebd1c4db48585f",
       "skillPath": "skills/_jutsu/compose-motion/SKILL.md",
-      "computedHash": "8f082bc29b552d24473c86b7404323029e08e147bb01bcc9a449bb87a65629a4"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "compose-multiplatform": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "fae452d48e43a5057e3dc9b8df73006cd86bd6720f3e9c1109fe7517ef1b5e1b",
       "skillPath": "skills/_jutsu/compose-multiplatform/SKILL.md",
-      "computedHash": "9210a5d7248e850aa926392705d863e40f0de321d0373d611a440623022c9962"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "css-native": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "af967a4ce4a97236229ceabc447f8329b9c20ce827b99441c990513ced0b0c83",
       "skillPath": "skills/_jutsu/css-native/SKILL.md",
-      "computedHash": "f26e667d9be5499d62cfda1c507891c329e6545f7b491a32d9ff0e8f5275024d"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "design-audit": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "ccb071ed2aeda4cc1b3d0d0977dcb38ebc245fb88a6951c6d2bfb22469e803a2",
       "skillPath": "skills/_jutsu/design-audit/SKILL.md",
-      "computedHash": "093b3ee66ae26020ad7d85114d9466ce337712e00be5c363a67c304d45f98bb5"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "design-dna": {
-      "source": "zanwei/design-dna",
-      "sourceType": "github",
+      "computedHash": "a8eaf6f2cbcf439f984d1db0ba934f97ea5a1c0176d35b6229f499bd3773bfb3",
       "skillPath": "SKILL.md",
-      "computedHash": "56b76cd0743e80d98ee5060e42f237474d3624f42f33854f119efb0d1a339d0c"
+      "source": "zanwei/design-dna",
+      "sourceType": "github"
     },
     "desktop-principles": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "78f0ecf8da65f683a02d299931fa08d4e64d4e8001492db797b4ffb490b83ee9",
       "skillPath": "skills/_jutsu/desktop-principles/SKILL.md",
-      "computedHash": "e1006a145e83654eaa98c547af78cffaf76815f119a50d8121bf3f6edd2e8e1b"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "framer-motion": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "8bcaf3157ddd1390febec68099d57bd4ed139178a6cfb279a44e539cd993643b",
       "skillPath": "skills/_jutsu/framer-motion/SKILL.md",
-      "computedHash": "d734e0e926e280519ce5b4034c1e2b70066ac3e82f1bcd0ba8995222681545af"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
+    },
+    "godot-ability-system": {
+      "commit": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "computedHash": "bd12c86e65690320853ec1cb153ded600fdc4913e26b4bb7edbd06b0d19d8627",
+      "skillPath": "skills/godot-ability-system/SKILL.md",
+      "source": "thedivergentai/Game-Dev-Agentic-Skills",
+      "sourceType": "github"
     },
     "gsap": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "0ef87713a9c2358e9ecfa31b49c6888c10c012b12aa17a98fe70b1c7fe5f02d1",
       "skillPath": "skills/_jutsu/gsap/SKILL.md",
-      "computedHash": "cd63f0075c41ba87a8863a9091fa725aae036311fb1151d911dffc2eb3f67b94"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "mobile-principles": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "12a7b45f0e1f637de1c4dbb321018ddd38c1bc8bfd9b3446a61203011c6074e8",
       "skillPath": "skills/_jutsu/mobile-principles/SKILL.md",
-      "computedHash": "5606ff5ddedc7510b5ceb3cdafad057e355f347a948266f01c28537583231575"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "motion-design": {
-      "source": "lottiefiles/motion-design-skill",
-      "sourceType": "github",
+      "computedHash": "bf661a366f1a51e6ccee48f1b3addbc2e5b1bf69321d99157619fd4a52c1e0d7",
       "skillPath": "skills/motion-design/SKILL.md",
-      "computedHash": "9fcf9130cc46ee8fd1d8e09a9263347a9d76efbcbfa46591cc4cefaf19bbb453"
+      "source": "lottiefiles/motion-design-skill",
+      "sourceType": "github"
     },
     "motion-principles": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "2d70b4845f042c1861dbfa69677dadf5a8855f6911bc9bb116af59307955700a",
       "skillPath": "skills/_jutsu/motion-principles/SKILL.md",
-      "computedHash": "7ff17efe22235bb374059f4b78bcc46d03b83728f0c6b6f735abf719cad53181"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "paint": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "b0429acf0f7aa86dc5ff5916f0e215073fa7047602e307ecd13f3c9b130866d7",
       "skillPath": "skills/paint/SKILL.md",
-      "computedHash": "75ab631656aa064b88f0b1e0a8c0d21db07cf8e69017a40057455dfd4328aca5"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "swiftui-graphics": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "7a61ba25ac012a13d990d898f72e2dbd087730746c6d316cc8daf00433f1d084",
       "skillPath": "skills/_jutsu/swiftui-graphics/SKILL.md",
-      "computedHash": "0476b97172385eec4be623a38429f1b3b2d0f715b26f06f44da38cb9dc4547d0"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "swiftui-motion": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "065bd19f39d056dfd5dc304c9fbe95d0b5de59d7713ed27b8dacd1480c5562e4",
       "skillPath": "skills/_jutsu/swiftui-motion/SKILL.md",
-      "computedHash": "90dfaee9dc5fc026f82016171b4fa0c6dae672045350df53bae3a6541df2c16a"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "threejs-r3f": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "2482abddd33785fd21af9933d672cbf4ada7ebac8750428a16f885c83277e737",
       "skillPath": "skills/_jutsu/threejs-r3f/SKILL.md",
-      "computedHash": "ff6129e1f97c2bcb2beebfd6f7ada96a3e19346fcfbaed7f8dfb382b0277d38c"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "athevon/genjutsu",
-      "sourceType": "github",
+      "computedHash": "442a52afb64aabde3a473b0959b2ab90b4bba7682d13f44e3a786cd75fbab69f",
       "skillPath": "skills/_jutsu/ui-ux-pro-max/SKILL.md",
-      "computedHash": "e244e2cd59c270488e6becb1000e1e7075b4914aa158d80609590e1bea9538c0"
+      "source": "athevon/genjutsu",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

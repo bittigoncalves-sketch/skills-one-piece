@@ -67,10 +67,11 @@ static func montar(slot: String, raio: float, vel: float) -> Node3D:
 # proporção 1:2. É o formato que o olho já conhece de "bala"; serve de régua
 # para as outras três lerem como exceção (mais pesada, mais longa, mais rápida).
 static func _bala_curta(raiz: Node3D, r: float, vel: float) -> void:
-	var latao := _mat(LATAO, 1.0, 0.22, BRASA, 1.3)
+	var latao := _mat(LATAO, 1.0, 0.22, BRASA, 3.4)                  # 1,3 → 3,4 (relatório 09/12/2026: "balas para brilhar mais")
 	raiz.add_child(_cone(r * 0.30, r * 0.60, -r * 1.15, latao))       # ogiva
 	raiz.add_child(_cilindro(r * 0.30, r * 1.20, -r * 0.25, latao))   # corpo
 	raiz.add_child(_cilindro(r * 0.33, r * 0.12, r * 0.36, _mat(LATAO_FOSCO, 0.9, 0.4)))  # culote
+	_halo(raiz, r * 1.5, Color(1.0, 0.70, 0.28, 0.55))
 	_rastro(raiz, 10, _vida_do_rastro(vel, 0.30), r * 1.6, RASTRO_QUENTE, 0.9)
 
 # X — CANHÃO (raio 0.55, vel 22). OBUS: ferro fosco, ogiva longa e uma cinta de
@@ -79,11 +80,12 @@ static func _bala_curta(raiz: Node3D, r: float, vel: float) -> void:
 # ver o volume passar. Por isso é a única que ganha fumaça em vez de fagulha.
 static func _obus(raiz: Node3D, r: float, vel: float) -> void:
 	var ferro := _mat(FERRO, 0.9, 0.55)
-	var cobre := _mat(COBRE, 1.0, 0.30, BRASA, 0.8)
+	var cobre := _mat(COBRE, 1.0, 0.30, BRASA, 2.2)                  # 0,8 → 2,2 (09/12/2026)
 	raiz.add_child(_cone(r * 0.46, r * 0.95, -r * 1.05, ferro))        # ogiva longa
 	raiz.add_child(_cilindro(r * 0.46, r * 1.10, -r * 0.03, ferro))    # corpo
 	raiz.add_child(_cilindro(r * 0.52, r * 0.16, r * 0.42, cobre))     # cinta de cobre
-	raiz.add_child(_cilindro(r * 0.40, r * 0.10, r * 0.56, _mat(BRASA, 0.2, 0.6, BRASA, 3.0)))  # rabo quente
+	raiz.add_child(_cilindro(r * 0.40, r * 0.10, r * 0.56, _mat(BRASA, 0.2, 0.6, BRASA, 5.0)))  # rabo quente (3,0 → 5,0)
+	_halo(raiz, r * 1.1, Color(1.0, 0.55, 0.18, 0.40))
 	_rastro(raiz, 26, _vida_do_rastro(vel, 0.95), r * 1.5, RASTRO_FUMACA, 0.35, 0.55)
 	_rastro(raiz, 12, _vida_do_rastro(vel, 0.45), r * 0.9, RASTRO_QUENTE, 0.8)
 
@@ -93,13 +95,14 @@ static func _obus(raiz: Node3D, r: float, vel: float) -> void:
 # tiro de precisão vira um som sem imagem. O risco é geometria (não partícula)
 # justamente porque partícula a 95 m/s sai espaçada demais e vira tracejado.
 static func _dardo(raiz: Node3D, r: float, vel: float) -> void:
-	var aco := _mat(Color(0.80, 0.82, 0.86), 1.0, 0.18, BRASA, 0.9)
+	var aco := _mat(Color(0.80, 0.82, 0.86), 1.0, 0.18, BRASA, 2.6)   # 0,9 → 2,6 (09/12/2026)
 	raiz.add_child(_cone(r * 0.22, r * 1.30, -r * 2.05, aco))          # ponta afilada
 	raiz.add_child(_cilindro(r * 0.22, r * 2.80, -r * 0.02, aco))      # corpo
 	# Risco: cilindro fino e aditivo, 11 calibres atrás da bala.
 	var risco := _cilindro(r * 0.07, r * 11.0, r * 5.6,
 		_mat_luz(Color(1.0, 0.80, 0.45, 0.55)))
 	raiz.add_child(risco)
+	_halo(raiz, r * 1.9, Color(1.0, 0.82, 0.48, 0.50))
 	_rastro(raiz, 8, _vida_do_rastro(vel, 0.35), r * 0.8, RASTRO_QUENTE, 0.5)
 
 # V — MINIGUN (raio 0.14, vel 46). TRAÇANTE: quase não tem corpo — é um ponto
@@ -108,7 +111,7 @@ static func _dardo(raiz: Node3D, r: float, vel: float) -> void:
 # LINHA de fogo, não a bala.
 static func _tracante(raiz: Node3D, r: float, vel: float) -> void:
 	raiz.add_child(_cilindro(r * 0.26, r * 0.85, -r * 0.10,
-		_mat(LATAO, 1.0, 0.25, TRACANTE, 2.6)))
+		_mat(LATAO, 1.0, 0.25, TRACANTE, 4.5)))
 	var brilho := MeshInstance3D.new()
 	var e := SphereMesh.new()
 	e.radius = r * 0.55
@@ -121,6 +124,18 @@ static func _tracante(raiz: Node3D, r: float, vel: float) -> void:
 	raiz.add_child(_cilindro(r * 0.10, r * 4.5, r * 2.3,
 		_mat_luz(Color(1.0, 0.55, 0.15, 0.40))))
 	_rastro(raiz, 5, _vida_do_rastro(vel, 0.16), r * 0.7, RASTRO_QUENTE, 0.6)
+
+# Halo aditivo: uma esfera de luz pura em volta da bala (09/12/2026). Barato (1 malha de 8×4 por bala) e é o que faz a bala ler como "quente" de longe.
+static func _halo(raiz: Node3D, raio: float, cor: Color) -> void:
+	var halo := MeshInstance3D.new()
+	var e := SphereMesh.new()
+	e.radius = raio
+	e.height = raio * 2.0
+	e.radial_segments = 8
+	e.rings = 4
+	halo.mesh = e
+	halo.material_override = _mat_luz(cor)
+	raiz.add_child(halo)
 
 # ------------------------------------------------------------------ RASTRO
 # Rastro fica no espaço do MUNDO (local_coords = false, padrão): a partícula

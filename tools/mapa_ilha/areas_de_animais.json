@@ -1,0 +1,313 @@
+{
+ "_leia": "Áreas INICIAIS de animais da Ilha Inicial (01/10/2026). FONTE de tools/mapa_ilha/colocar_areas_de_animais.gd, que as SOMA ao mapa vivo (nunca regenera a ilha). centro = [x, z] em metros (+X leste, -Z norte); tamanho = [largura X, comprimento Z]; a altura e o Y saem do relevo. Posições escolhidas sobre o mapa vivo de 01/10 14:16 (vista de cima), não sobre a planta antiga: as fazendas ficam no NORDESTE, a vila a LESTE, o porto na costa leste, o coliseu no sudoeste, os morros (com o modelo de montanha) no noroeste. Pedido do dono: ~70 animais, poucos por espécie, chefes presos nos morros. — 04/12/2026 (docs/FAUNA_ILHAS_1_E_2_PLANO.md): domésticos fora da fonte (decisão de 27/11 mantida), espécies que a Dawn já tem em voxel trocadas (coelho, cervo, urso, sapo, caranguejo) e novas (javali, corvo, lobo, serpente, rato, gaivota); \"forca\" multiplica vida/dano/XP da ficha na área (nível da ilha inicial). — 04/12/2026 H4: os low poly restantes trocados pela fauna voxel do lote H (fauna_*).",
+ "areas": [
+  {
+   "id": "porto_pelicano",
+   "especie": "fauna_pelicano",
+   "quantidade": 3,
+   "centro": [
+    238.0,
+    100.0
+   ],
+   "tamanho": [
+    30.0,
+    40.0
+   ]
+  },
+  {
+   "id": "praia_caranguejo",
+   "especie": "dawn_animal_caranguejo",
+   "quantidade": 4,
+   "centro": [
+    90.0,
+    247.0
+   ],
+   "tamanho": [
+    120.0,
+    12.0
+   ]
+  },
+  {
+   "id": "planicie_bufalo",
+   "especie": "fauna_bufalo",
+   "quantidade": 3,
+   "centro": [
+    100.0,
+    165.0
+   ],
+   "tamanho": [
+    70.0,
+    60.0
+   ]
+  },
+  {
+   "id": "planicie_bisao",
+   "especie": "fauna_bisao",
+   "quantidade": 2,
+   "centro": [
+    180.0,
+    175.0
+   ],
+   "tamanho": [
+    60.0,
+    50.0
+   ]
+  },
+  {
+   "id": "floresta_coelho",
+   "especie": "dawn_animal_coelho",
+   "quantidade": 4,
+   "centro": [
+    -100.0,
+    20.0
+   ],
+   "tamanho": [
+    60.0,
+    60.0
+   ]
+  },
+  {
+   "id": "floresta_cervo",
+   "especie": "dawn_animal_cervo",
+   "quantidade": 3,
+   "centro": [
+    -120.0,
+    -30.0
+   ],
+   "tamanho": [
+    70.0,
+    50.0
+   ],
+   "forca": 0.85
+  },
+  {
+   "id": "floresta_alce",
+   "especie": "fauna_alce",
+   "quantidade": 2,
+   "centro": [
+    -200.0,
+    20.0
+   ],
+   "tamanho": [
+    50.0,
+    60.0
+   ]
+  },
+  {
+   "id": "floresta_raposa",
+   "especie": "fauna_raposa",
+   "quantidade": 2,
+   "centro": [
+    -95.0,
+    95.0
+   ],
+   "tamanho": [
+    50.0,
+    40.0
+   ]
+  },
+  {
+   "id": "rio_sapo",
+   "especie": "dawn_animal_sapo",
+   "quantidade": 3,
+   "centro": [
+    4.0,
+    20.0
+   ],
+   "tamanho": [
+    16.0,
+    34.0
+   ]
+  },
+  {
+   "id": "coliseu_lagarto",
+   "especie": "fauna_lagarto",
+   "quantidade": 3,
+   "centro": [
+    -100.0,
+    195.0
+   ],
+   "tamanho": [
+    60.0,
+    40.0
+   ]
+  },
+  {
+   "id": "floresta_macaco",
+   "especie": "fauna_macaco",
+   "quantidade": 3,
+   "centro": [
+    -205.0,
+    -40.0
+   ],
+   "tamanho": [
+    50.0,
+    50.0
+   ]
+  },
+  {
+   "id": "floresta_urso",
+   "especie": "dawn_animal_urso",
+   "quantidade": 1,
+   "centro": [
+    -205.0,
+    110.0
+   ],
+   "tamanho": [
+    50.0,
+    60.0
+   ],
+   "forca": 0.6
+  },
+  {
+   "id": "floresta_aguia",
+   "especie": "fauna_aguia",
+   "quantidade": 1,
+   "centro": [
+    -80.0,
+    140.0
+   ],
+   "tamanho": [
+    80.0,
+    80.0
+   ]
+  },
+  {
+   "id": "morros_gorila",
+   "especie": "fauna_gorila_montanhas",
+   "quantidade": 1,
+   "centro": [
+    -205.0,
+    -118.0
+   ],
+   "tamanho": [
+    40.0,
+    44.0
+   ],
+   "boss": true
+  },
+  {
+   "id": "morros_harpia",
+   "especie": "fauna_harpia",
+   "quantidade": 1,
+   "centro": [
+    -142.0,
+    -160.0
+   ],
+   "tamanho": [
+    80.0,
+    70.0
+   ],
+   "boss": true
+  },
+  {
+   "id": "floresta_javali",
+   "especie": "dawn_animal_javali",
+   "quantidade": 3,
+   "centro": [
+    -150.0,
+    60.0
+   ],
+   "tamanho": [
+    60.0,
+    50.0
+   ],
+   "forca": 0.5
+  },
+  {
+   "id": "floresta_corvo",
+   "especie": "dawn_animal_corvo",
+   "quantidade": 3,
+   "centro": [
+    -130.0,
+    0.0
+   ],
+   "tamanho": [
+    90.0,
+    80.0
+   ]
+  },
+  {
+   "id": "morros_lobo",
+   "especie": "dawn_animal_lobo",
+   "quantidade": 2,
+   "centro": [
+    -170.0,
+    -135.0
+   ],
+   "tamanho": [
+    50.0,
+    40.0
+   ],
+   "forca": 0.5
+  },
+  {
+   "id": "rio_sapo_sul",
+   "especie": "dawn_animal_sapo",
+   "quantidade": 3,
+   "centro": [
+    -34.0,
+    -150.0
+   ],
+   "tamanho": [
+    24.0,
+    40.0
+   ]
+  },
+  {
+   "id": "coliseu_rato",
+   "especie": "dawn_animal_rato",
+   "quantidade": 3,
+   "centro": [
+    -100.0,
+    185.0
+   ],
+   "tamanho": [
+    50.0,
+    30.0
+   ]
+  },
+  {
+   "id": "fazenda_rato",
+   "especie": "dawn_animal_rato",
+   "quantidade": 3,
+   "centro": [
+    110.0,
+    -150.0
+   ],
+   "tamanho": [
+    60.0,
+    50.0
+   ]
+  },
+  {
+   "id": "fazenda_corvo",
+   "especie": "dawn_animal_corvo",
+   "quantidade": 2,
+   "centro": [
+    125.0,
+    -140.0
+   ],
+   "tamanho": [
+    70.0,
+    60.0
+   ]
+  },
+  {
+   "id": "porto_gaivota",
+   "especie": "dawn_animal_gaivota",
+   "quantidade": 3,
+   "centro": [
+    230.0,
+    120.0
+   ],
+   "tamanho": [
+    40.0,
+    60.0
+   ]
+  },
+  {"id": "fera_komainu", "especie": "fera_komainu", "quantidade": 1, "centro": [3684, 564], "tamanho": [44, 40], "boss": true},
+  {"id": "fera_besouro_hercules", "especie": "fera_besouro_hercules", "quantidade": 1, "centro": [3682, -484], "tamanho": [40, 40], "boss": true},
+  {"id": "fera_leao_gordo", "especie": "fera_leao_gordo", "quantidade": 1, "centro": [2294, -468], "tamanho": [40, 36], "boss": true}
+ ]
+}

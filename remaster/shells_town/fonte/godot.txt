@@ -1,0 +1,38 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+arbusto OK 1
+arvore_azul OK 2
+arvore_esmeralda OK 2
+arvore_turquesa OK 2
+bastiao OK 2
+batel OK 5
+casa_do_cais OK 5
+casa_lima OK 5
+casa_marfim OK 6
+casa_menta OK 5
+casa_ocre OK 5
+casa_perola OK 5
+casa_rosa OK 6
+escada_leste OK 1
+escada_oeste OK 1
+escada_reta OK 1
+guarita OK 4
+mastro_costeiro OK 2
+muralha OK 1
+patamar_00 OK 3
+patamar_01 OK 4
+patamar_02 OK 4
+patamar_03 OK 4
+patamar_04 OK 4
+patamar_05 OK 4
+patamar_06 OK 4
+patamar_07 OK 4
+portal OK 1
+quartel OK 4
+rochedo OK 1
+shells_town OK 952
+sobrado_celeste OK 6
+sobrado_palha OK 5
+torre_leste OK 12
+torre_principal OK 14
+IMPORTADOS 35

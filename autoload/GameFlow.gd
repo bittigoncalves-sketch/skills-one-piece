@@ -10,6 +10,15 @@ enum Mode { NONE, SINGLEPLAYER, HOST, CLIENT }
 
 const NetConf = preload("res://network/NetworkConfig.gd")
 const WORLD_SCENE := "res://Main.tscn"
+# Modo História: cena própria, com mapa lido de arquivo e jogador Civil.
+# Ver docs/MODO_HISTORIA.md.
+const STORY_SCENE := "res://src/historia/ModoHistoria.tscn"
+# Editor de mapa do Modo História (etapa 2). Edita o mesmo arquivo que o modo lê.
+const MAP_EDITOR_SCENE := "res://src/editor_mapa/EditorDeMapa.tscn"
+const SKILLS_BUILDER_SCENE := "res://src/skills_builder/SkillsBuilder.tscn"
+# Co-op do Modo História (30/11/2026, docs/MODO_HISTORIA_COOP_PLANO.md): o convidado entra numa cena enxuta (relevo + jogadores) enquanto o anfitrião roda a história inteira.
+const STORY_GUEST_SCENE := "res://src/historia/ModoHistoriaConvidado.tscn"
+const MENU_SCENE := "res://MainMenu.tscn"
 const CONFIG_PATH := "user://settings.cfg"
 
 var mode: int = Mode.NONE
@@ -17,6 +26,9 @@ var room_id: String = ""
 var device: String = "pc"          # "celular" | "tablet" | "pc"
 
 var is_dedicated: bool = false     # servidor dedicado (headless, sem player local)
+## Qual mundo esta sala hospeda ("arena" ou "historia"). O convidado pergunta ao servidor antes de escolher a cena (`_pedir_modo_da_sala`).
+var modo_da_sala: String = "arena"
+var _aguardando_modo := false
 # Farol da LAN: anuncia esta máquina por UDP enquanto ela hospeda, para quem
 # entrar não precisar digitar ID nem IP. Ver network/LanDiscovery.gd.
 var _farol: LanDiscovery = null
@@ -55,19 +67,44 @@ func set_dummy(tipo: String, ligado: bool) -> void:
 		mundo.pedir_dummy(tipo, ligado)
 
 func _ready() -> void:
+	GuiMinecraft.aplicar_global(get_tree().root)      # tema do Minecraft em todas as GUIs (12/11/2026)
+	GuiMinecraft.ligar_normalizacao(get_tree())
+	MonitorDeCarga.marco("autoloads ServerManager, ClientManager e FruitNet prontos; GameFlow começando")
 	print("[GameFlow] Display Server (Driver): ", DisplayServer.get_name())
 	Input.use_accumulated_input = false
-	
+	# Monitor de FPS (18/10/2026): filho do autoload, vale em todo modo e troca de cena.
+	if DisplayServer.get_name() != "headless":
+		var fps: CanvasLayer = load("res://src/ui/monitor_de_fps.gd").new()
+		fps.name = "MonitorDeFps"
+		add_child(fps)
+
 	_load_settings()
 	# Fase 10: se lançado com "--server" (ex.: servidor.sh), sobe como DEDICADO —
 	# hospeda e entra no mundo SEM criar um player local (o host não joga).
 	# ADIADO: trocar de cena durante o _ready do autoload deixa a árvore "busy".
 	if "--server" in OS.get_cmdline_user_args():
 		start_dedicated.call_deferred()
+	# Atalho de desenvolvimento (`jogar_historia.sh`): pula o menu direto para o
+	# Modo História. Mesmo adiamento do dedicado, pelo mesmo motivo.
+	elif "--historia" in OS.get_cmdline_user_args():
+		start_story.call_deferred()
+	# `jogar_teste_ilha.sh`: a última ilha, com dash, pulo no ar e a Pika (save de teste).
+	elif "--teste-ilha" in OS.get_cmdline_user_args():
+		var erro: String = load("res://src/historia/teste_de_ilha.gd").preparar(OS.get_cmdline_user_args())
+		if erro.is_empty():
+			start_story.call_deferred()
+		else:
+			push_error("[Teste de ilha] " + erro)
+	elif "--editor-mapa" in OS.get_cmdline_user_args():
+		start_map_editor.call_deferred()
+	elif "--skills-builder" in OS.get_cmdline_user_args():
+		start_skills_builder.call_deferred()
+	MonitorDeCarga.marco("GameFlow pronto (configurações lidas, atalho de linha de comando resolvido)")
 
 ## Servidor dedicado: hospeda e carrega o mundo, mas NÃO spawna player do host.
 ## Trocar p/ nuvem = só a porta/IP; a lógica do jogo é a mesma dos outros modos.
 func start_dedicated(port: int = NetConf.DEFAULT_PORT) -> void:
+	modo_da_sala = "arena"
 	mode = Mode.HOST
 	is_dedicated = true
 	room_id = _generate_room_id()
@@ -80,6 +117,7 @@ func start_dedicated(port: int = NetConf.DEFAULT_PORT) -> void:
 
 # ---- 3 MODOS (a mesma "entrada no mundo" p/ não duplicar lógica) ----
 func start_singleplayer() -> void:
+	modo_da_sala = "arena"
 	mode = Mode.SINGLEPLAYER
 	room_id = ""
 	# As sondas sobem a mesma arena da partida. O AutoDummy persegue e ataca,
@@ -95,6 +133,57 @@ func start_singleplayer() -> void:
 		push_error("[GameFlow] falha ao iniciar servidor local offline")
 		return
 	_enter_world()
+
+## Modo História — singleplayer puro. Usa o MESMO servidor local offline do
+## singleplayer da arena (o Player é o mesmo e pergunta por autoridade), mas
+## entra numa cena que não tem nada da partida PvP.
+func start_story() -> void:
+	MonitorDeCarga.comecar("Modo História")      # a tela de carregamento aparece já, antes de a cena abrir
+	modo_da_sala = "arena"
+	mode = Mode.SINGLEPLAYER
+	room_id = ""
+	is_dedicated = false
+	if not ServerManager.host_offline():
+		push_error("[GameFlow] falha ao iniciar servidor local do Modo História")
+		return
+	get_tree().change_scene_to_file(STORY_SCENE)
+
+## Editor de mapa. Hospeda offline pelo mesmo motivo do Modo História: o botão
+## "Testar" coloca o Player de verdade no mapa, e o Player pergunta por autoridade.
+func start_map_editor() -> void:
+	mode = Mode.SINGLEPLAYER
+	room_id = ""
+	is_dedicated = false
+	if not ServerManager.host_offline():
+		push_error("[GameFlow] falha ao iniciar servidor local do editor de mapa")
+		return
+	get_tree().change_scene_to_file(MAP_EDITOR_SCENE)
+
+## Sai de um modo para o menu principal como CENA (não como sobreposição): derruba
+## o servidor local e troca de cena. Usado pelo editor de mapa.
+func back_to_menu() -> void:
+	ServerManager.stop()
+	mode = Mode.NONE
+	room_id = ""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(MENU_SCENE)
+
+## Ferramenta de autoria: a arena vive em mundo próprio e não precisa de servidor.
+func start_skills_builder() -> void:
+	if not SkillsPublicadas.ativo():
+		push_warning("[GameFlow] Skills Builder desativado (SOP_BUILDER=1 liga).")
+		return
+	ServerManager.stop()
+	mode = Mode.NONE
+	room_id = ""
+	is_dedicated = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(SKILLS_BUILDER_SCENE)
+
+## Público: o Modo História (`_escolher_corpo`) decide pular a tela de escolha de gênero em teste automatizado.
+func executando_teste_automatizado() -> bool:
+	return _executando_teste_automatizado()
+
 
 func _executando_teste_automatizado() -> bool:
 	for arg in OS.get_cmdline_args():
@@ -161,6 +250,7 @@ func fechar_sala_publica() -> void:
 
 
 func create_room() -> void:
+	modo_da_sala = "arena"
 	mode = Mode.HOST
 	room_id = _generate_room_id()
 	if not ServerManager.host():
@@ -169,6 +259,159 @@ func create_room() -> void:
 	print("[GameFlow] Sala criada -> ID ", room_id)
 	_ligar_farol_lan(NetConf.DEFAULT_PORT)
 	_enter_world()
+
+## Sala do MODO HISTÓRIA (30/11/2026): hospeda de verdade (porta aberta, farol na LAN) e entra na cena da história. O anfitrião roda o mundo inteiro;
+## os convidados entram em `ModoHistoriaConvidado` e veem o mesmo relevo e uns aos outros (etapa 1; inimigos e NPCs replicados são a etapa 2 do plano).
+func create_room_historia() -> void:
+	MonitorDeCarga.comecar("Modo História (servidor)")
+	modo_da_sala = "historia"
+	mode = Mode.HOST
+	is_dedicated = false
+	room_id = _generate_room_id()
+	if not ServerManager.host():
+		push_error("[GameFlow] falha ao criar a sala do Modo História")
+		modo_da_sala = "arena"
+		mode = Mode.NONE
+		return
+	print("[GameFlow] Sala do MODO HISTÓRIA criada -> ID ", room_id)
+	_ligar_farol_lan(NetConf.DEFAULT_PORT)
+	get_tree().change_scene_to_file(STORY_SCENE)
+
+
+# ---- QUAL MUNDO? O convidado só sabe depois de perguntar ao servidor ----
+func _entrar_quando_conectar() -> void:
+	_aguardando_modo = true
+	if ClientManager.is_connected:
+		_pedir_modo_da_sala.rpc_id(NetConf.SERVER_ID)
+	else:
+		ClientManager.connected.connect(func() -> void: _pedir_modo_da_sala.rpc_id(NetConf.SERVER_ID), CONNECT_ONE_SHOT)
+	get_tree().create_timer(12.0).timeout.connect(_modo_sem_resposta)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _pedir_modo_da_sala() -> void:
+	if multiplayer.is_server():
+		_receber_modo_da_sala.rpc_id(multiplayer.get_remote_sender_id(), modo_da_sala)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receber_modo_da_sala(modo: String) -> void:
+	if not _aguardando_modo:
+		return
+	_aguardando_modo = false
+	modo_da_sala = modo
+	if modo == "historia":
+		MonitorDeCarga.comecar("Modo História (convidado)")
+		get_tree().change_scene_to_file(STORY_GUEST_SCENE)
+	# modo "arena": o cliente já está dentro (entrou na hora); nada a fazer
+
+
+## O convidado, já na cena enxuta, pede ao servidor para nascer mandando o corpo, o tom e a aparência do PRÓPRIO save (o progresso fica no PC de cada um).
+@rpc("any_peer", "call_remote", "reliable")
+func _pedir_nascer_na_historia(corpo: String, tom, aparencia: Dictionary, fruta := "", ficha: Dictionary = {}) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("nascer_convidado"):
+		cena.nascer_convidado(multiplayer.get_remote_sender_id(), corpo, tom, aparencia, fruta, ficha)
+
+
+## A ficha do convidado mudou no meio da partida (item na mão, fruta, pontos de status).
+@rpc("any_peer", "call_remote", "reliable")
+func _ficha_na_historia(ficha: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("atualizar_ficha"):
+		cena.atualizar_ficha(multiplayer.get_remote_sender_id(), ficha)
+
+
+## O convidado bateu numa entidade do mapa (a `chave` é o caminho do nó sob a raiz do mapa): o SERVIDOR valida e aplica o dano.
+@rpc("any_peer", "call_remote", "reliable")
+func _golpe_na_historia(chave: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("golpe_de_convidado"):
+		cena.golpe_de_convidado(multiplayer.get_remote_sender_id(), chave)
+
+
+## O convidado começou/renovou/acabou uma conversa com NPC: o SERVIDOR confere se há NPC perto e só então o deixa imortal por um prazo curto.
+@rpc("any_peer", "call_remote", "reliable")
+func _conversa_na_historia(conversando: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("conversa_de_convidado"):
+		cena.conversa_de_convidado(multiplayer.get_remote_sender_id(), conversando)
+
+
+## O servidor decidiu quanto XP o golpe do convidado rendeu: a cena do convidado soma e grava no PC dele.
+@rpc("authority", "call_remote", "reliable")
+func _xp_do_coop(xp: int) -> void:
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("ganhar_xp"):
+		cena.ganhar_xp(xp)
+
+
+# ---- ITENS NO CHÃO no co-op (16/12/2026, `ItensNoChao`): o servidor cria/apaga e entrega; os convidados desenham e pedem para pegar ----
+func _itens_no_chao() -> Node:
+	var cena := get_tree().current_scene
+	return cena.get("itens_no_chao") if cena != null else null
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_criar(uid: int, id: String, n: int, dano: int, extra: Dictionary, de: Vector3, vel: Vector3, dono: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_criado(uid, id, n, dano, extra, de, vel, dono)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_remover(uid: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_removido(uid)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_quantidade(uid: int, n: int) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_quantidade(uid, n)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _item_chao_entregar(id: String, n: int, dano: int, extra: Dictionary) -> void:
+	var g := _itens_no_chao()
+	if g != null:
+		g.receber_entrega(id, n, dano, extra)
+
+
+## O convidado quer pegar o item `uid` e cabem `cabe` na mochila dele: o SERVIDOR confere e entrega.
+@rpc("any_peer", "call_remote", "reliable")
+func _item_chao_pegar(uid: int, cabe: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var g := _itens_no_chao()
+	if g != null:
+		g.atender_pedido(multiplayer.get_remote_sender_id(), uid, cabe)
+
+
+## O convidado abriu a cena e pede o que já está no chão.
+@rpc("any_peer", "call_remote", "reliable")
+func _item_chao_pedir_tudo() -> void:
+	if not multiplayer.is_server():
+		return
+	var g := _itens_no_chao()
+	if g != null:
+		g.enviar_tudo_a(multiplayer.get_remote_sender_id())
+
+
+## Servidor antigo (sem a pergunta) ou sem resposta: o cliente já está na arena, então só encerra a espera.
+func _modo_sem_resposta() -> void:
+	_aguardando_modo = false
+
 
 # ---- CONECTAR POR LAN: entrar sem digitar nada ----
 # O host anuncia por UDP em difusão; aqui a gente escuta e conecta no primeiro
@@ -185,7 +428,8 @@ func join_lan(espera: float = LanDiscovery.ESPERA_PADRAO) -> Dictionary:
 	if not ClientManager.join(ip):
 		push_error("[GameFlow] achei o host em %s mas a conexão falhou" % ip)
 		return {"ok": false, "motivo": "achei o host em %s, mas a conexão falhou" % ip}
-	_enter_world()
+	_enter_world()                  # a arena entra NA HORA, como sempre (os spawns do servidor já esperam nela)
+	_entrar_quando_conectar()       # e pergunta o modo: se a sala for do Modo História, troca para a cena do convidado
 	return {"ok": true, "ip": ip, "sala": room_id}
 
 # O farol vive no próprio GameFlow (autoload), então sobrevive à troca de cena
@@ -198,7 +442,7 @@ func _ligar_farol_lan(porta: int) -> void:
 		add_child(_farol)
 	_farol.iniciar_farol(porta, room_id)
 
-func join_room(id: String) -> bool:
+func join_room(id: String, porta: int = NetConf.DEFAULT_PORT) -> bool:       # `porta`: só testes (proxy de rede simulada)
 	var code := id.strip_edges()
 	if code.length() < 4:
 		print("[GameFlow] ID/endereço de sala inválido: '", id, "'")
@@ -211,10 +455,11 @@ func join_room(id: String) -> bool:
 	if not _looks_like_ip(code):
 		var decoded := decode_room_id(code)
 		ip = decoded if decoded != "" else NetConf.LOCAL_IP
-	if not ClientManager.join(ip):
+	if not ClientManager.join(ip, porta):
 		push_error("[GameFlow] falha ao conectar em %s" % ip)
 		return false
-	_enter_world()
+	_enter_world()                  # a arena entra NA HORA, como sempre (os spawns do servidor já esperam nela)
+	_entrar_quando_conectar()       # e pergunta o modo: se a sala for do Modo História, troca para a cena do convidado
 	return true
 
 func quit_game() -> void:
@@ -303,10 +548,47 @@ func _local_ip() -> String:
 			return a
 	return fallback if fallback != "" else NetConf.LOCAL_IP
 
+## CONFIGURAÇÕES DO MENU DE PAUSA (25/11/2026, pedido do dono: ESC abre "Configurações" + "Salvar e sair"): volume geral, tela cheia e
+## sensibilidade do mouse. Preferência do jogador: moram em `settings.cfg` e são aplicadas ao ler.
+var volume := 1.0             # 0..1, bus Master
+var tela_cheia := false
+var sensibilidade := 1.0      # multiplicador da câmera (0,25..2,0)
+
+
+func set_volume(v: float) -> void:
+	volume = clampf(v, 0.0, 1.0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_mute(0, volume <= 0.001)
+	_save_settings()
+
+
+func set_tela_cheia(sim: bool) -> void:
+	tela_cheia = sim
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if sim else DisplayServer.WINDOW_MODE_WINDOWED)
+	_save_settings()
+
+
+func set_sensibilidade(s: float) -> void:
+	sensibilidade = clampf(s, 0.25, 2.0)
+	_save_settings()
+
+
+func _aplicar_configuracoes() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_mute(0, volume <= 0.001)
+	if tela_cheia and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
 func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CONFIG_PATH) == OK:
 		device = str(cfg.get_value("client", "device", "pc"))
+		volume = clampf(float(cfg.get_value("client", "volume", 1.0)), 0.0, 1.0)
+		tela_cheia = bool(cfg.get_value("client", "tela_cheia", false))
+		sensibilidade = clampf(float(cfg.get_value("client", "sensibilidade", 1.0)), 0.25, 2.0)
+		_aplicar_configuracoes()
 		for tipo in DUMMIES:
 			dummies[tipo] = bool(cfg.get_value("client", "dummy_" + tipo, true))
 
@@ -314,6 +596,9 @@ func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(CONFIG_PATH)   # preserva outras chaves
 	cfg.set_value("client", "device", device)
+	cfg.set_value("client", "volume", volume)
+	cfg.set_value("client", "tela_cheia", tela_cheia)
+	cfg.set_value("client", "sensibilidade", sensibilidade)
 	for tipo in DUMMIES:
 		cfg.set_value("client", "dummy_" + tipo, dummy_ligado(tipo))
 	cfg.save(CONFIG_PATH)

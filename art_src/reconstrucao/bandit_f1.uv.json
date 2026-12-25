@@ -1,0 +1,1627 @@
+{
+ "id": "bandit_f1",
+ "atlas": [
+  128,
+  128
+ ],
+ "regra": "pixel transparente = nada; cada cubo é uma caixa com 6 faces (topo/base/frente/tras/direita/esquerda); frente = -Z",
+ "cubos": [
+  {
+   "indice": 0,
+   "cubo": "cabeca",
+   "osso": "head",
+   "tamanho_px": [
+    7,
+    7,
+    7
+   ],
+   "cor_sugerida": "#e0b08a",
+   "faces": {
+    "frente": [
+     7,
+     24,
+     14,
+     31
+    ],
+    "direita": [
+     0,
+     24,
+     7,
+     31
+    ],
+    "tras": [
+     21,
+     24,
+     28,
+     31
+    ],
+    "esquerda": [
+     14,
+     24,
+     21,
+     31
+    ],
+    "topo": [
+     7,
+     17,
+     14,
+     24
+    ],
+    "base": [
+     14,
+     17,
+     21,
+     24
+    ]
+   }
+  },
+  {
+   "indice": 1,
+   "cubo": "nariz",
+   "osso": "head",
+   "tamanho_px": [
+    1,
+    1,
+    1
+   ],
+   "cor_sugerida": "#e0b08a",
+   "faces": {
+    "frente": [
+     15,
+     49,
+     16,
+     50
+    ],
+    "direita": [
+     14,
+     49,
+     15,
+     50
+    ],
+    "tras": [
+     17,
+     49,
+     18,
+     50
+    ],
+    "esquerda": [
+     16,
+     49,
+     17,
+     50
+    ],
+    "topo": [
+     15,
+     48,
+     16,
+     49
+    ],
+    "base": [
+     16,
+     48,
+     17,
+     49
+    ]
+   }
+  },
+  {
+   "indice": 2,
+   "cubo": "camisa",
+   "osso": "torso",
+   "tamanho_px": [
+    8,
+    12,
+    4
+   ],
+   "cor_sugerida": "#7a2a2a",
+   "faces": {
+    "frente": [
+     36,
+     4,
+     44,
+     16
+    ],
+    "direita": [
+     32,
+     4,
+     36,
+     16
+    ],
+    "tras": [
+     48,
+     4,
+     56,
+     16
+    ],
+    "esquerda": [
+     44,
+     4,
+     48,
+     16
+    ],
+    "topo": [
+     36,
+     0,
+     44,
+     4
+    ],
+    "base": [
+     44,
+     0,
+     52,
+     4
+    ]
+   }
+  },
+  {
+   "indice": 3,
+   "cubo": "quadril",
+   "osso": "torso",
+   "tamanho_px": [
+    9,
+    3,
+    5
+   ],
+   "cor_sugerida": "#7a2a2a",
+   "faces": {
+    "frente": [
+     59,
+     36,
+     68,
+     39
+    ],
+    "direita": [
+     54,
+     36,
+     59,
+     39
+    ],
+    "tras": [
+     73,
+     36,
+     82,
+     39
+    ],
+    "esquerda": [
+     68,
+     36,
+     73,
+     39
+    ],
+    "topo": [
+     59,
+     31,
+     68,
+     36
+    ],
+    "base": [
+     68,
+     31,
+     77,
+     36
+    ]
+   }
+  },
+  {
+   "indice": 4,
+   "cubo": "braco_d",
+   "osso": "right_arm",
+   "tamanho_px": [
+    3,
+    12,
+    3
+   ],
+   "cor_sugerida": "#7a2a2a",
+   "faces": {
+    "frente": [
+     91,
+     3,
+     94,
+     15
+    ],
+    "direita": [
+     88,
+     3,
+     91,
+     15
+    ],
+    "tras": [
+     97,
+     3,
+     100,
+     15
+    ],
+    "esquerda": [
+     94,
+     3,
+     97,
+     15
+    ],
+    "topo": [
+     91,
+     0,
+     94,
+     3
+    ],
+    "base": [
+     94,
+     0,
+     97,
+     3
+    ]
+   }
+  },
+  {
+   "indice": 5,
+   "cubo": "punho_d",
+   "osso": "right_arm",
+   "tamanho_px": [
+    4,
+    3,
+    4
+   ],
+   "cor_sugerida": "#e0b08a",
+   "faces": {
+    "frente": [
+     4,
+     45,
+     8,
+     48
+    ],
+    "direita": [
+     0,
+     45,
+     4,
+     48
+    ],
+    "tras": [
+     12,
+     45,
+     16,
+     48
+    ],
+    "esquerda": [
+     8,
+     45,
+     12,
+     48
+    ],
+    "topo": [
+     4,
+     41,
+     8,
+     45
+    ],
+    "base": [
+     8,
+     41,
+     12,
+     45
+    ]
+   }
+  },
+  {
+   "indice": 6,
+   "cubo": "braco_e",
+   "osso": "left_arm",
+   "tamanho_px": [
+    3,
+    12,
+    3
+   ],
+   "cor_sugerida": "#7a2a2a",
+   "faces": {
+    "frente": [
+     103,
+     3,
+     106,
+     15
+    ],
+    "direita": [
+     100,
+     3,
+     103,
+     15
+    ],
+    "tras": [
+     109,
+     3,
+     112,
+     15
+    ],
+    "esquerda": [
+     106,
+     3,
+     109,
+     15
+    ],
+    "topo": [
+     103,
+     0,
+     106,
+     3
+    ],
+    "base": [
+     106,
+     0,
+     109,
+     3
+    ]
+   }
+  },
+  {
+   "indice": 7,
+   "cubo": "punho_e",
+   "osso": "left_arm",
+   "tamanho_px": [
+    4,
+    3,
+    4
+   ],
+   "cor_sugerida": "#e0b08a",
+   "faces": {
+    "frente": [
+     20,
+     45,
+     24,
+     48
+    ],
+    "direita": [
+     16,
+     45,
+     20,
+     48
+    ],
+    "tras": [
+     28,
+     45,
+     32,
+     48
+    ],
+    "esquerda": [
+     24,
+     45,
+     28,
+     48
+    ],
+    "topo": [
+     20,
+     41,
+     24,
+     45
+    ],
+    "base": [
+     24,
+     41,
+     28,
+     45
+    ]
+   }
+  },
+  {
+   "indice": 8,
+   "cubo": "perna_d",
+   "osso": "right_leg",
+   "tamanho_px": [
+    4,
+    12,
+    4
+   ],
+   "cor_sugerida": "#3a3a44",
+   "faces": {
+    "frente": [
+     60,
+     4,
+     64,
+     16
+    ],
+    "direita": [
+     56,
+     4,
+     60,
+     16
+    ],
+    "tras": [
+     68,
+     4,
+     72,
+     16
+    ],
+    "esquerda": [
+     64,
+     4,
+     68,
+     16
+    ],
+    "topo": [
+     60,
+     0,
+     64,
+     4
+    ],
+    "base": [
+     64,
+     0,
+     68,
+     4
+    ]
+   }
+  },
+  {
+   "indice": 9,
+   "cubo": "bota_d",
+   "osso": "right_leg",
+   "tamanho_px": [
+    5,
+    4,
+    6
+   ],
+   "cor_sugerida": "#2a1a10",
+   "faces": {
+    "frente": [
+     110,
+     23,
+     115,
+     27
+    ],
+    "direita": [
+     104,
+     23,
+     110,
+     27
+    ],
+    "tras": [
+     121,
+     23,
+     126,
+     27
+    ],
+    "esquerda": [
+     115,
+     23,
+     121,
+     27
+    ],
+    "topo": [
+     110,
+     17,
+     115,
+     23
+    ],
+    "base": [
+     115,
+     17,
+     120,
+     23
+    ]
+   }
+  },
+  {
+   "indice": 10,
+   "cubo": "perna_e",
+   "osso": "left_leg",
+   "tamanho_px": [
+    4,
+    12,
+    4
+   ],
+   "cor_sugerida": "#3a3a44",
+   "faces": {
+    "frente": [
+     76,
+     4,
+     80,
+     16
+    ],
+    "direita": [
+     72,
+     4,
+     76,
+     16
+    ],
+    "tras": [
+     84,
+     4,
+     88,
+     16
+    ],
+    "esquerda": [
+     80,
+     4,
+     84,
+     16
+    ],
+    "topo": [
+     76,
+     0,
+     80,
+     4
+    ],
+    "base": [
+     80,
+     0,
+     84,
+     4
+    ]
+   }
+  },
+  {
+   "indice": 11,
+   "cubo": "bota_e",
+   "osso": "left_leg",
+   "tamanho_px": [
+    5,
+    4,
+    6
+   ],
+   "cor_sugerida": "#2a1a10",
+   "faces": {
+    "frente": [
+     6,
+     37,
+     11,
+     41
+    ],
+    "direita": [
+     0,
+     37,
+     6,
+     41
+    ],
+    "tras": [
+     17,
+     37,
+     22,
+     41
+    ],
+    "esquerda": [
+     11,
+     37,
+     17,
+     41
+    ],
+    "topo": [
+     6,
+     31,
+     11,
+     37
+    ],
+    "base": [
+     11,
+     31,
+     16,
+     37
+    ]
+   }
+  },
+  {
+   "indice": 12,
+   "cubo": "colete",
+   "osso": "torso",
+   "tamanho_px": [
+    10,
+    11,
+    6
+   ],
+   "cor_sugerida": "#4a3022",
+   "faces": {
+    "frente": [
+     6,
+     6,
+     16,
+     17
+    ],
+    "direita": [
+     0,
+     6,
+     6,
+     17
+    ],
+    "tras": [
+     22,
+     6,
+     32,
+     17
+    ],
+    "esquerda": [
+     16,
+     6,
+     22,
+     17
+    ],
+    "topo": [
+     6,
+     0,
+     16,
+     6
+    ],
+    "base": [
+     16,
+     0,
+     26,
+     6
+    ]
+   }
+  },
+  {
+   "indice": 13,
+   "cubo": "saia",
+   "osso": "torso",
+   "tamanho_px": [
+    10,
+    6,
+    6
+   ],
+   "cor_sugerida": "#3a3a44",
+   "faces": {
+    "frente": [
+     34,
+     23,
+     44,
+     29
+    ],
+    "direita": [
+     28,
+     23,
+     34,
+     29
+    ],
+    "tras": [
+     50,
+     23,
+     60,
+     29
+    ],
+    "esquerda": [
+     44,
+     23,
+     50,
+     29
+    ],
+    "topo": [
+     34,
+     17,
+     44,
+     23
+    ],
+    "base": [
+     44,
+     17,
+     54,
+     23
+    ]
+   }
+  },
+  {
+   "indice": 14,
+   "cubo": "cinto",
+   "osso": "torso",
+   "tamanho_px": [
+    10,
+    2,
+    6
+   ],
+   "cor_sugerida": "#2a1a10",
+   "faces": {
+    "frente": [
+     88,
+     37,
+     98,
+     39
+    ],
+    "direita": [
+     82,
+     37,
+     88,
+     39
+    ],
+    "tras": [
+     104,
+     37,
+     114,
+     39
+    ],
+    "esquerda": [
+     98,
+     37,
+     104,
+     39
+    ],
+    "topo": [
+     88,
+     31,
+     98,
+     37
+    ],
+    "base": [
+     98,
+     31,
+     108,
+     37
+    ]
+   }
+  },
+  {
+   "indice": 15,
+   "cubo": "fivela",
+   "osso": "torso",
+   "tamanho_px": [
+    2,
+    2,
+    1
+   ],
+   "cor_sugerida": "#8a8a8a",
+   "faces": {
+    "frente": [
+     9,
+     49,
+     11,
+     51
+    ],
+    "direita": [
+     8,
+     49,
+     9,
+     51
+    ],
+    "tras": [
+     12,
+     49,
+     14,
+     51
+    ],
+    "esquerda": [
+     11,
+     49,
+     12,
+     51
+    ],
+    "topo": [
+     9,
+     48,
+     11,
+     49
+    ],
+    "base": [
+     11,
+     48,
+     13,
+     49
+    ]
+   }
+  },
+  {
+   "indice": 16,
+   "cubo": "olho_d",
+   "osso": "head",
+   "tamanho_px": [
+    2,
+    1,
+    1
+   ],
+   "cor_sugerida": "#1c1c1c",
+   "faces": {
+    "frente": [
+     19,
+     49,
+     21,
+     50
+    ],
+    "direita": [
+     18,
+     49,
+     19,
+     50
+    ],
+    "tras": [
+     22,
+     49,
+     24,
+     50
+    ],
+    "esquerda": [
+     21,
+     49,
+     22,
+     50
+    ],
+    "topo": [
+     19,
+     48,
+     21,
+     49
+    ],
+    "base": [
+     21,
+     48,
+     23,
+     49
+    ]
+   }
+  },
+  {
+   "indice": 17,
+   "cubo": "olho_e",
+   "osso": "head",
+   "tamanho_px": [
+    2,
+    1,
+    1
+   ],
+   "cor_sugerida": "#1c1c1c",
+   "faces": {
+    "frente": [
+     25,
+     49,
+     27,
+     50
+    ],
+    "direita": [
+     24,
+     49,
+     25,
+     50
+    ],
+    "tras": [
+     28,
+     49,
+     30,
+     50
+    ],
+    "esquerda": [
+     27,
+     49,
+     28,
+     50
+    ],
+    "topo": [
+     25,
+     48,
+     27,
+     49
+    ],
+    "base": [
+     27,
+     48,
+     29,
+     49
+    ]
+   }
+  },
+  {
+   "indice": 18,
+   "cubo": "cabelo_topo",
+   "osso": "head",
+   "tamanho_px": [
+    8,
+    2,
+    8
+   ],
+   "cor_sugerida": "#1c1410",
+   "faces": {
+    "frente": [
+     30,
+     39,
+     38,
+     41
+    ],
+    "direita": [
+     22,
+     39,
+     30,
+     41
+    ],
+    "tras": [
+     46,
+     39,
+     54,
+     41
+    ],
+    "esquerda": [
+     38,
+     39,
+     46,
+     41
+    ],
+    "topo": [
+     30,
+     31,
+     38,
+     39
+    ],
+    "base": [
+     38,
+     31,
+     46,
+     39
+    ]
+   }
+  },
+  {
+   "indice": 19,
+   "cubo": "cabelo_nuca",
+   "osso": "head",
+   "tamanho_px": [
+    8,
+    6,
+    1
+   ],
+   "cor_sugerida": "#1c1410",
+   "faces": {
+    "frente": [
+     33,
+     42,
+     41,
+     48
+    ],
+    "direita": [
+     32,
+     42,
+     33,
+     48
+    ],
+    "tras": [
+     42,
+     42,
+     50,
+     48
+    ],
+    "esquerda": [
+     41,
+     42,
+     42,
+     48
+    ],
+    "topo": [
+     33,
+     41,
+     41,
+     42
+    ],
+    "base": [
+     41,
+     41,
+     49,
+     42
+    ]
+   }
+  },
+  {
+   "indice": 20,
+   "cubo": "rabo",
+   "osso": "head",
+   "tamanho_px": [
+    2,
+    9,
+    2
+   ],
+   "cor_sugerida": "#1c1410",
+   "faces": {
+    "frente": [
+     62,
+     19,
+     64,
+     28
+    ],
+    "direita": [
+     60,
+     19,
+     62,
+     28
+    ],
+    "tras": [
+     66,
+     19,
+     68,
+     28
+    ],
+    "esquerda": [
+     64,
+     19,
+     66,
+     28
+    ],
+    "topo": [
+     62,
+     17,
+     64,
+     19
+    ],
+    "base": [
+     64,
+     17,
+     66,
+     19
+    ]
+   }
+  },
+  {
+   "indice": 21,
+   "cubo": "mascara_baixo",
+   "osso": "head",
+   "tamanho_px": [
+    9,
+    3,
+    1
+   ],
+   "cor_sugerida": "#7a1a1a",
+   "faces": {
+    "frente": [
+     79,
+     42,
+     88,
+     45
+    ],
+    "direita": [
+     78,
+     42,
+     79,
+     45
+    ],
+    "tras": [
+     89,
+     42,
+     98,
+     45
+    ],
+    "esquerda": [
+     88,
+     42,
+     89,
+     45
+    ],
+    "topo": [
+     79,
+     41,
+     88,
+     42
+    ],
+    "base": [
+     88,
+     41,
+     97,
+     42
+    ]
+   }
+  },
+  {
+   "indice": 22,
+   "cubo": "mascara_lado_d",
+   "osso": "head",
+   "tamanho_px": [
+    1,
+    3,
+    8
+   ],
+   "cor_sugerida": "#7a1a1a",
+   "faces": {
+    "frente": [
+     76,
+     25,
+     77,
+     28
+    ],
+    "direita": [
+     68,
+     25,
+     76,
+     28
+    ],
+    "tras": [
+     85,
+     25,
+     86,
+     28
+    ],
+    "esquerda": [
+     77,
+     25,
+     85,
+     28
+    ],
+    "topo": [
+     76,
+     17,
+     77,
+     25
+    ],
+    "base": [
+     77,
+     17,
+     78,
+     25
+    ]
+   }
+  },
+  {
+   "indice": 23,
+   "cubo": "mascara_lado_e",
+   "osso": "head",
+   "tamanho_px": [
+    1,
+    3,
+    8
+   ],
+   "cor_sugerida": "#7a1a1a",
+   "faces": {
+    "frente": [
+     94,
+     25,
+     95,
+     28
+    ],
+    "direita": [
+     86,
+     25,
+     94,
+     28
+    ],
+    "tras": [
+     103,
+     25,
+     104,
+     28
+    ],
+    "esquerda": [
+     95,
+     25,
+     103,
+     28
+    ],
+    "topo": [
+     94,
+     17,
+     95,
+     25
+    ],
+    "base": [
+     95,
+     17,
+     96,
+     25
+    ]
+   }
+  },
+  {
+   "indice": 24,
+   "cubo": "tercado_cabo",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    1,
+    4
+   ],
+   "cor_sugerida": "#3a2a1a",
+   "faces": {
+    "frente": [
+     72,
+     45,
+     73,
+     46
+    ],
+    "direita": [
+     68,
+     45,
+     72,
+     46
+    ],
+    "tras": [
+     77,
+     45,
+     78,
+     46
+    ],
+    "esquerda": [
+     73,
+     45,
+     77,
+     46
+    ],
+    "topo": [
+     72,
+     41,
+     73,
+     45
+    ],
+    "base": [
+     73,
+     41,
+     74,
+     45
+    ]
+   }
+  },
+  {
+   "indice": 25,
+   "cubo": "tercado_guarda",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    3,
+    3,
+    1
+   ],
+   "cor_sugerida": "#6b6258",
+   "faces": {
+    "frente": [
+     99,
+     42,
+     102,
+     45
+    ],
+    "direita": [
+     98,
+     42,
+     99,
+     45
+    ],
+    "tras": [
+     103,
+     42,
+     106,
+     45
+    ],
+    "esquerda": [
+     102,
+     42,
+     103,
+     45
+    ],
+    "topo": [
+     99,
+     41,
+     102,
+     42
+    ],
+    "base": [
+     102,
+     41,
+     105,
+     42
+    ]
+   }
+  },
+  {
+   "indice": 26,
+   "cubo": "tercado_lamina_1",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    3,
+    5
+   ],
+   "cor_sugerida": "#8d8f93",
+   "faces": {
+    "frente": [
+     119,
+     36,
+     120,
+     39
+    ],
+    "direita": [
+     114,
+     36,
+     119,
+     39
+    ],
+    "tras": [
+     125,
+     36,
+     126,
+     39
+    ],
+    "esquerda": [
+     120,
+     36,
+     125,
+     39
+    ],
+    "topo": [
+     119,
+     31,
+     120,
+     36
+    ],
+    "base": [
+     120,
+     31,
+     121,
+     36
+    ]
+   }
+  },
+  {
+   "indice": 27,
+   "cubo": "tercado_lamina_2",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    3,
+    4
+   ],
+   "cor_sugerida": "#9aa0a6",
+   "faces": {
+    "frente": [
+     54,
+     45,
+     55,
+     48
+    ],
+    "direita": [
+     50,
+     45,
+     54,
+     48
+    ],
+    "tras": [
+     59,
+     45,
+     60,
+     48
+    ],
+    "esquerda": [
+     55,
+     45,
+     59,
+     48
+    ],
+    "topo": [
+     54,
+     41,
+     55,
+     45
+    ],
+    "base": [
+     55,
+     41,
+     56,
+     45
+    ]
+   }
+  },
+  {
+   "indice": 28,
+   "cubo": "tercado_lamina_3",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    3,
+    3
+   ],
+   "cor_sugerida": "#a9b0b6",
+   "faces": {
+    "frente": [
+     63,
+     44,
+     64,
+     47
+    ],
+    "direita": [
+     60,
+     44,
+     63,
+     47
+    ],
+    "tras": [
+     67,
+     44,
+     68,
+     47
+    ],
+    "esquerda": [
+     64,
+     44,
+     67,
+     47
+    ],
+    "topo": [
+     63,
+     41,
+     64,
+     44
+    ],
+    "base": [
+     64,
+     41,
+     65,
+     44
+    ]
+   }
+  },
+  {
+   "indice": 29,
+   "cubo": "tercado_ponta",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    2,
+    2
+   ],
+   "cor_sugerida": "#c4ccd4",
+   "faces": {
+    "frente": [
+     108,
+     43,
+     109,
+     45
+    ],
+    "direita": [
+     106,
+     43,
+     108,
+     45
+    ],
+    "tras": [
+     111,
+     43,
+     112,
+     45
+    ],
+    "esquerda": [
+     109,
+     43,
+     111,
+     45
+    ],
+    "topo": [
+     108,
+     41,
+     109,
+     43
+    ],
+    "base": [
+     109,
+     41,
+     110,
+     43
+    ]
+   }
+  },
+  {
+   "indice": 30,
+   "cubo": "tercado_dente_1",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    2,
+    2
+   ],
+   "cor_sugerida": "#7a5a3a",
+   "faces": {
+    "frente": [
+     114,
+     43,
+     115,
+     45
+    ],
+    "direita": [
+     112,
+     43,
+     114,
+     45
+    ],
+    "tras": [
+     117,
+     43,
+     118,
+     45
+    ],
+    "esquerda": [
+     115,
+     43,
+     117,
+     45
+    ],
+    "topo": [
+     114,
+     41,
+     115,
+     43
+    ],
+    "base": [
+     115,
+     41,
+     116,
+     43
+    ]
+   }
+  },
+  {
+   "indice": 31,
+   "cubo": "tercado_dente_2",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    2,
+    2
+   ],
+   "cor_sugerida": "#7a5a3a",
+   "faces": {
+    "frente": [
+     120,
+     43,
+     121,
+     45
+    ],
+    "direita": [
+     118,
+     43,
+     120,
+     45
+    ],
+    "tras": [
+     123,
+     43,
+     124,
+     45
+    ],
+    "esquerda": [
+     121,
+     43,
+     123,
+     45
+    ],
+    "topo": [
+     120,
+     41,
+     121,
+     43
+    ],
+    "base": [
+     121,
+     41,
+     122,
+     43
+    ]
+   }
+  },
+  {
+   "indice": 32,
+   "cubo": "tercado_ferrugem",
+   "osso": "itemMainHand",
+   "tamanho_px": [
+    1,
+    1,
+    3
+   ],
+   "cor_sugerida": "#5a3a1e",
+   "faces": {
+    "frente": [
+     3,
+     51,
+     4,
+     52
+    ],
+    "direita": [
+     0,
+     51,
+     3,
+     52
+    ],
+    "tras": [
+     7,
+     51,
+     8,
+     52
+    ],
+    "esquerda": [
+     4,
+     51,
+     7,
+     52
+    ],
+    "topo": [
+     3,
+     48,
+     4,
+     51
+    ],
+    "base": [
+     4,
+     48,
+     5,
+     51
+    ]
+   }
+  }
+ ]
+}

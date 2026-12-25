@@ -1,0 +1,996 @@
+{
+  "urso": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_urso.glb",
+    "caixas": 17,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "tigre": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_tigre.glb",
+    "caixas": 20,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "javali": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_javali.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "crocodilo": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_crocodilo.glb",
+    "caixas": 34,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "vaca": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_vaca.glb",
+    "caixas": 13,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "ovelha": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_ovelha.glb",
+    "caixas": 10,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "porco": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_porco.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "galinha": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/dawn_animal_galinha.glb",
+    "caixas": 15,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  },
+  "cachorro": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_cachorro.glb",
+    "caixas": 15,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "gato": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_gato.glb",
+    "caixas": 21,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "gaivota": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/dawn_animal_gaivota.glb",
+    "caixas": 12,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  },
+  "lobo": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_lobo.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      },
+      "howl": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "lobo_alfa": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_lobo_alfa.glb",
+    "caixas": 24,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      },
+      "howl": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "cervo": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_cervo.glb",
+    "caixas": 33,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "cabra": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_cabra.glb",
+    "caixas": 23,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "rato": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_rato.glb",
+    "caixas": 13,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "javali_rei": {
+    "tipo": "quadrupede",
+    "glb": "mapas/modelos/dawn_animal_javali_rei.glb",
+    "caixas": 53,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": 0.4166666666666667
+      },
+      "damage": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 30,
+        "duracao": 1.25,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "coelho": {
+    "tipo": "saltador",
+    "glb": "mapas/modelos/dawn_animal_coelho.glb",
+    "caixas": 18,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.2916666666666667
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "sapo": {
+    "tipo": "saltador",
+    "glb": "mapas/modelos/dawn_animal_sapo.glb",
+    "caixas": 16,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.2916666666666667
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "serpente": {
+    "tipo": "serpente",
+    "glb": "mapas/modelos/dawn_animal_serpente.glb",
+    "caixas": 19,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 18,
+        "duracao": 0.75,
+        "laco": false,
+        "impacto": 0.375
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 28,
+        "duracao": 1.1666666666666667,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "caranguejo": {
+    "tipo": "caranguejo",
+    "glb": "mapas/modelos/dawn_animal_caranguejo.glb",
+    "caixas": 27,
+    "clipes": {
+      "idle": {
+        "quadros": 40,
+        "duracao": 1.6666666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.3333333333333333
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 20,
+        "duracao": 0.8333333333333334,
+        "laco": false,
+        "impacto": null
+      }
+    }
+  },
+  "corvo": {
+    "tipo": "ave",
+    "glb": "mapas/modelos/dawn_animal_corvo.glb",
+    "caixas": 12,
+    "clipes": {
+      "idle": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      },
+      "walk": {
+        "quadros": 16,
+        "duracao": 0.6666666666666666,
+        "laco": true,
+        "impacto": null
+      },
+      "run": {
+        "quadros": 10,
+        "duracao": 0.4166666666666667,
+        "laco": true,
+        "impacto": null
+      },
+      "attack": {
+        "quadros": 14,
+        "duracao": 0.5833333333333334,
+        "laco": false,
+        "impacto": 0.25
+      },
+      "damage": {
+        "quadros": 8,
+        "duracao": 0.3333333333333333,
+        "laco": false,
+        "impacto": null
+      },
+      "death": {
+        "quadros": 24,
+        "duracao": 1.0,
+        "laco": false,
+        "impacto": null
+      },
+      "fly": {
+        "quadros": 12,
+        "duracao": 0.5,
+        "laco": true,
+        "impacto": null
+      },
+      "gliding": {
+        "quadros": 48,
+        "duracao": 2.0,
+        "laco": true,
+        "impacto": null
+      }
+    }
+  }
+}

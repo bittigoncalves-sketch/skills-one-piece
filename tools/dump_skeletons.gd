@@ -8,8 +8,6 @@ const SKINNED := {
 	"nami": "res://assets/models/meshy_nami/meshy_nami.fbx",
 }
 const MESHES := {
-	"base.scn": "res://assets/models/base.scn",
-	"base.glb": "res://assets/models/base.glb",
 	"buggy.scn": "res://assets/models/buggy.scn",
 	"buggy.glb": "res://assets/models/buggy.glb",
 }

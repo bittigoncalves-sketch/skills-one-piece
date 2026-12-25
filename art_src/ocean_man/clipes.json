@@ -1,0 +1,395 @@
+[
+  {
+    "acao": "Pose_Capitao_das_Mares",
+    "inicio": 1,
+    "quadros": 48,
+    "amostra": 26,
+    "paralisia": [],
+    "tomadas": []
+  },
+  {
+    "acao": "X_Mare_de_Canhoes",
+    "inicio": 50,
+    "quadros": 53,
+    "amostra": 17,
+    "paralisia": [
+      [
+        22,
+        25
+      ],
+      [
+        30,
+        33
+      ],
+      [
+        38,
+        43
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Bateria"
+      },
+      {
+        "quadro": 16,
+        "nome": "Linha de tiro"
+      },
+      {
+        "quadro": 28,
+        "nome": "Impactos e marca"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Ancora_Fantasma",
+    "inicio": 104,
+    "quadros": 38,
+    "amostra": 13,
+    "paralisia": [
+      [
+        14,
+        31
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 9,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 14,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 22,
+        "nome": "Soco autom\u00e1tico"
+      }
+    ]
+  },
+  {
+    "acao": "Clique_Rajada_do_Capitao",
+    "inicio": 143,
+    "quadros": 70,
+    "amostra": 48,
+    "contatos": [
+      12.0,
+      15.0,
+      18.0,
+      21.0,
+      24.0,
+      27.0,
+      30.0,
+      33.0,
+      36.0,
+      39.0,
+      48.0
+    ],
+    "paralisia": [
+      [
+        10,
+        56
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Entrada \u00e0 esquerda"
+      },
+      {
+        "quadro": 11,
+        "nome": "Metralhadora"
+      },
+      {
+        "quadro": 43,
+        "nome": "Repuls\u00e3o"
+      }
+    ]
+  },
+  {
+    "acao": "C_Metralhadora_das_Profundezas",
+    "inicio": 214,
+    "quadros": 96,
+    "amostra": 40,
+    "paralisia": [
+      [
+        4,
+        80
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Entrada \u00e0 esquerda"
+      },
+      {
+        "quadro": 13,
+        "nome": "Metralhadora"
+      },
+      {
+        "quadro": 66,
+        "nome": "Ruptura"
+      }
+    ]
+  },
+  {
+    "acao": "V_Dominio_dos_Sete_Mares",
+    "inicio": 311,
+    "quadros": 145,
+    "amostra": 87,
+    "paralisia": [
+      [
+        24,
+        122
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Comando e leme"
+      },
+      {
+        "quadro": 20,
+        "nome": "Alcance"
+      },
+      {
+        "quadro": 47,
+        "nome": "Arrasto"
+      },
+      {
+        "quadro": 76,
+        "nome": "Prepara\u00e7\u00e3o"
+      },
+      {
+        "quadro": 104,
+        "nome": "Impacto"
+      },
+      {
+        "quadro": 118,
+        "nome": "Onda circular"
+      }
+    ]
+  },
+  {
+    "acao": "F_Corrente_do_Stand",
+    "inicio": 457,
+    "quadros": 92,
+    "amostra": 42,
+    "paralisia": [],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Decolagem"
+      },
+      {
+        "quadro": 20,
+        "nome": "Corrente"
+      },
+      {
+        "quadro": 66,
+        "nome": "Retomada"
+      }
+    ]
+  },
+  {
+    "acao": "X_Mare_de_Canhoes_Ar",
+    "inicio": 550,
+    "quadros": 53,
+    "amostra": 17,
+    "paralisia": [
+      [
+        22,
+        25
+      ],
+      [
+        30,
+        33
+      ],
+      [
+        38,
+        43
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Bateria"
+      },
+      {
+        "quadro": 16,
+        "nome": "Linha de tiro"
+      },
+      {
+        "quadro": 28,
+        "nome": "Impactos e marca"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Ancora_Fantasma_Ar",
+    "inicio": 604,
+    "quadros": 38,
+    "amostra": 13,
+    "paralisia": [
+      [
+        14,
+        31
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 9,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 14,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 22,
+        "nome": "Soco autom\u00e1tico"
+      }
+    ]
+  },
+  {
+    "acao": "Clique_Rajada_do_Capitao_Ar",
+    "inicio": 643,
+    "quadros": 70,
+    "amostra": 48,
+    "contatos": [
+      12.0,
+      15.0,
+      18.0,
+      21.0,
+      24.0,
+      27.0,
+      30.0,
+      33.0,
+      36.0,
+      39.0,
+      48.0
+    ],
+    "paralisia": [
+      [
+        10,
+        56
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Entrada \u00e0 esquerda"
+      },
+      {
+        "quadro": 11,
+        "nome": "Metralhadora"
+      },
+      {
+        "quadro": 43,
+        "nome": "Queda"
+      }
+    ]
+  },
+  {
+    "acao": "C_Metralhadora_das_Profundezas_Ar",
+    "inicio": 714,
+    "quadros": 96,
+    "amostra": 40,
+    "paralisia": [
+      [
+        4,
+        80
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Entrada \u00e0 esquerda"
+      },
+      {
+        "quadro": 13,
+        "nome": "Metralhadora"
+      },
+      {
+        "quadro": 66,
+        "nome": "Ruptura"
+      }
+    ]
+  },
+  {
+    "acao": "Z_Puxao_sem_marca",
+    "inicio": 811,
+    "quadros": 34,
+    "amostra": 21,
+    "paralisia": [
+      [
+        14,
+        27
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "Arremesso"
+      },
+      {
+        "quadro": 9,
+        "nome": "Trajeto"
+      },
+      {
+        "quadro": 14,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 22,
+        "nome": "Recolhimento"
+      }
+    ]
+  },
+  {
+    "acao": "G_Onda_Final",
+    "inicio": 846,
+    "quadros": 171,
+    "amostra": 84,
+    "paralisia": [
+      [
+        54,
+        122
+      ]
+    ],
+    "tomadas": [
+      {
+        "quadro": 0,
+        "nome": "A prancha"
+      },
+      {
+        "quadro": 22,
+        "nome": "Forma\u00e7\u00e3o"
+      },
+      {
+        "quadro": 47,
+        "nome": "Captura"
+      },
+      {
+        "quadro": 68,
+        "nome": "Surfe"
+      },
+      {
+        "quadro": 107,
+        "nome": "Quebra"
+      },
+      {
+        "quadro": 144,
+        "nome": "Capit\u00e3o"
+      }
+    ]
+  }
+]

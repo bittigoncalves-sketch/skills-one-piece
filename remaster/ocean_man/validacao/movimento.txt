@@ -1,0 +1,14 @@
+00:00.523  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/ocean_man.blend"
+Z_Ancora_Fantasma maior desvio entre encaixes (mm) 0.0004
+Clique_Rajada_do_Capitao 10 m/s, 4 quadros até a batida e 2 após 9.97 15.82 18.47 18.07 0.38 0.42
+Clique_Rajada_do_Capitao 21 m/s, 4 quadros até a batida e 2 após 7.8 14.83 20.76 20.0 0.28 0.15
+Clique_Rajada_do_Capitao 32 m/s, 4 quadros até a batida e 2 após 8.66 15.68 19.43 18.6 0.4 0.39
+Clique_Rajada_do_Capitao 47 m/s, 4 quadros até a batida e 2 após 4.89 12.69 29.2 33.39 0.89 1.25
+Z_Ancora_Fantasma_Ar maior desvio entre encaixes (mm) 0.00054
+Clique_Rajada_do_Capitao_Ar 10 m/s, 4 quadros até a batida e 2 após 10.04 15.99 18.58 18.07 0.63 1.55
+Clique_Rajada_do_Capitao_Ar 21 m/s, 4 quadros até a batida e 2 após 7.94 15.07 20.9 20.01 0.89 1.25
+Clique_Rajada_do_Capitao_Ar 32 m/s, 4 quadros até a batida e 2 após 8.8 15.9 19.57 18.6 0.9 1.28
+Clique_Rajada_do_Capitao_Ar 47 m/s, 4 quadros até a batida e 2 após 4.88 13.18 29.98 34.07 1.44 2.18
+Z_Puxao_sem_marca maior desvio entre encaixes (mm) 0.0006
+Z_Impacto_no_solo maior desvio entre encaixes (mm) 0.00087
+Encaixes e frenagem conferidos

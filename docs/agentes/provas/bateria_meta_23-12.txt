@@ -1,0 +1,20 @@
+qua 23 dez 2026 11:51:01 -03
+== test_ocean_man saida=0 81s (rodado agora) log=.cache_testes/test_ocean_man.59430e32de5d.log
+== test_paralisia_npcs saida=0 123s (rodado agora) log=.cache_testes/test_paralisia_npcs.aabbcc1b4229.log
+      1 PARALISIA_NPCS falhas=0
+== test_luta_empurrao_paralisia saida=0 16s (rodado agora) log=.cache_testes/test_luta_empurrao_paralisia.a999824c31f0.log
+== test_reacao_de_dano_inimigo saida=0 6s (rodado agora) log=.cache_testes/test_reacao_de_dano_inimigo.1c3e5e9e7b4c.log
+== test_reacao_de_golpe saida=0 9s (rodado agora) log=.cache_testes/test_reacao_de_golpe.1390cf1bb652.log
+      1 RESULTADO: 0 falha(s)
+== test_articulacoes saida=0 (guardado 11:50, jogo sem mudança desde então) log=.cache_testes/test_articulacoes.adb9de9f1d9c.log
+      1 RESULTADO: 6068 verificações, falhas=0
+== test_golpes_de_chefes saida=0 58s (rodado agora) log=.cache_testes/test_golpes_de_chefes.ceb47a1e0105.log
+      1 GOLPES_DE_CHEFES TUDO OK
+== test_faixa_de_dano saida=0 14s (rodado agora) log=.cache_testes/test_faixa_de_dano.2f3c1835114c.log
+      1 RESULTADO falhas=0
+== test_modelos_de_chefes saida=0 (guardado 11:49, jogo sem mudança desde então) log=.cache_testes/test_modelos_de_chefes.afc48c192ff1.log
+      1 MODELOS_DE_CHEFES 1949/1949 falhas=0
+== test_bichos_soltos saida=0 (guardado 11:43, jogo sem mudança desde então) log=.cache_testes/test_bichos_soltos.d36ed17b9a07.log
+      1 BICHOS_SOLTOS 91/91 falhas=0
+== test_sem_caixa_branca saida=0 (guardado 11:50, jogo sem mudança desde então) log=.cache_testes/test_sem_caixa_branca.0ca4dba65768.log
+      1 SEM_CAIXA_BRANCA TUDO OK

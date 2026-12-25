@@ -108,13 +108,35 @@ vec3 normal_em(vec2 uv) {
 	return normalize(texture(norm_tex, uv).rgb * 2.0 - 1.0);
 }
 
+// GRAMA INTERATIVA (12/12/2026, src/voxel/grama/grama.gdshader): milhares de lâminas finas fariam a profundidade saltar em todo pixel e o contorno viraria uma mancha preta.
+// A grama se marca na roughness do buffer de normais com este valor "assinatura" (nenhum material do jogo usa exatamente isto) e o contorno não desenha SOBRE ela.
+// O contorno de quem está em cima (personagem) continua do lado dele da silhueta.
+const float ROUGHNESS_DA_GRAMA = 0.37;
+
+bool e_grama(vec2 uv) {
+	return abs(texture(norm_tex, uv).a - ROUGHNESS_DA_GRAMA) < 0.012;
+}
+
+// EFEITOS MIÚDOS (23/12/2026): gota de 0,1 m tem poucos pixels e o contorno a cobria inteira (o dono viu "partículas pretas" no voo do Stand).
+// Quem usa esta roughness não é riscado nem risca o fundo atrás dele. Assinatura própria: a da grama segue como estava.
+const float ROUGHNESS_DO_EFEITO = 0.435;
+
+bool e_efeito(vec2 uv) {
+	return abs(texture(norm_tex, uv).a - ROUGHNESS_DO_EFEITO) < 0.006;
+}
+
+float vizinho(vec2 uv, float d0, mat4 ip) {
+	float d = metros(uv, ip);
+	return d < d0 && e_efeito(uv) ? d0 : d;
+}
+
 void fragment() {
 	vec2 px = espessura / VIEWPORT_SIZE;
 	float d0 = metros(SCREEN_UV, inv_proj);
 
 	// Céu: o buffer devolve distância enorme. Sem isto o horizonte inteiro
 	// ganharia uma linha, porque o salto céu-para-chão é o maior de todos.
-	if (d0 > alcance) {
+	if (d0 > alcance || e_grama(SCREEN_UV) || e_efeito(SCREEN_UV)) {          // céu, ou grama (ver ROUGHNESS_DA_GRAMA)
 		ALPHA = 0.0;
 	} else {
 		// Cruz de quatro amostras. Diagonal daria linha mais macia e custa o
@@ -123,10 +145,10 @@ void fragment() {
 
 		// Pares OPOSTOS, para a diferença segunda: ver a nota "degrau x
 		// inclinação" no cabeçalho.
-		float dl = metros(SCREEN_UV + o[1], inv_proj);
-		float dr = metros(SCREEN_UV + o[0], inv_proj);
-		float dd = metros(SCREEN_UV + o[3], inv_proj);
-		float du = metros(SCREEN_UV + o[2], inv_proj);
+		float dl = vizinho(SCREEN_UV + o[1], d0, inv_proj);
+		float dr = vizinho(SCREEN_UV + o[0], d0, inv_proj);
+		float dd = vizinho(SCREEN_UV + o[3], d0, inv_proj);
+		float du = vizinho(SCREEN_UV + o[2], d0, inv_proj);
 
 		float cx = abs(dl + dr - 2.0 * d0);
 		float cy = abs(du + dd - 2.0 * d0);

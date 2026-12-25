@@ -1,0 +1,56 @@
+{
+  "marinheiros_capitaes_01": {
+    "malhas": 154,
+    "triangulos": 7668,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  },
+  "marinheiros_capitaes_02": {
+    "malhas": 165,
+    "triangulos": 8216,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  },
+  "marinheiros_capitaes_03": {
+    "malhas": 156,
+    "triangulos": 7820,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  },
+  "marinheiros_capitaes_04": {
+    "malhas": 166,
+    "triangulos": 8436,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  },
+  "marinheiros_capitaes_05": {
+    "malhas": 170,
+    "triangulos": 8612,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  },
+  "marinheiros_capitaes_06": {
+    "malhas": 174,
+    "triangulos": 8788,
+    "xyz": [
+      1.6215,
+      0.5007,
+      1.8203
+    ]
+  }
+}

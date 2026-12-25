@@ -1,0 +1,210 @@
+{
+  "carvalho_grande": {
+    "escalavel": true,
+    "altura": 11.4,
+    "glb": "mapas/modelos/dawn_planta_carvalho_grande.glb",
+    "caixas": 41,
+    "colisao": 7,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "palmeira_coco": {
+    "escalavel": true,
+    "altura": 8.799999999999999,
+    "glb": "mapas/modelos/dawn_planta_palmeira_coco.glb",
+    "caixas": 46,
+    "colisao": 6,
+    "coletavel": true,
+    "frutas": 0
+  },
+  "laranjeira": {
+    "escalavel": true,
+    "altura": 5.6,
+    "frutifera": true,
+    "glb": "mapas/modelos/dawn_planta_laranjeira.glb",
+    "caixas": 32,
+    "colisao": 7,
+    "coletavel": false,
+    "frutas": 8
+  },
+  "salgueiro": {
+    "escalavel": true,
+    "altura": 8.4,
+    "glb": "mapas/modelos/dawn_planta_salgueiro.glb",
+    "caixas": 40,
+    "colisao": 7,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "pinheiro": {
+    "escalavel": false,
+    "altura": 14.0,
+    "glb": "mapas/modelos/dawn_planta_pinheiro.glb",
+    "caixas": 20,
+    "colisao": 1,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "abeto": {
+    "escalavel": false,
+    "altura": 13.0,
+    "glb": "mapas/modelos/dawn_planta_abeto.glb",
+    "caixas": 20,
+    "colisao": 1,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "arvore_seca": {
+    "escalavel": true,
+    "altura": 7.6,
+    "glb": "mapas/modelos/dawn_planta_arvore_seca.glb",
+    "caixas": 24,
+    "colisao": 1,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "arvore_caida": {
+    "escalavel": false,
+    "altura": 1.0,
+    "glb": "mapas/modelos/dawn_planta_arvore_caida.glb",
+    "caixas": 7,
+    "colisao": 1,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "arvore_anciao": {
+    "escalavel": true,
+    "altura": 33.0,
+    "glb": "mapas/modelos/dawn_planta_arvore_anciao.glb",
+    "caixas": 88,
+    "colisao": 13,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "amoreira": {
+    "escalavel": false,
+    "altura": 2.8,
+    "glb": "mapas/modelos/dawn_planta_amoreira.glb",
+    "caixas": 27,
+    "colisao": 0,
+    "coletavel": true,
+    "frutas": 0
+  },
+  "arbusto_praia": {
+    "escalavel": false,
+    "altura": 0.8,
+    "glb": "mapas/modelos/dawn_planta_arbusto_praia.glb",
+    "caixas": 10,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "camomila": {
+    "escalavel": false,
+    "altura": 0.45,
+    "glb": "mapas/modelos/dawn_planta_camomila.glb",
+    "caixas": 15,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "cogumelo_marrom": {
+    "escalavel": false,
+    "altura": 0.30000000000000004,
+    "glb": "mapas/modelos/dawn_planta_cogumelo_marrom.glb",
+    "caixas": 6,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "cogumelo_vermelho": {
+    "escalavel": false,
+    "altura": 0.4,
+    "glb": "mapas/modelos/dawn_planta_cogumelo_vermelho.glb",
+    "caixas": 5,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "cogumelo_lume": {
+    "escalavel": false,
+    "altura": 0.32,
+    "glb": "mapas/modelos/dawn_planta_cogumelo_lume.glb",
+    "caixas": 6,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "moita_trevo": {
+    "escalavel": false,
+    "altura": 0.2,
+    "glb": "mapas/modelos/dawn_planta_moita_trevo.glb",
+    "caixas": 19,
+    "colisao": 0,
+    "coletavel": true,
+    "frutas": 0
+  },
+  "erva_cura": {
+    "escalavel": false,
+    "altura": 0.4,
+    "glb": "mapas/modelos/dawn_planta_erva_cura.glb",
+    "caixas": 8,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "samambaia": {
+    "escalavel": false,
+    "altura": 0.45,
+    "glb": "mapas/modelos/dawn_planta_samambaia.glb",
+    "caixas": 8,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "junco": {
+    "escalavel": false,
+    "altura": 1.5,
+    "glb": "mapas/modelos/dawn_planta_junco.glb",
+    "caixas": 11,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "lirio_dagua": {
+    "escalavel": false,
+    "altura": 0.12,
+    "glb": "mapas/modelos/dawn_planta_lirio_dagua.glb",
+    "caixas": 5,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "colmeia": {
+    "escalavel": false,
+    "altura": 1.0,
+    "glb": "mapas/modelos/dawn_planta_colmeia.glb",
+    "caixas": 5,
+    "colisao": 0,
+    "coletavel": false,
+    "frutas": 0
+  },
+  "ninho_ovos": {
+    "escalavel": false,
+    "altura": 0.45,
+    "glb": "mapas/modelos/dawn_planta_ninho_ovos.glb",
+    "caixas": 8,
+    "colisao": 0,
+    "coletavel": true,
+    "frutas": 0
+  },
+  "fogueira_cozinha": {
+    "escalavel": false,
+    "altura": 1.05,
+    "glb": "mapas/modelos/dawn_planta_fogueira_cozinha.glb",
+    "caixas": 16,
+    "colisao": 1,
+    "coletavel": false,
+    "frutas": 0
+  }
+}

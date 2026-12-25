@@ -1,0 +1,280 @@
+{
+    "streams": [
+        {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 808,
+            "coded_width": 1280,
+            "coded_height": 816,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "sample_aspect_ratio": "1:1",
+            "display_aspect_ratio": "160:101",
+            "pix_fmt": "yuv420p",
+            "level": 32,
+            "color_range": "tv",
+            "color_space": "bt470bg",
+            "chroma_location": "center",
+            "field_order": "progressive",
+            "refs": 4,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "30/1",
+            "avg_frame_rate": "30/1",
+            "time_base": "1/15360",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 655872,
+            "duration": "42.700000",
+            "bit_rate": "11489429",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "1281",
+            "nb_read_frames": "1281",
+            "extradata_size": 52,
+            "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0
+            },
+            "tags": {
+                "language": "und",
+                "handler_name": "VideoHandler",
+                "vendor_id": "[0][0][0][0]",
+                "encoder": "Lavc60.31.102 libx264"
+            }
+        },
+        {
+            "index": 1,
+            "codec_name": "bin_data",
+            "codec_long_name": "binary data",
+            "codec_type": "data",
+            "codec_tag_string": "text",
+            "codec_tag": "0x74786574",
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/1000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 42700,
+            "duration": "42.700000",
+            "bit_rate": "106",
+            "nb_frames": "15",
+            "extradata_size": 63,
+            "disposition": {
+                "default": 0,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0
+            },
+            "tags": {
+                "language": "eng",
+                "handler_name": "SubtitleHandler"
+            }
+        }
+    ],
+    "chapters": [
+        {
+            "id": 0,
+            "time_base": "1/1000",
+            "start": 0,
+            "start_time": "0.000000",
+            "end": 1633,
+            "end_time": "1.633000",
+            "tags": {
+                "title": "Capitão das Marés"
+            }
+        },
+        {
+            "id": 1,
+            "time_base": "1/1000",
+            "start": 1633,
+            "start_time": "1.633000",
+            "end": 4300,
+            "end_time": "4.300000",
+            "tags": {
+                "title": "Maré de Canhões"
+            }
+        },
+        {
+            "id": 2,
+            "time_base": "1/1000",
+            "start": 4300,
+            "start_time": "4.300000",
+            "end": 6833,
+            "end_time": "6.833000",
+            "tags": {
+                "title": "Âncora Fantasma"
+            }
+        },
+        {
+            "id": 3,
+            "time_base": "1/1000",
+            "start": 6833,
+            "start_time": "6.833000",
+            "end": 9200,
+            "end_time": "9.200000",
+            "tags": {
+                "title": "Rajada do Capitão"
+            }
+        },
+        {
+            "id": 4,
+            "time_base": "1/1000",
+            "start": 9200,
+            "start_time": "9.200000",
+            "end": 12700,
+            "end_time": "12.700000",
+            "tags": {
+                "title": "Prisão das Profundezas"
+            }
+        },
+        {
+            "id": 5,
+            "time_base": "1/1000",
+            "start": 12700,
+            "start_time": "12.700000",
+            "end": 17567,
+            "end_time": "17.567000",
+            "tags": {
+                "title": "Domínio dos Sete Mares"
+            }
+        },
+        {
+            "id": 6,
+            "time_base": "1/1000",
+            "start": 17567,
+            "start_time": "17.567000",
+            "end": 19667,
+            "end_time": "19.667000",
+            "tags": {
+                "title": "Passagem das Marés"
+            }
+        },
+        {
+            "id": 7,
+            "time_base": "1/1000",
+            "start": 19667,
+            "start_time": "19.667000",
+            "end": 22333,
+            "end_time": "22.333000",
+            "tags": {
+                "title": "Maré de Canhões • No ar"
+            }
+        },
+        {
+            "id": 8,
+            "time_base": "1/1000",
+            "start": 22333,
+            "start_time": "22.333000",
+            "end": 24867,
+            "end_time": "24.867000",
+            "tags": {
+                "title": "Âncora Fantasma • No ar"
+            }
+        },
+        {
+            "id": 9,
+            "time_base": "1/1000",
+            "start": 24867,
+            "start_time": "24.867000",
+            "end": 27233,
+            "end_time": "27.233000",
+            "tags": {
+                "title": "Rajada do Capitão • No ar"
+            }
+        },
+        {
+            "id": 10,
+            "time_base": "1/1000",
+            "start": 27233,
+            "start_time": "27.233000",
+            "end": 30733,
+            "end_time": "30.733000",
+            "tags": {
+                "title": "Prisão das Profundezas • No ar"
+            }
+        },
+        {
+            "id": 11,
+            "time_base": "1/1000",
+            "start": 30733,
+            "start_time": "30.733000",
+            "end": 32833,
+            "end_time": "32.833000",
+            "tags": {
+                "title": "Passagem das Marés • No ar"
+            }
+        },
+        {
+            "id": 12,
+            "time_base": "1/1000",
+            "start": 32833,
+            "start_time": "32.833000",
+            "end": 35100,
+            "end_time": "35.100000",
+            "tags": {
+                "title": "Âncora Fantasma • Puxão sem marca"
+            }
+        },
+        {
+            "id": 13,
+            "time_base": "1/1000",
+            "start": 35100,
+            "start_time": "35.100000",
+            "end": 36967,
+            "end_time": "36.967000",
+            "tags": {
+                "title": "Âncora Fantasma • Impacto no solo"
+            }
+        },
+        {
+            "id": 14,
+            "time_base": "1/1000",
+            "start": 36967,
+            "start_time": "36.967000",
+            "end": 42700,
+            "end_time": "42.700000",
+            "tags": {
+                "title": "Onda Final"
+            }
+        }
+    ]
+}

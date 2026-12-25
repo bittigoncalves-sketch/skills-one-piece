@@ -1,0 +1,75 @@
+{
+  "arquivo": "/home/gabriel-bitti/dev/skills-one-piece/remaster/shells_town/salto_personagem.blend",
+  "blender": "5.2.0 LTS",
+  "cena": "Scene",
+  "piso": "patamar_00 • Maciço",
+  "quadros": [
+    130,
+    240
+  ],
+  "tolerancia_cm": 1.0,
+  "base_rigida": true,
+  "metros_por_unidade": 1.0,
+  "sistema": "METRIC",
+  "pecas": {
+    "Base sola": {
+      "penetracao": [
+        [
+          209,
+          226
+        ]
+      ],
+      "folga": [
+        [
+          130,
+          208
+        ]
+      ],
+      "sem_piso": [],
+      "minimo": {
+        "cm": -40.46965,
+        "quadro": 217
+      },
+      "maximo": {
+        "cm": 12.22024,
+        "quadro": 204
+      },
+      "final_cm": -0.14941692352294922,
+      "quadros_com_vertices_fora": 0
+    },
+    "Base sola.001": {
+      "penetracao": [
+        [
+          133,
+          134
+        ],
+        [
+          208,
+          226
+        ]
+      ],
+      "folga": [
+        [
+          130,
+          130
+        ],
+        [
+          138,
+          206
+        ]
+      ],
+      "sem_piso": [],
+      "minimo": {
+        "cm": -17.08491,
+        "quadro": 218
+      },
+      "maximo": {
+        "cm": 1.79029,
+        "quadro": 204
+      },
+      "final_cm": -0.14941692352294922,
+      "quadros_com_vertices_fora": 0
+    }
+  },
+  "ha_divergencias": true
+}

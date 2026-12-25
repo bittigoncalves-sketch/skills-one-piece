@@ -1,0 +1,42 @@
+[
+  {
+    "fruta": "hito_hito_daibutsu",
+    "arquivo": "art_src/codex_frutas/hito_hito_daibutsu/folha_hito_hito_daibutsu_v01.png",
+    "dimensoes": [
+      1536,
+      1024
+    ],
+    "sha256": "868ac274b6c8a96bc5758065e3994e4b383fe5597aae8b297f2fd051e5cf2288",
+    "status": "referencia visual; nao integrada"
+  },
+  {
+    "fruta": "ryu_ryu_brachiosaurus",
+    "arquivo": "art_src/codex_frutas/ryu_ryu_brachiosaurus/folha_ryu_ryu_brachiosaurus_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "5c3105041a8f6dfa150caa1360d1da20770e63a5b75c507f6be6d2ec3115548a",
+    "status": "referencia visual; nao integrada"
+  },
+  {
+    "fruta": "ryu_ryu_pachycephalosaurus",
+    "arquivo": "art_src/codex_frutas/ryu_ryu_pachycephalosaurus/folha_ryu_ryu_pachycephalosaurus_v01.png",
+    "dimensoes": [
+      1536,
+      1024
+    ],
+    "sha256": "4289a47b26a1e762b3d8b013abfab42e03ac97341181ac47671e99e049350e2f",
+    "status": "referencia visual; nao integrada"
+  },
+  {
+    "fruta": "ryu_ryu_pteranodon",
+    "arquivo": "art_src/codex_frutas/ryu_ryu_pteranodon/folha_ryu_ryu_pteranodon_v01.png",
+    "dimensoes": [
+      1672,
+      941
+    ],
+    "sha256": "d4a1455860ac93ed60eefcb84843a374dc6249be5644636e838c00ed035c7d1c",
+    "status": "referencia visual; nao integrada"
+  }
+]

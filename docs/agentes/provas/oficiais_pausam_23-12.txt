@@ -1,0 +1,43 @@
+== test_paralisia_npcs saida=0 118s (rodado agora) log=.cache_testes/test_paralisia_npcs.60bd2c039fc0.log
+      1 PARALISIA_NPCS falhas=0
+OK tashigi: é chefe e tem golpes próprios
+OK tashigi corte_veloz_solo: golpe anunciado em preparo
+OK tashigi corte_veloz_solo: o golpe recebido trava o chefe
+OK tashigi corte_veloz_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+NOTA tashigi corte_veloz_solo: o clipe andou 0.000 s durante a pausa
+OK tashigi corte_veloz_solo: o golpe sai depois da pausa (dano 0.42 s depois)
+OK tashigi corte_veloz_solo: termina, limpa o vermelho e a animação volta
+OK tashigi corte_aereo_solo: golpe anunciado em preparo
+OK tashigi corte_aereo_solo: o golpe recebido trava o chefe
+OK tashigi corte_aereo_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+NOTA tashigi corte_aereo_solo: o clipe andou 0.000 s durante a pausa
+OK tashigi corte_aereo_solo: o golpe sai depois da pausa (dano 0.42 s depois)
+OK tashigi corte_aereo_solo: termina, limpa o vermelho e a animação volta
+OK tashigi corte_lateral_solo: golpe anunciado em preparo
+OK tashigi corte_lateral_solo: o golpe recebido trava o chefe
+OK tashigi corte_lateral_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+NOTA tashigi corte_lateral_solo: o clipe andou 0.000 s durante a pausa
+OK tashigi corte_lateral_solo: o golpe sai depois da pausa (dano 0.42 s depois)
+OK tashigi corte_lateral_solo: termina, limpa o vermelho e a animação volta
+PARALISIA_NPCS falhas=0
+== SEM a correção
+FALHA doll soco_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll soco_solo: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA doll kick: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll kick: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA doll sweep: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll sweep: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA doll uppercut: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll uppercut: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA doll combo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll combo: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA doll metralhadora_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA doll metralhadora_solo: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA tashigi corte_veloz_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA tashigi corte_veloz_solo: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA tashigi corte_aereo_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA tashigi corte_aereo_solo: o golpe sai depois da pausa (dano -1.00 s depois)
+FALHA tashigi corte_lateral_solo: relógio do golpe PAUSA sem cancelar (andou 0.000 s)
+FALHA tashigi corte_lateral_solo: o golpe sai depois da pausa (dano -1.00 s depois)
+PARALISIA_NPCS falhas=18
+FIM

@@ -1,0 +1,31 @@
+00:00.479  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/modelos/capitao.blend"
+Texturas internas 41
+Modelo neutro capitao.blend objetos 95
+00:00.429  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/modelos/stand.blend"
+Texturas internas 41
+Modelo neutro stand.blend objetos 170
+00:00.480  blend            | Read blend: "/home/gabriel-bitti/dev/skills-one-piece/remaster/ocean_man/ocean_man.blend"
+Texturas internas 41
+Pose_Capitao_das_Mares faixa de apoio 0.004 0.004
+X_Mare_de_Canhoes faixa de apoio 0.004 0.004
+Z_Ancora_Fantasma faixa de apoio 0.004 0.004
+Soco Clique_Rajada_do_Capitao 10 e distância em Y ao eixo do alvo 0.1505
+Soco Clique_Rajada_do_Capitao 21 d distância em Y ao eixo do alvo 0.1498
+Soco Clique_Rajada_do_Capitao 32 e distância em Y ao eixo do alvo 0.1505
+Soco Clique_Rajada_do_Capitao 47 d distância em Y ao eixo do alvo 0.1455
+Clique_Rajada_do_Capitao faixa de apoio 0.004 0.004
+Contato C_Prisao_das_Profundezas e 301 mínimo Z 0.00738
+Contato C_Prisao_das_Profundezas d 301 mínimo Z 0.00738
+C_Prisao_das_Profundezas faixa de apoio 0.004 0.004
+Contato V_Dominio_dos_Sete_Mares d 490 mínimo Z 0.01948
+V_Dominio_dos_Sete_Mares faixa de apoio 0.004 0.004
+Soco Clique_Rajada_do_Capitao_Ar 10 e distância em Y ao eixo do alvo 0.1505
+Soco Clique_Rajada_do_Capitao_Ar 21 d distância em Y ao eixo do alvo 0.1498
+Soco Clique_Rajada_do_Capitao_Ar 32 e distância em Y ao eixo do alvo 0.1505
+Soco Clique_Rajada_do_Capitao_Ar 47 d distância em Y ao eixo do alvo 0.1369
+Contato C_Prisao_das_Profundezas_Ar e 842 mínimo Z 0.00738
+Contato C_Prisao_das_Profundezas_Ar d 842 mínimo Z 0.00738
+Z_Puxao_sem_marca faixa de apoio 0.004 0.004
+Z_Impacto_no_solo faixa de apoio 0.004 0.004
+G • deslocamento do alvo 7.986 m em 69 quadros de controle
+Quadros 1281

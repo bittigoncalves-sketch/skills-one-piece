@@ -1,0 +1,71 @@
+{
+  "katana": {
+    "quadros": 1123,
+    "erro_palmas_m": [
+      1.3011026354398175e-06,
+      296,
+      "L"
+    ],
+    "erro_ponta_m": null,
+    "rastros": 0,
+    "arcos": 0,
+    "amostras": {},
+    "erro_guarda": 4.410743713378906e-06,
+    "folga_apoio_m": 0.000999439973384142,
+    "desvio_apoio_m": 7.848790411325181e-07,
+    "piso_minimo_m": [
+      -1.317154953994759e-07,
+      1100,
+      "Foot_R"
+    ],
+    "quadros_trail": 0,
+    "comprimento_minimo_m": null,
+    "erro_trail_m": null
+  },
+  "visualizar_katana": {
+    "quadros": 1117,
+    "erro_palmas_m": [
+      1.2273347545846702e-06,
+      296,
+      "L"
+    ],
+    "erro_ponta_m": [
+      1.0745380149674383e-06,
+      289,
+      "Sword Trail 291"
+    ],
+    "rastros": 15,
+    "arcos": 15,
+    "amostras": {
+      "Sword Trail 016": 9,
+      "Sword Trail 030": 9,
+      "Sword Trail 053": 9,
+      "Sword Trail 095": 9,
+      "Sword Trail 136": 5,
+      "Sword Trail 142": 5,
+      "Sword Trail 148": 5,
+      "Sword Trail 154": 5,
+      "Sword Trail 161": 5,
+      "Sword Trail 166": 5,
+      "Sword Trail 214": 9,
+      "Sword Trail 271": 5,
+      "Sword Trail 280": 5,
+      "Sword Trail 291": 5,
+      "Sword Trail 305": 5
+    },
+    "erro_guarda": 4.410743713378906e-06,
+    "folga_apoio_m": 0.000999439973384142,
+    "desvio_apoio_m": 7.848790411325181e-07,
+    "piso_minimo_m": [
+      -1.317154953994759e-07,
+      1100,
+      "Foot_R"
+    ],
+    "quadros_trail": 1123,
+    "comprimento_minimo_m": 0.21243034722283483,
+    "erro_trail_m": [
+      2.781053339788486e-06,
+      294
+    ]
+  }
+}

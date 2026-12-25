@@ -1,0 +1,56 @@
+{
+  "piratas_normais_01": {
+    "malhas": 103,
+    "triangulos": 5376,
+    "xyz": [
+      1.6154,
+      0.4321,
+      1.7692
+    ]
+  },
+  "piratas_normais_02": {
+    "malhas": 93,
+    "triangulos": 4936,
+    "xyz": [
+      1.6154,
+      0.4228,
+      1.7692
+    ]
+  },
+  "piratas_normais_03": {
+    "malhas": 101,
+    "triangulos": 5288,
+    "xyz": [
+      1.6154,
+      0.4321,
+      1.7692
+    ]
+  },
+  "piratas_normais_04": {
+    "malhas": 113,
+    "triangulos": 6040,
+    "xyz": [
+      1.6154,
+      0.4473,
+      1.7692
+    ]
+  },
+  "piratas_normais_05": {
+    "malhas": 95,
+    "triangulos": 5248,
+    "xyz": [
+      1.6154,
+      0.4473,
+      1.7692
+    ]
+  },
+  "piratas_normais_06": {
+    "malhas": 93,
+    "triangulos": 5160,
+    "xyz": [
+      1.6154,
+      0.4473,
+      1.7692
+    ]
+  }
+}

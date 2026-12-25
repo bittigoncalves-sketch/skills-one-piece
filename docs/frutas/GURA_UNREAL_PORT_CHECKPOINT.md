@@ -1,0 +1,10 @@
+# Gura do Unreal no Skills One Piece — 30/11/2026
+
+Objetivo: adaptar ao Modo História o kit de `~/dev/unreal-akuma/Source/Akuma/GuraRules.h` e `GuraAbilities.cpp`, preservando o controle do jogo e o combate do servidor.
+
+- Z Hakua: leque de 15 m; X Kaishin: esfera até 32 m e explosão; C Shingen no Ichigeki: bolha de contato; V Shima Yurashi: terremoto de 5 s e até 24 blocos. As quatro teclas seguram e disparam ao soltar; custo e recarga começam no disparo.
+- `src/combat/gura/` contém regras, controle, efeitos, visual e tremor. `ControladorFrutaDoMod` integra entrada, HUD, autoridade, cancelamento e eventos remotos. `Player.gd` mantém a escala normal na Gura nova do Modo História; a arena ainda tem o kit e escala antigos.
+- Texturas e áudio provisórios foram copiados de `unreal-akuma/Content/` para `assets/gura/`. O dano passa pelo `CombatResolver` e pelo fator do Modo História; os valores do Unreal não são uma medição de balanceamento da campanha.
+- O teste `tools/dev_tests/test_gura_unreal_jogo.gd` passou 30 verificações na fixture do Modo História: teclas, energia, acertos, recarga, limite do V, 24 blocos, escala e limpeza. Uma sonda de dois processos, baseada nos testes de rede da Suna com `SOP_FRUTA=gura_gura`, verificou o dano do Z pedido pelo convidado no servidor; não mede perda de pacotes nem valida todas as técnicas, direção da mira ou a replicação de blocos em rede.
+- `tools/dev_tests/captura_gura_unreal.gd` fez capturas em Forward+ com câmera do jogador e câmera externa; as imagens preservadas estão em `art_src/validation/gura_unreal_2026-11-30/`. A captura usa uma fixture, não substitui o playtest no mapa real. O C e o V tiveram opacidade reduzida depois da primeira revisão da câmera.
+- Pendente: avaliação humana de sensação, câmera, som e arte, inclusive HUD e combate no mapa real. As referências HD mencionadas no pedido de arte para Unreal ainda não são parte desta entrega. Os testes encerraram com aviso do Godot sobre objetos/recursos ainda em uso ao sair.

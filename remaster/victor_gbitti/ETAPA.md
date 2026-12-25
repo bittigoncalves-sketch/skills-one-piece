@@ -1,0 +1,16 @@
+Roteiro concluído antes da produção 3D. Victor azul e Gbitti verde. O G desfaz Victor e o Campo Santo o recompõe. Queda simultânea após o raio. Reutilizar corpo_original e pátio com decoração de cinema da Mochi. Próxima etapa é coreografar, renderizar e validar o duelo.
+
+O duelo de 1.200 quadros foi montado em fonte/montar.py. A primeira prova mostrou os três ecos residuais no empate. A janela de visibilidade passou a usar o tempo da cena, separado do atraso de cada pose. Os testes de enquadramento levaram a abrir o plano da espada, da troca de lugar e do primeiro raio. Próxima verificação cobre socos, armadura, partículas, som e GLB.
+
+Entregue duelo.blend, duelo.glb, duelo.mp4, duelo.wav e quadros.jpg com o roteiro. A exportação inicial do Blender separou as ações dos objetos. fonte/unir.py recompôs a faixa única a partir dos canais sincronizados. O Godot conferiu cinco esqueletos e 12.000 amostras de transformações sem falhas. O Blender mediu os 12 contatos, congelamento, indicadores de cura e desfecho. Vídeo e áudio têm 40 s e 15 capítulos na montagem. Confirmada a janela do Blender em câmera no quadro 136. A montagem representa a batalha sem mudar a campanha.
+
+## Segunda montagem
+Acelerar as técnicas e alternar corrida, troca de golpes, perseguição pelo fogo e apoios nas paredes. Os socos da parada afetam cabeça e tronco, o último rompe o controle. Conferir as janelas de cura, área de tempestade, ecos, expressões, impactos e reprodução. Cópia de trabalho da versão anterior em /tmp/vg2/antes.
+
+## Edição de 90 segundos
+O usuário escolheu ampliar a duração para 1min30s e repetir habilidades. Os 2.700 quadros se dividem em três setores. Abertura corpo a corpo, fogo balístico, corrida e apoio na parede, rajada em dois tempos, ganchos laterais, quebra da parada, tempestade disparada pela mão, Campo Santo ampliado, feixe azul e ecos orientados para a frente. O último setor preserva G, regeneração e empate. Roteiro, marcadores e áudio de 90 s incorporados.
+
+Os testes detectaram sobreposição da mão com os relevos das paredes. fonte/apoios.py ajustou a posição a partir das faces reais. As tomadas afetadas foram refeitas e o GLB exportado de novo. Última verificação em validacao/apoios.txt. A validação mediu 36 contatos, o desvio dos pés e balas, a rotação da cabeça e a orientação no domínio. O Godot conferiu 27.000 amostras. Blender aberto em câmera no quadro 471. A porta do servidor do complemento estava ocupada na nova janela.
+
+## Deslocamento contínuo
+O pedido foi remover o retorno ao centro para lançar poderes. A cena usa as trajetórias de fonte/percurso.py, com eixo invertido na galeria. Ritmo, câmera, apoios, movimento e efeitos usam as novas posições. O roteiro, a página da luta e o mapa foram atualizados. A passagem 1002–1003 desloca Victor em 0,4255 m e Gbitti em 0,0577 m. No quadro 1501 ambos estão nas posições anteriores. fonte/percorrer.py mediu os 2.700 quadros e seis áreas de efeito, com deriva nula. O GLB passou em 27.000 comparações com a cena. Filme validado por decodificação completa em 1280 × 720 a 30 fps, 90 s, 35 capítulos, pico de áudio −2,7 dBFS. Revisão visual das passagens, do plano de pó e da prancha de 18 quadros. Cena reaberta em câmera no quadro 657. A porta do BlenderMCP estava ocupada, sem impedir a visualização.
