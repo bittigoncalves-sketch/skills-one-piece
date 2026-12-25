@@ -11,4 +11,6 @@ if [ -z "$MERA_GODOT" ]; then
     exit 1
 fi
 GODOT="$MERA_GODOT" "$MERA_PROJECT/checar_cache.sh"
+# Sem isto o alocador do Linux guarda ~500 MB de memória já liberada pelas threads da carga (24/12/2026).
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 exec "$MERA_GODOT" --path "$MERA_PROJECT" --script tools/mera_preview.gd "$@"
