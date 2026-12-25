@@ -50,7 +50,7 @@ func iniciar(tecla: String) -> bool:
 		return false
 	if controlador.recarga_da_tecnica(int(d.numero)) > 0.0 or ator.energy + 0.001 < float(d.custo):
 		return false
-	if int(d.numero) == JIGOKU and not ator.is_on_floor():
+	if int(d.numero) == JIGOKU and not ator.pisando():
 		return false                                  # a Viagem ao Inferno é um golpe no chão
 	ator.gastar_energia(float(d.custo))
 	controlador._sincronizar_para_o_mod()

@@ -21,7 +21,7 @@ func iniciar() -> bool:
 	var ator: Player = controlador.ator
 	if not controlador.servidor() or ativo or controlador.ativo or recarga > 0.0 or controlador.recarga > 0.0:
 		return false
-	if not controlador.fruta_ativa() or controlador.forma_atual() <= 0 or not ator.corpo_livre_para_golpe() or ator.morrendo or not ator.is_on_floor():
+	if not controlador.fruta_ativa() or controlador.forma_atual() <= 0 or not ator.corpo_livre_para_golpe() or ator.morrendo or not ator.pisando():
 		return false
 	if ator.energy + 0.001 < CUSTO:
 		return false

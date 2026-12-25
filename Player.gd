@@ -876,6 +876,10 @@ var _hitstop_timer: float = 0.0
 @export var net_velocity: Vector3 = Vector3.ZERO   # replicado (autoridade -> demais)
 @export var net_facing: float = 0.0
 @export var net_on_floor: bool = true
+
+## Está no chão? A cópia do convidado no anfitrião não roda física (`is_on_floor()` é sempre falso nela): vale o que o dono replicou.
+func pisando() -> bool:
+	return is_on_floor() or (not _is_authority and net_on_floor)
 # Estado visual de cargas que precisam aparecer antes do impacto. São somente
 # apresentação: o servidor continua sendo a autoridade que cria o golpe final.
 @export var net_charge_pose: String = ""

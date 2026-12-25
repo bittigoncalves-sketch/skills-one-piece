@@ -100,6 +100,8 @@ func _physics_process(dt: float) -> void:
 
 
 func _no_chao(a: Node3D) -> bool:
+	if a is Player:
+		return (a as Player).pisando()
 	if a is CharacterBody3D:
 		return (a as CharacterBody3D).is_on_floor()
 	return true                                                       # bicho/boneco sem corpo de personagem: sempre "no chão"

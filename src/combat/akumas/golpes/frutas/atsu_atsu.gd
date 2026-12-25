@@ -85,7 +85,7 @@ class NetTire extends Kit:
 	var _bola: Node3D
 
 	func recusa() -> bool:
-		return dono.has_method("is_on_floor") and not dono.is_on_floor()
+		return dono is CharacterBody3D and not no_chao()
 
 	func _montar() -> void:
 		limite_z = 0.9

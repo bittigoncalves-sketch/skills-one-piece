@@ -79,7 +79,7 @@ func iniciar(t: String) -> bool:
 	ativo = true
 	a.velocity = Vector3.ZERO if a.is_on_floor() else Vector3(0.0, a.velocity.y, 0.0)
 	a.set_meta("custom_pose", POSE[t])
-	var no_ar := t == "Z" and not a.is_on_floor()
+	var no_ar := t == "Z" and not a.pisando()
 	SunaVisual.som(get_tree(), "suna_bala_carga" if no_ar else ("suna_x_carga" if t == "X" else "suna_carga"), _pes(), -3.0)
 	var h := _horizontal()
 	var p := ponto_mirado()
