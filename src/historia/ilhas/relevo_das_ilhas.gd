@@ -14,6 +14,8 @@ const Ilhas := preload("res://src/historia/ilhas/ilhas.gd")
 const LodDasIlhas := preload("res://src/historia/ilhas/lod_das_ilhas.gd")
 ## Ilha a até esta distância do ponto de partida nasce já com colisão (folga sobre o `StreamingDeIlhas.RAIO_DE_CARGA`).
 const RAIO_DA_COLISAO_JA := 500.0
+## Ilhas calculadas em paralelo por vez: mais que isso é mais memória retida e quase o mesmo tempo.
+const LOTE_DE_ILHAS := 4
 ## Só para medir/comparar (o medidor de desempenho liga para ter o "antes", relevo liso).
 static var desligado := false
 ## Terreno em BLOCOS de verdade (11/11/2026, docs/MUNDO_VOXEL_PLANO.md, V2b): o relevo antigo fica só como malha DISTANTE (sem colisão)
@@ -46,11 +48,22 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 	var relevos: Array[RelevoEmBlocos] = []
 	for ilha in ids:
 		relevos.append(RelevoEmBlocos.new())
-	var tarefa := WorkerThreadPool.add_group_task(func(k: int) -> void:
-		relevos[k].calcular_ou_ler(grupos[ids[k]], ids[k])
-		relevos[k].preparar_malha(relevos[k].calculado),
-		ids.size())
-	WorkerThreadPool.wait_for_group_task_completion(tarefa)
+	# Em LOTES (24/12/2026): calcular as 38 ilhas de uma vez segurava ~1 GB de triângulos que o alocador não devolve ao sistema.
+	# Cada lote vira malha e solta os dados antes do próximo, que reaproveita a mesma memória.
+	var malhas: Array[ArrayMesh] = []
+	var formas: Array[Shape3D] = []
+	for inicio in range(0, ids.size(), LOTE_DE_ILHAS):
+		var quantas := mini(LOTE_DE_ILHAS, ids.size() - inicio)
+		var tarefa := WorkerThreadPool.add_group_task(func(i: int) -> void:
+			var k := inicio + i
+			relevos[k].calcular_ou_ler(grupos[ids[k]], ids[k])
+			relevos[k].preparar_malha(relevos[k].calculado),
+			quantas)
+		WorkerThreadPool.wait_for_group_task_completion(tarefa)
+		for k in range(inicio, inicio + quantas):
+			malhas.append(relevos[k].malha(relevos[k].calculado))
+			formas.append(null if voxel else relevos[k].forma(relevos[k].calculado))
+			relevos[k].calculado = {}
 	print("RELEVO_EM_BLOCOS %d ilhas calculadas em %d ms" % [ids.size(), Time.get_ticks_msec() - t0])
 	# V2b: a colisão ANTIGA, em faixas (uma tarefa por ilha). É o chão de todo lugar que não tem seção de blocos carregada.
 	var faixas_por_ilha: Array = []
@@ -71,7 +84,6 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 	for k in ids.size():
 		var ilha: String = ids[k]
 		var relevo := relevos[k]
-		var tri := relevo.calculado
 		var corpo := StaticBody3D.new()
 		corpo.name = "RelevoEmBlocos_" + ilha
 		corpo.set_meta(RelevoEmBlocos.META, relevo)
@@ -80,7 +92,7 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 		corpo.add_to_group(RelevoEmBlocos.GRUPO)
 		var malha := MeshInstance3D.new()
 		malha.name = "Malha"
-		malha.mesh = relevo.malha(tri)
+		malha.mesh = malhas[k]
 		var material_longe := _material() if voxel else material     # um por ilha: o furo é da ilha
 		malha.material_override = material_longe
 		corpo.add_child(malha)
@@ -89,10 +101,8 @@ static func montar(raiz: Node3D, mapa: Dictionary, adiada: CargaAdiada = null, p
 		if voxel:
 			forma.disabled = true                    # a colisão é das seções da grade
 		else:
-			forma.shape = relevo.forma(tri)
-		# Os triângulos já viraram malha e colisão: não ficam em memória (dezenas de MB).
+			forma.shape = formas[k]
 		# `cor` e `tipos` só servem para montar; `f` fica (é o `altura()`).
-		relevo.calculado = {}
 		# `cor` FICA (1 byte por meio): refazer a malha depois de uma cratera precisa dela. `tipos` só conta.
 		relevo.tipos = PackedByteArray()
 		corpo.add_child(forma)
