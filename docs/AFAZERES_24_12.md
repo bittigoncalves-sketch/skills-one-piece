@@ -14,16 +14,17 @@
 - [x] Colisão do relevo e fundo do mar de ilhas distantes só são feitos quando o jogador chega a 900 m (-500 MB de RAM, -140 MB de vídeo); 38 ilhas conferidas.
 - [x] Teste automatizado não grava mais no save real (apagou a campanha do dono em 24/12; cópia em `progresso.json.bak-apagado-por-teste-24-12`).
 - [x] Convidado com vida, energia, dash e fruta da própria ficha; água; vida dos inimigos e chefes; energia e recarga cobradas dele.
-- [x] Relevo e fundo do mar com vértices compactados sem fresta: vídeo 706 → 639 MB, carregamento +0,75 s (`test_malha_compacta`, sem furos).
+- [x] Relevo com vértices compactados sem fresta: vídeo 706 → 641 MB (no fundo do mar o ganho era de ~2 MB, ficou sem) (`test_malha_compacta`, sem furos).
 - [x] Scripts `jogar*.sh` e `servidor.sh` limitam as arenas do alocador: RAM de ~3,9 para 3,4–3,6 GB.
 - [x] O anfitrião vê e fere os inimigos de missão do convidado.
 - [x] Fim dos ~95 avisos "Node not found" na entrada.
 - [x] Convidado aceita e entrega missão conversando (tecla E) e pesca um peixe até o fim.
 - [x] Z/X/C/F das frutas iguais no solo e no convidado; corrigidas as técnicas que checavam o chão (Atsu X, Suna Z, Buda, Zushi, era do gelo).
+- [x] Relevo calculado em lotes de 4 ilhas: RAM no modo batata 3,9 → 3,2 GB e carregamento do relevo 8,4 → 6,6 s.
+- [x] Zushi (K e L) testada em rede; a era do gelo reconhece o convidado no chão. A Flor de Buda não existe no jogo desde o kit nativo (23/12).
+- [x] Falha intermitente da sonda do soco: o convidado saía antes da checagem do anfitrião; 4 de 4 depois do ajuste.
 
 ## Aberto
-- [ ] Medir e jogar no PC servidor (8 GB). Abrir por `./jogar.sh` ou `./jogar_historia.sh`: aberto pelo editor do Godot o limite de memória não vale.
-- [ ] Ainda 3,4–3,6 GB de RAM no modo batata; o maior salto é o relevo das 38 ilhas (~1,2 GB). Próximo passo seria montar o relevo distante só quando a ilha estiver à vista.
+- [ ] **Medir e jogar no PC servidor (8 GB)** — único item que depende daquela máquina. Com o jogo aberto: `ps aux --sort=-rss | head -3`.
 - [ ] Os inimigos de missão do convidado só atacam o convidado; crises e vila destruída seguem o anfitrião.
-- [ ] Buda, Zushi e era do gelo: corrigidos, sem teste em rede próprio.
-- [ ] `net_historia_host_probe`: o soco direcional falhou em 1 de 3 execuções (corrida de tempo entre os processos).
+- [ ] `test_flor_de_buda` testa a Flor, que o jogo não usa mais: aposentar ou reescrever.
